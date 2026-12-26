@@ -1,0 +1,205 @@
+/**
+ * Supplier upload files: one CSV per supplier with a BOM upload, written beside a board's
+ * or a set's `BOM.md` (`digikey-upload.csv`, `mouser-upload.csv`), and the "Upload files"
+ * section of `BOM.md` that says what each holds and what that supplier does not carry.
+ *
+ * WHAT EACH FILE IS: the WHOLE order at that supplier - every bought item with a source
+ * there, at the quantity the buy plan (tools/bom/bulk.ts) suggests for that source, with
+ * the source's supplier part number (`sku`), the entry's manufacturer part number, and a
+ * customer reference naming the board(s) and designators (the item's label). A file is
+ * written only when at least one item has a source at that supplier.
+ *
+ * REFUSALS, rather than a file the supplier would misread: a source at the supplier with
+ * no `sku` (a line written without one would be matched on the MPN alone, or not at all),
+ * and an entry with two sources at the same supplier (which one is ordered is a choice,
+ * and the tool does not make choices).
+ *
+ * WHERE THE FORMAT COMES FROM - read this before trusting the header names. Neither site
+ * documents a fixed header row; both take an uploaded list and have the user MAP its
+ * columns to their fields on the upload screen:
+ *
+ * - Digi-Key, myLists (which replaced BOM Manager; the old BOM Manager page,
+ *   https://www.digikey.com/en/resources/bom-manager, answered 404 on 2026-12-25):
+ *   https://www.digikey.com/en/help-support/place-an-order/request-quote-online, read
+ *   2026-12-25, says only that you can "upload a parts list directly from the My Lists
+ *   page, map the columns". It names no columns. The field meanings come from Digi-Key's
+ *   FastAdd guide, a Digi-Key staff post of 2025-10-17, read 2026-12-25:
+ *   https://forum.digikey.com/t/digikey-fastadd-bulk-add-parts-into-a-digikey-cart-via-third-party-tooling-and-urls/61356/1
+ *   - a DigiKey part number, a quantity, and a "Customer Reference ... often used for
+ *   customer internal part numbers, line item notes, or PCB reference designators". That
+ *   guide is for a cart URL, not a file. Forum posts say about 48 characters of the
+ *   customer reference print on the label; nothing here truncates it, since a cut
+ *   reference would silently drop designators.
+ * - Mouser, BOM Tool: https://www.mouser.com/create-bom/ (and its .ca, .in and eu mirrors)
+ *   could NOT be read from here on 2026-12-25 - the fetches timed out and a direct request
+ *   got Mouser's automation block page. Search-result summaries of those pages say an
+ *   upload is XLS, XLSX or CSV under 4 MB, one part number and one quantity per line,
+ *   either the Mouser or the manufacturer part number, with the columns mapped after
+ *   upload.
+ * - The header NAMES below are not from either supplier's documentation. The Digi-Key
+ *   names are the mapper's field choices as two third-party projects report reading them
+ *   off the upload screen ("Digi-Key Part Number", "Manufacturer Part Number", "Quantity
+ *   1", "Customer Reference"): https://github.com/gchen19/SilkRein/pull/672 and
+ *   https://github.com/noahdgrant/netsmith/issues/1498. The Mouser names are the
+ *   matching plain names. They are chosen so an automatic mapper has the best chance and
+ *   a person mapping by hand cannot misread a column, which is why `BOM.md` tells the
+ *   reader to check the mapping on the upload screen (controller ruling, Task 5 of the
+ *   plan "Parts lists for every board").
+ *
+ * CSV: RFC 4180 quoting (a field with a comma, a double quote or a line break is quoted,
+ * its quotes doubled), LF line ends, a trailing newline. Deterministic for the same
+ * inputs, so `check` can compare a committed file with a fresh rendering.
+ */
+import type { BuyItem, BuyPlan } from "./bulk.ts"
+import type { Source } from "./catalog.ts"
+import { fromMicros, toMicros, type BuySuggestion } from "./quantity.ts"
+
+export interface UploadFormat {
+  /** The supplier as catalog sources spell it (parts/*.json `sources[].supplier`). */
+  readonly supplier: string
+  readonly file: string
+  /** Supplier part number, manufacturer part number, quantity, customer reference. */
+  readonly header: readonly [string, string, string, string]
+}
+
+export const UPLOAD_FORMATS: readonly UploadFormat[] = [
+  {
+    supplier: "Digi-Key", file: "digikey-upload.csv",
+    header: ["Digi-Key Part Number", "Manufacturer Part Number", "Quantity 1", "Customer Reference"],
+  },
+  {
+    supplier: "Mouser", file: "mouser-upload.csv",
+    header: ["Mouser Part Number", "Manufacturer Part Number", "Quantity", "Customer Reference"],
+  },
+]
+
+export const UPLOAD_FILE_NAMES: readonly string[] = UPLOAD_FORMATS.map((format) => format.file)
+
+export function csvField(text: string): string {
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
+function csvLine(cells: readonly string[]): string {
+  return cells.map(csvField).join(",")
+}
+
+/** The position of the item's one source at `supplier`, or undefined when it has none. */
+function sourceIndexAt(item: BuyItem, supplier: string): number | undefined {
+  const indices = item.entry.sources.flatMap((source, index) => (source.supplier === supplier ? [index] : []))
+  if (indices.length > 1) {
+    throw new Error(
+      `catalog entry "${item.entry.id}" (parts/${item.entry.id}.json) lists two ${supplier} sources, so the ` +
+        `${supplier} upload file cannot say which one to order. Keep one ${supplier} source in the entry.`,
+    )
+  }
+  return indices[0]
+}
+
+interface OrderLine {
+  readonly item: BuyItem
+  readonly source: Source
+  readonly suggestion: BuySuggestion
+}
+
+interface SupplierOrder {
+  readonly format: UploadFormat
+  readonly lines: readonly OrderLine[]
+  readonly notCarried: readonly BuyItem[]
+}
+
+function orderAt(format: UploadFormat, items: readonly BuyItem[], plan: BuyPlan): SupplierOrder {
+  const lines: OrderLine[] = []
+  const notCarried: BuyItem[] = []
+  for (const item of items) {
+    const index = sourceIndexAt(item, format.supplier)
+    if (index === undefined) {
+      notCarried.push(item)
+      continue
+    }
+    const source = item.entry.sources[index]
+    lines.push({ item, source, suggestion: plan.buy(item.id, index) })
+  }
+  return { format, lines, notCarried }
+}
+
+function requireSku(line: OrderLine, supplier: string): string {
+  const sku = line.source.sku
+  if (sku === undefined) {
+    throw new Error(
+      `catalog entry "${line.item.entry.id}" (parts/${line.item.entry.id}.json) has a ${supplier} source with no ` +
+        `"sku", so its line in the ${supplier} upload file would have no ${supplier} part number. Add the ` +
+        `source's "sku" from its product page (${line.source.url}).`,
+    )
+  }
+  return sku
+}
+
+/**
+ * Supplier file name -> CSV text, for each supplier in `UPLOAD_FORMATS` that carries at least
+ * one item. `items` are what `plan` was made from; each item's `label` is its customer
+ * reference, so it must already name the board(s) (`boardUploadItems` for one board; a set's
+ * items name theirs, tools/bom/set.ts).
+ */
+export function uploadFiles(items: readonly BuyItem[], plan: BuyPlan): ReadonlyMap<string, string> {
+  const files = new Map<string, string>()
+  for (const format of UPLOAD_FORMATS) {
+    const order = orderAt(format, items, plan)
+    if (order.lines.length === 0) continue
+    const rows = order.lines.map((line) => csvLine([
+      requireSku(line, format.supplier), line.item.entry.mpn ?? "", String(line.suggestion.quantity), line.item.label,
+    ]))
+    files.set(format.file, `${[csvLine(format.header), ...rows].join("\n")}\n`)
+  }
+  return files
+}
+
+/** One board's items, each label prefixed with the board's name so the customer reference
+ * says which board a part is for. */
+export function boardUploadItems(boardName: string, items: readonly BuyItem[]): readonly BuyItem[] {
+  return items.map((item) => ({ ...item, label: `${boardName}: ${item.label}` }))
+}
+
+function escapeCell(text: string): string {
+  return text.replace(/\|/g, "\\|").replace(/\n/g, "<br>")
+}
+
+function orderTotal(lines: readonly OrderLine[]): string {
+  const byCurrency = new Map<string, number>()
+  for (const line of lines) {
+    const micros = line.suggestion.quantity * toMicros(line.suggestion.unitPrice)
+    byCurrency.set(line.source.currency, (byCurrency.get(line.source.currency) ?? 0) + micros)
+  }
+  return [...byCurrency.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([currency, micros]) => `${fromMicros(micros).toFixed(2)} ${currency}`)
+    .join(", ")
+}
+
+/**
+ * The "Upload files" section of BOM.md: per supplier, its file, how many items it holds,
+ * its order total, and the items it does not carry - so the owner can order from one site
+ * or split. A supplier with no item writes no file and the row says so.
+ */
+export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan): readonly string[] {
+  const rows = UPLOAD_FORMATS.map((format) => {
+    const order = orderAt(format, items, plan)
+    if (order.lines.length === 0) {
+      return `| ${format.supplier} | none: no item has a ${format.supplier} source | - | - | - |`
+    }
+    const missing = order.notCarried.map((item) => `${item.label} (${item.entry.id})`)
+    const cells = [
+      format.supplier, format.file, String(order.lines.length), orderTotal(order.lines),
+      missing.length === 0 ? "-" : missing.join("\n"),
+    ]
+    return `| ${cells.map(escapeCell).join(" | ")} |`
+  })
+  return [
+    "", "## Upload files", "",
+    "Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed " +
+      "header: check the column mapping on the upload screen before you submit.",
+    "",
+    "| Supplier | File | Items | Order total | Not carried there |",
+    "| --- | --- | --- | --- | --- |",
+    ...rows,
+  ]
+}

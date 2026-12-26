@@ -1,0 +1,19 @@
+Digi-Key Part Number,Manufacturer Part Number,Quantity 1,Customer Reference
+4878-2N3904CT-ND,2N3904,4,"transistor-preamp-staged: Q1, Q2, Q3"
+P5161-ND,ECA-1VM100,6,"transistor-preamp-staged: C2, C3, C5, C8, C9"
+10-ECA-1VM101ICT-ND,ECA-1VM101I,2,transistor-preamp-staged: C4
+P5166-ND,ECA-1VM221,2,transistor-preamp-staged: C1
+P5168-ND,ECA-1VM471,2,transistor-preamp-staged: C7
+612-TSW-102-07-G-S-ND,TSW-102-07-G-S,4,"transistor-preamp-staged: J1, J2, J3"
+612-TSW-103-07-G-S-ND,TSW-103-07-G-S,4,"transistor-preamp-staged: RV5, RV6, RV7"
+MFR-25FBF52-22R-ND,MFR-25FBF52-22R,2,transistor-preamp-staged: R12
+MFR-25FBF52-1K2-ND,MFR-25FBF52-1K2,2,transistor-preamp-staged: R11
+1.50KXBK-ND,MFR-25FBF52-1K5,100,"transistor-preamp-staged: R4, R7"
+MFR-25FBF52-2K7-ND,MFR-25FBF52-2K7,100,transistor-preamp-staged: R3
+MFR-25FBF52-5K6-ND,MFR-25FBF52-5K6,100,transistor-preamp-staged: R10
+15.0KXBK-ND,MFR-25FBF52-15K,100,transistor-preamp-staged: R9
+100KXBK-ND,MFR-25FBF52-100K,100,"transistor-preamp-staged: R5, R6, R8"
+MFR-25FBF52-270K-ND,MFR-25FBF52-270K,100,transistor-preamp-staged: R2
+13-MFR-25FBF52-820K-ND,MFR-25FBF52-820K,100,transistor-preamp-staged: R1
+612-SS-103-T-2-N-ND,SS-103-T-2-N,4,transistor-preamp-staged: sockets so the transistors can be swapped
+1568-11367-ND,PRT-11367,1,transistor-preamp-staged: point-to-point wiring on the stripboard and off-board wiring to the panel pots and headers

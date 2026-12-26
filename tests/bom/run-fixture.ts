@@ -54,7 +54,7 @@ export function fittingResistor(checked: string = "2026-09-01"): CatalogEntry {
     why: "test fixture",
     stock: false,
     sources: [{
-      supplier: "Mouser", url: "https://mouser.com/x", currency: "USD",
+      supplier: "Mouser", url: "https://mouser.com/x", sku: "603-MFR-25FBF52-100K", currency: "USD",
       breaks: [{ quantity: 1, unitPrice: 0.1 }], checked, use: "standard",
     }],
   }
@@ -70,14 +70,17 @@ export function declarationIn(dir: string): PerfboardBoardDeclaration {
 export interface MemoryFs extends BomFs {
   readonly files: Map<string, string>
   readonly writes: string[]
+  readonly removes: string[]
 }
 
 export function memoryFs(initial: Readonly<Record<string, string>>): MemoryFs {
   const files = new Map(Object.entries(initial))
   const writes: string[] = []
+  const removes: string[] = []
   return {
     files,
     writes,
+    removes,
     exists: (file) => files.has(file),
     readText: (file) => {
       const text = files.get(file)
@@ -87,6 +90,10 @@ export function memoryFs(initial: Readonly<Record<string, string>>): MemoryFs {
     writeText: (file, text) => {
       writes.push(file)
       files.set(file, text)
+    },
+    remove: (file) => {
+      removes.push(file)
+      files.delete(file)
     },
   }
 }

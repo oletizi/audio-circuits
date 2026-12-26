@@ -75,3 +75,12 @@ Not bought in bulk:
 - R11 (resistor-1k2-metal-film-0207) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
 - J1, J2, J3 (pin-header-2position-2.54mm) at Mouser: not 100 - its unit price 0.215 USD is over the 0.15 USD bulk cap; buying 4
 - RV5, RV6, RV7 (pin-header-3position-2.54mm) at Mouser: not 250 - its unit price 0.271 USD is over the 0.15 USD bulk cap; buying 4
+
+## Upload files
+
+Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit.
+
+| Supplier | File | Items | Order total | Not carried there |
+| --- | --- | --- | --- | --- |
+| Digi-Key | digikey-upload.csv | 18 | 55.41 USD | transistor-preamp-staged: C6 (electrolytic-22uf-35v-radial-5x11mm)<br>transistor-preamp-staged: RV6 (potentiometer-1k-linear-panel-pot)<br>transistor-preamp-staged: RV5, RV7 (potentiometer-25k-linear-panel-pot)<br>transistor-preamp-staged: knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots (knob-19mm-set-screw-6.35mm-shaft) |
+| Mouser | mouser-upload.csv | 22 | 83.77 USD | - |

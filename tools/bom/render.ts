@@ -3,7 +3,7 @@
  * board, off the board, extras), then a totals table per supplier and
  * currency, then - in prototype mode, when any `stock` part was considered for
  * a bulk buy - a "Bulk buys" note saying which were taken and which were not,
- * and why. Buy quantities come from the board-wide plan (tools/bom/bulk.ts). Committed, so it must be byte-for-byte deterministic for the
+ * and why, then the "Upload files" section (tools/bom/upload.ts). Buy quantities come from the board-wide plan (tools/bom/bulk.ts). Committed, so it must be byte-for-byte deterministic for the
  * same inputs - the only date anywhere in it is each source's own
  * `checked` (Decisions; controller ruling,
  * .superpowers/sdd/2026-09-30-bom/task-4-brief.md).
@@ -22,6 +22,7 @@ import type { CatalogEntry, Source } from "./catalog.ts"
 import type { BuySuggestion } from "./quantity.ts"
 import { buyItems, extraItemId, lineItemId, planBuys, type BulkDecision, type BuyPlan } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
+import { boardUploadItems, renderUploadNote } from "./upload.ts"
 import { sortLines } from "./ordering.ts"
 import { needsText } from "./needs-text.ts"
 
@@ -277,7 +278,8 @@ export function renderBomMarkdown(input: {
   readonly catalog: ReadonlyMap<string, CatalogEntry>
 }): string {
   const { boardName, conditions, lines, bom, catalog } = input
-  const plan = planBuys(buyItems(lines, bom, catalog), bom.purchasing)
+  const items = buyItems(lines, bom, catalog)
+  const plan = planBuys(items, bom.purchasing)
   const context: RenderContext = { bom, catalog, plan, totals: new Map<string, Total>() }
 
   const excluded = excludedKeys(bom)
@@ -304,6 +306,7 @@ export function renderBomMarkdown(input: {
   output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))
+  output.push(...renderUploadNote(boardUploadItems(boardName, items), plan))
 
   return `${output.join("\n")}\n`
 }

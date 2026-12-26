@@ -45,3 +45,12 @@ Not bought in bulk:
 
 - C1, C4, C5, C13, C14 (ceramic-100nf-50v-x7r-radial-2.5mm) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 6
 - C1, C4, C5, C13, C14 (ceramic-100nf-50v-x7r-radial-2.5mm) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 6
+
+## Upload files
+
+Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit.
+
+| Supplier | File | Items | Order total | Not carried there |
+| --- | --- | --- | --- | --- |
+| Digi-Key | digikey-upload.csv | 2 | 6.28 USD | pt2399-core: U1 (ic-pt2399-dip16) |
+| Mouser | mouser-upload.csv | 2 | 5.64 USD | pt2399-core: U1 (ic-pt2399-dip16) |

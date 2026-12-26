@@ -70,7 +70,7 @@ test("bom takes no flags", async () => {
   })
 })
 
-test("bom in a directory holding bom-set.json runs the set and writes the set's BOM.md", async () => {
+test("bom in a directory holding bom-set.json runs the set and writes the set's BOM.md and upload files", async () => {
   const setDir = path.join(SET_ROOT, "demo-set")
   const files = memoryFs({
     [path.join(setDir, "bom-set.json")]: setJson(["board-a"]), ...memberFiles("board-a"),
@@ -83,8 +83,40 @@ test("bom in a directory holding bom-set.json runs the set and writes the set's 
   })
   expect(errors).toEqual([])
   expect(code).toBe(0)
-  expect(files.writes).toEqual([path.join(setDir, "BOM.md")])
+  expect(files.writes).toEqual([path.join(setDir, "BOM.md"), path.join(setDir, "mouser-upload.csv")])
   expect(lines.join("\n")).toContain(`wrote ${path.join(setDir, "BOM.md")}`)
+})
+
+test("bom --check in a set directory passes a fresh set, fails a stale upload file, and writes nothing", async () => {
+  const setDir = path.join(SET_ROOT, "demo-set")
+  const files = memoryFs({
+    [path.join(setDir, "bom-set.json")]: setJson(["board-a"]), ...memberFiles("board-a"),
+  })
+  const bomDeps = setDeps(files, { "board-a": { resistors: 1 } })
+  await runCli(["bom"], { cwd: setDir, log: () => {}, error: () => {}, bomDeps })
+  const written = files.writes.length
+  expect(await runCli(["bom", "--check"], { cwd: setDir, log: () => {}, error: () => {}, bomDeps })).toBe(0)
+
+  const upload = path.join(setDir, "mouser-upload.csv")
+  files.files.set(upload, "stale\n")
+  const errors: string[] = []
+  const code = await runCli(["bom", "--check"], {
+    cwd: setDir, log: () => {}, error: (line) => errors.push(line), bomDeps,
+  })
+  expect(code).toBe(1)
+  expect(errors.join("\n")).toContain(`${upload} is out of date`)
+  expect(files.writes.length).toBe(written)
+})
+
+test("bom --check on a board refuses, naming make check", async () => {
+  await inTree(async (_root, dir) => {
+    const errors: string[] = []
+    const code = await runCli(["bom", "--check"], {
+      cwd: dir, log: () => {}, error: (line) => errors.push(line), bomDeps: demoDeps(memoryFs({})),
+    })
+    expect(code).toBe(1)
+    expect(errors.join("\n")).toContain("make check")
+  })
 })
 
 test("bom refuses a set whose member is missing, naming the set file", async () => {

@@ -32,7 +32,7 @@ test("a complete board exits 0, writes BOM.md and reads the catalog from <repo>/
   const deps = demoDeps(fs, catalogWith())
   const result = await runBom(declarationIn(DIR), deps)
   expect(result.exitCode).toBe(0)
-  expect(fs.writes).toEqual([BOM_MD])
+  expect(fs.writes).toEqual([BOM_MD, `${DIR}/mouser-upload.csv`])
   expect(fs.files.get(BOM_MD)).toContain("# demo bill of materials")
   expect(fs.files.get(BOM_MD)).toContain("Yageo MFR-25FBF52-100K")
   expect(deps.catalogDirs).toEqual(["/repo/parts"])

@@ -299,8 +299,9 @@ perfboard-help:
 	@echo "Buy the parts"
 	@echo "  make bom             compare what the circuit needs with bom.json and the"
 	@echo "                       parts/ catalog, print what is unchosen, removed,"
-	@echo "                       unmet, unknown or stale-priced, and rewrite"
-	@echo "                       BOM.md - never bom.json or the catalog; exits 1 until"
+	@echo "                       unmet, unknown or stale-priced, and rewrite BOM.md and"
+	@echo "                       its Digi-Key/Mouser upload files - never bom.json or"
+	@echo "                       the catalog; exits 1 until"
 	@echo "                       every line is chosen and met, no chosen line is gone"
 	@echo "                       from the circuit and every part id is in the catalog"
 	@echo "                       (stale prices only warn)"
@@ -493,7 +494,7 @@ adopt: veroroute netlist-agrees
 
 # The parts list. No veroroute or netlist-agrees prerequisite: it reads only the
 # circuit, bom.json and the parts/ catalog, never the layout or the schematic.
-# `check` compares BOM.md with a fresh rendering (for a board with a bom.json)
-# without rewriting it.
+# `check` compares BOM.md and the supplier upload files with fresh renderings
+# (for a board with a bom.json) without rewriting them.
 bom:
 	@bun "$(CLI)" bom -C "$(CURDIR)"

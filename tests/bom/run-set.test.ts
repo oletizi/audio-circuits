@@ -19,7 +19,7 @@ test("the same part on two boards is one line with the summed need", async () =>
   })
   const result = await runBomSet(SET_DIR, setDeps(fs, { "board-a": { resistors: 2 }, "board-b": { resistors: 1 } }))
   expect(result.exitCode).toBe(0)
-  expect(fs.writes).toEqual([SET_MD])
+  expect(fs.writes).toEqual([SET_MD, path.join(SET_DIR, "mouser-upload.csv")])
   const text = fs.files.get(SET_MD) ?? ""
   expect(text).toContain("# demo-set bill of materials")
   // need 3, cover ceil(3 x 1.1) = 4, not stock: 4 @ 0.10.
