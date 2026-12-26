@@ -108,14 +108,42 @@ test("bom --check in a set directory passes a fresh set, fails a stale upload fi
   expect(files.writes.length).toBe(written)
 })
 
-test("bom --check on a board refuses, naming make check", async () => {
+test("bom --check on a board passes a fresh BOM.md, fails a stale one, and writes nothing", async () => {
   await inTree(async (_root, dir) => {
+    const files = memoryFs({ [path.join(dir, "bom.json")]: bomJson() })
+    const bomDeps = demoDeps(files)
+    await runCli(["bom"], { cwd: dir, log: () => {}, error: () => {}, bomDeps })
+    const written = files.writes.length
+
+    const lines: string[] = []
+    const fresh = await runCli(["bom", "--check"], { cwd: dir, log: (line) => lines.push(line), error: () => {}, bomDeps })
+    expect(fresh).toBe(0)
+    expect(lines.join("\n")).toContain("BOM.md and upload files are current")
+
+    files.files.set(path.join(dir, "BOM.md"), "stale\n")
+    const errors: string[] = []
+    const stale = await runCli(["bom", "--check"], { cwd: dir, log: () => {}, error: (line) => errors.push(line), bomDeps })
+    expect(stale).toBe(1)
+    expect(errors.join("\n")).toContain(`FAIL ${path.join(dir, "perfboard.json")}`)
+    expect(errors.join("\n")).toContain("BOM.md")
+    expect(files.writes.length).toBe(written)
+    expect(files.removes).toEqual([])
+  })
+})
+
+test("bom --check on a board with no bom.json passes untouched", async () => {
+  await inTree(async (_root, dir) => {
+    const files = memoryFs({})
+    const lines: string[] = []
     const errors: string[] = []
     const code = await runCli(["bom", "--check"], {
-      cwd: dir, log: () => {}, error: (line) => errors.push(line), bomDeps: demoDeps(memoryFs({})),
+      cwd: dir, log: (line) => lines.push(line), error: (line) => errors.push(line), bomDeps: demoDeps(files),
     })
-    expect(code).toBe(1)
-    expect(errors.join("\n")).toContain("make check")
+    expect(code).toBe(0)
+    expect(errors).toEqual([])
+    expect(lines.join("\n")).toContain("no bom.json")
+    expect(files.writes).toEqual([])
+    expect(files.removes).toEqual([])
   })
 })
 

@@ -102,7 +102,7 @@ PDF_MERGE := $(shell bun "$(REPO_ROOT)/tools/cli/resolved-default.ts" pdf-merge)
 endif
 export PDF_MERGE
 
-.PHONY: help perfboard-help check cuts import update stripboard edit guide bom board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test print-%
+.PHONY: help perfboard-help check cuts import update stripboard edit guide bom board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test pcb-bom print-%
 
 # print-%: prints any Make variable's final, resolved value - `make
 # print-KICAD_CLI` - the GNU Make idiom for inspecting what a variable
@@ -398,9 +398,15 @@ perfboard-help:
 # not a schematic is declared - without a schematic that test is the only thing
 # the board's check can say. It never runs veroroute, wiring, scaffold-membership
 # or `perfboard.ts check`: each of them reads a VeroRoute layout this board does
-# not have.
+# not have. Last it runs `pcb-bom`, the parts-list hook a VeroRoute board's
+# `perfboard.ts check` carries: for a board with a bom.json it fails on a stale
+# BOM.md or upload file, an unmet choice or an unknown catalog id (never on an
+# unchosen line), and a board with no bom.json passes untouched.
 ifeq ($(BOARD_KIND),pcb)
-check: netlist-agrees pcb-circuit pcb-test
+check: netlist-agrees pcb-circuit pcb-test pcb-bom
+
+pcb-bom:
+	@bun "$(CLI)" bom --check -C "$(CURDIR)"
 
 # The declared circuit must build: nothing else in a pcb board's check loads the model, so a
 # declaration naming a module or export that does not exist would pass without this.
@@ -421,6 +427,10 @@ check: veroroute netlist-agrees wiring scaffold-membership
 
 pcb-test:
 	@echo "$(CURDIR) is kind \"perfboard\"; pcb-test applies to a pcb board only." >&2
+	@exit 1
+
+pcb-bom:
+	@echo "$(CURDIR) is kind \"perfboard\"; its parts list is checked by make check (perfboard.ts check). pcb-bom applies to a pcb board only." >&2
 	@exit 1
 endif
 

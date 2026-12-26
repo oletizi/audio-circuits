@@ -10,18 +10,22 @@
  *
  * Not refused: every other resistor is 20 kOhm or more and is rated over the whole rail.
  *
- * ONE BOUND HERE RESTS ON A JUDGEMENT WITH NO GUARANTEED FIGURE BEHIND IT, and a reviewer should weigh it: TI
- * publishes no maximum short-circuit output current for the TLC2272 (SLOS190H, rev. March 2016, has no IOS row in
- * its electrical tables; p. 5 note 4 says only that the output may be shorted to either supply, duration unlimited at
- * or below 25 C). Its only figures are typical curves, p. 17 Figs. 20 and 21, whose current axes top out at 12 mA and
- * 15 mA. The bound takes 30 mA, twice the larger axis. A 1/4 W claim holds r_s up to sqrt(0.125 W / 100 ohm) =
- * 35.4 mA.
+ * THE r_s BOUND IS WITH THE OWNER (task-6 review C1), AND ITS VALUE IS NOT THE WORST CASE THE DATASHEET OFFERS. TI
+ * SLOS190H (TLC2272, rev. March 2016) p. 5 section 6.1 Absolute Maximum Ratings gives output current IO +/-50 mA; its
+ * electrical tables have no short-circuit (IOS) row, p. 5 note 4 allows the output shorted to either supply (duration
+ * unlimited at or below 25 C), and the typical curves on p. 17 have current axes topping out at 16 mA (Fig. 20) and
+ * 15 mA (Fig. 21). With the jack shorted, the output current is limited only by the op-amp, so the worst case the
+ * datasheet offers is 50 mA: 0.05^2 x 100 = 0.25 W, which the tool doubles to 0.5 W, over the 1/4 W claim. The bound
+ * still reads 30 mA, the earlier judgement (twice the typical curves' larger axis), pending the owner's ruling: a part
+ * rated for 0.5 W on R35/R43, or a sustained shorted output ruled outside the design with his words here. A 1/4 W
+ * claim holds r_s up to sqrt(0.125 W / 100 ohm) = 35.4 mA.
  */
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
 import type { PartBound } from "../../../tools/bom/rail-bound.ts"
 import { VA_MAX_V, VREF_MAX_V, sig, stackBomConditions } from "./conditions.ts"
 
-/** The judgement above: twice the 15 mA top of SLOS190H Fig. 21's axis (typical curves; no maximum is published). */
+/** The earlier judgement, twice the 15 mA top of SLOS190H Fig. 21's axis, held pending the owner's ruling (review C1);
+ * the datasheet's absolute maximum is +/-50 mA. */
 const TLC2272_SHORT_A = 0.03
 
 /** The level stage's input resistor, through which the trimmer's whole current flows (block values). */
@@ -37,10 +41,12 @@ function seriesBound(side: string): PartBound {
     basis:
       `between audio_out_OUT_OA_${side} (U_OCOM's follower output) and audio_out_OUT_S_${side}, which reaches the jack ` +
       `through C_DC 22 uF, so it carries the op-amp's output current; with the output jack shorted, its short-circuit ` +
-      "current. Judgement, no maximum is published: TLC2272 (TI SLOS190H) has no IOS row, p. 5 note 4 allows the " +
-      "output shorted to either supply, and the typical curves (p. 17 Figs. 20, 21) top out at 12 mA and 15 mA; taken " +
-      `at ${TLC2272_SHORT_A * 1e3} mA, twice the larger. In normal use it carries about 7.677 Vp-p / 2 into 10 kOhm ` +
-      "(analog.md:94), 0.38 mA",
+      "current. TLC2272 (TI SLOS190H): p. 5 section 6.1 Absolute Maximum Ratings gives output current IO +/-50 mA; " +
+      "there is no IOS row, p. 5 note 4 allows the output shorted to either supply, and the typical curves' axes " +
+      "(p. 17) top out at 16 mA (Fig. 20) and 15 mA (Fig. 21). At the 50 mA maximum r_s takes 0.25 W, 0.5 W after " +
+      `doubling, over the 1/4 W claim: WITH THE OWNER (task-6 review C1). Held at ${TLC2272_SHORT_A * 1e3} mA, the ` +
+      "earlier judgement (twice the larger typical axis), until he rules. In normal use it carries about 7.677 Vp-p / 2 " +
+      "into 10 kOhm (analog.md:94), 0.38 mA",
   }
 }
 

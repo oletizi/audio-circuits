@@ -972,7 +972,11 @@ a missing or unknown kind naming the field.
   usual notice when no schematic is declared) and then `bun test
   tests/circuits/<board>.test.ts`. **That test file is required for a `pcb` board
   whether or not `sch` is declared**, and `make check` fails naming it when it
-  is absent. A `pcb` board never runs `veroroute`, `wiring`,
+  is absent. Last it runs `pcb-bom` (`tools/cli/perfboard.ts bom --check`), the
+  parts-list hook a `perfboard` board's `tools/cli/perfboard.ts check` carries:
+  for a board with a `bom.json` it fails on a stale `BOM.md` or upload file, an
+  unmet choice or an unknown catalog id (never on an unchosen line), and a board
+  with no `bom.json` passes untouched. A `pcb` board never runs `veroroute`, `wiring`,
   `scaffold-membership` or `tools/cli/perfboard.ts check`; each of the verbs
   that act on a layout (`cuts`, `import`, `update`, `stripboard`, `edit`,
   `guide`, `place`, `adopt`, `scaffold-membership`, `check`) refuses on a
