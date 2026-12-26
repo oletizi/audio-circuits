@@ -99,6 +99,22 @@ these boards (his words above). This file is the second version; the first was w
   Seed board's two 1x20 sockets stay on the list; the small off-board pin headers and the power board's four loop test
   points are on the list (bare-pad test points need no part).
 
+## Found while planning (2026-12-25), measured, and how the plan takes each
+
+- **Every PCB board already has a board declaration `make bom` can load.** `boards/<board>/perfboard.json` with
+  `"kind": "pcb"` exists for all eight PCB boards (the bench, the prototype and the six stack boards) and names the
+  circuit module, its export, `DESIGNATORS` and `PIN_NUMBERS`. So point 1 of the design is already true of the loader;
+  the plan adds no `pcb-board.json` path, and `BOM.md`/`bom.json` live in `boards/<board>/` as for every other board.
+- **The model already names an order code for nearly every stack part** (`part.mpn`: every resistor, capacitor,
+  op-amp, IC, diode and header). Research is therefore mostly confirming those parts at Digi-Key and Mouser with
+  evidence, not choosing them.
+- **The rail-bound resistor rule refuses the stack.** It refuses any potentiometer (the audio boards' trimmers), and
+  `V^2/R` over the 12 V rail is far above 1/4 W for the 10, 100, 130 and 0 ohm resistors. The plan widens the rule with
+  per-part bounds (the most voltage across, or the most current through, a named part, each with its reason), so a
+  1/4 W part that genuinely needs more is still caught. The stack's circuit modules are under the plan 2 freeze, so a
+  board declaration gains an optional `bomConditions` module path, which any board may use to keep its operating
+  conditions beside, rather than inside, its circuit.
+
 ## Left to the builder
 
 The shape of each new needs rule, the set file's exact fields, the upload column layouts (from each supplier's
