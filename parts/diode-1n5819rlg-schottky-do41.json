@@ -1,0 +1,110 @@
+{
+  "id": "diode-1n5819rlg-schottky-do41",
+  "kind": "diode",
+  "description": "1N5819RLG 1 A 40 V Schottky rectifier, axial DO-41 (case 59), tape and reel packaging",
+  "manufacturer": "onsemi",
+  "mpn": "1N5819RLG",
+  "specs": {
+    "type": "1N5819RLG",
+    "volts": 40,
+    "package": "DO-41"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5819RLG?qs=y2kkmE52mdN7fhfvNgYV6A%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for 1N5819RLG (onsemi), Mouser part 863-1N5819RLG, 'Schottky Diodes & Rectifiers 1A 40V'."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.onsemi.com/pub/Collateral/1N5817-D.PDF",
+      "note": "onsemi 1N5817/D datasheet (fetched 2026-12-25), ordering table: lists '1N5819RLG, Axial Lead, 5000 / Tape & Reel' - the order code this entry is sold under."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.onsemi.com/pub/Collateral/1N5817-D.PDF",
+      "note": "onsemi 1N5817/D datasheet (fetched 2026-12-25), Maximum Ratings: Peak Repetitive Reverse Voltage VRRM = 40 V in the 1N5819 column. Digi-Key also states 'Voltage - DC Reverse (Vr) (Max): 40 V'."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/1N5819RLG/918061",
+      "note": "Digi-Key Product Information API, 2026-12-25: Package / Case: DO-204AL, DO-41, Axial (DO-41 is the same body as onsemi's 'Axial Lead, Case 59' in the datasheet)."
+    }
+  ],
+  "why": "The model's own order code, 1N5819RLG, sold by both Mouser and Digi-Key. Tape-and-reel suffix RLG is sold cut from the reel at hobby quantities (Mouser 'Cut Tape'; Digi-Key cut tape 1N5819RLGOSCT-ND, not the full-reel TR number). 40 V reverse rating clears the 12.6 V board rail with margin.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5819RLG?qs=y2kkmE52mdN7fhfvNgYV6A%3D%3D",
+      "sku": "863-1N5819RLG",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.56
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.249
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.219
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.164
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.161
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.112
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.103
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.1
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/1N5819RLG/918061",
+      "sku": "1N5819RLGOSCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.56
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.343
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2488
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2181
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.16384
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

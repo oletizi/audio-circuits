@@ -1,0 +1,132 @@
+{
+  "id": "resistor-0r-jumper-zor-25-0207",
+  "kind": "resistor",
+  "description": "0 ohm jumper, 1/4 W axial, 0207 body (Yageo ZOR-25)",
+  "manufacturer": "Yageo",
+  "mpn": "ZOR-25-R-52-0R",
+  "specs": {
+    "ohms": 0,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/ZOR-25-R-52-0R?qs=19cKSROHwrBldFCFfigtUg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for ZOR-25-R-52-0R (YAGEO), Mouser part 603-ZOR-25-R-520R, 'Metal Film Resistors - Through Hole 1/4W JUMPER'; Digi-Key Product Information API, 2026-12-25: same part, cut-tape product number 13-ZOR-25-R-52-0RCT-ND."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/ZOR-25-R-52-0R/18795",
+      "note": "Digi-Key Product Information API, 2026-12-25: Resistance 0 Ohms, Tolerance Jumper."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-ZOR_DATASHEET.pdf",
+      "note": "Yageo ZOR series datasheet (Product specification April 1, 2024 V.2), Part Number section: power rating code -25 = 1/4W; Characteristics: current rating 10 AMPS at 70 degC for 1/4W. Digi-Key 2026-12-25: Power (Watts) 0.25W, 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-ZOR_DATASHEET.pdf",
+      "note": "Yageo ZOR series datasheet, Dimensions table: ZOR-25 is L=6.3+-0.5mm, dia=2.3+-0.3mm - the DIN0207 body size. Digi-Key Product Information API, 2026-12-25: Size / Dimension 2.30mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-ZOR_DATASHEET.pdf",
+      "note": "Yageo ZOR series datasheet, Dimensions table: ZOR-25 body diameter 2.3+-0.3mm; Digi-Key 2026-12-25: 2.30mm x 6.30mm."
+    }
+  ],
+  "why": "The model's own order code (ZOR-25-R-52-0R): Yageo's 1/4 W zero-ohm jumper in the 0207 body, sold by both Mouser (cut tape) and Digi-Key (cut tape, 13-...CT-ND; the same listing's tape-and-reel and Marketplace-seller numbers are not used). No tolerance spec is recorded because a jumper has none to state (Digi-Key: Tolerance 'Jumper'). The part is on a 52.4 mm taped (reel pack) format, which the leads-bent-on-the-bench axial footprint does not care about.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/ZOR-25-R-52-0R?qs=19cKSROHwrBldFCFfigtUg%3D%3D",
+      "sku": "603-ZOR-25-R-520R",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.11
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.069
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.051
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.045
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.039
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.035
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.031
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.024
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.022
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/ZOR-25-R-52-0R/18795",
+      "sku": "13-ZOR-25-R-52-0RCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.11
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.069
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.058
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.051
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.045
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.0384
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.03424
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.03071
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

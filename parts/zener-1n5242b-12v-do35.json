@@ -1,0 +1,100 @@
+{
+  "id": "zener-1n5242b-12v-do35",
+  "kind": "diode",
+  "description": "1N5242B 12 V 500 mW zener diode, DO-35, onsemi",
+  "manufacturer": "onsemi",
+  "mpn": "1N5242B",
+  "specs": {
+    "type": "1N5242B",
+    "package": "DO-35"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5242B?qs=FITO%2F%2FQgYDnMzxDX1OHO2g%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for 1N5242B (onsemi), Mouser part 512-1N5242B, 'Zener Diodes 12V 0.5W Zener', Bulk."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.onsemi.com/pdf/datasheet/1n5221b-d.pdf",
+      "note": "onsemi 1N5221B-1N5252B datasheet (fetched 2026-12-25), ordering table: '1N5242B, marking 2B, 5000 / Bulk Bag'; electrical table row 1N5242B: nominal Vz 12.0 V (11.4 to 12.6 V), 500 mW."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/1N5242B/977596",
+      "note": "Digi-Key Product Information API, 2026-12-25: 1N5242B-ND (onsemi, Bulk): Package / Case DO-204AH, DO-35, Axial; Voltage - Zener (Nom) 12 V; Power - Max 500 mW."
+    }
+  ],
+  "why": "The model's order code is the bare 1N5242B; onsemi's is sold by both Mouser (512-1N5242B) and Digi-Key (1N5242B-ND), bulk, cheapest listing. Microchip's 1N5242B (about $2) and the SMC and Taiwan Semiconductor listings were seen and passed over. No `volts` spec is recorded: the circuit draws it on a zener symbol, which carries no rail rule, and the zener voltage (12 V) is not a reverse rating.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5242B?qs=FITO%2F%2FQgYDnMzxDX1OHO2g%3D%3D",
+      "sku": "512-1N5242B",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.076
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.064
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.047
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.045
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.04
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.033
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/1N5242B/977596",
+      "sku": "1N5242B-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.106
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0756
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0656
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.04756
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

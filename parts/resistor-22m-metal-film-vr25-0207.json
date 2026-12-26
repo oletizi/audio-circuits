@@ -1,0 +1,134 @@
+{
+  "id": "resistor-22m-metal-film-vr25-0207",
+  "kind": "resistor",
+  "description": "22M ohm, 5%, 1/4 W metal-film axial resistor, 0207 body (Vishay VR25)",
+  "manufacturer": "Vishay / BC Components",
+  "mpn": "VR25000002205JA100",
+  "specs": {
+    "ohms": 22000000,
+    "tolerancePercent": 5,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/VR25000002205JA100?qs=KvydTssTBTq5DtnGTL9JSQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for VR25000002205JA100 (Vishay / BC Components), Mouser part 594-VR2522M5%; Digi-Key Product Information API, 2026-12-25: same part, cut-tape product number BC4881CT-ND."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/VR25000002205JA100?qs=KvydTssTBTq5DtnGTL9JSQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: description 'Metal Film Resistors - Through Hole 1/4W 22M OHM 5% AX'; Digi-Key: Resistance 22 MOhms."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/28907/vr25vr37vr68.pdf",
+      "note": "Vishay VR25/VR37/VR68 datasheet, Temperature Coefficient and Resistance Range table: VR25 at +-5% covers 100 kOhm to 22 MOhm. Mouser description states 5%; Digi-Key: Tolerance +-5%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.vishay.com/docs/28907/vr25vr37vr68.pdf",
+      "note": "Vishay VR25/VR37/VR68 datasheet, Rated dissipation P70: VR25 0.25 W. Digi-Key 2026-12-25: Power (Watts) 0.25W, 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.vishay.com/docs/28907/vr25vr37vr68.pdf",
+      "note": "Vishay VR25/VR37/VR68 datasheet, specification table: DIN size 0207 for VR25. Digi-Key 2026-12-25: Size / Dimension 2.50mm x 6.50mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/28907/vr25vr37vr68.pdf",
+      "note": "Vishay VR25/VR37/VR68 datasheet, Dimensions table: VR25 body diameter D max. 2.5 mm, L1 max. 6.5 mm."
+    }
+  ],
+  "why": "The model's own order code (VR25000002205JA100): the VR25 is the 0207 metal-film resistor that reaches 22 MOhm (its range is 100 kOhm to 22 MOhm; Yageo's MFR-25 stops far lower), at 5%. Body is 2.5 mm max diameter, 0.1 mm over the MFR family's 2.4, still inside the footprint's 2.5 mm. Mouser's listing is ammo pack at 1000 per pack; Digi-Key's cut-tape number BC4881CT-ND is used (the tape-and-box number starts at 1000).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/VR25000002205JA100?qs=KvydTssTBTq5DtnGTL9JSQ%3D%3D",
+      "sku": "594-VR2522M5%",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.4
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.254
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.191
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.166
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.141
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.124
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.099
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.09
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.084
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/VR25000002205JA100/7350787",
+      "sku": "BC4881CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.4
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.254
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.2152
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1906
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1697
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.14672
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.13234
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

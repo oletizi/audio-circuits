@@ -1,0 +1,138 @@
+{
+  "id": "resistor-10k-metal-film-0207",
+  "kind": "resistor",
+  "description": "10k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body",
+  "manufacturer": "Yageo",
+  "mpn": "MFR-25FBF52-10K",
+  "specs": {
+    "ohms": 10000,
+    "tolerancePercent": 1,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-10K?qs=oAGoVhmvjhxY0mVN9GL5Pg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for MFR-25FBF52-10K (YAGEO), Mouser part 603-MFR-25FBF52-10K; Digi-Key Product Information API, 2026-12-25: same part, product number 10.0KXBK-ND."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-10K?qs=oAGoVhmvjhxY0mVN9GL5Pg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: description 'Metal Film Resistors - Through Hole 10K OHM 1/4W 1%'. Digi-Key Product Information API, 2026-12-25: Resistance 10 kOhms."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-10K/13219",
+      "note": "Digi-Key Product Information API, 2026-12-25: Tolerance +-1%; Mouser description states 1%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-10K/13219",
+      "note": "Digi-Key Product Information API, 2026-12-25: Power (Watts) 0.25W, 1/4W; Mouser description states 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet, Dimensions table: MFR-25 size is L=6.3+-0.5mm, dia=2.4+-0.2mm - the DIN0207 body size. Digi-Key Product Information API, 2026-12-25: Size / Dimension 2.40mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet, Dimensions table: MFR-25 size body diameter 2.4+-0.2mm; Digi-Key 2026-12-25: 2.40mm x 6.30mm."
+    }
+  ],
+  "why": "The model's own order code (MFR-25FBF52-10K), Yageo's 1% 1/4 W bulk metal-film resistor, in the 0207 body (docs/parts/sourcing-notes.md Lessons, 2026-09-30). Both Mouser and Digi-Key sell it as listed on 2026-12-25, in stock, at the usual family price.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-10K?qs=oAGoVhmvjhxY0mVN9GL5Pg%3D%3D",
+      "sku": "603-MFR-25FBF52-10K",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.031
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.023
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.021
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.018
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.015
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-10K/13219",
+      "sku": "10.0KXBK-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0348
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0304
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0268
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02272
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.02016
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01799
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.01412
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

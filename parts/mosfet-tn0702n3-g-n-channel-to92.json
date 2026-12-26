@@ -1,0 +1,76 @@
+{
+  "id": "mosfet-tn0702n3-g-n-channel-to92",
+  "kind": "ic",
+  "description": "TN0702N3-G N-channel enhancement-mode MOSFET, 20 V, TO-92, Microchip (Supertex)",
+  "manufacturer": "Microchip Technology",
+  "mpn": "TN0702N3-G",
+  "specs": {
+    "type": "TN0702N3-G",
+    "package": "TO-92"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Microchip-Technology/TN0702N3-G?qs=b1HjDA41YmFb%2FZmSTijIVQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for TN0702N3-G (Microchip Technology), Mouser part 689-TN0702N3-G, 'MOSFETs 20V 1.3Ohm', Bulk."
+    },
+    {
+      "spec": "type",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702%20C080813.pdf",
+      "note": "Microchip (Supertex) TN0702 datasheet C080813 (fetched 2026-12-25), ordering table: 'TN0702N3-G, TO-92, 1000/Bag'."
+    },
+    {
+      "spec": "package",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702%20C080813.pdf",
+      "note": "TN0702 datasheet C080813: ordering table 'TN0702N3-G TO-92'; '3-Lead TO-92 Package Outline (N3)', 'JEDEC Registration TO-92'. Digi-Key: Package / Case TO-226-3, TO-92-3 (TO-226AA)."
+    }
+  ],
+  "why": "The model's own order code, a MOSFET modelled as an ic on a to92-by-type line (package plus type). Sold by Mouser (689-TN0702N3-G) and Digi-Key (TN0702N3-G-ND, bag). The datasheet's pin configuration is an image labelled SOURCE, GATE, DRAIN; its pin numbering was not read from text, so no pinout is recorded (the fit check does not need one here).",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Microchip-Technology/TN0702N3-G?qs=b1HjDA41YmFb%2FZmSTijIVQ%3D%3D",
+      "sku": "689-TN0702N3-G",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.52
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 1.27
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.14
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/microchip-technology/TN0702N3-G/4902376",
+      "sku": "TN0702N3-G-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.52
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 1.27
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.14
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

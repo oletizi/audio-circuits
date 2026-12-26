@@ -1,0 +1,128 @@
+{
+  "id": "ceramic-47nf-50v-c0g-radial-2.5mm-tdk-fg16",
+  "kind": "capacitor",
+  "description": "0.047uF (47nF), 50V, C0G, 5%, TDK FG radial-leaded multilayer ceramic, 2.5mm lead spacing, formed leads, bulk",
+  "manufacturer": "TDK",
+  "mpn": "FG16C0G1H473JNT00",
+  "specs": {
+    "farads": 4.7e-8,
+    "volts": 50,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 5.5,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG16C0G1H473JNT00?qs=vNwBHymccZ%252BqVOcVjeIm%2FQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for FG16C0G1H473JNT00 (TDK), Mouser 810-FG16C0G1H473JNT0, 'MLCC - Leaded RAD 50V 0.047uF C0G 5% LS:2.5mm'. Digi-Key Product Information API, 2026-12-25: 445-181728-ND, 'CAP CER 0.047UF 50V C0G RADIAL'."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H473JNT00/7326624",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Capacitance: 0.047 uF'; Mouser description '0.047uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H473JNT00/7326624",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 50V'; Mouser description '50V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H473JNT00/7326624",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-5%'; Mouser description '5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H473JNT00/7326624",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.098\" (2.50mm)', 'Lead Style: Formed Leads'; Mouser description 'LS:2.5mm'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H473JNT00/7326624",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.217\" L x 0.138\" W (5.50mm x 3.50mm)'; the 5.50 mm length is the body dimension along the lead axis, recorded as diameterMm. TDK's datasheet (product.tdk.com) returned Access Denied to this environment, so this is the supplier's stated parameter, not a datasheet reading."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H473JNT00/7326624",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Temperature Coefficient: C0G, NP0'; Mouser description 'Multilayer Ceramic Capacitors MLCC'. A C0G multilayer ceramic has no polarity. TDK's datasheet was not readable (HTTP 403)."
+    }
+  ],
+  "why": "The model's order code, FG16C0G1H473JNT00: TDK FG C0G 47nF 5% 50V at 2.5 mm pitch. Supplier-stated body length is 5.5 mm, over the footprint's 5.0 mm D, so fit.ts reports a diameterMm misfit; stated as the supplier gives it. TDK's own datasheet was blocked (Access Denied), so every spec rests on supplier parameters.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG16C0G1H473JNT00?qs=vNwBHymccZ%252BqVOcVjeIm%2FQ%3D%3D",
+      "sku": "810-FG16C0G1H473JNT0",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.68
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.324
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.293
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.24
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.239
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.234
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.222
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.21
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H473JNT00/7326624",
+      "sku": "445-181728-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.68
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.425
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.324
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2928
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.24006
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

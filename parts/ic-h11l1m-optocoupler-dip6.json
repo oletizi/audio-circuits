@@ -1,0 +1,124 @@
+{
+  "id": "ic-h11l1m-optocoupler-dip6",
+  "kind": "ic",
+  "description": "H11L1M Schmitt-trigger logic-output optocoupler, 6-pin DIP (300 mil), onsemi",
+  "manufacturer": "onsemi",
+  "mpn": "H11L1M",
+  "specs": {
+    "type": "H11L1M",
+    "pins": 6,
+    "rowSpacingMm": 7.62,
+    "pitchMm": 2.54
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/H11L1M?qs=P36CEcFBmYxn5ViwkIckpw%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for H11L1M (onsemi), Mouser part 512-H11L1M, 'Logic Output Optocouplers Optocoupler LC Schmitt Trigger', Bulk. (A second Mouser listing, 638-H11L1M, is Everlight's.)"
+    },
+    {
+      "spec": "type",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M/H11L2M/H11L3M datasheet (fetched 2026-12-25), ordering table: 'H11L1M, DIP 6-Pin, 50 Units/Tube'."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M datasheet (fetched 2026-12-25): 6-Pin DIP, case 646BX 'PDIP6 8.51x6.35, 2.54P'; schematic pins 1 to 6."
+    },
+    {
+      "spec": "rowSpacingMm",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M datasheet, page 6 mechanical outline case 646BX (98AON13449G): 7.62 (TYP) across the lead rows. Digi-Key: Package / Case 6-DIP (0.300\", 7.62mm)."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M datasheet, page 6 mechanical outline case 646BX: 2.54 BSC; the case name reads 'PDIP6 8.51x6.35, 2.54P'."
+    }
+  ],
+  "why": "The model's own order code, onsemi's straight-lead 0.3 inch DIP-6 (case 646BX), Mouser 512-H11L1M and Digi-Key H11L1-MQT-ND. Everlight also sells an H11L1M (Mouser 638-H11L1M, Digi-Key H11L1MEL-ND, 0 stock) but Digi-Key states that one as 6-DIP 0.400\" (10.16 mm), which would not fit a 7.62 mm footprint, so it was not used.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/H11L1M?qs=P36CEcFBmYxn5ViwkIckpw%3D%3D",
+      "sku": "512-H11L1M",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.44
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.795
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.708
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.594
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.565
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.518
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.507
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/H11L1M/284866",
+      "sku": "H11L1-MQT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.69
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.9816
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.9086
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.77846
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.73594
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.69991
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.66061
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.63615
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

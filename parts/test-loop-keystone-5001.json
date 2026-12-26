@@ -1,0 +1,102 @@
+{
+  "id": "test-loop-keystone-5001",
+  "kind": "connector",
+  "description": "Keystone 5001 black miniature through-hole PC test point (test loop), 2.5 mm base, 1.0 mm mounting hole",
+  "manufacturer": "Keystone Electronics",
+  "mpn": "5001",
+  "specs": {
+    "type": "5001"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for 5001 (Keystone Electronics), Mouser part 534-5001, 'Test Plugs & Test Jacks TEST POINT BLACK'. Digi-Key Product Information API, 2026-12-25: 36-5001-ND, Keystone Electronics, 5001."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: the order code 5001 is the part the model names (circuits/h7-seed-bench/parts.ts records Keystone 5001, miniature THM PC test point, from the Keystone catalog p. 62)."
+    }
+  ],
+  "why": "The model's own part, Keystone 5001, sold by both suppliers at about 0.26 USD each in ones. The test-loop footprint fixes no part by itself, so the line matches on the type (the order code 5001). Mouser also lists unrelated parts under the bare number 5001 (Inspired LED, Wiremold); the source uses Mouser part 534-5001, the Keystone one. Mechanical data (2.5 mm base, 1.25 mm loop, 1.0 mm mounting hole) is from the Keystone catalog page cited in circuits/h7-seed-bench/layout/heights.ts; the tool stated no parameters, so none are recorded as specs beyond the type.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D",
+      "sku": "534-5001",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.26
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.203
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.19
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.179
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.178
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.152
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.125
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.114
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.111
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/keystone-electronics/5001/255327",
+      "sku": "36-5001-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.27
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.2
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.19
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.16
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.14
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "ic-lm2940ct-12-nopb-to220",
+  "kind": "ic",
+  "description": "LM2940CT-12/NOPB 12 V 1 A low-dropout linear regulator, TO-220-3",
+  "manufacturer": "Texas Instruments",
+  "mpn": "LM2940CT-12/NOPB",
+  "specs": {
+    "type": "LM2940CT-12/NOPB",
+    "package": "TO-220",
+    "pins": 3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/LM2940CT-12-NOPB?qs=X1J7HmVL2ZGCzo1AhKACEg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for LM2940CT-12/NOPB (Texas Instruments), Mouser part 926-LM2940CT-12/NOPB, 'LDO Voltage Regulators 1A LDO REG', Tube. Stock 0 at the time."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
+      "note": "TI LM2940-N / LM2940C datasheet SNVS769J (fetched 2026-12-25), orderable-part table: 'LM2940CT-12/NOPB, Active, TO-220 (NDE) | 3, 45 | TUBE'."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
+      "note": "TI LM2940-N / LM2940C datasheet SNVS769J (fetched 2026-12-25), orderable-part table: 'LM2940CT-12/NOPB ... TO-220 (NDE) | 3'. Digi-Key: Package / Case TO-220-3."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
+      "note": "TI LM2940-N / LM2940C datasheet SNVS769J (fetched 2026-12-25), orderable-part table: 'LM2940CT-12/NOPB ... TO-220 (NDE) | 3' (3 pins in the Package | Pins column)."
+    }
+  ],
+  "why": "The model's own order code. Both Mouser and Digi-Key list it but BOTH showed 0 stock on 2026-12-25 (Mouser: factory lead time; Digi-Key: stock 0), so the owner should check availability before ordering. Digi-Key parameters: input max 26 V, output 12 V fixed, 1 A, reverse polarity protection.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/LM2940CT-12-NOPB?qs=X1J7HmVL2ZGCzo1AhKACEg%3D%3D",
+      "sku": "926-LM2940CT-12/NOPB",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.54
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.88
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 1.72
+        },
+        {
+          "quantity": 90,
+          "unitPrice": 1.53
+        },
+        {
+          "quantity": 270,
+          "unitPrice": 1.45
+        },
+        {
+          "quantity": 540,
+          "unitPrice": 1.39
+        },
+        {
+          "quantity": 1035,
+          "unitPrice": 1.31
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12-NOPB/148140",
+      "sku": "LM2940CT-12/NOPB-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.52
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.875
+        },
+        {
+          "quantity": 45,
+          "unitPrice": 1.62867
+        },
+        {
+          "quantity": 135,
+          "unitPrice": 1.50422
+        },
+        {
+          "quantity": 270,
+          "unitPrice": 1.44326
+        },
+        {
+          "quantity": 540,
+          "unitPrice": 1.39309
+        },
+        {
+          "quantity": 1035,
+          "unitPrice": 1.3541
+        },
+        {
+          "quantity": 2520,
+          "unitPrice": 1.3111
+        },
+        {
+          "quantity": 5040,
+          "unitPrice": 1.28431
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

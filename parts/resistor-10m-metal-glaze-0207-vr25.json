@@ -1,0 +1,134 @@
+{
+  "id": "resistor-10m-metal-glaze-0207-vr25",
+  "kind": "resistor",
+  "description": "10M ohm, 5%, 1/4 W high-ohmic metal-glaze axial resistor, 0207 body (Vishay VR25)",
+  "manufacturer": "Vishay / BC Components",
+  "mpn": "VR25000001005JA100",
+  "specs": {
+    "ohms": 10000000,
+    "tolerancePercent": 5,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/VR25000001005JA100?qs=LCMWAU1DZcwxbkl1PNIz7g%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for VR25000001005JA100 (Vishay / BC Components), Mouser part 594-5043DM10M00J, 'Metal Film Resistors - Through Hole 1/4Watt 10Mohms 5%', Packaging Ammo Pack; Digi-Key Product Information API, same date, lists the same mpn (cut tape BC4869CT-ND)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/VR25000001005JA100/7350775",
+      "note": "Digi-Key Product Information API, 2026-12-25: Resistance 10 MOhms; Mouser description '10Mohms'. Vishay VR25 datasheet (doc 28907, Rev. 03-Jun-2025) part-number code (3 digit value 100, multiplier 5 = x10^5) = 10 MOhm."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/VR25000001005JA100/7350775",
+      "note": "Digi-Key Product Information API, 2026-12-25: Tolerance +-5%; Vishay datasheet part-number code J = +-5%, and its resistance table lists VR25 +-5% to 22 MOhm."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.vishay.com/docs/28907/vr25vr37vr68.pdf",
+      "note": "Vishay VR25/VR37/VR68 datasheet (doc 28907, Rev. 03-Jun-2025), TECHNICAL SPECIFICATIONS: VR25 rated dissipation P70 = 0.25 W; Digi-Key Product Information API, 2026-12-25: Power (Watts) 0.25W."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.vishay.com/docs/28907/vr25vr37vr68.pdf",
+      "note": "Vishay VR25/VR37/VR68 datasheet, TECHNICAL SPECIFICATIONS: VR25 DIN size 0207; DIMENSIONS table: VR25 diameter max 2.5 mm, L1 max 6.5 mm; Digi-Key Product Information API, 2026-12-25: Size / Dimension 2.50mm x 6.50mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/28907/vr25vr37vr68.pdf",
+      "note": "Vishay VR25/VR37/VR68 datasheet, DIMENSIONS table: VR25 body diameter D max 2.5 mm."
+    }
+  ],
+  "why": "The model's own order code (Vishay VR25000001005JA100, 10M 5% metal glaze, fan-folded ammo tape, packaging code A1). A 10M value is outside the Yageo MFR-25 family (to 1M), and a high-ohmic glaze part is the right kind for it; the model names this part and it is a true DIN 0207 body. Mouser sells it in ammo pack and Digi-Key as cut tape (BC4869CT-ND); Digi-Key's tape-and-box listing (BC4869TB-ND) has 0 stock and starts at 1000, so the cut-tape number was used. Pricier than the MFR parts, so the stock cap will keep it at the covered quantity.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/VR25000001005JA100?qs=LCMWAU1DZcwxbkl1PNIz7g%3D%3D",
+      "sku": "594-5043DM10M00J",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.24
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.161
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.137
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.121
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.092
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.09
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.084
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/VR25000001005JA100/7350775",
+      "sku": "BC4869CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.24
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.2028
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1798
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1601
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.1384
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.12486
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

@@ -22,9 +22,10 @@
  * **THIS FILE DOES NOT CLOSE THE GAP - IT PINS IT.** No lead length is invented
  * here: closing it means reading the MFR-25's own figure off its datasheet. What
  * this file forecloses is the gap WIDENING in silence, which is what happened the
- * first time. `DIVERGENT` below is the one recorded mismatch with its reason, and
- * a tenth part file naming a manufacturer the span table has not heard of fails
- * the second test by name rather than being absorbed.
+ * first time. `DIVERGENT` below records each mismatched catalogue series with its
+ * reason (three for 0207 since the h7 Seed stack's parts list), and a part file
+ * naming a manufacturer or series the span table has not heard of fails the
+ * second test by name rather than being absorbed.
  *
  * **ITS OWN FILE** because `./lead-span.test.ts` is at 469 lines against this
  * repository's 300-500 ceiling, and because the seam is real: that file checks
@@ -107,27 +108,73 @@ const PACKAGE_FOOTPRINTS: ReadonlyMap<string, string> = new Map([
  * catalogue manufacturer as well, and a change to either side fails by name.
  */
 interface RecordedDivergence {
-  /** The manufacturer `parts/*.json` buys for this package. */
+  /** The manufacturer `parts/*.json` buys for this package, exactly as the part file names it. */
   readonly catalogue: string
-  /** The manufacturer `LEAD_SPANS` records the geometry of. */
+  /** The series the catalogue part belongs to: its mpn must START with this. A manufacturer alone
+   * would let a second series from the same maker be absorbed by an entry written for the first -
+   * the same widening the two-sided naming above exists to prevent, one level down. */
+  readonly series: string
+  /** The part `LEAD_SPANS` records the geometry of (a substring of its `geometry.mpn`). */
   readonly recorded: string
   readonly why: string
 }
 
-const DIVERGENT: ReadonlyMap<string, RecordedDivergence> = new Map([
+/**
+ * ONE ENTRY PER CATALOGUE SERIES. Until Task 7 of the plan "Parts lists for every board" the
+ * 0207 package had one divergent series (Yageo MFR-25); that plan's h7 Seed stack research
+ * added the model's own order codes for three values the MFR-25 does not cover or is not:
+ * a 0 ohm jumper (Yageo ZOR-25) and the 10M and 22M high-ohmic parts (Vishay VR25). Each is
+ * recorded with its own datasheet's body figures, and none records a lead length: no lead
+ * length is invented here, as for the MFR-25.
+ */
+const DIVERGENT: ReadonlyMap<string, readonly RecordedDivergence[]> = new Map([
   [
     "0207",
-    {
-      catalogue: "Yageo",
-      recorded: "Vishay",
-      why:
-        "The span table records Vishay MBB/SMA 0207's dimensions as a conservative stand-in. " +
-        "The FLOOR is unaffected - the MFR-25's worst-case body gives the same five holes - but " +
-        "the 16-hole CEILING is TOOL_MAX_SPAN_HOLES clamping a 28mm Vishay lead, and the Yageo " +
-        "part's lead length is recorded nowhere. See MBB0207's comment in lib/kicad/lead-span.ts.",
-    },
+    [
+      {
+        catalogue: "Yageo",
+        series: "MFR-25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The span table records Vishay MBB/SMA 0207's dimensions as a conservative stand-in. " +
+          "The FLOOR is unaffected - the MFR-25's worst-case body gives the same five holes - but " +
+          "the 16-hole CEILING is TOOL_MAX_SPAN_HOLES clamping a 28mm Vishay lead, and the Yageo " +
+          "part's lead length is recorded nowhere. See MBB0207's comment in lib/kicad/lead-span.ts.",
+      },
+      {
+        catalogue: "Yageo",
+        series: "ZOR-25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0 ohm jumper the power board's links order (parts/resistor-0r-jumper-zor-25-0207.json). " +
+          "Yageo ZOR datasheet (April 1, 2024 V.2) Dimensions table: ZOR-25 L = 6.3 +- 0.5mm, dia = " +
+          "2.3 +- 0.3mm. The FLOOR does not move: worst-case body 6.8 + 2 x 0.8 = 8.4mm, 4 steps, 5 " +
+          "holes, as for the MFR-25. Its worst-case diameter, 2.6mm, is 0.1mm over MBB/SMA's 2.5mm. " +
+          "The part is taped (52 in the order code, a 52.4mm tape per the catalogue entry) and its " +
+          "lead length is recorded nowhere, so the 28mm-lead ceiling is unverified for it.",
+      },
+      {
+        catalogue: "Vishay / BC Components",
+        series: "VR25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 10M and 22M high-ohmic resistors (parts/resistor-10m-metal-glaze-0207-vr25.json, " +
+          "parts/resistor-22m-metal-film-vr25-0207.json): same maker, different series from the one " +
+          "the span table records. Vishay VR25/VR37/VR68 datasheet (doc 28907, Rev. 03-Jun-2025) " +
+          "DIMENSIONS table: VR25 L1 max 6.5mm, D max 2.5mm, DIN size 0207 - the MBB/SMA body's own " +
+          "figures, so the FLOOR does not move (6.5 + 2 x 0.8 = 8.1mm, 5 holes). The entries record " +
+          "no lead length and the order code's A1 packaging is ammo tape, which MBB0207's own " +
+          "leadLengthBasis says its 28mm untaped lead does not cover, so the ceiling is unverified.",
+      },
+    ],
   ],
 ])
+
+/** The recorded divergence a catalogue part falls under, if any. */
+function divergenceFor(part: CataloguePart, recordedMpn: string): RecordedDivergence | undefined {
+  return (DIVERGENT.get(part.package) ?? []).find((entry) =>
+    recordedMpn.includes(entry.recorded) && part.manufacturer === entry.catalogue && part.mpn.startsWith(entry.series))
+}
 
 test("every catalogue package this check knows about resolves to a recorded span family", () => {
   // THE GUARD AGAINST CHECKING NOTHING. Both tests below loop over the
@@ -167,14 +214,7 @@ test("a part whose span geometry names a different manufacturer is a RECORDED di
     }
     const recorded = entry.geometry.mpn
     if (recorded.includes(part.mpn) || recorded.includes(part.manufacturer)) continue
-    const divergent = DIVERGENT.get(part.package)
-    if (
-      divergent !== undefined &&
-      recorded.includes(divergent.recorded) &&
-      part.manufacturer === divergent.catalogue
-    ) {
-      continue
-    }
+    if (divergenceFor(part, recorded) !== undefined) continue
     unaccounted.push(
       `${part.file}: ${part.manufacturer} ${part.mpn} against geometry.mpn "${recorded}"`,
     )
@@ -185,12 +225,17 @@ test("a part whose span geometry names a different manufacturer is a RECORDED di
       "DIVERGENT saying so",
   ).toEqual([])
   // AND EVERY RECORDED DIVERGENCE STILL APPLIES TO A PART THAT EXISTS. An entry
-  // for a package nothing buys is a tolerance nobody can check, and it rots
+  // for a series nothing buys is a tolerance nobody can check, and it rots
   // silently - the same reason ./lead-span.test.ts checks the orphan direction.
-  const packages = new Set(catalogueParts().map((part) => part.package))
-  for (const [pkg, entry] of DIVERGENT) {
-    expect(packages, `${pkg} is in DIVERGENT and nothing in parts/ has it`).toContain(pkg)
-    expect(entry.why.length, `${pkg}'s divergence has no reason`).toBeGreaterThan(80)
+  const parts = catalogueParts()
+  for (const [pkg, entries] of DIVERGENT) {
+    for (const entry of entries) {
+      const label = `${pkg} ${entry.catalogue} ${entry.series}`
+      const buys = parts.some((part) =>
+        part.package === pkg && part.manufacturer === entry.catalogue && part.mpn.startsWith(entry.series))
+      expect(buys, `${label} is in DIVERGENT and nothing in parts/ buys it`).toBe(true)
+      expect(entry.why.length, `${label}'s divergence has no reason`).toBeGreaterThan(80)
+    }
   }
 })
 
@@ -205,20 +250,26 @@ test("the 0207 divergence is the one on record, and it is the one the span table
   const entry = LEAD_SPANS.get(footprint)
   if (entry === undefined) throw new Error(`${footprint} left LEAD_SPANS`)
   if (entry.geometry.kind !== "formable") throw new Error("the 0207 family must be formable")
-  expect(entry.geometry.mpn).toContain("Vishay")
+  expect(entry.geometry.mpn).toContain("Vishay MBB/SMA")
   expect(entry.geometry.mpn).not.toContain("Yageo")
+  expect(entry.geometry.mpn).not.toContain("VR25")
   const resistors = catalogueParts().filter((part) => part.package === "0207")
-  expect(resistors.length).toBeGreaterThanOrEqual(9)
+  expect(resistors.filter((part) => part.mpn.startsWith("MFR-25")).length, "the MFR-25 files alone are nine")
+    .toBeGreaterThanOrEqual(9)
+  // Every 0207 part is one of the recorded series by name - not merely some
+  // manufacturer the table has heard of - so a fourth series fails here too.
   for (const part of resistors) {
-    expect(part.manufacturer, part.file).toBe("Yageo")
-    expect(part.mpn, part.file).toContain("MFR-25")
+    expect(divergenceFor(part, entry.geometry.mpn), `${part.file}: ${part.manufacturer} ${part.mpn}`)
+      .toBeDefined()
   }
   // AND THE UNVERIFIED DIMENSION IS NAMED: the ceiling rests on a lead length
-  // that is the Vishay part's, and nothing in parts/ records the Yageo one. This
-  // asserts the absence, so the day somebody records it the entry below moves
-  // with the table rather than being left behind.
-  const text = fs.readFileSync(path.join(PARTS_DIR, "resistor-100k-metal-film-0207.json"), "utf8")
-  expect(text.toLowerCase()).not.toContain("leadlength")
+  // that is the Vishay MBB/SMA part's, and no 0207 part file records its own.
+  // This asserts the absence, so the day somebody records one the entries
+  // above move with the table rather than being left behind.
+  for (const part of resistors) {
+    const text = fs.readFileSync(path.join(REPO_ROOT, part.file), "utf8")
+    expect(text.toLowerCase(), part.file).not.toContain("leadlength")
+  }
   expect(entry.geometry.leadLengthMm, "the recorded ceiling's basis is Vishay's 28mm lead")
     .toBe(28.0)
 })

@@ -1,0 +1,124 @@
+{
+  "id": "ic-sn74hc125n-dip14",
+  "kind": "ic",
+  "description": "SN74HC125N quad non-inverting 3-state bus buffer, 14-pin PDIP (300 mil), TI",
+  "manufacturer": "Texas Instruments",
+  "mpn": "SN74HC125N",
+  "specs": {
+    "type": "SN74HC125N",
+    "pins": 14,
+    "rowSpacingMm": 7.62,
+    "pitchMm": 2.54
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/SN74HC125N?qs=gqbMQSs93zPnqY7zyK8v9w%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for SN74HC125N (Texas Instruments), Mouser part 595-SN74HC125N, 'Buffers & Line Drivers Quad Bus', Tube."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf",
+      "note": "TI SN74HC125 datasheet (fetched 2026-12-25), orderable-part table: 'SN74HC125N, Active, PDIP (N) | 14, 25 | TUBE, part marking SN74HC125N'."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf",
+      "note": "TI SN74HC125 datasheet (fetched 2026-12-25), orderable-part table: 'SN74HC125N ... PDIP (N) | 14'."
+    },
+    {
+      "spec": "rowSpacingMm",
+      "url": "https://www.ti.com/lit/ml/mpdi002/mpdi002.pdf",
+      "note": "TI mechanical drawing N (R-PDIP-T**), plastic dual-in-line package, 14-pin column (4040049/E 12/2002; the N package named for SN74HC125N in its datasheet): lead span 0.300 (7.62) min to 0.325 (8.26) max. Digi-Key: Package / Case 14-DIP (0.300\", 7.62mm)."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.ti.com/lit/ml/mpdi002/mpdi002.pdf",
+      "note": "TI mechanical drawing N (R-PDIP-T**) (4040049/E 12/2002): lead pitch 0.100 (2.54)."
+    }
+  ],
+  "why": "The model's own order code, sold by Mouser (595-SN74HC125N) and Digi-Key (296-1572-5-ND, tube from TI). Digi-Key also lists a Rochester Electronics Marketplace listing (2156-SN74HC125N-ND, 324+ minimum), which `parts source` refuses and which was not used. The TI datasheet's own N0014A drawing is not in its text layer; the PDIP dimensions come from TI's generic N (R-PDIP-T**) drawing.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/SN74HC125N?qs=gqbMQSs93zPnqY7zyK8v9w%3D%3D",
+      "sku": "595-SN74HC125N",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.52
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.12
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.994
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.897
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.847
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.831
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74HC125N/277218",
+      "sku": "296-1572-5-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.9
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.396
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 1.2708
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.1333
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 1.06768
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 1.02812
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.99556
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.96119
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.94048
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

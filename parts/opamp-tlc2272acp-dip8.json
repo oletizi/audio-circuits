@@ -1,0 +1,128 @@
+{
+  "id": "opamp-tlc2272acp-dip8",
+  "kind": "opamp",
+  "description": "TLC2272ACP dual rail-to-rail CMOS op-amp, 8-pin PDIP (300 mil), TI",
+  "manufacturer": "Texas Instruments",
+  "mpn": "TLC2272ACP",
+  "specs": {
+    "type": "TLC2272ACP",
+    "pins": 8,
+    "rowSpacingMm": 7.62,
+    "pitchMm": 2.54
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for TLC2272ACP (Texas Instruments), Mouser part 595-TLC2272ACP, 'Operational Amplifiers - Op Amps Dual R/R', Tube."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.ti.com/lit/ds/symlink/tlc2272a.pdf",
+      "note": "TI TLC227x datasheet SLOS190 (fetched 2026-12-25), orderable-part table: 'TLC2272ACP, Active, PDIP (P) | 8, 50 | TUBE'; the datasheet is titled for the TLC2272/TLC2272A dual op-amp."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.ti.com/lit/ds/symlink/tlc2272a.pdf",
+      "note": "TI TLC227x datasheet SLOS190 (fetched 2026-12-25), orderable-part table: 'TLC2272ACP ... PDIP (P) | 8'."
+    },
+    {
+      "spec": "rowSpacingMm",
+      "url": "https://www.ti.com/lit/ml/mpdi001/mpdi001.pdf",
+      "note": "TI mechanical drawing P (R-PDIP-T8), 'plastic dual-in-line package' (4040082/E 04/2010; the P package named for TLC2272ACP in its datasheet): lead span 0.300 (7.62) min to 0.325 (8.26) max. Digi-Key also states Package / Case 8-DIP (0.300\", 7.62mm)."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.ti.com/lit/ml/mpdi001/mpdi001.pdf",
+      "note": "TI mechanical drawing P (R-PDIP-T8) (4040082/E 04/2010): lead pitch 0.100 (2.54)."
+    }
+  ],
+  "why": "The model's own order code, sold by Mouser (595-TLC2272ACP) and Digi-Key (296-7109-5-ND, tube). The TLC2272 datasheet itself carries only the surface-mount package drawings, so the PDIP dimensions come from TI's generic P (R-PDIP-T8) drawing, which the datasheet's orderable table points to by package code P.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D",
+      "sku": "595-TLC2272ACP",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 6
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 4.57
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 4.21
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 3.82
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 3.63
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 3.52
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 3.47
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 3.43
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/TLC2272ACP/378507",
+      "sku": "296-7109-5-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 6.07
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 4.649
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 4.0806
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 3.9045
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 3.71872
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 3.60674
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 3.51454
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 3.41725
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

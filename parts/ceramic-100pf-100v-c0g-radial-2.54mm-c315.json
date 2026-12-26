@@ -1,0 +1,124 @@
+{
+  "id": "ceramic-100pf-100v-c0g-radial-2.54mm-c315",
+  "kind": "capacitor",
+  "description": "100pF, 100V, C0G, 2%, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk",
+  "manufacturer": "KEMET",
+  "mpn": "C315C101G1G5TA",
+  "specs": {
+    "farads": 1e-10,
+    "volts": 100,
+    "tolerancePercent": 2,
+    "leadSpacingMm": 2.54,
+    "diameterMm": 3.81,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C315C101G1G5TA?qs=nfiUXiPFtER%2FJw6pp8g5Fw%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for C315C101G1G5TA (KEMET), Mouser 80-C315C101G1G, 'MLCC - Leaded 100V 100pF C0G 2% LS=2.54mm'. Digi-Key Product Information API, 2026-12-25: 399-13906-ND, 'CAP CER 100PF 2% 100V C0G RADIAL'. KEMET C1049 Goldmax datasheet (8/5/2025): C315 100 pF, voltage code 1 (100 V) available, capacitance code 101."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 (8/5/2025, fetched 2026-12-25), Table 1A waterfall: 100pF = capacitance code 101. Digi-Key Product Information API, 2026-12-25: 'Capacitance: 100 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Table 1A: voltage code 1 = 100 VDC (the code's 11th character group 'G1G5TA': tolerance G, voltage 1). Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 100V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/kemet/C315C101G1G5TA/6562317",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-2%'; Mouser Search API: description '2%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Dimensions table: C315 lead spacing S = 0.100 (2.54) mm +-0.030 (0.78). Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.100\" (2.54mm)'. NOTE: nominal 2.54 mm, not the 2.5 mm of the model's footprint (within the +-0.78 mm tolerance but not equal)."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Dimensions table, style C315: Length (the dimension along the lead axis) 0.150 (3.81) mm max, Height 0.120 (3.14), Thickness 0.100 (2.54). Recorded as diameterMm. Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.150\" L x 0.100\" W (3.81mm x 2.54mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Features: 'Non-polar device, minimizing installation concerns'."
+    }
+  ],
+  "why": "The model's order code, C315C101G1G5TA: KEMET Goldmax C0G 100pF 2% 100V. Its lead spacing is 2.54 mm nominal (+-0.78 mm) while the footprint P is 2.50 mm, so tools/bom/fit.ts reports leadSpacingMm 2.5 needed / 2.54 found; this entry states 2.54 because that is what the datasheet and both suppliers state - the spacing is not altered to pass. Lead length minimum 7.0 mm; no lead length for bulk is stated beyond that.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C315C101G1G5TA?qs=nfiUXiPFtER%2FJw6pp8g5Fw%3D%3D",
+      "sku": "80-C315C101G1G",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.21
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.606
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.552
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.455
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.451
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.409
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.394
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/C315C101G1G5TA/6562317",
+      "sku": "399-13906-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.5
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.968
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.7594
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.6949
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.58592
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

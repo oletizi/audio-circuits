@@ -1,0 +1,132 @@
+{
+  "id": "ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472",
+  "kind": "capacitor",
+  "description": "4700pF (4.7nF), 2kV DC, Z5U, 20%, ceramic single-layer disc capacitor, 12.0mm max diameter, 7.5mm lead spacing, kinked leads, bulk",
+  "manufacturer": "Vishay BCcomponents",
+  "mpn": "S472M47Z5UP63K7R",
+  "specs": {
+    "farads": 4.7e-9,
+    "volts": 2000,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 7.5,
+    "diameterMm": 12,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/S472M47Z5UP63K7R?qs=5W%252BGeepUzodIibL2GSw95g%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for S472M47Z5UP63K7R (Vishay / BC Components), Mouser 594-S472M47Z5UP63K7R, 'Ceramic Disc Capacitors S 2KV 4,7NF 20% Z5U BULK E3' (0 stock at Mouser on this date). Digi-Key Product Information API, 2026-12-25: S472M47Z5UP63K7R-ND, 'CAP CER 4700PF 2KV Z5U RADIAL'. Vishay S Series datasheet (document 28515, Rev. 08-Sep-2025), Z5U 2000 VDC table, 4700 pF: S472#47Z5UP6###R."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.vishay.com/docs/28515/sseries.pdf",
+      "note": "Vishay document 28515 (fetched 2026-12-25), ordering code digits 2-4 '472' = 47 x 100 pF = 4700 pF. Digi-Key Product Information API, 2026-12-25: 'Capacitance: 4700 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/28515/sseries.pdf",
+      "note": "Vishay document 28515, ordering code digit 11 'P = 2000 VDC'. Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 2000V (2kV)'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/28515/sseries.pdf",
+      "note": "Vishay document 28515, ordering code digit 5 'M = +-20 %'. Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.vishay.com/docs/28515/sseries.pdf",
+      "note": "Vishay document 28515, ordering code digit 15 '7 = 7.5 mm' (code ends K7R: 14 'K' kinked, 15 '7', 16 'R'). Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.295\" (7.50mm)', 'Lead Style: Formed Leads - Kinked'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/28515/sseries.pdf",
+      "note": "Vishay document 28515, Z5U 2000 VDC table, 4700 pF row (S472#47Z5UP6###R): diameter 12.0 mm max, thickness 4.5 mm max. Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.472\" Dia (12.00mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/28515/sseries.pdf",
+      "note": "Vishay document 28515, page 1 title 'Ceramic Singlelayer DC Disc Capacitors for General Purpose'; the capacitor is a ceramic disc with an electrode on each side - no polarity."
+    }
+  ],
+  "why": "The model's order code, S472M47Z5UP63K7R: the 4.7nF 2kV disc the io board's footprint C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown was drawn for; datasheet diameter 12.0 mm max, thickness 4.5 mm max, lead spacing 7.5 mm match D12.0 / W4.5 / P7.50 exactly. Mouser shows 0 in stock on 2026-12-25 (price listed); Digi-Key stocks it. The 2 kV rating is far above the 10 V this line needs; it is the model's chosen part (mains-safety style disc across the isolation).",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/S472M47Z5UP63K7R?qs=5W%252BGeepUzodIibL2GSw95g%3D%3D",
+      "sku": "594-S472M47Z5UP63K7R",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.54
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.249
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.224
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.181
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.178
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.168
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.157
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.155
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/S472M47Z5UP63K7R/2831420",
+      "sku": "S472M47Z5UP63K7R-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.54
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.331
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2486
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2233
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.1807
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

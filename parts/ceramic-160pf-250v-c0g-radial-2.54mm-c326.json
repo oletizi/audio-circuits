@@ -1,0 +1,94 @@
+{
+  "id": "ceramic-160pf-250v-c0g-radial-2.54mm-c326",
+  "kind": "capacitor",
+  "description": "160pF, 250V, C0G, 1%, KEMET Goldmax C326 radial-leaded multilayer ceramic, 2.54mm lead spacing, outside-kink leads, bulk",
+  "manufacturer": "KEMET",
+  "mpn": "C326C161FAG5TA",
+  "specs": {
+    "farads": 1.6e-10,
+    "volts": 250,
+    "tolerancePercent": 1,
+    "leadSpacingMm": 2.54,
+    "diameterMm": 5.08,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C326C161FAG5TA?qs=h3%2Fj8evtlm109oB88SPN%2Fw%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for C326C161FAG5TA (KEMET), Mouser 80-C326C161FAG5TA, 'MLCC - Leaded 250V 160pF C0G 1% LS=2.54mm'. Digi-Key C326C161FAG5TA-ND lists it at 0 stock with one break at 4500. KEMET C1049 Table 1B: C326 160pF, capacitance code 161."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 (8/5/2025, fetched 2026-12-25), Table 1B waterfall: 160pF = code 161. Mouser description '160pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Table 1B: voltage code A = 250 VDC. Mouser description '250V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C326C161FAG5TA?qs=h3%2Fj8evtlm109oB88SPN%2Fw%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: description '1%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Dimensions table: C326 lead spacing S = 0.100 (2.54) mm +-0.030 (0.78); Mouser description 'LS=2.54mm'. NOTE: nominal 2.54 mm, not the footprint's 2.50 mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Dimensions table, style C326 (outside kink): Length 0.200 (5.08) mm max, Height 0.300 (7.62), Thickness 0.125 (3.18). Recorded as diameterMm."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Features: 'Non-polar device, minimizing installation concerns'."
+    }
+  ],
+  "why": "The model's order code, C326C161FAG5TA: KEMET Goldmax C326 C0G 160pF 1% 250V (outside-kink leads). Datasheet length 5.08 mm max exceeds the footprint's 5.0 mm D and spacing is 2.54 not 2.5, so fit.ts reports diameterMm and leadSpacingMm misfits; stated as the datasheet gives them. Digi-Key lists it at 0 stock with a single 4500-piece break, so only the Mouser source is recorded.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C326C161FAG5TA?qs=h3%2Fj8evtlm109oB88SPN%2Fw%3D%3D",
+      "sku": "80-C326C161FAG5TA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.939
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.683
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.547
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.521
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.484
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.47
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

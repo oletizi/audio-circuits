@@ -1,0 +1,128 @@
+{
+  "id": "ceramic-220pf-100v-c0g-radial-2.5mm-k221",
+  "kind": "capacitor",
+  "description": "220pF, 100V, C0G, 5%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm), straight leads, tape and reel packaging (cut tape)",
+  "manufacturer": "Vishay BCcomponents",
+  "mpn": "K221J15C0GH5TL2",
+  "specs": {
+    "farads": 2.2e-10,
+    "volts": 100,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K221J15C0GH5TL2?qs=B4Lc6Tv24tb2V1I0Cmi5rA%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for K221J15C0GH5TL2 (Vishay / BC Components), Mouser 594-K221J15C0GH5TL2, 'MLCC - Leaded 220pF 100volts 5% C0G 2.5mm LS', packaging Cut Tape. Digi-Key Product Information API, 2026-12-25: BC1058CT-ND (Cut Tape), BC1058TR-ND (reel). Vishay K Series document 45171, ORDERING CODES C0G: K221#15C0GH5### (100 VDC, normal size)."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 (fetched 2026-12-25), digits 2-4 '221' = 22 x 10 pF = 220 pF. Digi-Key Product Information API, 2026-12-25: 'Capacitance: 220 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, digit 11 'H = 100 VDC'. Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 100V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, digit 5 'J = +-5 %'. Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, digits 14-15 'L = straight', '2 = 2.5 mm'. Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.098\" (2.50mm)', 'Lead Style: Straight'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, dimension table SIZE CODE 15: Wb max 4.0 mm (body width across the lead axis, recorded as diameterMm). Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.157\" L x 0.102\" W (4.00mm x 2.60mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 title 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose' - a multilayer ceramic has no polarity."
+    }
+  ],
+  "why": "The model's order code, K221J15C0GH5TL2 (T = tape and reel in digit 13; sold as cut tape at both suppliers, so hobby quantities are available: Mouser 1+ and Digi-Key BC1058CT-ND, not the full-reel BC1058TR-ND). Same K Series size-15 body as the other Vishay entries, fitting C_Disc_D5.0mm_W2.5mm_P2.50mm; 4.0 mm body width, 2.5 mm spacing. Taped leads are cut-tape length rather than the 30 mm of bulk parts.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K221J15C0GH5TL2?qs=B4Lc6Tv24tb2V1I0Cmi5rA%3D%3D",
+      "sku": "594-K221J15C0GH5TL2",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.4
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.187
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.163
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.132
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.122
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.113
+        },
+        {
+          "quantity": 4000,
+          "unitPrice": 0.097
+        },
+        {
+          "quantity": 8000,
+          "unitPrice": 0.089
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K221J15C0GH5TL2/286512",
+      "sku": "BC1058CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.42
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.253
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1864
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1662
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.13196
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

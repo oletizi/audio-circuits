@@ -83,9 +83,13 @@
         {
           "quantity": 5000,
           "unitPrice": 0.015
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.014
         }
       ],
-      "checked": "2026-09-30",
+      "checked": "2026-12-25",
       "use": "standard"
     },
     {
@@ -131,7 +135,7 @@
           "unitPrice": 0.01412
         }
       ],
-      "checked": "2026-10-09",
+      "checked": "2026-12-25",
       "use": "standard"
     }
   ]

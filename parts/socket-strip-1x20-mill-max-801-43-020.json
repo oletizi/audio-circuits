@@ -1,0 +1,90 @@
+{
+  "id": "socket-strip-1x20-mill-max-801-43-020",
+  "kind": "connector",
+  "description": "20-position single-row female socket strip, 2.54 mm pitch, through hole, Mill-Max 801-43-020-10-012000 (low profile, long insulator)",
+  "manufacturer": "Mill-Max",
+  "mpn": "801-43-020-10-012000",
+  "specs": {
+    "package": "socket-strip",
+    "pins": 20,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Mill-Max/801-43-020-10-012000?qs=%252B7DTYBcHwZQU9gFToe4oMQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for 801-43-020-10-012000 (Mill-Max), Mouser part 575-80143020100120, 'Headers & Wire Housings 20P SNGLROW LO PROFILE SKT LONG INS'. Digi-Key Product Information API, 2026-12-25: ED6536-20-ND, same order code."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/digikey-va/801-43-020-10-012000/1212369",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Connector Type: Receptacle'; 'Contact Type: Female Socket' - a female socket strip, not a male header."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/digikey-va/801-43-020-10-012000/1212369",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Number of Positions: 20'; Mouser description '20P'."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/digikey-va/801-43-020-10-012000/1212369",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Number of Rows: 1'; Mouser description 'SNGLROW'."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/digikey-va/801-43-020-10-012000/1212369",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Pitch - Mating: 0.100\" (2.54mm)'; 'Mounting Type: Through Hole'."
+    }
+  ],
+  "why": "The model's own part number (the socket a Seed module plugs into). Only Mouser lists a price and stock for it (35 in stock at 7.19 USD in ones, 5.54 at 100); Digi-Key lists it as ED6536-20-ND at 0 stock with no price, which the tool refuses as a source, so this entry is Mouser-only. Specs are the supplier's own stated parameters; no Mill-Max datasheet was read for the 20-position part (the Digi-Key link is the generic 801-43-012 sheet).",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Mill-Max/801-43-020-10-012000?qs=%252B7DTYBcHwZQU9gFToe4oMQ%3D%3D",
+      "sku": "575-80143020100120",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 7.19
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 6.1
+        },
+        {
+          "quantity": 20,
+          "unitPrice": 5.98
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 5.83
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 5.54
+        },
+        {
+          "quantity": 200,
+          "unitPrice": 4.95
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 4.66
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 4.1
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 3.88
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "relay-g6k-2p-y-dc3-dpdt",
+  "kind": "ic",
+  "description": "G6K-2P-Y DC3 signal relay, DPDT, 3 V coil, highly insulated, PCB through-hole (Aratas, formerly Omron Components)",
+  "manufacturer": "Aratas (formerly Omron Components)",
+  "mpn": "G6K-2P-Y-DC3",
+  "specs": {
+    "type": "G6K-2P-Y-DC3"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Aratas/G6K-2P-Y-DC3?qs=HDDQUw%2F3PhqZu60x5eqLaQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for G6K-2P-Y-DC3 (Aratas), Mouser part 653-G6K-2P-Y-DC3, 'Low Signal Relays - PCB ThruHole NoLatch 3.2 DPDT 3VDC 100mW'."
+    },
+    {
+      "spec": "type",
+      "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf",
+      "note": "Omron G6K datasheet (fetched 2026-12-25), PCB terminal standard models: 'G6K-2P-Y, DPDT (2c), highly insulated, rated coil voltage 3 VDC'; 'When ordering, add the rated coil voltage to the model number', e.g. 'G6K-2F DC3'. Mouser spells the order code G6K-2P-Y-DC3; Digi-Key G6K-2P-Y DC3."
+    }
+  ],
+  "why": "The model's own part, G6K-2P-Y with the 3 VDC coil. The brand moved from Omron Components to Aratas; Mouser lists it as G6K-2P-Y-DC3 (the spelling kept as mpn) and Digi-Key as 'G6K-2P-Y DC3' (Z2658-ND, tube), both under manufacturer Aratas. The footprint is the Omron G6K-2P-Y body, so the match is by type alone.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Aratas/G6K-2P-Y-DC3?qs=HDDQUw%2F3PhqZu60x5eqLaQ%3D%3D",
+      "sku": "653-G6K-2P-Y-DC3",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 4.39
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 4.24
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 4.05
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 3.74
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 3.58
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 3.41
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 3.28
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 3.18
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 3.06
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/aratas-formerly-omron-components/G6K-2P-Y-DC3/369228",
+      "sku": "Z2658-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 4.76
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 4.237
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 4.0464
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 3.9078
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 3.7738
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 3.6036
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 3.4798
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 3.36022
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

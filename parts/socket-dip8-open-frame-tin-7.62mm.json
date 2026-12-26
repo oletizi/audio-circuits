@@ -1,0 +1,130 @@
+{
+  "id": "socket-dip8-open-frame-tin-7.62mm",
+  "kind": "accessory",
+  "description": "8-position DIP IC socket, 2.54 mm pitch, 7.62 mm (0.3 in) row spacing, tin contacts, through hole, for a Package_DIP:DIP-8_W7.62mm part",
+  "manufacturer": "TE Connectivity",
+  "mpn": "1-2199298-2",
+  "specs": {
+    "pins": 8,
+    "pitchMm": 2.54,
+    "rowSpacingMm": 7.62
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/TE-Connectivity/1-2199298-2?qs=fK8dlpkaUMtEKa4wabwOXQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for 1-2199298-2 (TE Connectivity), Mouser part 571-1-2199298-2, 'IC & Component Sockets 8P DIP SKT 300 CL LADDER'. Digi-Key Product Information API, 2026-12-25: A120347-ND, 'CONN IC DIP SOCKET 8POS TIN', TE Connectivity AMP Connectors."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2199298-2/5022039",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Number of Positions or Pins (Grid): 8 (2 x 4)'; Mouser description '8P DIP SKT 300 CL LADDER'."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2199298-2/5022039",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Pitch - Mating: 0.100\" (2.54mm)'; 'Pitch - Post: 0.100\" (2.54mm)'."
+    },
+    {
+      "spec": "rowSpacingMm",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2199298-2/5022039",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Type: DIP, 0.3\" (7.62mm) Row Spacing'; 'Mounting Type: Through Hole'; 'Contact Finish - Mating: Tin'."
+    }
+  ],
+  "why": "For the six DIP-8 parts (power U3, io U17, audio-in U4/U5, audio-out U6/U7). TE's 1-2199298 ladder-frame DIP socket series (-1 is 6 position, -2 is 8, -3 is 14; tin contacts, 0.3 in rows) is the cheapest in-stock tin DIP socket found for these three sizes (about 0.26-0.28 USD each in ones at both suppliers, 12000+ in stock at Digi-Key) against about 1.2-2.2 USD for the TE 2485264 stamped series and 9 USD or more for Mill-Max machined 6-pin. No 6-position tin stamped socket was found from Amphenol FCI (DILB6P-223TLF is not listed at either supplier). Pins, pitch and row spacing are the supplier's own stated parameters; no TE drawing was read. A socket shares the IC's land pattern, so the footprint is unchanged. The model names it open-frame in the id; TE calls the construction a ladder (a frame with openings between contact pairs).",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TE-Connectivity/1-2199298-2?qs=fK8dlpkaUMtEKa4wabwOXQ%3D%3D",
+      "sku": "571-1-2199298-2",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.27
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.226
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.182
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.167
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.155
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.136
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.13
+        },
+        {
+          "quantity": 6000,
+          "unitPrice": 0.129
+        },
+        {
+          "quantity": 12000,
+          "unitPrice": 0.128
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2199298-2/5022039",
+      "sku": "A120347-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.27
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.226
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.2116
+        },
+        {
+          "quantity": 60,
+          "unitPrice": 0.19883
+        },
+        {
+          "quantity": 120,
+          "unitPrice": 0.18933
+        },
+        {
+          "quantity": 300,
+          "unitPrice": 0.17747
+        },
+        {
+          "quantity": 540,
+          "unitPrice": 0.17024
+        },
+        {
+          "quantity": 1020,
+          "unitPrice": 0.16275
+        },
+        {
+          "quantity": 2520,
+          "unitPrice": 0.15268
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

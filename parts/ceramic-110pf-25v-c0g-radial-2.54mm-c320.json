@@ -1,0 +1,132 @@
+{
+  "id": "ceramic-110pf-25v-c0g-radial-2.54mm-c320",
+  "kind": "capacitor",
+  "description": "110pF, 25V, C0G, 1%, KEMET Goldmax C320 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk",
+  "manufacturer": "KEMET",
+  "mpn": "C320C111F3G5TA",
+  "specs": {
+    "farads": 1.1e-10,
+    "volts": 25,
+    "tolerancePercent": 1,
+    "leadSpacingMm": 2.54,
+    "diameterMm": 5.08,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C320C111F3G5TA?qs=h3%2Fj8evtlm1jwFVI%252BLd15Q%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for C320C111F3G5TA (KEMET), Mouser 80-C320C111F3G5TA, 'MLCC - Leaded 25V 110pF C0G 1% LS=2.54mm'. Digi-Key Product Information API, 2026-12-25: 399-C320C111F3G5TA-ND, 'CAP CER 110PF 25V C0G/NP0 RADIAL'. KEMET C1049 Table 1B: C320 110pF, capacitance code 111."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 (8/5/2025, fetched 2026-12-25), Table 1B waterfall: 110pF = code 111. Digi-Key Product Information API, 2026-12-25: 'Capacitance: 110 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Table 1B: voltage code 3 = 25 VDC. Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 25V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/kemet/C320C111F3G5TA/6650658",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-1%'; Mouser description '1%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Dimensions table: C320 lead spacing S = 0.100 (2.54) mm +-0.030 (0.78). Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.100\" (2.54mm)'. NOTE: nominal 2.54 mm, not the footprint's 2.50 mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049, Dimensions table, style C320: Length 0.200 (5.08) mm max (along the lead axis), Height 0.230 (5.84), Thickness 0.125 (3.18). Recorded as diameterMm. Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.200\" L x 0.125\" W (5.08mm x 3.18mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Features: 'Non-polar device, minimizing installation concerns'."
+    }
+  ],
+  "why": "The model's order code, C320C111F3G5TA: KEMET Goldmax C320 C0G 110pF 1% 25V. Datasheet length 5.08 mm max exceeds the footprint's 5.0 mm D and spacing is 2.54 not 2.5, so fit.ts reports diameterMm and leadSpacingMm misfits; the entry states the datasheet's figures and is not altered to pass. Mouser stock was 216 on 2026-12-25.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C320C111F3G5TA?qs=h3%2Fj8evtlm1jwFVI%252BLd15Q%3D%3D",
+      "sku": "80-C320C111F3G5TA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.03
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.786
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.65
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.605
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.554
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.521
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.484
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.47
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/C320C111F3G5TA/6650658",
+      "sku": "399-C320C111F3G5TA-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.12
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.405
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 1.123
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.0358
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.88858
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

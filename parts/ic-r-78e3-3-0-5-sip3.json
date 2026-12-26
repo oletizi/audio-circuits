@@ -1,0 +1,106 @@
+{
+  "id": "ic-r-78e3-3-0-5-sip3",
+  "kind": "ic",
+  "description": "RECOM R-78E3.3-0.5 non-isolated 3.3 V 0.5 A switching regulator module, 3-pin SIP (TO-220 compatible)",
+  "manufacturer": "RECOM Power",
+  "mpn": "R-78E3.3-0.5",
+  "specs": {
+    "type": "R-78E3.3-0.5"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/RECOM-Power/R-78E3.3-0.5?qs=W2iVYWQZWNCE79Y%252BXUlz8Q%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for R-78E3.3-0.5 (RECOM Power), Mouser part 919-R-78E3.3-0.5, 'DC/DC Converters - Through Hole 3.3V 500MA OUT THRU', Tube."
+    },
+    {
+      "spec": "type",
+      "url": "https://recom-power.com/pdf/Innoline/R-78E-0.5.pdf",
+      "note": "RECOM R-78E-0.5 datasheet (fetched 2026-12-25), selection guide: 'R-78E3.3-0.5, input 6-28 VDC, output 3.3 V, 0.5 A, SIP3 package'."
+    }
+  ],
+  "why": "The model's own order code, sold by Mouser (919-R-78E3.3-0.5) and Digi-Key (945-1661-5-ND, tube). The footprint is manufacturer-specific, so the line matches on type alone. RECOM states the SIP3 body as 11.6 x 8.5 x 10.4 mm and Digi-Key the same.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/RECOM-Power/R-78E3.3-0.5?qs=W2iVYWQZWNCE79Y%252BXUlz8Q%3D%3D",
+      "sku": "919-R-78E3.3-0.5",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 3.58
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 3.53
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 3.29
+        },
+        {
+          "quantity": 42,
+          "unitPrice": 3.21
+        },
+        {
+          "quantity": 84,
+          "unitPrice": 3.18
+        },
+        {
+          "quantity": 252,
+          "unitPrice": 3.11
+        },
+        {
+          "quantity": 504,
+          "unitPrice": 3.07
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/recom-power/R-78E3-3-0-5/3593412",
+      "sku": "945-1661-5-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 3.76
+        },
+        {
+          "quantity": 5,
+          "unitPrice": 3.624
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 3.565
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 3.4884
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 3.432
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 3.3763
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 3.30392
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 3.25012
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

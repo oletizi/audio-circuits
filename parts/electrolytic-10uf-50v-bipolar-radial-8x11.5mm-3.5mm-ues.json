@@ -1,0 +1,124 @@
+{
+  "id": "electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues",
+  "kind": "capacitor",
+  "description": "10uF, 50V, 20%, bi-polarised (non-polarised) radial aluminum electrolytic for audio (Nichicon UES), 8x11.5mm body, 3.5mm lead spacing",
+  "manufacturer": "Nichicon",
+  "mpn": "UES1H100MPM",
+  "specs": {
+    "farads": 0.00001,
+    "volts": 50,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 3.5,
+    "diameterMm": 8,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Nichicon/UES1H100MPM?qs=kArNe9LFxXklZCpwKNvlZg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for UES1H100MPM (Nichicon), Mouser part 647-UES1H100MPM, 'Aluminum Electrolytic Capacitors - Radial Leaded 50volts 10uF 85c 8x11.5 3.5LS'. Digi-Key Product Information API, 2026-12-25: 493-15033-ND, 'CAP ALUM 10UF 20% 50V RADIAL TH'. Nichicon UES datasheet (CAT.8100M) lists part number UES1H100MPM at 50 V (1H), 10 uF, 8 x 11.5 mm."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf",
+      "note": "Nichicon UES datasheet (fetched 2026-12-25), table: 50 V (1H) row 10 uF, case 8 x 11.5, UES1H100MPM. Digi-Key Product Information API, 2026-12-25: 'Capacitance: 10 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf",
+      "note": "Nichicon UES datasheet (fetched 2026-12-25), table: UES1H100MPM is in the 50 V (1H) group. Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 50 V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/nichicon/UES1H100MPM/2597899",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-20%'; Nichicon UES datasheet Specifications: 'Capacitance Tolerance +-20% at 120Hz, 20 C'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf",
+      "note": "Nichicon UES datasheet (fetched 2026-12-25), Radial Lead Type drawing table: phi D 8 -> P 3.5 mm. Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.138\" (3.50mm)'; Mouser description '3.5LS'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf",
+      "note": "Nichicon UES datasheet (fetched 2026-12-25), table: UES1H100MPM case size phi D x L = 8 x 11.5 mm. Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.315\" Dia (8.00mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf",
+      "note": "Nichicon UES datasheet (fetched 2026-12-25): title 'Bi-Polarized, For Audio Equipment'; 'Bi-polarized nichicon MUSE acoustic series'. Digi-Key Product Information API, 2026-12-25: 'Polarization: Bi-Polar'. A bipolar part has no polarity, so polarised is false."
+    }
+  ],
+  "why": "The model's order code, UES1H100MPM: Nichicon MUSE bi-polarised audio electrolytic, 10uF/50V, 8 mm diameter and 3.5 mm leads, for the footprint C_Radial_D8.0mm_H11.5mm_P3.50mm (non-polarised radial). The datasheet case is 8x11.5 mm; Digi-Key lists the seated height as 13.0 mm max (11.5 mm body plus tolerance), and the fit check compares no height.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Nichicon/UES1H100MPM?qs=kArNe9LFxXklZCpwKNvlZg%3D%3D",
+      "sku": "647-UES1H100MPM",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.67
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.332
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.262
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/nichicon/UES1H100MPM/2597899",
+      "sku": "493-15033-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.71
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.443
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.3314
+        },
+        {
+          "quantity": 200,
+          "unitPrice": 0.26625
+        },
+        {
+          "quantity": 600,
+          "unitPrice": 0.2291
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.21519
+        },
+        {
+          "quantity": 2600,
+          "unitPrice": 0.19374
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.18192
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.17145
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

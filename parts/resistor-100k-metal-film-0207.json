@@ -54,38 +54,38 @@
       "breaks": [
         {
           "quantity": 1,
-          "unitPrice": 0.1
+          "unitPrice": 0.12
         },
         {
           "quantity": 10,
-          "unitPrice": 0.042
+          "unitPrice": 0.051
         },
         {
           "quantity": 25,
-          "unitPrice": 0.031
+          "unitPrice": 0.037
         },
         {
           "quantity": 100,
-          "unitPrice": 0.027
+          "unitPrice": 0.033
         },
         {
           "quantity": 250,
-          "unitPrice": 0.023
+          "unitPrice": 0.027
         },
         {
           "quantity": 500,
-          "unitPrice": 0.021
+          "unitPrice": 0.025
         },
         {
           "quantity": 1000,
-          "unitPrice": 0.018
+          "unitPrice": 0.019
         },
         {
           "quantity": 5000,
-          "unitPrice": 0.015
+          "unitPrice": 0.017
         }
       ],
-      "checked": "2026-09-30",
+      "checked": "2026-12-25",
       "use": "standard"
     },
     {
@@ -131,7 +131,7 @@
           "unitPrice": 0.01412
         }
       ],
-      "checked": "2026-10-09",
+      "checked": "2026-12-25",
       "use": "standard"
     }
   ]

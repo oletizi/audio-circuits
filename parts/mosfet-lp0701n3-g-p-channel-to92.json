@@ -1,0 +1,86 @@
+{
+  "id": "mosfet-lp0701n3-g-p-channel-to92",
+  "kind": "ic",
+  "description": "LP0701N3-G P-channel enhancement-mode MOSFET, 16.5 V, TO-92, Microchip (Supertex)",
+  "manufacturer": "Microchip Technology",
+  "mpn": "LP0701N3-G",
+  "specs": {
+    "type": "LP0701N3-G",
+    "package": "TO-92",
+    "pinout": [
+      "source",
+      "gate",
+      "drain"
+    ]
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Microchip-Technology/LP0701N3-G?qs=6p9pSPW679aHybLpgzVvvQ%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for LP0701N3-G (Microchip Technology), Mouser part 689-LP0701N3-G, 'MOSFETs 16.5V 1.5Ohm', Bulk."
+    },
+    {
+      "spec": "type",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
+      "note": "Microchip LP0701 datasheet DS20005447A (fetched 2026-12-25), product identification: 'a) LP0701N3-G: P-Channel Enhancement-Mode Lateral MOSFET, 3-lead TO-92, 1000/Bag'."
+    },
+    {
+      "spec": "package",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
+      "note": "DS20005447A: 'Packages: N3 = 3-lead TO-92'. Digi-Key: Package / Case TO-226-3, TO-92-3 (TO-226AA)."
+    },
+    {
+      "spec": "pinout",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
+      "note": "DS20005447A Table 3-1, 3-lead TO-92 pin function table: pin 1 Source, pin 2 Gate, pin 3 Drain."
+    }
+  ],
+  "why": "The model's own order code, a MOSFET modelled as an ic on a to92-by-type line, so the match is package plus type and the order code fixes the pinout. Sold by Mouser (689-LP0701N3-G) and Digi-Key (LP0701N3-G-ND, bag). Pinout recorded for the reader; the fit check does not compare it for this line.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Microchip-Technology/LP0701N3-G?qs=6p9pSPW679aHybLpgzVvvQ%3D%3D",
+      "sku": "689-LP0701N3-G",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.96
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 1.63
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.5
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/microchip-technology/LP0701N3-G/4902364",
+      "sku": "LP0701N3-G-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.96
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 1.63
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.5
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

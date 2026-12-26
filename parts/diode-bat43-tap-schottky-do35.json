@@ -1,0 +1,114 @@
+{
+  "id": "diode-bat43-tap-schottky-do35",
+  "kind": "diode",
+  "description": "BAT43 small-signal Schottky diode, 30 V, DO-35, Vishay ammo-pack order code BAT43-TAP",
+  "manufacturer": "Vishay Semiconductors",
+  "mpn": "BAT43-TAP",
+  "specs": {
+    "type": "BAT43-TAP",
+    "volts": 30,
+    "package": "DO-35"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/BAT43-TAP?qs=yIvl1B2wDi7KtOi%2F1D87Xg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for BAT43-TAP (Vishay Semiconductors), Mouser part 78-BAT43-TAP, 'Schottky Diodes & Rectifiers 30 Volt 200mA 4.0 Amp IFSM', Ammo Pack."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.vishay.com/docs/85660/bat42.pdf",
+      "note": "Vishay BAT42/BAT43 datasheet (document 85660, fetched 2026-12-25), ordering information: BAT43, ordering code 'BAT43-TR or BAT43-TAP', tape and reel / ammopack."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/85660/bat42.pdf",
+      "note": "Vishay BAT42/BAT43 datasheet (fetched 2026-12-25), absolute maximum ratings: Repetitive peak reverse voltage VRRM = 30 V. Digi-Key: Voltage - DC Reverse (Vr) (Max) 30 V."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.vishay.com/docs/85660/bat42.pdf",
+      "note": "Vishay BAT42/BAT43 datasheet (fetched 2026-12-25), mechanical data: 'Case: DO-35 (DO-204AH)'; package dimensions drawing DO-35 (DO-204AH)."
+    }
+  ],
+  "why": "The model's own order code, BAT43-TAP (ammo pack), at Mouser and Digi-Key (cut tape, 112-BAT43-TAPCT-ND). 30 V reverse rating clears the 12.6 V board rail. Small cheap diode worth stocking.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/BAT43-TAP?qs=yIvl1B2wDi7KtOi%2F1D87Xg%3D%3D",
+      "sku": "78-BAT43-TAP",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.5
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.222
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.194
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.145
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.143
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.131
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.113
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.092
+        },
+        {
+          "quantity": 20000,
+          "unitPrice": 0.076
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-general-semiconductor-diodes-division/BAT43-TAP/4825751",
+      "sku": "112-BAT43-TAPCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.5
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.306
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2214
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1938
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.14502
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "ceramic-1000pf-50v-c0g-radial-2.5mm-k102",
+  "kind": "capacitor",
+  "description": "1000pF, 50V, C0G, 5%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm), straight leads, bulk",
+  "manufacturer": "Vishay BCcomponents",
+  "mpn": "K102J15C0GF53L2",
+  "specs": {
+    "farads": 1e-9,
+    "volts": 50,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4,
+    "polarised": false
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K102J15C0GF53L2?qs=Mig2RDu1Bfp2x8pA52uzng%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for K102J15C0GF53L2 (Vishay / BC Components), Mouser 594-K102J15C0GF53L2, 'Multilayer Ceramic Capacitors MLCC - Leaded 1000pF 50volts 5% C0G 2.5mm LS'. Digi-Key Product Information API, 2026-12-25: BC5131-ND. Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-25), ORDERING CODES, C0G: K102#15C0GF5### (50 VDC, normal size)."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 (fetched 2026-12-25), ordering code digits 2-4 '102' = 10 x 100 pF = 1000 pF. Digi-Key Product Information API, 2026-12-25: 'Capacitance: 1000 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 (fetched 2026-12-25), ordering code digit 11 'F = 50 VDC'. Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 50V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, ordering code digit 5 'J = +-5 %'. Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, ordering code digits 14-15 'L = straight', '2 = 2.5 mm'; outline 'lead spacing 2.5 mm +- 0.8 mm'. Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.098\" (2.50mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, dimension table row SIZE CODE 15 (code digits 6-7 '15'): Wb max 4.0 mm - body width across the lead axis, recorded as diameterMm since the body is a rectangular dipped block. Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.157\" L x 0.102\" W (4.00mm x 2.60mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, page 1 title 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose' - a multilayer ceramic has no polarity."
+    }
+  ],
+  "why": "The model's order code, K102J15C0GF53L2: Vishay K Series 1000pF C0G 50V at 2.5 mm pitch, the same family and body (size 15, Wb 4.0 mm, T 2.6 mm max) as the existing 0.1uF entry, so it fits C_Disc_D5.0mm_W2.5mm_P2.50mm the same way. Bulk-packed straight leads, 30 mm +-5 mm long (note under the dimension table). C0G suits the io board's RF/EMI filtering.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K102J15C0GF53L2?qs=Mig2RDu1Bfp2x8pA52uzng%3D%3D",
+      "sku": "594-K102J15C0GF53L2",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.54
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.247
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.222
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.179
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.176
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K102J15C0GF53L2/2820308",
+      "sku": "BC5131-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.54
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.328
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2464
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2212
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.17894
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

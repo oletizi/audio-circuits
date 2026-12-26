@@ -1,0 +1,122 @@
+{
+  "id": "trimmer-20k-linear-rm065",
+  "kind": "potentiometer",
+  "description": "20K ohm, linear-taper, single-turn trimmer potentiometer, vertical (top) adjust, RM-065-compatible pin layout",
+  "manufacturer": "Amphenol Piher",
+  "mpn": "PT6KV-203A2020",
+  "specs": {
+    "ohms": 20000,
+    "taper": "linear",
+    "package": "RM-065"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Piher/PT6KV-203A2020?qs=PZ1ub9NEDaVTgHNFhjkctA%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for PT6KV-203A2020 (Amphenol Piher), Mouser part 531-PT6KV-20K. Digi-Key Product Information API, 2026-12-25: PT6KV-203A2020, 'see Digi-Key listing', Amphenol Piher Sensing Systems."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf",
+      "note": "Piher PT6 datasheet ('6 mm carbon trimmer potentiometer PT6', via pk-components.de mirror, read 2026-12-25), page 2 'How to order' resistance table: 20K = how-to-order code 203, the value field of PT6KV-203A2020. Digi-Key Product Information API, 2026-12-25: 'Resistance: 20 kOhms'."
+    },
+    {
+      "spec": "taper",
+      "url": "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf",
+      "note": "Piher PT6 datasheet, page 2 'How to order' diagram: Taper field 'A = Lin.'. PT6KV-203A2020's taper field is 'A', i.e. linear."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf",
+      "note": "Piher PT6 datasheet, page 3 'V = horizontal mounting - vertical adjustment' PCB pad drawing: two 0.9 mm pins 5 mm apart and a third centered, offset 5 mm perpendicular - the same isosceles triangle (base 5, height 5) as the Runtron RM-065's 1.0 mm-hole pattern and the repository's Potentiometer_Runtron_RM-065_Vertical footprint. Same comparison as the existing trimmer-2k-linear-rm065 entry; Digi-Key Product Information API, 2026-12-25 gives 'Termination Style: PC Pins', 'Adjustment Type: Top Adjustment', 'Size / Dimension: Round - 0.248\" Dia (6.30mm)'."
+    }
+  ],
+  "why": "The model's part is a Piher PT6KV-203A2020 and both suppliers sell exactly that order code (Mouser 531-PT6KV-20K, Digi-Key's 1993 series, bulk), so this is the model's own part, not a substitute. Same family and pin-pattern reasoning as trimmer-2k-linear-rm065 (the PT6 'V' style matches the RM-065 triangle; Bourns 3306 does not). Prices: Mouser 0.54-0.62 USD in ones.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Piher/PT6KV-203A2020?qs=PZ1ub9NEDaVTgHNFhjkctA%3D%3D",
+      "sku": "531-PT6KV-20K",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.54
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.454
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.4
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.378
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.351
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.332
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.331
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-piher-sensing-systems/PT6KV-203A2020/13244283",
+      "sku": "1993-PT6KV-203A2020-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.54
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.454
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.422
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.3994
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.3778
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.35096
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.33178
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.29631
+        },
+        {
+          "quantity": 6000,
+          "unitPrice": 0.27078
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

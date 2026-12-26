@@ -1,0 +1,120 @@
+{
+  "id": "electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj",
+  "kind": "capacitor",
+  "description": "100uF, 35V, 20%, polarised radial aluminum electrolytic (Nichicon UPJ), 8x11.5mm body, 3.5mm lead spacing",
+  "manufacturer": "Nichicon",
+  "mpn": "UPJ1V101MPD",
+  "specs": {
+    "farads": 0.0001,
+    "volts": 35,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 3.5,
+    "diameterMm": 8,
+    "polarised": true
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Nichicon/UPJ1V101MPD?qs=OAzHGkhREL3IvLSgI5j%2FrA%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for UPJ1V101MPD (Nichicon), Mouser part 647-UPJ1V101MPD, 'Aluminum Electrolytic Capacitors - Radial Leaded 35volts 100uF 8x11.5 20% 3.5LS'. Digi-Key Product Information API, 2026-12-25: UPJ1V101MPD-ND, 'CAP ALUM 100UF 20% 35V RADIAL TH'. Nichicon UPJ datasheet (CAT.8100M) dimensions table lists part number UPJ1V101MPD at 35 V (1V), 100 uF, 8 x 11.5 mm."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
+      "note": "Nichicon UPJ datasheet (CAT.8100M, fetched 2026-12-25), Dimensions table, 35 V (1V) row: 100 uF, case 8 x 11.5, part number UPJ1V101MPD. Digi-Key Product Information API, 2026-12-25: 'Capacitance: 100 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
+      "note": "Nichicon UPJ datasheet (fetched 2026-12-25), Dimensions table: UPJ1V101MPD is in the 35 V (1V) group. Digi-Key Product Information API, 2026-12-25: 'Voltage - Rated: 35 V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/nichicon/UPJ1V101MPD/2428096",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Tolerance: +-20%'; Mouser Search API, 2026-12-25: description '20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
+      "note": "Nichicon UPJ datasheet (fetched 2026-12-25), Radial Lead Type drawing's table: phi D 8 -> P 3.5 mm. Digi-Key Product Information API, 2026-12-25: 'Lead Spacing: 0.138\" (3.50mm)'; Mouser Search API: description '3.5LS'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
+      "note": "Nichicon UPJ datasheet (fetched 2026-12-25), Dimensions table: UPJ1V101MPD case size phi D x L = 8 x 11.5 mm. Digi-Key Product Information API, 2026-12-25: 'Size / Dimension: 0.315\" Dia (8.00mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
+      "note": "Nichicon UPJ datasheet (CAT.8100M, fetched 2026-12-25): page 1 headed 'ALUMINUM ELECTROLYTIC CAPACITORS / UPJ', Radial Lead Type drawing marks the leads + and -. Digi-Key Product Information API, 2026-12-25: 'Polarization: Polar'."
+    }
+  ],
+  "why": "The model's order code, UPJ1V101MPD: Nichicon UPJ 100uF/35V, 8x11.5 mm with 3.5 mm leads, exactly the CP_Radial_D8.0mm_P3.50mm footprint, 35V against the 16V this board needs (12.6 V rail x 1.2). The existing 100uF entry (electrolytic-100uf-35v-radial-6.3x11.2mm) is a different part with different pitch.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Nichicon/UPJ1V101MPD?qs=OAzHGkhREL3IvLSgI5j%2FrA%3D%3D",
+      "sku": "647-UPJ1V101MPD",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.43
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.228
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.177
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/nichicon/UPJ1V101MPD/2428096",
+      "sku": "UPJ1V101MPD-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.5
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.308
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2274
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2017
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.1574
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.14342
+        },
+        {
+          "quantity": 3000,
+          "unitPrice": 0.12591
+        },
+        {
+          "quantity": 6000,
+          "unitPrice": 0.11723
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

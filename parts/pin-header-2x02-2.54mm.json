@@ -1,0 +1,120 @@
+{
+  "id": "pin-header-2x02-2.54mm",
+  "kind": "connector",
+  "description": "4-position 2-row male pin header, straight (vertical), 2.54 mm (0.1 in) pitch, through hole, Samtec TSW-102-07-G-D",
+  "manufacturer": "Samtec",
+  "mpn": "TSW-102-07-G-D",
+  "specs": {
+    "package": "pin-header",
+    "pins": 4,
+    "rows": 2,
+    "pitchMm": 2.54
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Samtec/TSW-102-07-G-D?qs=rHlcMk0NooKIxxRjDbkUJA%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for TSW-102-07-G-D (Samtec), 'Headers & Wire Housings 2.54MM CLASSIC PCB HDR STRIP'. Digi-Key Product Information API, 2026-12-25: TSW-102-07-G-D, Samtec Inc."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-102-07-G-D/1101275",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Connector Type: Header, Cuttable'; 'Contact Type: Male Pin' - a male pin header."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-102-07-G-D/1101275",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Number of Positions: 4' (Digi-Key description 'CONN HEADER VERT 4POS 2.54MM')."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-102-07-G-D/1101275",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Number of Rows: 2'."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-102-07-G-D/1101275",
+      "note": "Digi-Key Product Information API, 2026-12-25: 'Pitch - Mating: 0.100\" (2.54mm)'; 'Mounting Type: Through Hole'."
+    }
+  ],
+  "why": "The model's own part: Samtec's TSW family sold natively at 2 x 2 positions (-102-07-G-D), so the pin count is the as-sold count. Gold-post (G), 0.100 in, double row. About 0.28 USD each in ones at Mouser and 0.38 at Digi-Key; stocked at both.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Samtec/TSW-102-07-G-D?qs=rHlcMk0NooKIxxRjDbkUJA%3D%3D",
+      "sku": "200-TSW10207GD",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.272
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.243
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.232
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.21
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.209
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.192
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-102-07-G-D/1101275",
+      "sku": "612-TSW-102-07-G-D-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.321
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2724
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.24312
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.23151
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.20664
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.19678
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}

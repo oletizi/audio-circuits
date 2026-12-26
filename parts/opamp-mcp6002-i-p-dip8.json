@@ -1,0 +1,88 @@
+{
+  "id": "opamp-mcp6002-i-p-dip8",
+  "kind": "opamp",
+  "description": "MCP6002-I/P dual 1.8 V rail-to-rail 1 MHz op-amp, 8-pin PDIP (300 mil), Microchip",
+  "manufacturer": "Microchip Technology",
+  "mpn": "MCP6002-I/P",
+  "specs": {
+    "type": "MCP6002-I/P",
+    "pins": 8,
+    "rowSpacingMm": 7.62,
+    "pitchMm": 2.54
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Microchip-Technology/MCP6002-I-P?qs=Ux5rHyN1IXStLRM979v6Rg%3D%3D",
+      "note": "Mouser Search API, 2026-12-25: exact match for MCP6002-I/P (Microchip Technology), Mouser part 579-MCP6002-I/P, 'Operational Amplifiers - Op Amps Dual 1.8V 1MHz', Tube."
+    },
+    {
+      "spec": "type",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "note": "Microchip MCP6001/1R/1U/2/4 datasheet DS20001733L (fetched 2026-12-25), product identification system: 'b) MCP6002-I/P: Industrial Temperature, 8LD PDIP package'."
+    },
+    {
+      "spec": "pins",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "note": "DS20001733L package drawing '8-Lead Plastic Dual In-Line (P) - 300 mil Body [PDIP]' (C04-018-P Rev E): Number of Pins N = 8."
+    },
+    {
+      "spec": "rowSpacingMm",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "note": "DS20001733L package drawing C04-018-P Rev E: '300 mil Body'; shoulder to shoulder width E .290 to .325 in. Digi-Key: Package / Case 8-DIP (0.300\", 7.62mm)."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "note": "DS20001733L package drawing C04-018-P Rev E: Pitch e = .100 BSC (2.54 mm)."
+    }
+  ],
+  "why": "The model's own order code, sold by Mouser (579-MCP6002-I/P) and Digi-Key (MCP6002-I/P-ND, tube). Cheap 3.3 V-capable dual op-amp (Digi-Key: supply 1.8 to 6 V).",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Microchip-Technology/MCP6002-I-P?qs=Ux5rHyN1IXStLRM979v6Rg%3D%3D",
+      "sku": "579-MCP6002-I/P",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.45
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 120,
+          "unitPrice": 0.34
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/microchip-technology/MCP6002-I-P/500875",
+      "sku": "MCP6002-I/P-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.45
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.34
+        }
+      ],
+      "checked": "2026-12-25",
+      "use": "standard"
+    }
+  ]
+}
