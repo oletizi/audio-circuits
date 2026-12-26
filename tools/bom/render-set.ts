@@ -14,6 +14,7 @@
 import { excludedKeys } from "./board-bom.ts"
 import { planBuys } from "./bulk.ts"
 import { needsText } from "./needs-text.ts"
+import { ALLOWANCE_HEADER, allowanceCells } from "./allowance-text.ts"
 import { sortLines } from "./ordering.ts"
 import {
   addToTotal, escapeCell, joinPerSource, manufacturerCell, renderBulkNote, renderTotalsTable, sourceCells, type Total,
@@ -77,6 +78,10 @@ function notBoughtRows(members: readonly RenderedMember[]): readonly string[] {
   })
 }
 
+function allowanceRows(members: readonly RenderedMember[]): readonly string[] {
+  return members.flatMap((member) => allowanceCells(member.lines, member.bom).map((cells) => row([member.name, ...cells])))
+}
+
 function nothingToBuyRows(members: readonly RenderedMember[]): readonly string[] {
   return members.flatMap((member) => member.nothingToBuy.map((group) =>
     row([member.name, group.designators.join(", "), group.what, group.footprintName])))
@@ -109,6 +114,7 @@ export function renderSetMarkdown(setName: string, set: BomSet, members: readonl
   output.push(...section("Parts", PART_HEADER, partRows))
   output.push(...section("Not chosen", ["Board", "Designators", "Needs", "State"], notChosenRows(members)))
   output.push(...section("Not bought here", ["Board", "Designators", "Needs", "Why"], notBoughtRows(members)))
+  output.push(...section("Body allowances", ["Board", ...ALLOWANCE_HEADER], allowanceRows(members)))
   output.push(...section("Nothing to buy", ["Board", "Designators", "What", "Footprint"], nothingToBuyRows(members)))
   output.push("", "## Totals", "", renderTotalsTable(totals), ...renderBulkNote(plan.decisions))
   const incomplete = members.filter((member) => !member.complete).map((member) => member.name)

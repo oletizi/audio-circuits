@@ -6,7 +6,7 @@
  *
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
-import { misfits, type Misfit } from "./fit.ts"
+import { checkAllowance, misfits, type Misfit } from "./fit.ts"
 import { compareLines, sortLines } from "./ordering.ts"
 import type { BomLine } from "./types.ts"
 import { excludedKeys, type BoardBom } from "./board-bom.ts"
@@ -16,7 +16,7 @@ import { bulkDecisionText } from "./bulk-text.ts"
 
 export interface BomReport {
   readonly unchosen: readonly BomLine[]
-  /** Keys in bom.json's lines or excluded the circuit no longer has. */
+  /** Keys in bom.json's lines, excluded or allowances the circuit no longer has. */
   readonly removed: readonly string[]
   readonly unmet: readonly { readonly line: BomLine; readonly part: string; readonly misfits: readonly Misfit[] }[]
   /** Catalog ids named in bom.json that do not exist. */
@@ -45,6 +45,21 @@ function daysBetween(from: string, to: string): number {
 }
 
 /**
+ * Refuses any allowance in `bom` that cannot mean anything for its line (tools/bom/fit.ts
+ * `checkAllowance`), chosen or not - a meaningless one refuses as soon as the line exists,
+ * not once a part is chosen for it. A key the circuit no longer has is not refused here:
+ * `compareBom` reports it as removed. `where` names the bom.json; tools/bom/run.ts calls this
+ * with the board's file before comparing, so a set's refusal names its member.
+ */
+export function checkAllowances(lines: readonly BomLine[], bom: BoardBom, where: string): void {
+  const lineByKey = new Map(lines.map((line) => [line.key, line]))
+  for (const [key, allowance] of Object.entries(bom.allowances)) {
+    const line = lineByKey.get(key)
+    if (line !== undefined) checkAllowance(line, allowance, where)
+  }
+}
+
+/**
  * Compares what the circuit needs (`lines`, from `deriveNeeds`) against what the board
  * has chosen (`bom`) and the shared catalog. `today` and `staleDays` (YYYY-MM-DD, and a
  * day count) decide `stalePrices` only - `BOM.md` itself carries no date but each
@@ -65,7 +80,10 @@ export function compareBom(
   const removed = [
     ...Object.keys(bom.lines),
     ...bom.excluded.map((exclusion) => exclusion.line),
+    ...Object.keys(bom.allowances),
   ].filter((key) => !lineByKey.has(key))
+
+  checkAllowances(lines, bom, "bom.json")
 
   const unknownPartIds = new Set<string>()
   for (const partId of Object.values(bom.lines)) {
@@ -81,7 +99,7 @@ export function compareBom(
     if (line === undefined) continue // reported as "removed" instead
     const entry = catalog.get(partId)
     if (entry === undefined) continue // reported as "unknownParts" instead
-    const found = misfits(line, entry)
+    const found = misfits(line, entry, bom.allowances[key])
     if (found.length > 0) unmet.push({ line, part: partId, misfits: found })
   }
   unmet.sort((a, b) => compareLines(a.line, b.line))
@@ -142,7 +160,8 @@ export function reportText(report: BomReport): string {
 
   if (report.removed.length > 0) {
     sections.push(
-      `${report.removed.length} chosen or excluded line(s) the circuit no longer has - remove the key from bom.json:`,
+      `${report.removed.length} chosen, excluded or allowed line(s) the circuit no longer has - remove the key ` +
+        "from bom.json:",
       ...report.removed.map((key) => `  - ${key}`),
     )
   }

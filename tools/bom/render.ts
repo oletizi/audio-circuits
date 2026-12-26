@@ -25,6 +25,7 @@ import { bulkDecisionText } from "./bulk-text.ts"
 import { boardUploadItems, renderUploadNote, type UploadGate } from "./upload.ts"
 import { sortLines } from "./ordering.ts"
 import { needsText } from "./needs-text.ts"
+import { ALLOWANCE_HEADER, allowanceCells } from "./allowance-text.ts"
 
 const NOT_CHOSEN = "not chosen"
 const TABLE_HEADER = [
@@ -246,6 +247,17 @@ function renderNotBoughtHere(lines: readonly BomLine[], bom: BoardBom): readonly
   return ["", "## Not bought here", "", "| Designators | Needs | Why |", "| --- | --- | --- |", ...rows]
 }
 
+/** The "Body allowances" section: lines whose body may exceed the footprint's D, by the board's
+ * measured allowance, with the reason. Empty (no section) when none. */
+function renderAllowances(lines: readonly BomLine[], bom: BoardBom): readonly string[] {
+  const rows = allowanceCells(lines, bom).map((cells) => `| ${cells.map(escapeCell).join(" | ")} |`)
+  if (rows.length === 0) return []
+  return [
+    "", "## Body allowances", "",
+    `| ${ALLOWANCE_HEADER.join(" | ")} |`, `| ${ALLOWANCE_HEADER.map(() => "---").join(" | ")} |`, ...rows,
+  ]
+}
+
 /** The "Bulk buys" note under the totals: which prototype `stock` parts are bought in
  * bulk, and which are not and why. Empty (no section) when no bulk buy was considered. */
 export function renderBulkNote(decisions: readonly BulkDecision[]): readonly string[] {
@@ -305,6 +317,7 @@ export function renderBomMarkdown(input: {
   }
 
   output.push(...renderNotBoughtHere(lines, bom))
+  output.push(...renderAllowances(lines, bom))
   output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))

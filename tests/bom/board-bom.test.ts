@@ -259,3 +259,37 @@ test("excluded refuses a non-array, a missing line, and a repeated line", () => 
     parseBoardBom({ ...base, excluded: [{ line: "a", why: "x" }, { line: "a", why: "y" }] }, FILE),
   ).toThrow(/"a".*more than once/s)
 })
+
+const MEASURED = { diameterMm: 5.6, why: "5.6 mm clear around C3, measured on board.kicad_pcb" }
+
+test("allowances is optional and parses to an empty record when absent", () => {
+  expect(parseBoardBom(VALID_PROTOTYPE, FILE).allowances).toEqual({})
+})
+
+test("parseBoardBom reads a body allowance per line with its why", () => {
+  const bom = parseBoardBom(
+    { purchasing: PROTOTYPE_PURCHASING, lines: {}, extras: [], allowances: { "capacitor c": MEASURED } },
+    FILE,
+  )
+  expect(bom.allowances).toEqual({ "capacitor c": MEASURED })
+})
+
+test("an allowance with an empty why refuses", () => {
+  const base = { purchasing: PROTOTYPE_PURCHASING, lines: {}, extras: [] }
+  expect(() => parseBoardBom({ ...base, allowances: { "capacitor c": { diameterMm: 5.6, why: " " } } }, FILE))
+    .toThrow(/allowances\["capacitor c"\]\.why/)
+  expect(() => parseBoardBom({ ...base, allowances: { "capacitor c": { diameterMm: 5.6 } } }, FILE))
+    .toThrow(/allowances\["capacitor c"\]\.why/)
+})
+
+test("allowances refuses a non-object, a non-positive or missing diameter, and an unknown field", () => {
+  const base = { purchasing: PROTOTYPE_PURCHASING, lines: {}, extras: [] }
+  expect(() => parseBoardBom({ ...base, allowances: [] }, FILE)).toThrow(/allowances is an array, not an object/)
+  expect(() => parseBoardBom({ ...base, allowances: { c: "x" } }, FILE)).toThrow(/allowances\["c"\] is a string/)
+  expect(() => parseBoardBom({ ...base, allowances: { c: { why: "w" } } }, FILE))
+    .toThrow(/allowances\["c"\]\.diameterMm/)
+  expect(() => parseBoardBom({ ...base, allowances: { c: { diameterMm: 0, why: "w" } } }, FILE))
+    .toThrow(/allowances\["c"\]\.diameterMm \(0\) must be a positive number/)
+  expect(() => parseBoardBom({ ...base, allowances: { c: { diameterMm: 5.6, why: "w", heightMm: 9 } } }, FILE))
+    .toThrow(/allowances\["c"\]\.heightMm.*not a field/s)
+})

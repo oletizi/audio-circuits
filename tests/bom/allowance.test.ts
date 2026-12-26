@@ -1,0 +1,175 @@
+/**
+ * Tests for the two fit rulings of Task 7 of the plan "Parts lists for every board":
+ * a lead spacing within LEAD_SPACING_TOLERANCE_MM of the footprint's pitch is the same
+ * hole pattern (tools/bom/fit.ts), and a body larger than the footprint's D fits only
+ * under a measured per-line allowance in bom.json (tools/bom/board-bom.ts parses it,
+ * tools/bom/report.ts applies and validates it, both BOM.md renderers show it).
+ */
+import { test, expect } from "bun:test"
+import { misfits, LEAD_SPACING_TOLERANCE_MM } from "../../tools/bom/fit.ts"
+import { compareBom, isComplete } from "../../tools/bom/report.ts"
+import { renderBomMarkdown } from "../../tools/bom/render.ts"
+import { renderSetMarkdown } from "../../tools/bom/render-set.ts"
+import { COMPLETE } from "../../tools/bom/upload.ts"
+import type { BomLine } from "../../tools/bom/types.ts"
+import type { BoardBom } from "../../tools/bom/board-bom.ts"
+import type { CatalogEntry, Specs } from "../../tools/bom/catalog.ts"
+
+const KEY = "capacitor 100pF C_Disc_D5.0mm_W2.5mm_P2.50mm"
+const PART = "ceramic-100pf"
+const ALLOWANCE = { diameterMm: 5.6, why: "5.6 mm measured between C3 and its neighbours on board.kicad_pcb" }
+
+const DISC_LINE: BomLine = {
+  key: KEY,
+  placement: "on-board",
+  designators: ["C3"],
+  quantity: 1,
+  kind: "capacitor",
+  farads: 1e-10,
+  physical: { kind: "disc-capacitor", maxDiameterMm: 5.0, leadSpacingMm: 2.5 },
+  minVolts: 16,
+}
+
+const RESISTOR_LINE: BomLine = {
+  key: "resistor 100k 0207",
+  placement: "on-board",
+  designators: ["R1"],
+  quantity: 1,
+  kind: "resistor",
+  ohms: 100_000,
+  physical: { kind: "axial-resistor", body: "0207", leadSpacingMm: 10.16 },
+  minWatts: 0.25,
+}
+
+function disc(specs: Partial<Specs> = {}): CatalogEntry {
+  return {
+    id: PART,
+    kind: "capacitor",
+    description: "100pF C0G radial ceramic",
+    specs: { farads: 1e-10, volts: 100, diameterMm: 5.0, leadSpacingMm: 2.5, polarised: false, ...specs },
+    evidence: [],
+    why: "test fixture",
+    stock: false,
+    sources: [{
+      supplier: "Mouser", url: "https://mouser.com/x", currency: "USD",
+      breaks: [{ quantity: 1, unitPrice: 0.3 }], checked: "2026-12-20", use: "standard",
+    }],
+  }
+}
+
+function bom(overrides: Partial<BoardBom> = {}): BoardBom {
+  return {
+    purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 0.15, maxStockOverage: 0.5 },
+    lines: { [KEY]: PART },
+    extras: [],
+    excluded: [],
+    allowances: {},
+    ...overrides,
+  }
+}
+
+// Ruling 1: lead spacing tolerance.
+
+test("the tolerance is 0.05 mm", () => {
+  expect(LEAD_SPACING_TOLERANCE_MM).toBe(0.05)
+})
+
+test("a 2.54 mm lead spacing fits a 2.50 mm footprint line", () => {
+  expect(misfits(DISC_LINE, disc({ leadSpacingMm: 2.54 }))).toEqual([])
+})
+
+test("a 2.60 mm lead spacing does not fit a 2.50 mm footprint line", () => {
+  expect(misfits(DISC_LINE, disc({ leadSpacingMm: 2.6 })))
+    .toEqual([{ field: "leadSpacingMm", needed: "2.5", found: "2.6" }])
+})
+
+test("an exact lead spacing still fits, and an unstated one is still a misfit", () => {
+  expect(misfits(DISC_LINE, disc({ leadSpacingMm: 2.5 }))).toEqual([])
+  expect(misfits(DISC_LINE, disc({ leadSpacingMm: undefined })))
+    .toEqual([{ field: "leadSpacingMm", needed: "2.5", found: "not stated" }])
+})
+
+// Ruling 2: a measured body allowance per line - fit.
+
+test("without an allowance a body over the footprint's D is refused, as before", () => {
+  expect(misfits(DISC_LINE, disc({ diameterMm: 5.5 })))
+    .toEqual([{ field: "diameterMm", needed: "<= 5", found: "5.5" }])
+})
+
+test("with an allowance a body up to the allowance's diameter fits", () => {
+  expect(misfits(DISC_LINE, disc({ diameterMm: 5.5 }), ALLOWANCE)).toEqual([])
+  expect(misfits(DISC_LINE, disc({ diameterMm: 5.6 }), ALLOWANCE)).toEqual([])
+})
+
+test("with an allowance a body over the allowance's diameter is refused, naming the allowance", () => {
+  expect(misfits(DISC_LINE, disc({ diameterMm: 5.7 }), ALLOWANCE))
+    .toEqual([{ field: "diameterMm", needed: "<= 5.6 (bom.json allowance)", found: "5.7" }])
+})
+
+// Ruling 2: compareBom applies, reports and validates allowances.
+
+test("compareBom applies the line's allowance: an oversize body under it is met", () => {
+  const catalog = new Map([[PART, disc({ diameterMm: 5.5 })]])
+  const without = compareBom([DISC_LINE], bom(), catalog, "2026-12-25", 45)
+  expect(without.unmet.map((item) => item.line.key)).toEqual([KEY])
+  const withAllowance = compareBom([DISC_LINE], bom({ allowances: { [KEY]: ALLOWANCE } }), catalog, "2026-12-25", 45)
+  expect(withAllowance.unmet).toEqual([])
+  expect(isComplete(withAllowance)).toBe(true)
+})
+
+test("an allowance for a line the circuit no longer has is reported as removed", () => {
+  const catalog = new Map([[PART, disc()]])
+  const report = compareBom([DISC_LINE], bom({ allowances: { "capacitor gone": ALLOWANCE } }), catalog, "2026-12-25", 45)
+  expect(report.removed).toEqual(["capacitor gone"])
+  expect(isComplete(report)).toBe(false)
+})
+
+test("an allowance not larger than the footprint's D refuses: it would allow nothing", () => {
+  const catalog = new Map([[PART, disc()]])
+  for (const diameterMm of [5.0, 4.5]) {
+    expect(() => compareBom([DISC_LINE], bom({ allowances: { [KEY]: { ...ALLOWANCE, diameterMm } } }), catalog, "2026-12-25", 45))
+      .toThrow(new RegExp(`allowances\\["${KEY}"\\].*${diameterMm}.*not larger than.*5`, "s"))
+  }
+})
+
+test("an allowance for a line whose footprint states no body diameter refuses", () => {
+  const catalog = new Map([[PART, disc()]])
+  const board = bom({ lines: {}, allowances: { [RESISTOR_LINE.key]: ALLOWANCE } })
+  expect(() => compareBom([RESISTOR_LINE], board, catalog, "2026-12-25", 45))
+    .toThrow(/allowances\["resistor 100k 0207"\] is for a footprint of kind axial-resistor.*no body diameter/s)
+})
+
+// Ruling 2: BOM.md shows each allowance with its why.
+
+test("a board's BOM.md lists each allowance under its own heading, with the why", () => {
+  const catalog = new Map([[PART, disc({ diameterMm: 5.5 })]])
+  const text = renderBomMarkdown({
+    nothingToBuy: [], uploadGate: COMPLETE, boardName: "b", conditions: "x", lines: [DISC_LINE],
+    bom: bom({ allowances: { [KEY]: ALLOWANCE } }), catalog,
+  })
+  expect(text).toContain("## Body allowances")
+  expect(text).toMatch(/\| C3 \| [^|]+ \| 5 \| 5\.6 \| 5\.6 mm measured between C3 and its neighbours on board\.kicad_pcb \|/)
+  expect(text.indexOf("## Body allowances")).toBeLessThan(text.indexOf("## Totals"))
+
+  const none = renderBomMarkdown({
+    nothingToBuy: [], uploadGate: COMPLETE, boardName: "b", conditions: "x", lines: [DISC_LINE], bom: bom(), catalog,
+  })
+  expect(none).not.toContain("## Body allowances")
+})
+
+test("a set's BOM.md lists each member's allowances, naming the board", () => {
+  const catalog = new Map([[PART, disc({ diameterMm: 5.5 })]])
+  const purchasing = bom().purchasing
+  const member = {
+    name: "board-a", lines: [DISC_LINE], bom: bom({ allowances: { [KEY]: ALLOWANCE } }), catalog,
+    nothingToBuy: [], complete: true,
+  }
+  const text = renderSetMarkdown("demo-set", { dir: "/sets/demo-set", boards: ["/b/board-a"], sets: 1, purchasing }, [member])
+  expect(text).toContain("## Body allowances")
+  expect(text).toMatch(/\| board-a \| C3 \| [^|]+ \| 5 \| 5\.6 \| 5\.6 mm measured between C3/)
+
+  const plain = renderSetMarkdown("demo-set", { dir: "/sets/demo-set", boards: ["/b/board-a"], sets: 1, purchasing }, [
+    { ...member, bom: bom() },
+  ])
+  expect(plain).not.toContain("## Body allowances")
+})

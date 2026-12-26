@@ -162,3 +162,17 @@ test("conditions in both the circuit module and a declared bomConditions module 
   await expect(runBom(declaration, deps)).rejects.toThrow(/both/)
   await expect(runBom(declaration, deps)).rejects.toThrow(`${DIR}/bom-conditions.ts`)
 })
+
+test("an allowance that cannot mean anything for its line refuses, naming the board's bom.json", async () => {
+  const fs = memoryFs({
+    [BOM_JSON]: JSON.stringify({
+      purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
+      lines: { [lineKey()]: "resistor-100k-metal-film-0207" },
+      extras: [],
+      allowances: { [lineKey()]: { diameterMm: 9, why: "measured on demo.kicad_pcb" } },
+    }),
+  })
+  await expect(runBom(declarationIn(DIR), demoDeps(fs, catalogWith())))
+    .rejects.toThrow(`${BOM_JSON}: allowances["${lineKey()}"] is for a footprint of kind axial-resistor`)
+  expect(fs.writes).toEqual([])
+})

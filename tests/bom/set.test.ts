@@ -45,7 +45,7 @@ function member(
   for (const line of lines) {
     if (!excluded.some((exclusion) => exclusion.line === line.key)) chosen[line.key] = RESISTOR.id
   }
-  return { name, lines, bom: { purchasing: STACK, lines: chosen, extras, excluded }, catalog: CATALOG }
+  return { name, lines, bom: { purchasing: STACK, lines: chosen, extras, excluded, allowances: {} }, catalog: CATALOG }
 }
 
 function setJson(overrides: Record<string, unknown> = {}): unknown {

@@ -123,6 +123,7 @@ test("buyItems keys a line by its key and an extra by its catalog id, skipping u
       { part: "missing", quantity: 1, why: "nothing", spares: true },
     ],
     excluded: [],
+    allowances: {},
   }, catalog)
   expect(items.map((i) => [i.id, i.key, i.label, i.need, i.spares])).toEqual([
     ["line:resistor 1K x", "resistor 1K x", "R1, R2", 2, true],

@@ -42,6 +42,20 @@ export interface Exclusion {
   readonly why: string
 }
 
+/**
+ * A measured body allowance for one line: the largest body diameter, in mm, that this
+ * board's layout has room for at that line's positions, where that is more than the
+ * footprint's own `D`. A catalog datasheet body over the footprint's D fits the line only
+ * under one of these (tools/bom/fit.ts). `why` states the measured clearance and the
+ * layout file it was measured on - an allowance without one is an unexplained widening.
+ * Whether the diameter is larger than the footprint's D is checked against the line in
+ * tools/bom/report.ts, since only the derived line knows its footprint.
+ */
+export interface Allowance {
+  readonly diameterMm: number
+  readonly why: string
+}
+
 export interface BoardBom {
   readonly purchasing: Purchasing
   /** Line key (as `deriveNeeds` builds it) -> catalog id. */
@@ -50,6 +64,9 @@ export interface BoardBom {
   /** Derived lines this board does not buy, each with its reason. `"excluded"` in bom.json,
    * optional; an absent key is an empty list. */
   readonly excluded: readonly Exclusion[]
+  /** Line key -> measured body allowance. `"allowances"` in bom.json, optional; an absent
+   * key is an empty record, so a body over the footprint's D is refused as before. */
+  readonly allowances: Readonly<Record<string, Allowance>>
 }
 
 function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
@@ -223,13 +240,49 @@ function parseExcluded(
   })
 }
 
+const ALLOWANCE_FIELDS: ReadonlySet<string> = new Set(["diameterMm", "why"])
+
+function parseAllowance(value: unknown, key: string, where: string): Allowance {
+  const what = `allowances["${key}"]`
+  if (!isRecord(value)) {
+    throw new Error(`${where}: ${what} is a ${typeof value}, not an object { "diameterMm": <mm>, "why": "..." }.`)
+  }
+  for (const field of Object.keys(value)) {
+    if (!ALLOWANCE_FIELDS.has(field)) {
+      throw new Error(
+        `${where}: ${what}.${field} is not a field of an allowance. An allowance has only "diameterMm" ` +
+          '(the largest body the layout has room for) and "why" (the measured clearance and its layout file).',
+      )
+    }
+  }
+  const diameterMm = requireFiniteNumber(value["diameterMm"], `${what}.diameterMm`, where)
+  if (!(diameterMm > 0)) {
+    throw new Error(`${where}: ${what}.diameterMm (${diameterMm}) must be a positive number of millimetres.`)
+  }
+  const why = requireNonEmptyString(value["why"], `${what}.why`, where)
+  return { diameterMm, why }
+}
+
+/** `allowances` is optional (absent means none), so existing files are unchanged. A stale key
+ * (a line the circuit no longer has) is reported by tools/bom/report.ts, as for `lines`. */
+function parseAllowances(value: unknown, where: string): Readonly<Record<string, Allowance>> {
+  if (value === undefined) return {}
+  if (Array.isArray(value)) {
+    throw new Error(`${where}: allowances is an array, not an object keyed by line.`)
+  }
+  const record = requireRecord(value, "allowances", where)
+  const allowances: Record<string, Allowance> = {}
+  for (const [key, entry] of Object.entries(record)) allowances[key] = parseAllowance(entry, key, where)
+  return allowances
+}
+
 /** The line keys a board excludes. */
 export function excludedKeys(bom: BoardBom): ReadonlySet<string> {
   return new Set(bom.excluded.map((exclusion) => exclusion.line))
 }
 
 /** Validate one board's `bom.json`. `file` names it in every refusal. `purchasing`, `lines`
- * and `extras` are all required (`excluded` is optional) - a fallback default for a missing key would silently accept
+ * and `extras` are all required (`excluded` and `allowances` are optional) - a fallback default for a missing key would silently accept
  * a typo (e.g. "line" for "lines") as "no lines chosen yet". A board with genuinely no lines
  * or extras yet must say so explicitly, with `{}` / `[]`. */
 export function parseBoardBom(json: unknown, file: string): BoardBom {
@@ -238,5 +291,6 @@ export function parseBoardBom(json: unknown, file: string): BoardBom {
   const lines = parseLines(record["lines"], file)
   const extras = parseExtras(record["extras"], file)
   const excluded = parseExcluded(record["excluded"], lines, file)
-  return { purchasing, lines, extras, excluded }
+  const allowances = parseAllowances(record["allowances"], file)
+  return { purchasing, lines, extras, excluded, allowances }
 }

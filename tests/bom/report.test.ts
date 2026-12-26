@@ -54,6 +54,7 @@ function bom(overrides: Partial<BoardBom> = {}): BoardBom {
     lines: { "resistor 100k 0207": "r_100k_0207" },
     extras: [],
     excluded: [],
+    allowances: {},
     ...overrides,
   }
 }
