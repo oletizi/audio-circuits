@@ -22,15 +22,34 @@
  * a rating for every resistor on the board and having that claim checked. Where the
  * claim fails, this module refuses by name rather than widening the rating.
  *
- * **WHAT IT DELIBERATELY DOES NOT DO.** It does not resolve the network through a
- * control state and it runs no simulation, so it says nothing about a potentiometer -
- * whose section resistance is a function of its control and can reach 0 ohms, where
- * `V^2/R` is unbounded. A network carrying one is refused rather than passed over in
- * silence.
+ * **PER-PART BOUNDS, AND WHY THEY DO NOT LOOSEN THE CHECK.** The whole rail across a
+ * 10-ohm resistor on a 12 V rail is 14 W, which no board dissipates and no 1/4 W claim
+ * survives. `RailBoundPower.bounds` lets a board state, for a NAMED part, the most
+ * voltage across it or the most current through it, with the reason that holds. The
+ * part is then rated `V^2/R` or `I^2 R` from that figure and checked against the same
+ * claimed rating, so a bound whose arithmetic needs a bigger part still refuses. A part
+ * with no bound is rated over the whole rail exactly as before; nothing is assumed for
+ * a part the board said nothing about.
+ *
+ * **A POTENTIOMETER IS ACCEPTED ONLY WITH A BOUND.** It runs no simulation and resolves
+ * no control state, so a pot's section resistance - a function of its control, reaching
+ * 0 ohms at a taper extreme - is not known here. What IS known is its end-to-end
+ * resistance, which carries the whole voltage across the ends whatever the wiper does:
+ * a `volts` bound rates a divider-wired pot over it. A pot whose wiper is on one end's
+ * net is a rheostat, whose resistance between its terminals reaches 0 ohms, so only a
+ * current bound bounds it. A pot with no bound is refused rather than passed over.
  */
-import type { Component, Network, ResistorComponent } from "../../lib/model/types.ts"
+import type { Component, Connection, Network, PotentiometerComponent, ResistorComponent } from "../../lib/model/types.ts"
 import type { SupplyModel } from "../../lib/sim/netlist.ts"
-import { railBoundMinimumOhms } from "./ratings.ts"
+import { railBoundMinimumOhms, requiredResistorWatts } from "./ratings.ts"
+
+/**
+ * The most voltage across, or the most current through, one named part, with whose
+ * judgement it is. Exactly one figure: two would be two ratings for one part.
+ */
+export type PartBound =
+  | { readonly volts: number; readonly basis: string }
+  | { readonly amps: number; readonly basis: string }
 
 /**
  * A board's declaration that its resistor power rating follows from its rail rather
@@ -52,16 +71,31 @@ export interface RailBoundPower {
   /** Whose engineering judgement this is, in their own words. Quoted in every refusal,
    * so the thing being contradicted is named and not merely the number. */
   readonly basis: string
+  /** Per-part bounds, keyed by component id: a resistor or potentiometer the circuit
+   * carries. Each is rated from its bound instead of the whole rail. */
+  readonly bounds?: Readonly<Record<string, PartBound>>
 }
 
 export function isResistor(component: Component): component is ResistorComponent {
   return component.kind === "resistor"
 }
 
+function isPotentiometer(component: Component): component is PotentiometerComponent {
+  return component.kind === "potentiometer"
+}
+
 /** Three significant figures, for a refusal a person reads. A bound is a quotient and
  * prints as 0.5319148936170213 otherwise, which buries the number in its own digits. */
 function wattsText(watts: number): string {
   return String(Number(watts.toPrecision(3)))
+}
+
+function boundText(bound: PartBound): string {
+  return "volts" in bound ? `at most ${bound.volts} V across it` : `at most ${bound.amps} A through it`
+}
+
+function boundPath(id: string): string {
+  return `bomConditions().railBound.bounds["${id}"]`
 }
 
 /** The rail the bound is taken from: the declared supply furthest from ground, by
@@ -103,37 +137,140 @@ function assertSuppliesAreOnDeclaredPorts(network: Network, railBound: RailBound
   }
 }
 
-/** A potentiometer has no rail bound, and saying so loudly is the only honest option:
- * its section resistance is a function of its control state and reaches 0 ohms at a
- * taper extreme (lib/model/control-state.ts's `expandPot`), where `V^2/R` is
- * unbounded. The operating-point path handles this because the simulator reports the
- * voltage actually across the section; arithmetic over a declared rail cannot. */
-function assertNoVariableResistance(network: Network, where: string): void {
-  for (const component of network.components) {
-    if (component.kind !== "potentiometer") continue
-    throw new Error(
-      `${where}: this circuit carries potentiometer "${component.id}", and a rail bound says ` +
-        "nothing about it: a wiper reaches 0 ohms at a taper extreme, where the whole rail across " +
-        "the section is unbounded power. What would settle it: derive this board's dissipation " +
-        "from an operating point (declare bomConditions().environment instead), or add a rule " +
-        "here for a pot whose end-to-end resistance bounds every section, with a test, if that " +
-        "is the claim intended.",
-    )
+/** Every bound names a resistor or potentiometer the circuit carries. A bound on a part
+ * that is gone is a claim about nothing, and silently ignoring it would let a renamed
+ * part fall back to the whole-rail figure without anyone deciding that. */
+function assertBoundsNameBoundableParts(network: Network, railBound: RailBoundPower, where: string): void {
+  const byId = new Map(network.components.map((component) => [component.id, component]))
+  for (const id of Object.keys(railBound.bounds ?? {})) {
+    const component = byId.get(id)
+    if (component === undefined) {
+      throw new Error(
+        `${where}: ${boundPath(id)} names no component in this circuit. A bound is a claim about a ` +
+          "part the circuit carries; remove it, or rename it to the part's current id.",
+      )
+    }
+    if (!isResistor(component) && !isPotentiometer(component)) {
+      throw new Error(
+        `${where}: ${boundPath(id)} - "${id}" is a ${component.kind}, and a bound rates a resistor ` +
+          "or a potentiometer only. Remove the bound; this part's rating is derived by its own rule.",
+      )
+    }
   }
 }
 
+/** The bounded figure must fit the claimed rating under the same rule `deriveNeeds`
+ * applies - `requiredResistorWatts` doubles it - or the declaration contradicts itself. */
+function assertBoundedFigureFits(
+  what: string, watts: number, bound: PartBound, railBound: RailBoundPower, where: string,
+): void {
+  const required = requiredResistorWatts(watts)
+  if (required <= railBound.ratedWatts) return
+  throw new Error(
+    `${where}: ${what}, bounded at ${boundText(bound)}, dissipates up to ${wattsText(watts)} W, ` +
+      `which requiredResistorWatts doubles to ${wattsText(required)} W - above the ` +
+      `${railBound.ratedWatts} W the board claims for every resistor. The bound's basis was ` +
+      `${bound.basis}; the claimed rating's basis was ${railBound.basis}. Either the part needs a ` +
+      "bigger rating than the claim, or the bound is looser than the circuit allows: tighten it " +
+      "with a reason, raise ratedWatts with a basis, or change the part.",
+  )
+}
+
+function boundedResistorWatts(
+  component: ResistorComponent, bound: PartBound | undefined, railVolts: number, minimumOhms: number,
+  railBound: RailBoundPower, where: string,
+): number {
+  const { id } = component
+  const { ohms } = component.parameters
+  if (ohms === 0 && (bound === undefined || "volts" in bound)) {
+    throw new Error(
+      `${where}: resistor "${id}" is 0 ohms, so voltage across it says nothing about its ` +
+        `dissipation (V^2/R has no bound at 0 ohms); it needs an "amps" bound: declare ` +
+        `${boundPath(id)} = { amps, basis } with the most current through it and the reason.`,
+    )
+  }
+  if (bound === undefined) {
+    if (ohms < minimumOhms) {
+      throw new Error(
+        `${where}: the declared rail bound does NOT cover this circuit. resistor ` +
+          `"${id}" is ${ohms} ohms, below the ${minimumOhms} ohms a ` +
+          `${railBound.ratedWatts} W part covers with the whole ${railVolts} V rail across it ` +
+          `(worst case ${wattsText((railVolts ** 2) / ohms)} W, and requiredResistorWatts doubles a ` +
+          "dissipation figure before it becomes a rating to order). The basis for the claimed " +
+          `rating was ${railBound.basis}. Either raise the resistor's value, declare ` +
+          `${boundPath(id)} with the most voltage across it or current through it and the reason, ` +
+          "raise bomConditions().railBound.ratedWatts to a rating that covers it - with a basis " +
+          "for that rating - or derive this board's dissipation from an operating point instead.",
+      )
+    }
+    return (railVolts ** 2) / ohms
+  }
+  const watts = "volts" in bound ? (bound.volts ** 2) / ohms : bound.amps ** 2 * ohms
+  assertBoundedFigureFits(`resistor "${id}" (${ohms} ohms)`, watts, bound, railBound, where)
+  return watts
+}
+
+/** The net a pin is on, or undefined for a no-connect or an absent pin. */
+function netOf(connection: Connection | undefined): string | undefined {
+  return connection !== undefined && connection.kind === "net" ? connection.net : undefined
+}
+
+/** A pot wired as a rheostat: in some unit, the wiper is on the same net as another of
+ * its terminals, so the resistance between its terminals reaches 0 ohms. Read from the
+ * pins' nets, never from a declared flag. */
+function isRheostatWired(component: PotentiometerComponent): boolean {
+  return component.units.some((unit) => {
+    const pins = { ...component.pins, ...unit.pins }
+    const wiper = netOf(pins["wiper"])
+    if (wiper === undefined) return false
+    return Object.entries(pins).some(([name, connection]) => name !== "wiper" && netOf(connection) === wiper)
+  })
+}
+
+function boundedPotWatts(
+  component: PotentiometerComponent, bound: PartBound | undefined, railBound: RailBoundPower, where: string,
+): number {
+  const { id } = component
+  const { ohms } = component.parameters
+  if (bound === undefined) {
+    throw new Error(
+      `${where}: this circuit carries potentiometer "${id}", and the rail alone says nothing ` +
+        "about it: a wiper reaches 0 ohms at a taper extreme, where the whole rail across the " +
+        "section is unbounded power. What would settle it: declare " +
+        `${boundPath(id)} - { volts, basis } for the most voltage across its ends (a divider-wired ` +
+        "pot, rated over its end-to-end resistance) or { amps, basis } for the most current " +
+        "through it - or derive this board's dissipation from an operating point (declare " +
+        "bomConditions().environment instead).",
+    )
+  }
+  if ("volts" in bound && isRheostatWired(component)) {
+    throw new Error(
+      `${where}: potentiometer "${id}" has its wiper on the same net as one of its ends, so it is ` +
+        "a rheostat whose resistance between its terminals reaches 0 ohms, and a voltage bound " +
+        `(${boundText(bound)}; basis: ${bound.basis}) says nothing about its dissipation there. It ` +
+        `needs an "amps" bound: declare ${boundPath(id)} = { amps, basis } with the most current ` +
+        "through it and the reason.",
+    )
+  }
+  const watts = "volts" in bound ? (bound.volts ** 2) / ohms : bound.amps ** 2 * ohms
+  assertBoundedFigureFits(`potentiometer "${id}" (${ohms} ohms end to end)`, watts, bound, railBound, where)
+  return watts
+}
+
 /**
- * Resistor component id -> the WORST-CASE dissipation the declared rail allows,
- * `railVolts^2 / R`, for every resistor the circuit carries - the map
+ * Component id -> the WORST-CASE dissipation the declaration allows, for every
+ * resistor the circuit carries and every potentiometer it bounds - the map
  * `deriveNeeds` requires, filled from arithmetic rather than from a simulation.
+ * An unbounded resistor is rated `railVolts^2 / R`; a bounded part from its bound.
  *
  * **IT REFUSES BEFORE IT RETURNS, and that refusal is the whole value of the
  * declaration.** `railBoundMinimumOhms` turns the claimed rating and the declared rail
- * into the smallest resistance that rating covers; any resistor below it is refused by
- * name, with its value, the threshold, the rail, the rating and the basis quoted. So
- * the claim fails loudly when a small resistor is added to the circuit AND when the
- * rail is raised enough to move the threshold past the smallest resistor already on
- * it - the two ways a true declaration becomes a false one.
+ * into the smallest resistance that rating covers; any unbounded resistor below it is
+ * refused by name, with its value, the threshold, the rail, the rating and the basis
+ * quoted. So the claim fails loudly when a small resistor is added to the circuit AND
+ * when the rail is raised enough to move the threshold past the smallest resistor
+ * already on it - the two ways a true declaration becomes a false one. A bounded part
+ * whose figure the rating does not cover is refused the same way, naming both bases.
  */
 export function railBoundResistorWatts(
   network: Network,
@@ -141,28 +278,20 @@ export function railBoundResistorWatts(
   where: string,
 ): ReadonlyMap<string, number> {
   assertSuppliesAreOnDeclaredPorts(network, railBound, where)
-  assertNoVariableResistance(network, where)
+  assertBoundsNameBoundableParts(network, railBound, where)
 
   const railVolts = boundingRailVolts(railBound, where)
   const minimumOhms = railBoundMinimumOhms(railVolts, railBound.ratedWatts)
+  const bounds = railBound.bounds ?? {}
 
   const watts = new Map<string, number>()
   for (const component of network.components) {
-    if (!isResistor(component)) continue
-    const { ohms } = component.parameters
-    if (ohms < minimumOhms) {
-      throw new Error(
-        `${where}: the declared rail bound does NOT cover this circuit. resistor ` +
-          `"${component.id}" is ${ohms} ohms, below the ${minimumOhms} ohms a ` +
-          `${railBound.ratedWatts} W part covers with the whole ${railVolts} V rail across it ` +
-          `(worst case ${wattsText((railVolts ** 2) / ohms)} W, and requiredResistorWatts doubles a ` +
-          "dissipation figure before it becomes a rating to order). The basis for the claimed " +
-          `rating was ${railBound.basis}. Either raise the resistor's value, raise ` +
-          "bomConditions().railBound.ratedWatts to a rating that covers it - with a basis for " +
-          "that rating - or derive this board's dissipation from an operating point instead.",
-      )
+    const bound = bounds[component.id]
+    if (isResistor(component)) {
+      watts.set(component.id, boundedResistorWatts(component, bound, railVolts, minimumOhms, railBound, where))
+    } else if (isPotentiometer(component)) {
+      watts.set(component.id, boundedPotWatts(component, bound, railBound, where))
     }
-    watts.set(component.id, (railVolts ** 2) / ohms)
   }
   return watts
 }

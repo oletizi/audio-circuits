@@ -5,7 +5,9 @@
  *
  * WHAT IT READS: the board's circuit module (imported ONCE, so the network,
  * DESIGNATORS, PIN_NUMBERS and bomConditions all come from one import), the
- * board's `bom.json`, and every `<repo>/parts/*.json`.
+ * board's `bom.json`, and every `<repo>/parts/*.json`. A board whose
+ * `perfboard.json` names a `bomConditions` module reads its conditions from that
+ * module instead (`boardConditions` below).
  *
  * WHAT IT WRITES: `runBom` writes the board's `BOM.md` and nothing else. It never
  * edits `bom.json` or the catalog - a choice is made by a person or by the
@@ -31,7 +33,7 @@ import { compareBom, isComplete, reportText, type BomReport } from "./report.ts"
 import { boardCircuitFrom } from "../perfboard/board-circuit.ts"
 import { assertDesignators, assertPinNumbers } from "../perfboard/circuit-exports.ts"
 import { boardName, type PerfboardDeclaration } from "../perfboard/declaration.ts"
-import { circuitFromModule, importCircuitModule } from "../perfboard/load.ts"
+import { circuitFromModule, importCircuitModule, importDeclaredModule } from "../perfboard/load.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
 
 /** A price whose `checked` date is more than this many days old is reported stale. */
@@ -51,6 +53,12 @@ export interface BomDeps {
   readonly fs?: BomFs
   /** Injected so tests need no circuit module on disk. */
   readonly importModule?: (declaration: PerfboardDeclaration) => Promise<Readonly<Record<string, unknown>>>
+  /** Injected so tests need no `bomConditions` module on disk. Called only for a board
+   * whose declaration names one, with that module's absolute path. */
+  readonly importConditionsModule?: (
+    file: string,
+    declaration: PerfboardDeclaration,
+  ) => Promise<Readonly<Record<string, unknown>>>
   /** Injected so tests run no operating-point simulation. The simulated arm only: a
    * rail-bound board has no simulation to stand in for, and its check is the point. */
   readonly dissipation?: (
@@ -96,6 +104,34 @@ function readBoardBom(file: string, fs: BomFs) {
   return parseBoardBom(json, file)
 }
 
+/**
+ * The board's operating conditions: from the circuit module, or - when the declaration
+ * names one - from its `bomConditions` module, whose path every refusal then names.
+ *
+ * Declaring the module AND exporting `bomConditions` from the circuit is refused rather
+ * than resolved: two places for one fact is a question about which binds, and picking
+ * either would be a guess the next edit to the other silently contradicts.
+ */
+async function boardConditions(
+  declaration: PerfboardDeclaration,
+  circuitModule: Readonly<Record<string, unknown>>,
+  deps: BomDeps,
+): Promise<BomConditions> {
+  const conditionsPath = declaration.bomConditionsPath
+  if (conditionsPath === undefined) return declaredBomConditions(circuitModule, declaration.circuitPath)
+  if (circuitModule["bomConditions"] !== undefined) {
+    throw new Error(
+      `${declaration.file}: declares a bomConditions module at ${conditionsPath}, and the circuit ` +
+        `module ${declaration.circuitPath} exports "bomConditions" too, so the board's operating ` +
+        "conditions are in both places and nothing decides which binds. Keep exactly one: remove " +
+        '"bomConditions" from perfboard.json, or remove the export from the circuit module.',
+    )
+  }
+  const importConditions = deps.importConditionsModule
+    ?? ((file: string, board: PerfboardDeclaration) => importDeclaredModule(file, "the bomConditions module", board))
+  return declaredBomConditions(await importConditions(conditionsPath, declaration), conditionsPath)
+}
+
 async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promise<Evaluation> {
   const fs = deps.fs ?? REAL_FS
   const bomFile = bomJsonPath(declaration)
@@ -114,7 +150,7 @@ async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promi
     assertDesignators(module["DESIGNATORS"], declaration),
     assertPinNumbers(module["PIN_NUMBERS"], declaration),
   )
-  const conditions = await declaredBomConditions(module, declaration.circuitPath)
+  const conditions = await boardConditions(declaration, module, deps)
   // The two arms of BomConditions, and the ONE place that chooses between them. A board
   // declaring `railBound` has its resistor dissipation bounded arithmetically by its rail
   // (tools/bom/rail-bound.ts) and runs no simulation; every other board is simulated
@@ -122,7 +158,7 @@ async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promi
   // the rail-bound path has no simulation to stand in for.
   const dissipation = conditions.railBound === undefined
     ? await (deps.dissipation ?? resistorDissipation)(network, conditions)
-    : railBoundResistorWatts(network, conditions.railBound, declaration.circuitPath)
+    : railBoundResistorWatts(network, conditions.railBound, declaration.bomConditionsPath ?? declaration.circuitPath)
   const lines = deriveNeeds(circuit, highestRailVolts(conditions), dissipation)
 
   const catalogDir = path.join(deps.repoRoot ?? moduleRepoRoot(), "parts")

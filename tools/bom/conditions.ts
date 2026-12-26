@@ -33,7 +33,7 @@
 import type { ControlState } from "../../lib/model/control-state.ts"
 import type { LoadModel, OperatingPointEnvironment, SourceModel, SupplyModel } from "../../lib/sim/netlist.ts"
 import { isRecord } from "../perfboard/guards.ts"
-import type { RailBoundPower } from "./rail-bound.ts"
+import type { PartBound, RailBoundPower } from "./rail-bound.ts"
 
 /** The arm whose resistor dissipation comes from a solved operating point. */
 export interface SimulatedBomConditions {
@@ -149,17 +149,65 @@ function validateControlState(value: unknown, where: string): ControlState {
   }
 }
 
+/** A bound's figure: finite and above zero. A zero bound would claim a part carries no
+ * voltage or no current at all - a part doing nothing, which is a part to remove rather
+ * than a rating to derive - and a negative one means nothing. */
+function requirePositive(value: unknown, what: string, where: string): number {
+  const figure = requireFiniteNumber(value, what, where)
+  if (!(figure > 0)) {
+    throw new Error(
+      `${where}: ${what} is ${figure}, and a bound must be above zero: it states the most voltage ` +
+        "across, or the most current through, a part that carries some.",
+    )
+  }
+  return figure
+}
+
+/** One per-part bound: exactly one of `volts` or `amps`, and the reason it holds.
+ * Whether the id names a part, and whether that part can take this bound, is the
+ * circuit's question and `railBoundResistorWatts`'s check (tools/bom/rail-bound.ts). */
+function validatePartBound(value: unknown, id: string, where: string): PartBound {
+  const what = `railBound.bounds["${id}"]`
+  const record = requireRecord(value, what, where)
+  const basis = requireNonEmptyString(record["basis"], `${what}.basis`, where)
+  const hasVolts = record["volts"] !== undefined
+  const hasAmps = record["amps"] !== undefined
+  if (hasVolts && hasAmps) {
+    throw new Error(
+      `${where}: ${what} declares both "volts" and "amps". A bound is one figure with one reason; ` +
+        "two would be two ratings for one part with nothing deciding which binds. Declare one.",
+    )
+  }
+  if (hasVolts) return { volts: requirePositive(record["volts"], `${what}.volts`, where), basis }
+  if (hasAmps) return { amps: requirePositive(record["amps"], `${what}.amps`, where), basis }
+  throw new Error(
+    `${where}: ${what} declares neither "volts" nor "amps", so it bounds nothing. Declare the most ` +
+      'voltage across the part ("volts") or the most current through it ("amps").',
+  )
+}
+
+function validateBounds(value: unknown, where: string): Readonly<Record<string, PartBound>> {
+  const record = requireRecord(value, "railBound.bounds", where)
+  const bounds: Record<string, PartBound> = {}
+  for (const [id, bound] of Object.entries(record)) {
+    bounds[id] = validatePartBound(bound, id, where)
+  }
+  return bounds
+}
+
 function validateRailBound(value: unknown, where: string): RailBoundPower {
   const record = requireRecord(value, "railBound", where)
   const supplies = record["supplies"]
   if (!Array.isArray(supplies)) {
     throw new Error(`${where}: railBound.supplies is a ${typeof supplies}, not an array.`)
   }
-  return {
+  const railBound = {
     supplies: supplies.map((supply, index) => validateSupply(supply, index, where)),
     ratedWatts: requireFiniteNumber(record["ratedWatts"], "railBound.ratedWatts", where),
     basis: requireNonEmptyString(record["basis"], "railBound.basis", where),
   }
+  if (record["bounds"] === undefined) return railBound
+  return { ...railBound, bounds: validateBounds(record["bounds"], where) }
 }
 
 function validateBomConditions(value: unknown, where: string): BomConditions {

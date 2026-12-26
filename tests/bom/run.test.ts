@@ -4,7 +4,7 @@ import { localDate } from "../../tools/bom/local-date.ts"
 import { deriveNeeds } from "../../tools/bom/needs.ts"
 import { boardCircuitFrom } from "../../tools/perfboard/board-circuit.ts"
 import {
-  bomJson, declarationIn, demoDeps, demoNetwork, fittingResistor, memoryFs,
+  bomJson, declarationIn, DEMO_CONDITIONS, demoDeps, demoModule, demoNetwork, fittingResistor, memoryFs,
 } from "./run-fixture.ts"
 
 const DIR = "/repo/boards/demo"
@@ -125,4 +125,40 @@ test("check: a chosen part that no longer meets its line fails, naming the field
   const result = await checkBoardBom(declarationIn(DIR), demoDeps(fs, catalog))
   expect(result.applies && !result.ok).toBe(true)
   expect(result.applies ? result.report : "").toContain("ohms")
+})
+
+/** A board whose perfboard.json names a `bomConditions` module beside its circuit. */
+function besideTheCircuit(conditionsModule: Readonly<Record<string, unknown>>, circuitHasConditions = false) {
+  const declaration = { ...declarationIn(DIR), bomConditionsPath: `${DIR}/bom-conditions.ts` }
+  const fs = memoryFs({ [BOM_JSON]: bomJson() })
+  const imported: string[] = []
+  const { bomConditions: _own, ...circuitOnly } = demoModule()
+  const deps = {
+    ...demoDeps(fs),
+    importModule: async () => (circuitHasConditions ? demoModule() : circuitOnly),
+    importConditionsModule: async (file: string) => {
+      imported.push(file)
+      return conditionsModule
+    },
+  }
+  return { declaration, deps, imported }
+}
+
+test("a bomConditions path in perfboard.json is read instead of the circuit module", async () => {
+  const beside = { ...DEMO_CONDITIONS, description: "Supply 9 V, declared beside the circuit." }
+  const { declaration, deps, imported } = besideTheCircuit({ bomConditions: () => beside })
+  const result = await runBom(declaration, deps)
+  expect(imported).toEqual([`${DIR}/bom-conditions.ts`])
+  expect(result.output).toContain("Supply 9 V, declared beside the circuit.")
+})
+
+test("a bomConditions module with no export refuses, naming that module rather than the circuit", async () => {
+  const { declaration, deps } = besideTheCircuit({})
+  await expect(runBom(declaration, deps)).rejects.toThrow(`${DIR}/bom-conditions.ts: no "bomConditions" export`)
+})
+
+test("conditions in both the circuit module and a declared bomConditions module refuse: two sources for one fact", async () => {
+  const { declaration, deps } = besideTheCircuit({ bomConditions: () => DEMO_CONDITIONS }, true)
+  await expect(runBom(declaration, deps)).rejects.toThrow(/both/)
+  await expect(runBom(declaration, deps)).rejects.toThrow(`${DIR}/bom-conditions.ts`)
 })

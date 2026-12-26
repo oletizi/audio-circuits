@@ -136,3 +136,121 @@ test("railBoundMinimumOhms inverts requiredResistorWatts exactly at the threshol
 test("railBoundMinimumOhms refuses a rating below the floor requiredResistorWatts applies", () => {
   expect(() => railBoundMinimumOhms(5, 0.125)).toThrow(/0\.25 W/)
 })
+
+/** PER-PART BOUNDS. A 12 V rail and a 1/4 W claim cover nothing below 1152 ohms, so a
+ * small resistor there needs a statement of the most voltage across it, or the most
+ * current through it, with a reason - or it refuses. */
+const RAIL_WORDS = "the stack's claim: 1/4 W parts throughout"
+const RAIL_12 = railBound(12, { basis: RAIL_WORDS })
+
+function withBounds(bounds: RailBoundPower["bounds"]): RailBoundPower {
+  return { ...RAIL_12, bounds }
+}
+
+function smallResistor(value: string): Network {
+  return circuit()
+    .resistor("bias", "10K", { a: "VCC", b: "GND" }, { footprint: RES })
+    .resistor("led_resistor", value, { a: "VCC", b: "LED" }, { footprint: RES })
+    .port("vcc", "VCC")
+    .port("led", "LED")
+    .port("ground", "GND")
+    .done()
+}
+
+test("a resistor whose V^2/R over the rail exceeds ratedWatts and has no bound refuses, naming it and the basis", () => {
+  const run = () => railBoundResistorWatts(smallResistor("100"), RAIL_12, WHERE)
+  expect(run).toThrow(/resistor "led_resistor" is 100 ohms/)
+  expect(run).toThrow(/1152 ohms/)
+  expect(run).toThrow(/1\/4 W parts throughout/)
+  // The refusal names the way to settle it that does not involve a bigger part.
+  expect(run).toThrow(/bomConditions\(\)\.railBound\.bounds\["led_resistor"\]/)
+})
+
+test("a volts bound rates V^2/R", () => {
+  const bounds = withBounds({ led_resistor: { volts: 3, basis: "the LED drops 9 V of the 12" } })
+  const watts = railBoundResistorWatts(smallResistor("100"), bounds, WHERE)
+  expect(watts.get("led_resistor")).toBeCloseTo(9 / 100, 9)
+  // The unbounded part is still rated over the whole rail.
+  expect(watts.get("bias")).toBeCloseTo(144 / 10_000, 9)
+})
+
+test("an amps bound rates I^2 R", () => {
+  const bounds = withBounds({ led_resistor: { amps: 0.05, basis: "the load draws at most 50 mA" } })
+  const watts = railBoundResistorWatts(smallResistor("10"), bounds, WHERE)
+  expect(watts.get("led_resistor")).toBeCloseTo(0.05 ** 2 * 10, 9)
+})
+
+test("a 0 ohm resistor without an amps bound refuses", () => {
+  expect(() => railBoundResistorWatts(smallResistor("0"), RAIL_12, WHERE)).toThrow(
+    /resistor "led_resistor" is 0 ohms.*"amps" bound/,
+  )
+  const voltsOnly = withBounds({ led_resistor: { volts: 1, basis: "a link" } })
+  expect(() => railBoundResistorWatts(smallResistor("0"), voltsOnly, WHERE)).toThrow(
+    /resistor "led_resistor" is 0 ohms.*"amps" bound/,
+  )
+  const amps = withBounds({ led_resistor: { amps: 0.3, basis: "the board's fuse" } })
+  expect(railBoundResistorWatts(smallResistor("0"), amps, WHERE).get("led_resistor")).toBe(0)
+})
+
+test("a bound whose result exceeds ratedWatts refuses", () => {
+  // 5 V across 100 ohms is 0.25 W, which requiredResistorWatts doubles to 0.5 W.
+  const loose = withBounds({ led_resistor: { volts: 5, basis: "the 5 V regulator's output" } })
+  const run = () => railBoundResistorWatts(smallResistor("100"), loose, WHERE)
+  expect(run).toThrow(/resistor "led_resistor"/)
+  expect(run).toThrow(/0\.25 W/)
+  expect(run).toThrow(/0\.5 W/)
+  expect(run).toThrow(/the 5 V regulator's output/)
+  expect(run).toThrow(/1\/4 W parts throughout/)
+})
+
+test("a bound on an id the circuit lacks refuses", () => {
+  const ghost = withBounds({ ghost: { volts: 1, basis: "a part since removed" } })
+  expect(() => railBoundResistorWatts(fixture("2.7K"), { ...ghost, supplies: [{ port: "vcc", volts: 5 }] }, WHERE))
+    .toThrow(/bounds\["ghost"\].*no component/)
+})
+
+test("a bound on a part that is neither a resistor nor a potentiometer refuses", () => {
+  const network = circuit()
+    .resistor("bias", "10K", { a: "VCC", b: "GND" }, { footprint: RES })
+    .capacitor("decoupling", "100nF", { a: "VCC", b: "GND" })
+    .port("vcc", "VCC")
+    .port("ground", "GND")
+    .done()
+  const onCap = { ...railBound(5), bounds: { decoupling: { volts: 5, basis: "x" } } }
+  expect(() => railBoundResistorWatts(network, onCap, WHERE)).toThrow(/"decoupling" is a capacitor/)
+})
+
+function potNetwork(wiper: string): Network {
+  return {
+    blocks: [],
+    components: [{
+      id: "trim", kind: "potentiometer",
+      parameters: { ohms: 10_000, taper: { type: "linear" } },
+      pins: {},
+      units: [{ name: "MAIN", pins: { ccw: net("VCC"), wiper: net(wiper), cw: net("GND") } }],
+    }],
+    ports: { vcc: "VCC", ground: "GND" },
+  }
+}
+
+test("a potentiometer with no bound still refuses", () => {
+  const other = withBounds({})
+  expect(() => railBoundResistorWatts(potNetwork("OUT"), other, WHERE)).toThrow(/potentiometer "trim"/)
+  expect(() => railBoundResistorWatts(potNetwork("OUT"), other, WHERE)).toThrow(/bounds\["trim"\]/)
+})
+
+test("a divider-wired pot with a volts bound is rated over its end-to-end resistance", () => {
+  const bounds = withBounds({ trim: { volts: 12, basis: "the rail across its ends" } })
+  // 144 / 10K = 14.4 mW, doubled 28.8 mW: under 1/4 W.
+  expect(railBoundResistorWatts(potNetwork("OUT"), bounds, WHERE).get("trim")).toBeCloseTo(0.0144, 9)
+})
+
+test("a rheostat-wired pot with a volts bound refuses", () => {
+  const bounds = withBounds({ trim: { volts: 12, basis: "the rail across its ends" } })
+  // The wiper on an end's net: the section between its terminals reaches 0 ohms.
+  expect(() => railBoundResistorWatts(potNetwork("GND"), bounds, WHERE)).toThrow(
+    /potentiometer "trim".*wiper.*"amps" bound/,
+  )
+  const amps = withBounds({ trim: { amps: 0.001, basis: "a 1 mA bias current" } })
+  expect(railBoundResistorWatts(potNetwork("GND"), amps, WHERE).get("trim")).toBeCloseTo(0.001 ** 2 * 10_000, 12)
+})

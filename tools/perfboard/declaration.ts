@@ -68,6 +68,16 @@ interface DeclarationCommon {
    * let `make` catch.
    */
   readonly netlistPath?: string
+  /**
+   * Absolute path to a module exporting `bomConditions()`, resolved from `dir`,
+   * when declared. Present, the parts-list derivation reads the board's operating
+   * conditions from it INSTEAD of the circuit module (`tools/bom/run.ts`); absent,
+   * the circuit module holds them, exactly as before the field existed. Not
+   * defaulted to a sibling file: a board keeps its conditions beside its circuit
+   * only by saying so, which is what lets a board whose circuit module is frozen
+   * still declare them.
+   */
+  readonly bomConditionsPath?: string
 }
 
 export interface PerfboardBoardDeclaration extends DeclarationCommon {
@@ -205,6 +215,8 @@ export function loadDeclaration(file: string): PerfboardDeclaration {
     )
   }
 
+  const bomConditions = readOptionalString(parsed, "bomConditions", abs)
+
   const common = {
     file: abs,
     dir,
@@ -212,6 +224,7 @@ export function loadDeclaration(file: string): PerfboardDeclaration {
     exportName: readString(parsed, "export", abs),
     ...(sch !== undefined ? { schPath: path.resolve(dir, sch) } : {}),
     ...(netlist !== undefined ? { netlistPath: path.resolve(dir, netlist) } : {}),
+    ...(bomConditions !== undefined ? { bomConditionsPath: path.resolve(dir, bomConditions) } : {}),
   }
 
   if (kind === "pcb") {

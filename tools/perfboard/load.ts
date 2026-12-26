@@ -20,19 +20,28 @@ export function isNetwork(value: unknown): value is Network {
 export async function importCircuitModule(
   declaration: PerfboardDeclaration,
 ): Promise<Readonly<Record<string, unknown>>> {
+  return importDeclaredModule(declaration.circuitPath, "the circuit", declaration)
+}
+
+/**
+ * Import any module a declaration names - the circuit, or its `bomConditions` module -
+ * by the one mechanism, refusing (naming the declaration, what the module is for, and
+ * its path) when it cannot be imported or does not import as an object.
+ */
+export async function importDeclaredModule(
+  file: string,
+  what: string,
+  declaration: PerfboardDeclaration,
+): Promise<Readonly<Record<string, unknown>>> {
   let imported: unknown
   try {
-    imported = await import(declaration.circuitPath)
+    imported = await import(file)
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(
-      `${declaration.file}: could not import the circuit at ${declaration.circuitPath}: ${detail}`,
-    )
+    throw new Error(`${declaration.file}: could not import ${what} at ${file}: ${detail}`)
   }
   if (!isRecord(imported)) {
-    throw new Error(
-      `${declaration.file}: the module at ${declaration.circuitPath} did not import as an object`,
-    )
+    throw new Error(`${declaration.file}: the module at ${file} did not import as an object`)
   }
   return imported
 }

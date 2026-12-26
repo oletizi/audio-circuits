@@ -231,3 +231,24 @@ test("requirePerfboard refuses a pcb board naming the verb and the kind", () => 
     expect(() => requirePerfboard(loadDeclaration(file), "cuts")).toThrow(/"cuts".*kind "pcb"/)
   })
 })
+
+test("a bomConditions path in perfboard.json resolves against the declaration's own directory", () => {
+  withDeclaration(JSON.stringify({ ...PCB_BASE, bomConditions: "bom-conditions.ts" }), (file) => {
+    expect(loadDeclaration(file).bomConditionsPath).toBe(path.join(path.dirname(file), "bom-conditions.ts"))
+  })
+})
+
+test("a declaration with no bomConditions field leaves the path undefined: the circuit module holds them", () => {
+  withDeclaration(JSON.stringify(PCB_BASE), (file) => {
+    expect(loadDeclaration(file).bomConditionsPath).toBeUndefined()
+  })
+})
+
+test("a bomConditions field that is empty or not a string refuses, naming the field", () => {
+  withDeclaration(JSON.stringify({ ...PCB_BASE, bomConditions: "" }), (file) => {
+    expect(() => loadDeclaration(file)).toThrow(/field "bomConditions" must not be empty/)
+  })
+  withDeclaration(JSON.stringify({ ...PCB_BASE, bomConditions: 3 }), (file) => {
+    expect(() => loadDeclaration(file)).toThrow(/field "bomConditions" must be a string/)
+  })
+})
