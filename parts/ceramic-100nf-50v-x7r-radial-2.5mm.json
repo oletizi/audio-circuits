@@ -10,7 +10,8 @@
     "tolerancePercent": 10,
     "leadSpacingMm": 2.5,
     "diameterMm": 4,
-    "package": "radial-mlcc-size-15-L2"
+    "package": "radial-mlcc-size-15-L2",
+    "polarised": false
   },
   "evidence": [
     {
@@ -47,6 +48,11 @@
       "spec": "package",
       "url": "https://www.vishay.com/docs/45171/kseries.pdf",
       "note": "Vishay K Series datasheet (document 45171, Rev. 05-Sep-2025, fetched 2026-10-16): 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose', 'Mounting: Radial'; 'ORDERING CODE INFORMATION' gives this part size code 15 and lead style/spacing L2, and the 'LEAD CONFIGURATION AND DIMENSIONS' table names the L2 outline (straight leads, 2.5 mm +- 0.8 mm). 'radial-mlcc-size-15-L2' is that body-and-lead configuration written as one token; no fit check in tools/bom/fit.ts reads a package for this footprint."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, revision 11-Dec-2026, fetched 2026-12-25): page 1 is titled 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose', and its Design section states 'The capacitors consist of a general purpose MLCC' - a multilayer ceramic, which has no polarity."
     }
   ],
   "why": "ALL the dimensions the lead-span derivation needs, from one readable manufacturer datasheet (Vishay document 45171, Rev. 05-Sep-2025): body Wb 4.0 mm max x H 4.0 mm max x T 2.6 mm max (size code 15), maximum seating height 1.6 mm (lead style L2), lead spacing 2.5 +- 0.8 mm, lead diameter 0.50 +- 0.05 mm ('The lead wires are 0.5 mm and are made of 100 % tinned copper clad steel wire', DESIGN section; ordering-code digit 12 '5 = 0.50 mm +- 0.05 mm'), and lead length 30 +- 5 mm ('Bulk packed types have a standard lead length L = 30 mm +- 5 mm', note under the dimension table - this part's digit 13 is '3 = bulk'). Nothing is interpolated. Note that tools/bom/catalog.ts has no spec field for body thickness, lead diameter or lead length, so those three live here in `why` with the document named rather than in `specs`.\n\nNo genuine 0.1 uF ceramic DISC exists at this footprint's 2.5 mm lead spacing: searching Mouser for ceramic discs at 0.1 uF / 2.5LS returns only radial-dipped MLCCs, and Walsin's disc (YP) family reaches 0.1 uF only at 5 mm lead spacing. A radial-dipped MLCC is what the 2.5 mm pitch is actually sold at, and these five positions are supply decoupling (+5V to GND) and PT2399 internal-oscillator bypassing (CC0, CC1) plus the two op-amp feedback caps - not signal-path parts - so ordinary X7R is right and nothing finer was sought.\n\nAgainst the footprint: the part's 4.0 mm body width sits a millimetre inside the footprint's 5.0 mm D direction, and its 2.6 mm maximum thickness is 0.1 mm over the footprint's nominal 2.5 mm W but inside the body outline the footprint actually draws (the silkscreen rectangle in C_Disc_D5.0mm_W2.5mm_P2.50mm.kicad_mod runs -1.37 to +1.37 mm, i.e. 2.74 mm, across the lead axis). Both are maxima, not nominals.\n\nAgainst the alternatives: at 2.5 mm lead spacing and 0.1 uF / 50 V / X7R, Mouser also lists KEMET's C315C104K5R5TA7301 (USD 0.60 at 1), KYOCERA AVX's SR155C104KARTR1 (0.49) and AR155C104K4RAP2 (0.57), and Vishay/Sprague's 1C10X7R104K050B (0.46). This part is the cheapest of them (0.22 at 1, 0.099 at 100) and the best stocked (60 330 at Mouser, 25 855 at Digi-Key), it is the bulk-packed rather than taped variant (full 30 mm straight leads, which the perfboard build wants), and its datasheet is the only one of the group that states lead diameter AND lead length as well as the body table.",

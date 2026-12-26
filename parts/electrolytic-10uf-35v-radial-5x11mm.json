@@ -8,7 +8,8 @@
     "farads": 0.00001,
     "volts": 35,
     "leadSpacingMm": 2,
-    "diameterMm": 5
+    "diameterMm": 5,
+    "polarised": true
   },
   "evidence": [
     {
@@ -35,6 +36,11 @@
       "spec": "diameterMm",
       "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
       "note": "Panasonic M-A series datasheet (fetched 2026-09-30), Characteristics list, 35V (1V) section: 10uF row - case size (diameter x L) 5.0 x 11.0mm."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, revision 01-Sep-25, fetched 2026-12-25): page 1 is titled 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series', and its Dimensions drawing marks the two leads + and - - a polarised part."
     }
   ],
   "why": "Panasonic's M-A (ECA) series is a current, widely stocked general-purpose radial electrolytic family that also covers this board's 100uF, 220uF and 470uF/35V lines in the same body-size table, so one family is used across those values (docs/parts/sourcing-notes.md Lessons, 2026-09-30). This is the straight-lead, unformed part - the one whose lead spacing in the datasheet's dimension table (2.0mm) matches the footprint exactly; taped variants of this value would carry a different formed-lead pitch.",

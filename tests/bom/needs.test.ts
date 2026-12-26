@@ -419,6 +419,13 @@ test("a TO-92 ic with no PIN_NUMBERS derives a line matched on type, with no pin
     .toEqual([{ field: "type", needed: "TN0702N3-G", found: "LP0701N3-G" }])
 })
 
+test("an ic the circuit names no part type for refuses, naming part.mpn: a TO-220 ic and a DIP ic", () => {
+  const regulator = packaged("rail_regulator", "ic", "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown", undefined)
+  expect(() => deriveNeeds(boardOf([regulator]), 12, new Map())).toThrow(/"rail_regulator"[\s\S]*part\.mpn/)
+  const delay = { ...dipIc("delay_ic", "PT2399", "Package_DIP:DIP-16_W7.62mm"), part: { footprint: "Package_DIP:DIP-16_W7.62mm" } }
+  expect(() => deriveNeeds(boardOf([delay]), 12, new Map())).toThrow(/"delay_ic"[\s\S]*part\.mpn/)
+})
+
 test("a bjt with no PIN_NUMBERS[\"bjt\"] still refuses", () => {
   expect(() => deriveNeeds(boardOf([bjt("gain_transistor")]), 12, new Map())).toThrow(/PIN_NUMBERS\["bjt"\]/)
 })

@@ -46,6 +46,10 @@ export interface Specs {
   readonly watts?: number
   readonly leadSpacingMm?: number
   readonly diameterMm?: number
+  /** A capacitor's polarity: true for an electrolytic marked + and -, false for a ceramic, film or
+   * bipolar part. A polarised part fitted to a non-polarised footprint is reverse-biased half the
+   * time, so tools/bom/fit.ts compares this on every capacitor body. */
+  readonly polarised?: boolean
   /** An inductor's inductance. */
   readonly henries?: number
   /** "0207", "DO-35", "DO-41", "TO-92", "TO-220", "RM-065", "pin-header", "socket-strip". */
@@ -73,7 +77,7 @@ export interface Specs {
  * not to this list into a compile-time error, the same guard `lib/model/kinds.ts` uses
  * for `ALL_KINDS`. */
 const SPEC_KEY_LIST = [
-  "ohms", "farads", "tolerancePercent", "volts", "watts", "leadSpacingMm", "diameterMm", "henries",
+  "ohms", "farads", "tolerancePercent", "volts", "watts", "leadSpacingMm", "diameterMm", "polarised", "henries",
   "package", "pinout", "pins", "rows", "pitchMm", "poles", "throws", "rowSpacingMm", "taper", "type",
 ] as const
 
@@ -177,6 +181,11 @@ function requireBoolean(value: unknown, what: string, where: string): boolean {
   return value
 }
 
+function optionalBoolean(value: unknown, what: string, where: string): boolean | undefined {
+  if (value === undefined) return undefined
+  return requireBoolean(value, what, where)
+}
+
 const ISO_DATE_PATTERN = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/
 
 /** Whether year/month/day round-trip through `Date.UTC` unchanged - rejects a syntactically
@@ -227,6 +236,7 @@ function parseSpecs(value: unknown, where: string): Specs {
     watts: optionalFiniteNumber(record["watts"], "specs.watts", where),
     leadSpacingMm: optionalFiniteNumber(record["leadSpacingMm"], "specs.leadSpacingMm", where),
     diameterMm: optionalFiniteNumber(record["diameterMm"], "specs.diameterMm", where),
+    polarised: optionalBoolean(record["polarised"], "specs.polarised", where),
     henries: optionalFiniteNumber(record["henries"], "specs.henries", where),
     package: optionalNonEmptyString(record["package"], "specs.package", where),
     pinout: optionalStringArray(record["pinout"], "specs.pinout", where),

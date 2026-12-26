@@ -122,6 +122,26 @@ test("parseCatalogEntry reads specs.type, and requires evidence for it like ever
   )
 })
 
+test("parseCatalogEntry reads specs.polarised as a boolean, requiring evidence for it", () => {
+  const polarityEvidence = { spec: "polarised", url: "https://example.com/cap.pdf", note: "datasheet title" }
+  const entry = parseCatalogEntry(valid({
+    kind: "capacitor", specs: { polarised: true }, evidence: [...VALID_EVIDENCE, polarityEvidence],
+  }), FILE)
+  expect(entry.specs.polarised).toBe(true)
+  expect(() => parseCatalogEntry(valid({ kind: "capacitor", specs: { polarised: true } }), FILE))
+    .toThrow(/specs.polarised is present but no evidence entry names it/)
+  expect(() => parseCatalogEntry(valid({
+    kind: "capacitor", specs: { polarised: "yes" }, evidence: [...VALID_EVIDENCE, polarityEvidence],
+  }), FILE)).toThrow(/specs.polarised/)
+})
+
+test("every capacitor entry in the shared catalog states its polarity", () => {
+  const catalog = loadCatalog(path.join(import.meta.dir, "../../parts"))
+  const capacitors = [...catalog.values()].filter((entry) => entry.kind === "capacitor")
+  expect(capacitors.length).toBeGreaterThan(0)
+  for (const entry of capacitors) expect(typeof entry.specs.polarised, entry.id).toBe("boolean")
+})
+
 test("parseCatalogEntry throws when a spec is present with no evidence entry naming it", () => {
   const entry = valid({ evidence: VALID_EVIDENCE.filter((e) => e["spec"] !== "ohms") })
   expect(() => parseCatalogEntry(entry, FILE)).toThrow(/specs.ohms is present but no evidence entry names it/)

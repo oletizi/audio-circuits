@@ -279,10 +279,29 @@ test("non-polarised radial capacitor: diameter at most and lead spacing equal", 
     quantity: 1, kind: "capacitor", farads: 1e-5, minVolts: 16,
     physical: { kind: "radial-capacitor", maxDiameterMm: 8, leadSpacingMm: 3.5 },
   }
-  const specs = { farads: 1e-5, volts: 50, diameterMm: 8, leadSpacingMm: 3.5 }
+  const specs = { farads: 1e-5, volts: 50, diameterMm: 8, leadSpacingMm: 3.5, polarised: false }
   expect(misfits(line, entry({ kind: "capacitor", specs }))).toEqual([])
   expect(misfits(line, entry({ kind: "capacitor", specs: { ...specs, diameterMm: 10 } })))
     .toEqual([{ field: "diameterMm", needed: "<= 8", found: "10" }])
+})
+
+test("polarity: a polarised part never fits a non-polarised line, nor the reverse, nor an unstated one", () => {
+  const dims = { farads: 1e-5, volts: 50, diameterMm: 5, leadSpacingMm: 2 }
+  const radial: BomLine = {
+    ...CAPACITOR_LINE, minVolts: 16, physical: { kind: "radial-capacitor", maxDiameterMm: 5, leadSpacingMm: 2 },
+  }
+  const disc: BomLine = { ...radial, physical: { kind: "disc-capacitor", maxDiameterMm: 5, leadSpacingMm: 2 } }
+  const electrolytic: BomLine = { ...CAPACITOR_LINE, minVolts: 16 }
+  const polarisedPart = entry({ kind: "capacitor", specs: { ...dims, polarised: true } })
+  const bipolarPart = entry({ kind: "capacitor", specs: { ...dims, polarised: false } })
+  const unstated = entry({ kind: "capacitor", specs: dims })
+
+  expect(misfits(radial, polarisedPart)).toEqual([{ field: "polarised", needed: "false", found: "true" }])
+  expect(misfits(disc, polarisedPart)).toEqual([{ field: "polarised", needed: "false", found: "true" }])
+  expect(misfits(electrolytic, bipolarPart)).toEqual([{ field: "polarised", needed: "true", found: "false" }])
+  expect(misfits(radial, bipolarPart)).toEqual([])
+  expect(misfits(electrolytic, polarisedPart)).toEqual([])
+  expect(misfits(electrolytic, unstated)).toEqual([{ field: "polarised", needed: "true", found: "not stated" }])
 })
 
 test("TO-220: package and pin count", () => {

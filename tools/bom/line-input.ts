@@ -20,9 +20,11 @@
  * - bjt, ic, connector, opamp: identified by value, part type and footprint, with
  *   no rating of their own. An active device's type is matched in tools/bom/fit.ts.
  *
- * A diode, an op-amp and a photoresistor REQUIRE the circuit's `part.mpn`: the type
- * is the part's identity (a signal diode and a Schottky share a DO-35 body; any
- * dual op-amp fits a DIP-8), so a line without one would match the wrong part.
+ * A diode, an op-amp, an ic and a photoresistor REQUIRE the circuit's `part.mpn`: the
+ * type is the part's identity (a signal diode and a Schottky share a DO-35 body; any
+ * dual op-amp fits a DIP-8; any 3-pin regulator fits a TO-220), so a line without one
+ * would match the wrong part. (An ic with a `part.value` and no mpn - a fuse rating,
+ * say - is refused too: no rule here compares such a value.)
  *
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md and
  * docs/superpowers/specs/2026-12-25-bom-every-board-design.md
@@ -175,6 +177,9 @@ export function potentiometerInput(component: PotentiometerComponent): LineInput
 export function packagedPartInput(component: Component, pinNumbers: BoardCircuit["pinNumbers"]): LineInput {
   const footprint = footprintOf(component)
   if (component.kind === "opamp") requiredPartType(component, "an op-amp's type is its identity")
+  if (component.kind === "ic") {
+    requiredPartType(component, "an ic's type is its identity and its package (DIP, TO-220, TO-92) fits many parts")
+  }
   const physical = physicalFor(footprint, component, pinNumbers)
   // A test loop's value field is the NET LABEL it is drawn with ("GND"), which says nothing about
   // the part: identical loops on different nets are one purchase, so the key carries the part

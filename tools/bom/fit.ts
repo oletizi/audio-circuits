@@ -26,7 +26,7 @@ export interface Misfit {
 
 const NOT_STATED = "not stated"
 
-function foundText(value: number | string | undefined): string {
+function foundText(value: number | string | boolean | undefined): string {
   return value === undefined ? NOT_STATED : String(value)
 }
 
@@ -34,8 +34,8 @@ function foundText(value: number | string | undefined): string {
  * misfit) when the line does not need this field at all. */
 function checkEqual(
   field: string,
-  needed: number | string | undefined,
-  found: number | string | undefined,
+  needed: number | string | boolean | undefined,
+  found: number | string | boolean | undefined,
 ): Misfit | undefined {
   if (needed === undefined) return undefined
   if (found === needed) return undefined
@@ -87,6 +87,11 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
     // `disc-capacitor` comment carries the reasoning.
     push(checkAtMost("diameterMm", physical.maxDiameterMm, specs.diameterMm))
     push(checkEqual("leadSpacingMm", physical.leadSpacingMm, specs.leadSpacingMm))
+    // Polarity, both ways: the footprint says which. A polarised electrolytic on a
+    // non-polarised footprint (C_Radial, C_Disc) is reverse-biased whenever the signal swings
+    // the other way; a non-polarised part on a CP_Radial footprint is not what the circuit
+    // was drawn for. Unstated is a misfit, like every other needed spec.
+    push(checkEqual("polarised", physical.kind === "radial-electrolytic", specs.polarised))
   } else if (physical.kind === "to92") {
     push(checkEqual("package", "TO-92", specs.package))
     push(checkPinout(physical.pinOrder, specs.pinout))
