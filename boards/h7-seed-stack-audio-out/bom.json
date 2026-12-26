@@ -6,7 +6,22 @@
     "maxStockUnitPrice": 0.15,
     "maxStockOverage": 0.5
   },
-  "lines": {},
+  "lines": {
+    "capacitor 10uF UES1H100MPM C_Radial_D8.0mm_H11.5mm_P3.50mm": "electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues",
+    "capacitor 220pF K221J15C0GH5TL2 C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-220pf-100v-c0g-radial-2.5mm-k221",
+    "capacitor 22uF UPJ1V220MDD CP_Radial_D5.0mm_P2.00mm": "electrolytic-22uf-35v-radial-5x11mm",
+    "capacitor .1uF K104K15X7RF53L2 C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-100nf-50v-x7r-radial-2.5mm",
+    "capacitor 10uF ECA-1VM100 CP_Radial_D5.0mm_P2.00mm": "electrolytic-10uf-35v-radial-5x11mm",
+    "connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical": "pin-header-3position-2.54mm",
+    "resistor 1M MFR-25FBF52-1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1m-metal-film-0207",
+    "resistor 20K MFR-25FBF52-20K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-20k-metal-film-0207",
+    "resistor 36K MFR-25FBF52-36K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-36k-metal-film-0207",
+    "resistor 100K MFR-25FBF52-100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-100k-metal-film-0207",
+    "resistor 33K MFR-25FBF52-33K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-33k-metal-film-0207",
+    "resistor 24K MFR-25FBF52-24K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-24k-metal-film-0207",
+    "potentiometer 20K linear PT6KV-203A2020 Potentiometer_Runtron_RM-065_Vertical": "trimmer-20k-linear-rm065",
+    "opamp TLC2272ACP DIP-8_W7.62mm": "opamp-tlc2272acp-dip8"
+  },
   "extras": [
     {
       "part": "socket-dip8-open-frame-tin-7.62mm",

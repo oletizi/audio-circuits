@@ -6,7 +6,14 @@
     "maxStockUnitPrice": 0.15,
     "maxStockOverage": 0.5
   },
-  "lines": {},
+  "lines": {
+    "diode 1N4148-TAP D_DO-35_SOD27_P7.62mm_Horizontal": "diode-1n4148-tap-do35",
+    "diode 1N5242B D_DO-35_SOD27_P7.62mm_Horizontal": "zener-1n5242b-12v-do35",
+    "ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y": "relay-g6k-2p-y-dc3-dpdt",
+    "ic TN0702N3-G TO-92_Inline": "mosfet-tn0702n3-g-n-channel-to92",
+    "resistor 3.9K MFR-25FBF52-3K9 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-3k9-metal-film-0207",
+    "resistor 15K MFR-25FBF52-15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-15k-metal-film-0207"
+  },
   "extras": [],
   "excluded": [
     {

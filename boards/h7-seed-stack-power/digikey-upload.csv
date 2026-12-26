@@ -1,0 +1,14 @@
+Digi-Key Part Number,Manufacturer Part Number,Quantity 1,Customer Reference
+BC3324-ND,K104K15X7RF53L2,4,"h7-seed-stack-power: C2, C3, C7"
+P5161-ND,ECA-1VM100,5,"h7-seed-stack-power: C1, C4, C6, C8"
+UPJ1V101MPD-ND,UPJ1V101MPD,2,h7-seed-stack-power: C5
+36-5001-ND,5001,5,"h7-seed-stack-power: TP10, TP11, TP12, TP13"
+1N5819RLGOSCT-ND,1N5819RLG,3,"h7-seed-stack-power: D1, D2"
+LM2940CT-12/NOPB-ND,LM2940CT-12/NOPB,2,h7-seed-stack-power: U2
+945-1661-5-ND,R-78E3.3-0.5,2,h7-seed-stack-power: U1
+296-7109-5-ND,TLC2272ACP,2,h7-seed-stack-power: U3
+13-ZOR-25-R-52-0RCT-ND,ZOR-25-R-52-0R,100,"h7-seed-stack-power: R1, R2, R3, R4"
+MFR-25FBF52-2K2-ND,MFR-25FBF52-2K2,100,h7-seed-stack-power: R5
+10.0KXBK-ND,MFR-25FBF52-10K,100,h7-seed-stack-power: R8
+100KXBK-ND,MFR-25FBF52-100K,100,"h7-seed-stack-power: R6, R7"
+A120347-ND,1-2199298-2,2,"h7-seed-stack-power: DIP-8 socket (7.62 mm rows) under U3 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"

@@ -6,7 +6,9 @@
     "maxStockUnitPrice": 0.15,
     "maxStockOverage": 0.5
   },
-  "lines": {},
+  "lines": {
+    "connector 801-43-020-10-012000 PinSocket_1x20_P2.54mm_Vertical": "socket-strip-1x20-mill-max-801-43-020"
+  },
   "extras": [],
   "excluded": [
     {

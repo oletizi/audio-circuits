@@ -6,7 +6,24 @@
     "maxStockUnitPrice": 0.15,
     "maxStockOverage": 0.5
   },
-  "lines": {},
+  "lines": {
+    "capacitor 100pF C315C101G1G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-100pf-100v-c0g-radial-2.54mm-c315",
+    "capacitor 110pF C320C111F3G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-110pf-25v-c0g-radial-2.54mm-c320",
+    "capacitor 160pF C326C161FAG5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-160pf-250v-c0g-radial-2.54mm-c326",
+    "capacitor 10uF UES1H100MPM C_Radial_D8.0mm_H11.5mm_P3.50mm": "electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues",
+    "capacitor .1uF K104K15X7RF53L2 C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-100nf-50v-x7r-radial-2.5mm",
+    "capacitor 10uF ECA-1VM100 CP_Radial_D5.0mm_P2.00mm": "electrolytic-10uf-35v-radial-5x11mm",
+    "connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical": "pin-header-3position-2.54mm",
+    "resistor 1K MFR-25FBF52-1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1k-metal-film-0207",
+    "resistor 22M VR25000002205JA100 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-22m-metal-film-vr25-0207",
+    "resistor 1.5M MFR-25FBF52-1M5 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1m5-metal-film-0207",
+    "resistor 1M MFR-25FBF52-1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1m-metal-film-0207",
+    "resistor 22K MFR-25FBF52-22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-22k-metal-film-0207",
+    "resistor 15K MFR-25FBF52-15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-15k-metal-film-0207",
+    "resistor 2.2K MFR-25FBF52-2K2 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-2k2-metal-film-0207",
+    "potentiometer 10K linear PT6KV-103A2020 Potentiometer_Runtron_RM-065_Vertical": "trimmer-10k-linear-rm065",
+    "opamp TLC2272ACP DIP-8_W7.62mm": "opamp-tlc2272acp-dip8"
+  },
   "extras": [
     {
       "part": "socket-dip8-open-frame-tin-7.62mm",
@@ -23,5 +40,15 @@
       "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
-  ]
+  ],
+  "allowances": {
+    "capacitor 110pF C320C111F3G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": {
+      "diameterMm": 5.08,
+      "why": "KEMET C1049 C320 body 5.08 mm long (lead axis) x 3.18 mm thick, as a rectangle centred between the pads along the footprint's axis, on drafted/h7-seed-stack/h7-seed-stack-audio-in/runs/8/final/h7-seed-stack-audio-in.kicad_pcb: smallest gap to any other footprint's courtyard 0.219 mm (C16 to TP17); C11's least is 1.666 mm (to C16); C11 and C16 bodies 1.796 mm apart. Measured by docs/superpowers/plans/2026-12-25-bom-every-board-execution/allowances/measure-body-clearance.py."
+    },
+    "capacitor 160pF C326C161FAG5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": {
+      "diameterMm": 5.08,
+      "why": "KEMET C1049 C326 body 5.08 mm long (lead axis) x 3.18 mm thick, as a rectangle centred between the pads along the footprint's axis, on drafted/h7-seed-stack/h7-seed-stack-audio-in/runs/8/final/h7-seed-stack-audio-in.kicad_pcb: smallest gap to any other footprint's courtyard 1.315 mm (C17 to R12); C12's least is 1.715 mm (to C17); C12 and C17 bodies 1.620 mm apart. Measured by docs/superpowers/plans/2026-12-25-bom-every-board-execution/allowances/measure-body-clearance.py."
+    }
+  }
 }

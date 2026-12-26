@@ -1,0 +1,14 @@
+Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference
+594-K104K15X7RF53L2,K104K15X7RF53L2,4,"h7-seed-stack-power: C2, C3, C7"
+667-ECA-1VM100,ECA-1VM100,5,"h7-seed-stack-power: C1, C4, C6, C8"
+647-UPJ1V101MPD,UPJ1V101MPD,2,h7-seed-stack-power: C5
+534-5001,5001,5,"h7-seed-stack-power: TP10, TP11, TP12, TP13"
+863-1N5819RLG,1N5819RLG,3,"h7-seed-stack-power: D1, D2"
+926-LM2940CT-12/NOPB,LM2940CT-12/NOPB,2,h7-seed-stack-power: U2
+919-R-78E3.3-0.5,R-78E3.3-0.5,2,h7-seed-stack-power: U1
+595-TLC2272ACP,TLC2272ACP,2,h7-seed-stack-power: U3
+603-ZOR-25-R-520R,ZOR-25-R-52-0R,100,"h7-seed-stack-power: R1, R2, R3, R4"
+603-MFR-25FBF52-2K2,MFR-25FBF52-2K2,100,h7-seed-stack-power: R5
+603-MFR-25FBF52-10K,MFR-25FBF52-10K,100,h7-seed-stack-power: R8
+603-MFR-25FBF52-100K,MFR-25FBF52-100K,100,"h7-seed-stack-power: R6, R7"
+571-1-2199298-2,1-2199298-2,2,"h7-seed-stack-power: DIP-8 socket (7.62 mm rows) under U3 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"

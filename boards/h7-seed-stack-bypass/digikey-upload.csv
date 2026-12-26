@@ -1,0 +1,7 @@
+Digi-Key Part Number,Manufacturer Part Number,Quantity 1,Customer Reference
+1N4148-TAPCT-ND,1N4148-TAP,3,"h7-seed-stack-bypass: D3, D5"
+1N5242B-ND,1N5242B,3,"h7-seed-stack-bypass: D4, D6"
+Z2658-ND,G6K-2P-Y-DC3,3,"h7-seed-stack-bypass: K1, K2"
+TN0702N3-G-ND,TN0702N3-G,2,h7-seed-stack-bypass: Q1
+MFR-25FBF52-3K9-ND,MFR-25FBF52-3K9,100,h7-seed-stack-bypass: R9
+15.0KXBK-ND,MFR-25FBF52-15K,100,h7-seed-stack-bypass: R10

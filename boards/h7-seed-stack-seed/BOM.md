@@ -6,7 +6,7 @@ h7 Seed stack seed board on the stack's rails at their highest: power_VIN_JACK a
 
 | Designators | Needs | Qty | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| J1, J2 | 801-43-020-10-012000, 1x20 (20-pin) 2.54 mm socket strip | 2 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
+| J1, J2 | 801-43-020-10-012000, 1x20 (20-pin) 2.54 mm socket strip | 2 | 3 | 20-position single-row female socket strip, 2.54 mm pitch, through hole, Mill-Max 801-43-020-10-012000 (low profile, long insulator) | Mill-Max 801-43-020-10-012000 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Mill-Max/801-43-020-10-012000?qs=%252B7DTYBcHwZQU9gFToe4oMQ%3D%3D) (checked 2026-12-25) | 7.19 USD | 21.57 USD |
 
 ## Not bought here
 
@@ -25,7 +25,13 @@ h7 Seed stack seed board on the stack's rails at their highest: power_VIN_JACK a
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
+| Mouser | USD | 21.57 |
 
 ## Upload files
 
-Withheld until the list is complete: 1 line(s) with no part chosen. A partial order is not written as an upload file; make bom writes the Digi-Key and Mouser files once nothing is missing.
+Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit.
+
+| Supplier | File | Items | Order total | Not carried there |
+| --- | --- | --- | --- | --- |
+| Digi-Key | none: no item has a Digi-Key source | - | - | - |
+| Mouser | mouser-upload.csv | 1 | 21.57 USD | - |

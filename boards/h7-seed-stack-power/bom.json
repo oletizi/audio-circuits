@@ -6,7 +6,20 @@
     "maxStockUnitPrice": 0.15,
     "maxStockOverage": 0.5
   },
-  "lines": {},
+  "lines": {
+    "capacitor 10uF ECA-1VM100 CP_Radial_D5.0mm_P2.00mm": "electrolytic-10uf-35v-radial-5x11mm",
+    "capacitor .1uF K104K15X7RF53L2 C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-100nf-50v-x7r-radial-2.5mm",
+    "capacitor 100uF UPJ1V101MPD CP_Radial_D8.0mm_P3.50mm": "electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj",
+    "diode 1N5819RLG D_DO-41_SOD81_P10.16mm_Horizontal": "diode-1n5819rlg-schottky-do41",
+    "resistor 0R ZOR-25-R-52-0R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-0r-jumper-zor-25-0207",
+    "resistor 2.2K MFR-25FBF52-2K2 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-2k2-metal-film-0207",
+    "resistor 100K MFR-25FBF52-100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-100k-metal-film-0207",
+    "resistor 10K MFR-25FBF52-10K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-10k-metal-film-0207",
+    "connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm": "test-loop-keystone-5001",
+    "ic R-78E3.3-0.5 Converter_DCDC_RECOM_R-78E-0.5_THT": "ic-r-78e3-3-0-5-sip3",
+    "ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown": "ic-lm2940ct-12-nopb-to220",
+    "opamp TLC2272ACP DIP-8_W7.62mm": "opamp-tlc2272acp-dip8"
+  },
   "extras": [
     {
       "part": "socket-dip8-open-frame-tin-7.62mm",
