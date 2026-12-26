@@ -21,7 +21,7 @@
 import nodeFs from "node:fs"
 import path from "node:path"
 import type { Network } from "../../lib/model/types.ts"
-import { parseBoardBom } from "./board-bom.ts"
+import { parseBoardBom, type BoardBom } from "./board-bom.ts"
 import { loadCatalog, type CatalogEntry } from "./catalog.ts"
 import { declaredBomConditions, highestRailVolts, type BomConditions, type SimulatedBomConditions } from "./conditions.ts"
 import { resistorDissipation } from "./dissipation.ts"
@@ -29,6 +29,7 @@ import { localDate } from "./local-date.ts"
 import { deriveNeeds, nothingToBuy } from "./needs.ts"
 import { railBoundResistorWatts } from "./rail-bound.ts"
 import { renderBomMarkdown } from "./render.ts"
+import type { BomLine, NothingToBuy } from "./types.ts"
 import { compareBom, isComplete, reportText, type BomReport } from "./report.ts"
 import { boardCircuitFrom } from "../perfboard/board-circuit.ts"
 import { assertDesignators, assertPinNumbers } from "../perfboard/circuit-exports.ts"
@@ -70,9 +71,12 @@ export interface BomDeps {
   /** Today as "YYYY-MM-DD"; injected so staleness tests do not depend on the clock. */
   readonly today?: () => string
   readonly repoRoot?: string
+  /** Injected so set tests (tools/bom/run-set.ts) need no member perfboard.json on disk.
+   * Called only for a set's members, with the member's perfboard.json path. */
+  readonly loadDeclaration?: (file: string) => PerfboardDeclaration
 }
 
-const REAL_FS: BomFs = {
+export const REAL_BOM_FS: BomFs = {
   exists: (file) => nodeFs.existsSync(file),
   readText: (file) => nodeFs.readFileSync(file, "utf8"),
   writeText: (file, text) => nodeFs.writeFileSync(file, text),
@@ -86,10 +90,15 @@ export function bomMarkdownPath(declaration: PerfboardDeclaration): string {
   return path.join(declaration.dir, "BOM.md")
 }
 
-interface Evaluation {
+/** One board as `make bom` evaluates it: what it needs, what it chose, and its rendering. */
+export interface Evaluation {
   readonly conditions: BomConditions
   readonly report: BomReport
   readonly markdown: string
+  readonly lines: readonly BomLine[]
+  readonly bom: BoardBom
+  readonly catalog: ReadonlyMap<string, CatalogEntry>
+  readonly nothingToBuy: readonly NothingToBuy[]
 }
 
 function readBoardBom(file: string, fs: BomFs) {
@@ -132,8 +141,8 @@ async function boardConditions(
   return declaredBomConditions(await importConditions(conditionsPath, declaration), conditionsPath)
 }
 
-async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promise<Evaluation> {
-  const fs = deps.fs ?? REAL_FS
+export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promise<Evaluation> {
+  const fs = deps.fs ?? REAL_BOM_FS
   const bomFile = bomJsonPath(declaration)
   if (!fs.exists(bomFile)) {
     throw new Error(
@@ -165,13 +174,15 @@ async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promi
   const catalog = (deps.loadCatalog ?? loadCatalog)(catalogDir)
   const today = (deps.today ?? (() => localDate(new Date())))()
 
+  const noPart = nothingToBuy(circuit)
   return {
     conditions,
     report: compareBom(lines, bom, catalog, today, STALE_PRICE_DAYS),
     markdown: renderBomMarkdown({
       boardName: boardName(declaration), conditions: conditions.description, lines, bom, catalog,
-      nothingToBuy: nothingToBuy(circuit),
+      nothingToBuy: noPart,
     }),
+    lines, bom, catalog, nothingToBuy: noPart,
   }
 }
 
@@ -189,7 +200,7 @@ export interface BomRun {
 export async function runBom(declaration: PerfboardDeclaration, deps: BomDeps = {}): Promise<BomRun> {
   const { conditions, report, markdown } = await evaluate(declaration, deps)
   const target = bomMarkdownPath(declaration)
-  ;(deps.fs ?? REAL_FS).writeText(target, markdown)
+  ;(deps.fs ?? REAL_BOM_FS).writeText(target, markdown)
   return {
     exitCode: isComplete(report) ? 0 : 1,
     output: [`Conditions: ${conditions.description}`, "", reportText(report), "", `wrote ${target}`].join("\n"),
@@ -208,7 +219,7 @@ export type BomCheck =
  * those are `make bom`'s to report. Writes nothing.
  */
 export async function checkBoardBom(declaration: PerfboardDeclaration, deps: BomDeps = {}): Promise<BomCheck> {
-  const fs = deps.fs ?? REAL_FS
+  const fs = deps.fs ?? REAL_BOM_FS
   if (!fs.exists(bomJsonPath(declaration))) return { applies: false }
 
   const { report, markdown } = await evaluate(declaration, deps)

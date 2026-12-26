@@ -32,14 +32,14 @@ const TABLE_HEADER = [
 
 const MICROS_PER_CURRENCY_UNIT = 1_000_000
 
-function escapeCell(text: string): string {
+export function escapeCell(text: string): string {
   return text.replace(/\|/g, "\\|").replace(/\n/g, "<br>")
 }
 
 /** Several per-source values in one cell, one per line, in the same order the
  * sources are listed in - so a viewer can match a "Links" line to the "Buy" /
  * "Unit price" / "Line price" line beside it. */
-function joinPerSource(cells: readonly string[]): string {
+export function joinPerSource(cells: readonly string[]): string {
   return cells.length === 0 ? "-" : cells.join("<br>")
 }
 
@@ -68,7 +68,7 @@ function formatUnitPrice(amount: number, currency: string): string {
   return `${formatUnitAmount(amount)} ${currency}`
 }
 
-function manufacturerCell(entry: CatalogEntry): string {
+export function manufacturerCell(entry: CatalogEntry): string {
   if (entry.manufacturer !== undefined && entry.mpn !== undefined) return `${entry.manufacturer} ${entry.mpn}`
   if (entry.manufacturer !== undefined) return entry.manufacturer
   if (entry.mpn !== undefined) return entry.mpn
@@ -76,13 +76,13 @@ function manufacturerCell(entry: CatalogEntry): string {
 }
 
 /** One supplier+currency running total - currencies are never added together (Decisions). */
-interface Total {
+export interface Total {
   readonly supplier: string
   readonly currency: string
   totalMicros: number
 }
 
-function addToTotal(totals: Map<string, Total>, supplier: string, currency: string, amount: number): void {
+export function addToTotal(totals: Map<string, Total>, supplier: string, currency: string, amount: number): void {
   const key = `${supplier}\u0000${currency}`
   const micros = Math.round(amount * MICROS_PER_CURRENCY_UNIT)
   const existing = totals.get(key)
@@ -93,7 +93,7 @@ function addToTotal(totals: Map<string, Total>, supplier: string, currency: stri
   existing.totalMicros += micros
 }
 
-interface SourceCells {
+export interface SourceCells {
   readonly link: string
   readonly buy: string
   readonly unit: string
@@ -105,7 +105,7 @@ interface SourceCells {
 /** One source's row-within-a-cell: its link (with its own `checked` date - the one
  * date `BOM.md` is allowed to carry), and its buy quantity and prices at the
  * planned quantity (tools/bom/bulk.ts). */
-function sourceCells(source: Source, suggestion: BuySuggestion): SourceCells {
+export function sourceCells(source: Source, suggestion: BuySuggestion): SourceCells {
   const link = `[${source.supplier} (${source.use})](${source.url}) (checked ${source.checked})`
   return {
     link,
@@ -180,7 +180,7 @@ function renderTable(rows: readonly RenderedRow[]): string {
   return [headerLine, separator, ...body].join("\n")
 }
 
-function renderTotalsTable(totals: ReadonlyMap<string, Total>): string {
+export function renderTotalsTable(totals: ReadonlyMap<string, Total>): string {
   const rows = [...totals.values()]
     .sort((a, b) => a.supplier.localeCompare(b.supplier) || a.currency.localeCompare(b.currency))
   const header = "| Supplier | Currency | Total |"
@@ -247,7 +247,7 @@ function renderNotBoughtHere(lines: readonly BomLine[], bom: BoardBom): readonly
 
 /** The "Bulk buys" note under the totals: which prototype `stock` parts are bought in
  * bulk, and which are not and why. Empty (no section) when no bulk buy was considered. */
-function renderBulkNote(decisions: readonly BulkDecision[]): readonly string[] {
+export function renderBulkNote(decisions: readonly BulkDecision[]): readonly string[] {
   if (decisions.length === 0) return []
   const taken = decisions.filter((decision) => decision.outcome === "bulk")
   const dropped = decisions.filter((decision) => decision.outcome !== "bulk")

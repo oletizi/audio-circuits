@@ -8,6 +8,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { runCli } from "../../tools/cli/perfboard.ts"
 import { bomJson, demoDeps, memoryFs } from "../bom/run-fixture.ts"
+import { memberFiles, SET_ROOT, setDeps, setJson } from "../bom/set-fixture.ts"
 import { boardDir, tree } from "./perfboard-test-helpers.ts"
 
 async function inTree(run: (root: string, dir: string) => Promise<void>): Promise<void> {
@@ -67,6 +68,35 @@ test("bom takes no flags", async () => {
     expect(code).toBe(1)
     expect(errors.join("\n")).toContain('"--force"')
   })
+})
+
+test("bom in a directory holding bom-set.json runs the set and writes the set's BOM.md", async () => {
+  const setDir = path.join(SET_ROOT, "demo-set")
+  const files = memoryFs({
+    [path.join(setDir, "bom-set.json")]: setJson(["board-a"]), ...memberFiles("board-a"),
+  })
+  const lines: string[] = []
+  const errors: string[] = []
+  const code = await runCli(["bom"], {
+    cwd: setDir, log: (line) => lines.push(line), error: (line) => errors.push(line),
+    bomDeps: setDeps(files, { "board-a": { resistors: 1 } }),
+  })
+  expect(errors).toEqual([])
+  expect(code).toBe(0)
+  expect(files.writes).toEqual([path.join(setDir, "BOM.md")])
+  expect(lines.join("\n")).toContain(`wrote ${path.join(setDir, "BOM.md")}`)
+})
+
+test("bom refuses a set whose member is missing, naming the set file", async () => {
+  const setDir = path.join(SET_ROOT, "demo-set")
+  const files = memoryFs({ [path.join(setDir, "bom-set.json")]: setJson(["board-a"]) })
+  const errors: string[] = []
+  const code = await runCli(["bom"], {
+    cwd: setDir, log: () => {}, error: (line) => errors.push(line), bomDeps: setDeps(files, {}),
+  })
+  expect(code).toBe(1)
+  expect(errors.join("\n")).toContain(`FAIL ${path.join(setDir, "bom-set.json")}`)
+  expect(files.writes).toEqual([])
 })
 
 test("help lists the bom verb", async () => {

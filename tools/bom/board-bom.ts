@@ -103,7 +103,8 @@ function parseStockCaps(
   return { stockQuantity, maxStockUnitPrice, maxStockOverage }
 }
 
-function parsePurchasing(value: unknown, where: string): Purchasing {
+/** A `purchasing` object, as in bom.json; `bom-set.json` (tools/bom/set.ts) reads the same shape. */
+export function parsePurchasing(value: unknown, where: string): Purchasing {
   const record = requireRecord(value, "purchasing", where)
 
   const mode = requireNonEmptyString(record["mode"], "purchasing.mode", where)
