@@ -1,0 +1,161 @@
+{
+  "id": "electrolytic-100uf-63v-radial-8x16mm-3.5mm-esl-esr",
+  "kind": "capacitor",
+  "description": "100uF, 63V, 20%, polarised radial aluminum electrolytic (KEMET ESL, 10000 h, 105 C), 8x16mm body, 3.5mm lead spacing, ESR 0.17 ohm at 100 kHz stated",
+  "manufacturer": "KEMET",
+  "mpn": "ESL107M063AG8AA",
+  "specs": {
+    "farads": 0.0001,
+    "volts": 63,
+    "tolerancePercent": 20,
+    "esrOhms": 0.17,
+    "leadSpacingMm": 3.5,
+    "diameterMm": 8,
+    "polarised": true,
+    "dielectric": "electrolytic"
+  },
+  "parameters": {},
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Table 1 Ratings & Part Number Reference: row '63 V, 100 uF, 8x16, DF 9, RC 580 mA, ESR 0.170, LC 63.0, ESL107M063AG8(1)' gives the part number ESL107M063AG8(1), where the packaging code AA (bulk, straight leads, 20/15 mm minimum lead length) is the Ordering Options Table's standard bulk code. Digi-Key Product Information API, 2026-12-27: exact match for ESL107M063AG8AA; Mouser Search API, 2026-12-27: 80-ESL107M063AG8AA."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Table 1: rated capacitance 100 uF at 120 Hz 20 C in the row '63 V, 100 uF, 8x16, DF 9, RC 580 mA, ESR 0.170, LC 63.0, ESL107M063AG8(1)'. Digi-Key, 2026-12-27: 'Capacitance: 100 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Table 1: VDC 63 in the row '63 V, 100 uF, 8x16, DF 9, RC 580 mA, ESR 0.170, LC 63.0, ESL107M063AG8(1)'. Digi-Key, 2026-12-27: 'Voltage - Rated: 63 V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Part Number System on page 1: tolerance code 'M = +-20%' (the M in ESL107M063AG8AA). Digi-Key, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "esrOhms",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Table 1: the column headed 'ESR (ohm), 100 kHz 20 C' (a separate column from DF, RC and LC; the table states ESR, not impedance) reads 0.17 in the row '63 V, 100 uF, 8x16, DF 9, RC 580 mA, ESR 0.170, LC 63.0, ESL107M063AG8(1)'. Digi-Key, 2026-12-27, lists 'ESR (Equivalent Series Resistance): 170mOhm @ 100kHz', the same figure. The figure is stated at 100 kHz and 20 C; the datasheet gives no ESR at other frequencies in this table."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Dimensions - Millimeters table: size code G8, D 8.0 +-0.5, L 16.0 +-2.0, P 3.5 +-0.5, d 0.6. Digi-Key, 2026-12-27: 'Lead Spacing: 0.138 in (3.50mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Dimensions table: size code G8, D nominal 8.0 mm (tolerance +-0.5); Table 1 case size 8x16 (D x L). Digi-Key, 2026-12-27: 'Size / Dimension: 0.315 in Dia (8.00mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27: the page 1 heading is 'Radial Aluminum Electrolytic Capacitors' and the construction drawing marks 'Polarity Stripe (-)'. Digi-Key, 2026-12-27: 'Polarization: Polar'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, page 1 heading: 'ESL, +105 C Radial Aluminum Electrolytic Capacitors'."
+    }
+  ],
+  "why": "The same KEMET ESL family at 63 V: 100 uF whose datasheet states ESR (0.170 ohm at 100 kHz, in an ESR column), 8 mm diameter and 3.5 mm lead spacing, so it sits on the CP_Radial_D8.0mm_P3.50mm footprint. Body length is 16.0 mm (L tolerance +-2.0), 4.5 mm taller than the 11.5 mm UPJ the board was laid out around; the footprint and the fit check carry no length, and bom.json has no body allowance for this line, so the controller or owner should confirm the 16 mm height clears the enclosure and neighbours before this is picked. The ESR is the datasheet's 100 kHz figure; see the 50 V entry's note on the frequency.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESL107M063AG8AA?qs=HXFqYaX1Q2wt8UJcwDhDpA%3D%3D",
+      "sku": "80-ESL107M063AG8AA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.6
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.276
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.245
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.192
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.176
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.158
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.147
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 15636 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESL107M063AG8AA/7427058",
+      "sku": "399-15743-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.6
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.371
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2752
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.245
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.19268
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.17619
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.15856
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.14781
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}
