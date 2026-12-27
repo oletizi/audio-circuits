@@ -28,6 +28,10 @@ import { RAIL_MAX_V } from "../../h7-platform/rail-budget.ts"
 import { rail3v3MaxV, vaProtoMax, vaProtoTrackingMax } from "../../h7-seed-bench/supplies.ts"
 import type { BomConditions } from "../../../tools/bom/conditions.ts"
 import type { PartBound } from "../../../tools/bom/rail-bound.ts"
+import type {
+  BoardRequirements, Constraint, EnvelopeParameter, PositionRequirement,
+} from "../../../tools/bom/requirements.ts"
+import type { Role } from "../../../tools/bom/roles.ts"
 import type { SupplyModel } from "../../../lib/sim/netlist.ts"
 
 /** The adapter's highest voltage, on the jack and on VIN_MOD (12.6 V). */
@@ -92,4 +96,83 @@ export function stackBomConditions(board: string, bounds: Readonly<Record<string
     },
     controlState: { potPositions: {}, switchPositions: {} },
   }
+}
+
+/*
+ * ---- Parts-selection requirements (docs/superpowers/specs/2026-12-27-part-selection-design.md sections 1, 2, 2b, 2c) ----
+ *
+ * The pieces every board's `bomRequirements` shares: the operating conditions, the role, envelope and footprint
+ * constructors, and the positions every board carries (the two bus sockets). Each board's own positions are in
+ * `./<board>.ts`, keyed by the component ids of its network (circuits/h7-seed-stack/drawing/<board>.ts), with a one-line
+ * reason citing the model or its design notes. Proposed by one agent and reviewed by another (plan Task 9).
+ */
+
+/** Spec section 1, the agent's call the plan carries; the owner's words, 2026-12-27: "This is a low-voltage, low-power
+ * device that will not operate in extreme conditions." */
+export const STACK_OPERATING: BoardRequirements["operating"] = {
+  ambientC: { min: 0, max: 40 },
+  statement: "low-voltage, low-power, indoor",
+}
+
+/** Where the stack's blocks are modelled: the drawing networks include the bench blocks, prefixed by board. */
+export const BLOCKS = "circuits/h7-seed-bench/blocks"
+
+/** A role with no constraints of its own: the role's floor is the whole requirement. */
+export function role(r: Role, why: string): PositionRequirement {
+  return { kind: "role", role: r, constraints: [], why }
+}
+
+/** A role tightened by constraints the model or its notes cite, each with its source. */
+export function constrained(r: Role, why: string, constraints: readonly Constraint[]): PositionRequirement {
+  return { kind: "role", role: r, constraints, why }
+}
+
+/** A tier 1 envelope: the named device from any maker, no parameters. */
+export function envelope(named: string, why: string, audioPath: boolean): PositionRequirement {
+  return { kind: "envelope", envelope: { named, parameters: [], audioPath, checks: {} }, why }
+}
+
+/** A tier 2 envelope: the named device, or any part meeting every parameter (each citing what the stage needs). */
+export function envelopeWith(
+  named: string, why: string, audioPath: boolean, parameters: readonly EnvelopeParameter[],
+): PositionRequirement {
+  return { kind: "envelope", envelope: { named, parameters, audioPath, checks: {} }, why }
+}
+
+/** A pin header or socket strip whose footprint fixes everything the position depends on. */
+export function footprintOnly(why: string): PositionRequirement {
+  return { kind: "footprint", why }
+}
+
+/** The TLC2272A dual on VA_PROTO. Tier 1 only: the model's headroom figures (circuits/h7-seed-bench/supplies.ts:71-79,
+ * TLC2272) cover swing, offset and supply, but no figure states the noise or bandwidth the stages need. The A grade is
+ * named because `biasedFollowerVpp` and `powerDownStepV` (circuits/h7-seed-bench/output-paths.ts:134, :152) and
+ * `stageHeadroom` take the TLC2272A's VIO 1.5 mV (supplies.ts:77). */
+export function tlc2272a(why: string): PositionRequirement {
+  return envelope("TLC2272A", `${why}; the A grade's VIO 1.5 mV is in the headroom figures (supplies.ts:77)`, true)
+}
+
+/** The 1N4148 small-signal diode, any maker. */
+export function diode1n4148(why: string): PositionRequirement {
+  return envelope("1N4148", why, false)
+}
+
+/** The two bus sockets every stack board carries, ids `bus_<board>_1` (J38) and `bus_<board>_2` (J39). */
+export function busPositions(board: string): Readonly<Record<string, PositionRequirement>> {
+  const why =
+    "a Samtec ESQ elevated stack-through socket: lead style -14 is the PC/104 'Stackthrough' tail that carries the bus " +
+    "through to the next board (circuits/h7-seed-stack/bus.ts:31-35, :60-77), so the stack height and mating rest on " +
+    "the part itself, not on the footprint alone (the footprints are stand-ins for the ESQ pad field, bus.ts:54-58)"
+  return {
+    [`bus_${board}_1`]: envelope("ESQ-114-14-G-D", `J38, the audio part: ${why}`, false),
+    [`bus_${board}_2`]: envelope("ESQ-132-14-G-D", `J39, the digital part: ${why}`, false),
+  }
+}
+
+/** A board's requirements: its positions, its couplings and the stack's operating conditions. */
+export function stackRequirements(
+  positions: Readonly<Record<string, PositionRequirement>>,
+  couplings: BoardRequirements["couplings"],
+): BoardRequirements {
+  return { positions, couplings, operating: STACK_OPERATING }
 }

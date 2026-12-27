@@ -21,7 +21,13 @@
  */
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
 import type { PartBound } from "../../../tools/bom/rail-bound.ts"
-import { G381_RATED_BASIS, VA_MAX_V, VREF_MAX_V, sig, stackBomConditions } from "./conditions.ts"
+import type {
+  BoardRequirements, BoardRequirementsExport, Constraint, PositionRequirement,
+} from "../../../tools/bom/requirements.ts"
+import {
+  BLOCKS, G381_RATED_BASIS, VA_MAX_V, VREF_MAX_V, busPositions, constrained, envelope, footprintOnly, role, sig,
+  stackBomConditions, stackRequirements, tlc2272a,
+} from "./conditions.ts"
 
 /** TI SLOS190H p. 5 section 6.1 Absolute Maximum Ratings, output current IO +/-50 mA: the worst case, per G381. */
 const TLC2272_MAX_OUT_A = 0.05
@@ -72,3 +78,70 @@ export const bomConditions: BomConditionsExport = (): BomConditions =>
     audio_out_rv_olvl_l: olvlBound("L"),
     audio_out_rv_olvl_r: olvlBound("R"),
   })
+
+// ---- Parts-selection requirements (plan Task 9; spec sections 2, 2b) ------------------------------------------------
+
+const B = `${BLOCKS}/audio-out.ts`
+const NON_POLAR = (source: string): Constraint => ({
+  kind: "dielectric", allowed: ["C0G", "film", "bipolar-electrolytic"], source,
+})
+const OUT_PATHS = "circuits/h7-seed-bench/output-paths.ts"
+
+function channel(x: "l" | "r"): Readonly<Record<string, PositionRequirement>> {
+  const ch = x === "l" ? "left" : "right"
+  return {
+    [`audio_out_c_so_${x}`]: constrained("audio-coupling", `${B}:98-99: C_SO 10 uF, coupling the Seed's ${ch} output pin to the level stage`, [
+      NON_POLAR(`${B}:98-99 (CR-SEED-SEED-OUT-COUPLING): "bipolar, so our VMID_PROTO never reaches the Seed's output pin ` +
+        "and no polarity rests on Rev7's unpublished pin bias\""),
+    ]),
+    [`audio_out_r_so_bleed_${x}`]: role("audio-coupling", `${B}:100: holds the Seed pin's side of C_SO at 0 V; bias only`),
+    [`audio_out_r_olin_${x}`]: role("audio-precision", `${B}:101: the output level stage's input resistor, which sets its gain (${B}:11-12)`),
+    [`audio_out_r_olf_${x}`]: role("audio-precision", `${B}:102: the output level stage's fixed feedback, which sets its gain (${B}:11-12)`),
+    [`audio_out_rv_olvl_${x}`]: envelope("PT6KV-203A2020",
+      `${B}:103-104: the ${ch} output level trimmer, a 20 kOhm rheostat in the gain feedback, Piher PT6 on the RM-065 ` +
+        "pattern (circuits/h7-seed-bench/parts.ts:204)", true),
+    [`audio_out_sel_out_${x}`]: footprintOnly(
+      `${B}:105-106: the ${ch} output selector, a 1 x 3 header taking a 2.54 mm shunt; pins, rows and pitch are all it needs`),
+    [`audio_out_r_cobias_${x}`]: role("audio-coupling", `${B}:107-108: holds the codec-side pin at VMID_PROTO; bias only`),
+    [`audio_out_r_obias_${x}`]: role("audio-coupling", `${B}:109-110: holds the selector centre at VMID_PROTO with no shunt; bias only`),
+    [`audio_out_c_oin_${x}`]: constrained("audio-coupling", `${B}:111-112: C_OIN 10 uF, coupling the selector centre to the follower`, [
+      NON_POLAR(`${B}:111-112 (CR-SEED-AUDIO-OUT): "bipolar, since the sign across it reverses as the rails come up"`),
+    ]),
+    [`audio_out_r_ocbias_${x}`]: role("audio-coupling", `${B}:113: biases the follower at VBIAS_OUT; bias only`),
+    [`audio_out_r_s_${x}`]: role("audio-coupling",
+      `${B}:114: R_S 100 ohm after the feedback tap, the output impedance and RF filter (analog.md:211); its rating is ` +
+        "the G381 bound above, not its tolerance"),
+    [`audio_out_c_o_${x}`]: constrained("audio-precision",
+      `${B}:115: C_O 220 pF to GND at the R_S / C_DC node, the output's RF filter in the audio path (7.2 MHz, analog.md:211)`, [
+        { kind: "dielectric", allowed: ["C0G"], source: `${B}:115 and analog.md:211 (section 7.4): C_O 220 pF C0G` },
+      ]),
+    [`audio_out_c_dc_${x}`]: constrained("audio-coupling",
+      `${B}:116-117: C_DC 22 uF aluminium, + toward the op-amp, the output DC block (analog.md:207)`, [
+        {
+          kind: "tolerance", maxPercent: 20,
+          source: "analog.md:207 and :211 (the corner and Zout at C_DC -20 %) and analog.md:215 (section 7.5): the " +
+            "output passband's worst corner takes C_DC +/-20 %",
+        },
+      ]),
+    [`audio_out_r_b_${x}`]: role("audio-coupling", `${B}:118: R_B 100 kOhm holds the jack at 0 V DC (analog.md:207)`),
+  }
+}
+
+export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
+  stackRequirements({
+    ...channel("l"),
+    ...channel("r"),
+    audio_out_u_olvl: tlc2272a(`${B}:135-137: the two Seed output level stages`),
+    audio_out_u_ocom: tlc2272a(`${B}:139-141: U_OCOM, the two common output followers`),
+    audio_out_c_uolvl_hf: role("supply", `${B}:124: U_OLVL's V+ 100 nF (PWR-11)`),
+    audio_out_c_uolvl_bulk: role("supply", `${B}:125: U_OLVL's V+ 10 uF (PWR-11)`),
+    audio_out_c_uocom_hf: role("supply", `${B}:124: U_OCOM's V+ 100 nF (PWR-11)`),
+    audio_out_c_uocom_bulk: role("supply", `${B}:125: U_OCOM's V+ 10 uF (PWR-11)`),
+    audio_out_r_vbo_top: role("precision-reference",
+      `${B}:143: VBIAS_OUT's divider, 24 / 57 of VA_PROTO, which balances the follower's two clipping limits; 1 % ` +
+        `because the output headroom is computed with its spread (${OUT_PATHS}:131-146, biasedFollowerVpp; supplies.ts:88)`),
+    audio_out_r_vbo_bot: role("precision-reference",
+      `${B}:144: VBIAS_OUT's lower leg; 1 % as r_vbo_top (${OUT_PATHS}:131-146; the power-down step, :148-155)`),
+    audio_out_c_vbo: role("supply", `${B}:145: VBIAS_OUT's filter, 10 uF into 13.9 kOhm (1.1 Hz)`),
+    ...busPositions("audio_out"),
+  }, [])

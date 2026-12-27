@@ -17,7 +17,11 @@
 import { MIDI_VALUES } from "../../h7-seed-bench/blocks/io.ts"
 import { SEED_GPIO } from "../../h7-seed-bench/panel-io-figures.ts"
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
-import { G381_RATED_BASIS, V3_MAX_V, VREF_MAX_V, sig, stackBomConditions } from "./conditions.ts"
+import type { BoardRequirements, BoardRequirementsExport } from "../../../tools/bom/requirements.ts"
+import {
+  BLOCKS, G381_RATED_BASIS, V3_MAX_V, VREF_MAX_V, busPositions, constrained, diode1n4148, envelope, footprintOnly, role,
+  sig, stackBomConditions, stackRequirements,
+} from "./conditions.ts"
 
 /** docs/h7-platform/analog.md:331: "Ring external DC limit +/-5 V". */
 const RING_DC_LIMIT_V = 5
@@ -144,3 +148,79 @@ function raBound(k: number): { readonly volts: number; readonly basis: string } 
       "(on-resistance 0)",
   }
 }
+
+// ---- Parts-selection requirements (plan Task 9; spec sections 2, 2b) ------------------------------------------------
+
+const B = `${BLOCKS}/io.ts`
+const MIDI_LOOP = "the MIDI loop's current, set by CA-033's values (blocks/io.ts:58-68); no figure rests on its tolerance"
+
+export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
+  stackRequirements({
+    // The expression input (analog.md sections 9.6, 10): slow, ratiometric, calibrated by firmware (analog.md:331).
+    io_d_refblk: envelope("BAT43", `${B}:98-99: U_REFBLK's stand-in, blocking back-feed from the ring into VREF_A (analog.md:307)`, false),
+    io_d_rclamp: envelope("BAT43", `${B}:100: D_RCLAMP, the ring reference's clamp to GND (analog.md:310, :323)`, false),
+    io_r_ref: role("control", `${B}:101: R_REF 3.30 kOhm to the ring; the reading is ratiometric and calibrated (analog.md:331)`),
+    io_c_ring: role("control", `${B}:102: 100 nF at the ring to GND (analog.md:331), a slow reference's filter`),
+    io_r_tip: role("control", `${B}:103: R_TIP 22.0 kOhm in series from the tip (analog.md:335)`),
+    io_c_tip: role("control",
+      `${B}:104: C_TIP 1 nF to GND, the tip's 7.2 kHz filter on a slow pedal signal (analog.md:335). analog.md names ` +
+        "C0G and gives no reason for it; off the audio path a voltage coefficient only moves a corner far above any " +
+        "pedal sweep, so no dielectric is constrained (spec 'First use': C81 in the control role)"),
+    io_r_tip_pd: role("control", `${B}:105: 10 MOhm to GND, defining the input with no plug (analog.md:335)`),
+    io_r_expin: role("control", `${B}:106: R_EXPIN 2.2 MOhm, limiting a 12 V tip into U_EXP's clamp (analog.md:322)`),
+    io_u_exp: envelope("MCP6002",
+      `${B}:107-111: U_EXP, the expression follower on VREF_A (CR-SEED-EXPRESSION; Microchip DS20001733L)`, false),
+    io_c_exp: role("supply", `${B}:112: U_EXP's VDD 100 nF`),
+    io_r_exp_out: role("control", `${B}:113: 1.00 kOhm to EXPR_TIP, the ADC pin's filter (analog.md:339, 1.6 kHz)`),
+    io_c_exp_out: role("control", `${B}:114: 100 nF at EXPR_TIP, the ADC's sample charge (analog.md:339)`),
+    io_r_det: role("control", `${B}:115: plug detect, ring-normal to EXPR_DETECT (analog.md:340), a logic level`),
+    io_r_det_pd: role("control", `${B}:116: EXPR_DETECT's 100 kOhm to GND (analog.md:340)`),
+    // HW_REV (analog.md section 11).
+    io_r_hwrev_top: role("precision-reference",
+      `${B}:122: HW_REV's divider top, R_top 2.49 kOhm; the revision bands are formed from resistors +/-1 % ` +
+        "(analog.md:347), so a looser part could read as another revision"),
+    io_r_hwrev_bottom: role("precision-reference", `${B}:123: HW_REV's divider bottom, R_bot 20.0 kOhm; as r_hwrev_top (analog.md:347)`),
+    io_c_hwrev: role("control", `${B}:124: 100 nF at the HW_REV pin (analog.md:347)`),
+    // MIDI OUT and MIDI IN.
+    io_u_mididrv: envelope("74HC125",
+      `${B}:130-135: U_MIDIDRV, one gate of a quad 3-state buffer pulling Q_MIDI's gate low (TI SCLS104F); the ` +
+        "spec's own tier 1 example (SN74HC125N or CD74HC125E)", false),
+    io_c_mididrv: role("supply", `${B}:136: the HC125's VCC 100 nF (SCLS104F p. 14 section 10)`),
+    io_r_txs: role("control", `${B}:137-138: R_TXS 1.00 kOhm, limiting the HC125's input-clamp current (IIK 20 mA)`),
+    io_r_txpu: role("control", `${B}:139: R_TXPU 18.0 kOhm, the buffer input's pull-up`),
+    io_q_midi: envelope("LP0701",
+      `${B}:140-141: Q_MIDI, the MIDI OUT high-side P-MOSFET; LP0701N3-G, VGS(th) -0.5 to -1 V, RDS(on) 2 ohm at -3 V ` +
+        "(circuits/h7-seed-bench/parts.ts:75-76)", false),
+    io_r_mgp: role("control", `${B}:142: R_MGP 1.00 kOhm, Q_MIDI's gate pull-up`),
+    io_r_ra1: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
+    io_r_ra2: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
+    io_r_ra3: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
+    io_r_ra4: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
+    io_r_rc: role("control",
+      `${B}:145: RC 10 ohm from pin 5 to GND: ${MIDI_LOOP}; the owner chose a 5 % 1 W part for it (docs/known-gaps.md G382)`),
+    io_r_rb: role("control", `${B}:151: RB 220 ohm in the MIDI IN pin 5 line (CA-033 p. 3 Figure 2)`),
+    io_u_midiin: envelope("H11L1",
+      `${B}:152-153: U_MIDIIN, the MIDI IN Schmitt-output optocoupler (onsemi H11L3M/D); the spec's own tier 1 example ` +
+        "(H11L1M or H11L1 from another maker)", false),
+    io_d_midiin: diode1n4148(`${B}:154: the reverse diode across the opto's LED (CA-033 p. 3 Figure 2, D1 1N914)`),
+    io_r_rd: role("control", `${B}:155: RD 270 ohm, the opto output's load to V_MIDI (H11L3M/D p. 3 RL)`),
+    io_c_midiin: role("supply", `${B}:156: the opto's VCC 100 nF (H11L3M/D p. 5)`),
+    // USB: the receptacle is not on this board; its CC, shield and VBUS-sense parts are.
+    io_r_cc1: role("control",
+      `${B}:167: CC1 5.1 kOhm to GND, the USB-C sink's Rd; schematic-checklist.md:207 writes 1 % with no figure ` +
+        "computed from it"),
+    io_r_cc2: role("control", `${B}:168: CC2 5.1 kOhm to GND; as r_cc1`),
+    io_r_shld: role("control", `${B}:169: R_SHLD 1 MOhm, the USB shield's bleed to GND (schematic-checklist.md:214)`),
+    io_c_shld: constrained("supply", `${B}:170: C_SHLD 4.7 nF, the USB shield's RF path to GND`, [
+      { kind: "volts", min: 2000, source: `${B}:170 and schematic-checklist.md:214 (USB-05, C_SHLD 4.7 nF 2 kV)` },
+    ]),
+    io_usb_links: footprintOnly(
+      `${B}:171-173: the USB data links, a 2 x 2 header taking two 2.54 mm shunts; pins, rows and pitch are all it needs`),
+    io_r_vbus_top: role("precision-reference",
+      `${B}:174: the VBUS-sense divider's top, 12.0 kOhm; its highest pin voltage, 3.498 V under the 3.6 V unpowered ` +
+        "limit, is computed at the resistors' 1 % limits (docs/h7-platform/architecture.md:257)"),
+    io_r_vbus_bot: role("precision-reference", `${B}:175: the VBUS-sense divider's bottom, 20.0 kOhm; as r_vbus_top (architecture.md:257)`),
+    io_c_vbus_sense: role("control", `${B}:176: 100 nF at the VBUS-sense pin (CR-PEDAL-VBUS-SENSE-CAP)`),
+    io_j_spare: footprintOnly(`${B}:182-183: the spare-pin header, 1 x 7, 2.54 mm; pins, rows and pitch are all it needs`),
+    ...busPositions("io"),
+  }, [])

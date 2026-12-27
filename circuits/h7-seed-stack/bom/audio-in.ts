@@ -11,7 +11,13 @@
  */
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
 import type { PartBound } from "../../../tools/bom/rail-bound.ts"
-import { VA_MAX_V, sig, stackBomConditions } from "./conditions.ts"
+import type {
+  BoardRequirements, BoardRequirementsExport, Constraint, PositionRequirement,
+} from "../../../tools/bom/requirements.ts"
+import {
+  BLOCKS, VA_MAX_V, busPositions, constrained, envelope, footprintOnly, role, sig, stackBomConditions, stackRequirements,
+  tlc2272a,
+} from "./conditions.ts"
 
 /** docs/h7-platform/analog.md:181: the audio input's "External DC limit +/-12 V". */
 const INPUT_LIMIT_V = 12
@@ -72,3 +78,81 @@ export const bomConditions: BomConditionsExport = (): BomConditions =>
     audio_in_rv_lvl_l: lvlBound("L"),
     audio_in_rv_lvl_r: lvlBound("R"),
   })
+
+// ---- Parts-selection requirements (plan Task 9; spec sections 2, 2b) ------------------------------------------------
+
+const B = `${BLOCKS}/audio-in.ts`
+/** The model's own citation for C1 and C_T, verbatim (audio-in.ts:80, S64). */
+const S64 = "analog.md:171 (section 6.4, C0G +/-2 % or tighter)"
+const C0G_ONLY = (source: string): Constraint => ({ kind: "dielectric", allowed: ["C0G"], source })
+/** Not polarised: the bipolar electrolytic the model fits, or any other non-polar dielectric the role allows. */
+const NON_POLAR = (source: string): Constraint => ({
+  kind: "dielectric", allowed: ["C0G", "film", "bipolar-electrolytic"], source,
+})
+
+function channel(x: "l" | "r"): Readonly<Record<string, PositionRequirement>> {
+  const ch = x === "l" ? "left" : "right"
+  return {
+    [`audio_in_r_rf_${x}`]: role("audio-coupling",
+      `${B}:83: R_RF 1.0 kOhm in series from the ${ch} tip; with C_RF a 959 kHz corner (analog.md:167), and the ` +
+        "fast-edge current limit (analog.md:182): no figure rests on its tolerance"),
+    [`audio_in_c_rf_${x}`]: constrained("audio-precision",
+      `${B}:84: C_RF 100 pF to GND, the RF filter in the audio path; part of the input's 166 pF per channel that sets ` +
+        "the 20 kHz loss from a 10 kOhm source (analog.md:167)", [
+        C0G_ONLY(`${B}:84 and analog.md:167 (section 6.3): C_RF 100 pF C0G (OWN-02)`),
+      ]),
+    [`audio_in_r_pd_${x}`]: role("audio-coupling",
+      `${B}:85: R_PD 22 MOhm keeps C_IN charged with no plug (analog.md:163); bias only`),
+    [`audio_in_c_in_${x}`]: constrained("audio-coupling",
+      `${B}:86: C_IN 47 nF, the input coupling capacitor (corner 1.35 Hz, analog.md:168)`, [
+        C0G_ONLY(`analog.md:168 (section 6.3): C_IN 47 nF C0G, "C0G because it sees signal plus DC"`),
+        { kind: "tolerance", maxPercent: 5, source: "analog.md:190 (section 6.7): the passband's worst corner takes C_IN +/-5 %" },
+      ]),
+    [`audio_in_r_div_top_${x}`]: role("audio-precision",
+      `${B}:87: R1 1.50 MOhm, the compensated divider's top leg; its ratio 0.40000 sets the follower's level ` +
+        "(analog.md:163) and must match C1/C_T (analog.md:172); 1 % here (CR-SEED-AUDIO-IN)"),
+    [`audio_in_c_div_top_${x}`]: constrained("audio-precision",
+      `${B}:88: C1 110 pF across R1, the divider's compensation`, [
+        { kind: "tolerance", maxPercent: 2, source: S64 },
+        C0G_ONLY(S64),
+      ]),
+    [`audio_in_r_div_bot_${x}`]: role("audio-precision",
+      `${B}:89: R2 1.00 MOhm, the divider's lower leg to VMID_PROTO; as R1`),
+    [`audio_in_c_t_${x}`]: constrained("audio-precision", `${B}:90: C_T 160 pF from node T to GND, the divider's compensation`, [
+      { kind: "tolerance", maxPercent: 2, source: S64 },
+      C0G_ONLY(S64),
+    ]),
+    [`audio_in_sel_in_${x}`]: footprintOnly(
+      `${B}:91-92: the ${ch} input selector, a 1 x 3 header taking a 2.54 mm shunt; pins, rows and pitch are all it needs`),
+    [`audio_in_r_cbias_${x}`]: role("audio-coupling",
+      `${B}:93-94: holds the selector's codec-side pin at VMID_PROTO when unselected; bias only`),
+    [`audio_in_r_lin_${x}`]: role("audio-precision", `${B}:95: the Seed level stage's input resistor, which sets its gain (${B}:21-23)`),
+    [`audio_in_r_lf_${x}`]: role("audio-precision", `${B}:96: the level stage's fixed feedback, which sets its gain (${B}:21-23)`),
+    [`audio_in_rv_lvl_${x}`]: envelope("PT6KV-103A2020",
+      `${B}:97-98: the ${ch} level trimmer, a 10 kOhm rheostat in the gain feedback, Piher PT6 on the RM-065 pattern ` +
+        "(circuits/h7-seed-bench/parts.ts:193)", true),
+    [`audio_in_r_s_${x}`]: role("audio-coupling",
+      `${B}:99-100: R_S 2.2 kOhm inside the loop, so it does not set the gain (${B}:23-25); it bounds the Seed pin's ` +
+        "current when overdriven"),
+    [`audio_in_c_seed_${x}`]: constrained("audio-coupling",
+      `${B}:101-102: C_SEED 10 uF, coupling the level stage to the Seed's input pin`, [
+        NON_POLAR(`${B}:101-102 (CR-SEED-SEED-COUPLING): "bipolar, so its polarity does not rest on the Seed's ` +
+          "unpublished pin bias (Rev7)\"; docs/h7-seed-prototype/decisions.md:846 (\"Bipolar, not polarised\")"),
+      ]),
+    [`audio_in_r_seed_bleed_${x}`]: role("audio-coupling",
+      `${B}:103-104: holds the Seed pin's side of C_SEED at 0 V with no Seed fitted; bias only`),
+  }
+}
+
+export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
+  stackRequirements({
+    ...channel("l"),
+    ...channel("r"),
+    audio_in_u_in: tlc2272a(`${B}:121-123: U_IN, the two input followers (analog.md:172)`),
+    audio_in_u_lvl: tlc2272a(`${B}:125-127: the two Seed input level stages`),
+    audio_in_c_uin_hf: role("supply", `${B}:110: U_IN's V+ 100 nF (PWR-11)`),
+    audio_in_c_uin_bulk: role("supply", `${B}:111: U_IN's V+ 10 uF (PWR-11)`),
+    audio_in_c_ulvl_hf: role("supply", `${B}:110: U_LVL's V+ 100 nF (PWR-11)`),
+    audio_in_c_ulvl_bulk: role("supply", `${B}:111: U_LVL's V+ 10 uF (PWR-11)`),
+    ...busPositions("audio_in"),
+  }, [])
