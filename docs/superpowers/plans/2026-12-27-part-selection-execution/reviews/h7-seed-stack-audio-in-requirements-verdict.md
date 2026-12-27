@@ -5,7 +5,8 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 against `circuits/h7-seed-bench/blocks/audio-in.ts` and docs/h7-platform/analog.md sections 6.2 to 6.7. Both channels
 are the same circuit, so each row covers L and R. These are the proposer's requirements and I have not rewritten them.
 
-**Overall: CHANGES REQUIRED** (C10 and C15).
+**Overall, re-review at `a00bd6dd`: APPROVED.** At `6a961676` the verdict was CHANGES REQUIRED, for C10 and C15.
+The original review below is kept as written. The re-review is at the end.
 
 ## Positions
 
@@ -49,3 +50,26 @@ rating is 25 V, the one the owner accepted. Its source should cite analog.md:181
 
 Checked and not failed for the same reason: C_RF (C9, C14) sees at most the 12 V limit, inside 16 V. C1 and C_T sit
 between nodes that the DC divider holds equal.
+
+## Re-review at `a00bd6dd`: APPROVED
+
+The revision is `git diff 6a961676 a00bd6dd -- circuits/h7-seed-stack/bom/audio-in.ts`. It changes only `c_in_*`'s
+`why` and constraints, and adds the constants that compute them (bom/audio-in.ts:95-112).
+
+**C10, C15: resolved.** C_IN now carries `volts >= 25` (bom/audio-in.ts:134-139). The figure is computed, not typed:
+
+- `INPUT_LIMIT_V` 12 (analog.md:181);
+- plus VMID_PROTO's highest, `VA_MAX_V x (1 + VA_RESISTORS.tolerance) / 2 + TLC2272.vioMax`, which is 12.6 x 1.01 / 2
+  + 1.5 mV = 6.365 V. That is `stageHeadroom`'s `vmidHi` (supplies.ts:255-260);
+- so 18.37 V across C_IN, and `STANDARD_CAPACITOR_VOLTS` gives the first rating at or above that, 25 V. This matches
+  my figure and the owner's G382 part.
+
+The rating is taken from the same table the rail rule uses, and it refuses instead of defaulting when nothing is
+large enough. No margin factor is applied above the DC figure. 25 V still leaves 36 %, and the stated limit is
+already a worst case, so this is not a defect. The C0G and 5 % constraints are unchanged.
+
+Nothing else broke. Every other position is unchanged from the original review, and the coverage test passes at
+`a00bd6dd`.
+
+Review record: `boards/h7-seed-stack-audio-in/requirements-review.json`, sha256
+`4ec058da921facdd2de89137610792b9108d5bb3fd443977448ae4bc473cb61c` of `canonicalRequirementsJson` at `a00bd6dd`.

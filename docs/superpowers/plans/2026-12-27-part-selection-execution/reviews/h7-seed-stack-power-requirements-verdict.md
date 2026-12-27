@@ -6,7 +6,8 @@ the shared pieces in `circuits/h7-seed-stack/bom/conditions.ts`, against `circui
 `circuits/h7-seed-bench/supplies.ts` and the notes they cite. These are the proposer's requirements and I have not
 rewritten them. Each FAIL says what the circuit needs and why.
 
-**Overall: CHANGES REQUIRED** (one position, U2).
+**Overall, re-review at `a00bd6dd`: APPROVED.** At `6a961676` the verdict was CHANGES REQUIRED, for one position,
+U2. The original review below is kept as written. The re-review is at the end.
 
 ## Positions
 
@@ -87,3 +88,29 @@ The earlier `tol<=78%` stand-in was rightly removed: it bound nothing the role d
   1 % low end. The proposal itself flags this (choice 3). It is a 0 ohm link, so the rating is unaffected. But if
   those io positions stay at 5 %, this basis describes parts that are not bought. See the io verdict, which fails those
   positions for figures in the model.
+
+## Re-review at `a00bd6dd`: APPROVED
+
+The revision is `git diff 6a961676 a00bd6dd -- circuits/h7-seed-stack/bom/power.ts`. Only `LM2940_PARAMETERS` and the
+envelope's name changed. `circuits/h7-seed-stack/bom/conditions.ts` is byte-identical to `6a961676`.
+
+Each previous FAIL on U2 against the revision:
+
+1. **Name: resolved.** The name is now `LM2940-12` (bom/power.ts:213), so another output voltage no longer passes on
+   its type. A tier-2 part also has to meet `vout-nominal-volts equals 12` (bom/power.ts:111-115), sourced to
+   blocks/power.ts:17-18 and :78-79 and supplies.ts:39-44.
+2. **Pinout: resolved.** `pinout equals IN-GND-OUT` (bom/power.ts:116-120) cites blocks/power.ts:79 (SNVS769J p. 3).
+   The pad wiring is in the model: `"1": VIN_9V, "2": GND, "3": VA`, blocks/power.ts:78.
+3. **Ground current: resolved.** `dropout-ground-current-amps <= 0.05` (bom/power.ts:121-126) is
+   `LM2940_12.dropoutQuiescentAllowanceA` (supplies.ts:54). The model's figure is the same, and so is its stated use
+   (`vin9vCurrent` :225-234, `vaProtoMin` :237-240). The named LM2940-12 itself publishes no maximum in dropout
+   (supplies.ts:45-53). Being the named device, it is not held to the parameter (`tools/bom/requirement-fit.ts:104`),
+   and that is correct: the model's allowance was read from its own curve. A substitute must state a maximum of
+   50 mA or less.
+
+Nothing else broke. The other nine parameters, the ESR constraint on C5, the coupling and every other position are
+unchanged from the original review. `tests/bom/board-requirements.test.ts` passes at `a00bd6dd`, and it checks for the
+new parameter names.
+
+Review record: `boards/h7-seed-stack-power/requirements-review.json`, sha256
+`cc71728c7dea08a8fb607708b18ea4caf94934fa8140d0f131af8d038d3765ed` of `canonicalRequirementsJson` at `a00bd6dd`.

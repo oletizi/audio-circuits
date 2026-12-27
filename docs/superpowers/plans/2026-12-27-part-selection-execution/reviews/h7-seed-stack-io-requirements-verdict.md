@@ -6,7 +6,8 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 `circuits/h7-seed-bench/pin21.ts`, `circuits/h7-seed-bench/supplies.ts` and docs/h7-platform/analog.md sections 9.6
 to 11. These are the proposer's requirements and I have not rewritten them.
 
-**Overall: CHANGES REQUIRED** (14 resistor positions).
+**Overall, re-review at `a00bd6dd`: APPROVED.** At `6a961676` the verdict was CHANGES REQUIRED, for 14 resistor
+positions. The original review below is kept as written. The re-review is at the end.
 
 ## The failure, stated once
 
@@ -79,3 +80,35 @@ tip's +/-12 V external limit (analog.md section 10.2) is inside the derived 16 V
   has no temperature coefficient (proposal, "For the controller"). At the stack's declared 0 to 40 C, a part keeps
   inside the stated +/-0.65 % for any TCR up to about 430 ppm/C (15 C either side of 25 C), and 1 % resistors do not
   in practice come with a larger one. This is a gap in the vocabulary. The criterion is not loosened by it.
+
+## Re-review at `a00bd6dd`: APPROVED
+
+The revision is `git diff 6a961676 a00bd6dd -- circuits/h7-seed-stack/bom/io.ts`. It changes only resistor positions
+and the false `MIDI_LOOP` text.
+
+**All 14 previous FAILs: resolved.** Each now carries `tolerance <= 1` with a source naming the figure that takes it.
+I checked each source against the file it cites:
+
+| Positions | Source cited (verified) |
+| --- | --- |
+| R111 `io_r_ref` | pin21.ts:66 and :143 (ring current at -1 %); panel-io-figures.ts:196-200 `detectHighRatio` (+1 %) |
+| R115 `io_r_exp_out` | pin21.ts:66 and :158 (the peak charging term at -1 %) |
+| R116, R117 `io_r_det`, `io_r_det_pd` | panel-io-figures.ts:196-200 `detectHighRatio` (+1 % / -1 %) |
+| R120 `io_r_txs` | panel-io-figures.ts:99-127 `midiTxSeries` |
+| R121 `io_r_txpu` | panel-io-figures.ts:104; supplies.ts:154 |
+| R122 `io_r_mgp` | panel-io-figures.ts:135-136 and :155-158 |
+| R123 to R126 `io_r_ra1` to `io_r_ra4` | panel-io-figures.ts:39-50 and :130-132 |
+| R128 `io_r_rb` | panel-io-figures.ts:181-188 `midiInForwardCurrent` |
+| R129 `io_r_rd` | supplies.ts:157; bom/power.ts `RESISTOR_LOW` |
+
+R127 `io_r_rc` stays `control` at 5 %. Its `why` now says the loop figures take it at 1 % and that the owner's G382
+choice of a 5 % part binds. That is right: the owner's decision outranks a figure in the model. It also removes the
+claim that no figure rests on its tolerance.
+
+Nothing else broke. The capacitors, the semiconductors, the HW_REV and VBUS dividers, R112 to R114, R130 to R132 and
+the headers are unchanged from the original review. With these constraints, power's V_MIDI link bound
+(`RESISTOR_LOW = 0.99`) now describes the RA, r_mgp, r_txpu and r_rd parts actually bought. The coverage test passes at
+`a00bd6dd`.
+
+Review record: `boards/h7-seed-stack-io/requirements-review.json`, sha256
+`d75e6da1f6cda6fd868d06ec64c65aed78effe0197562df2d325d495d2fdd7d5` of `canonicalRequirementsJson` at `a00bd6dd`.
