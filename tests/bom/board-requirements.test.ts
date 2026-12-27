@@ -141,9 +141,8 @@ describe("h7 Seed stack: the requirements the model cites are carried", () => {
 /** The two boards whose `bomRequirements` sit beside `bomConditions` in the circuit module itself. */
 const CIRCUIT_MODULE_BOARDS = ["pt2399-core", "transistor-preamp-staged"] as const
 
-/** The circuit-module boards whose requirements an independent reviewer has approved. transistor-preamp-staged is not
- * here: its review (reviews/transistor-preamp-staged-requirements-verdict.md) required changes to the panel pots. */
-const REVIEWED_CIRCUIT_MODULE_BOARDS = ["pt2399-core"] as const
+/** The circuit-module boards whose requirements an independent reviewer has approved: both of them. */
+const REVIEWED_CIRCUIT_MODULE_BOARDS = ["pt2399-core", "transistor-preamp-staged"] as const
 
 describe("circuit-module boards: each approved board's requirements match an independent review", () => {
   for (const board of REVIEWED_CIRCUIT_MODULE_BOARDS) {

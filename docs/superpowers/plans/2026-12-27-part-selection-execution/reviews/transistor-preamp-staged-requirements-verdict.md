@@ -7,7 +7,8 @@ requirements. They were reviewed at commit `2d5aca07`, `circuits/transistor-prea
 (SPEC) and `docs/superpowers/specs/2026-11-02-staged-preamp-fixed-stage-one-design.md` (FIXED). These are the
 proposer's requirements and I have not rewritten them.
 
-**Overall: CHANGES REQUIRED**, for RV5, RV6 and RV7 only. No review record was written for this board.
+**Overall, re-review at `76e54602`: APPROVED.** At `2d5aca07` the verdict was CHANGES REQUIRED, for RV5, RV6 and RV7
+only. The original review below is kept as written. The re-review is at the end.
 
 ## Positions
 
@@ -105,3 +106,45 @@ also says "a real audio-taper pot changes the feel of the travel, not the circui
 
 **Withdraw owner question 2.** It is not genuinely unsettleable. The board's own order and the operator's written rule
 answer it.
+
+## Re-review at `76e54602`: APPROVED
+
+The revision is `git diff 2d5aca07 76e54602 -- circuits/transistor-preamp/staged-board.ts`. It changes one type import
+and `panelPotEnvelope` (staged-board.ts:380-419), and nothing else. No `requirementRole`, `any2N3904` or
+`footprintOnly` call changed, so the other 27 positions are as reviewed above. `circuits/pt2399-core/` did not change.
+pt2399-core's requirements still hash to `b0d30e2d...c4b9`, the value in its record.
+
+**RV5, RV6, RV7: resolved.** Each envelope is now:
+
+- **Named** "25K linear panel potentiometer, 6.35 mm solid round shaft", or the same with 1K. The name identifies the
+  device by element, taper and shaft.
+- **`shaft-diameter-mm`** min and max 6.35, and **`shaft-type`** equals "solid round". Both cite the bom.json knob
+  extras, the knob's catalog entry and sourcing-notes.md:36. I checked these sources in the first review. They support
+  both bounds.
+- **`audioPath`** true, which is unchanged and right.
+
+**Can a pot with another shaft pass tier 1?** Only if its catalog entry records `specs.type` as this name. Tier 1 is
+`specs.type === named` (requirement-fit.ts:104), and the name now states the shaft. Such an entry would be a false
+statement in the catalog, which this check cannot catch for any envelope. Without the shaft in the name, a knurled pot
+recorded truthfully as "25K linear panel potentiometer" would have passed. That hole is closed.
+
+**What tier 2 does.** A part of a different type must state both shaft parameters, and an unstated value is a misfit
+(:90). On the audio path it also needs a `checks` entry for its own type (:113-123). The only check is keyed on the
+named type. Tier 1 returns before checks are read, so that entry is never consulted. As things stand, no other type can
+qualify until someone adds a check beside it, and the function's comment says so (staged-board.ts:393-398). This is
+the tool's audio-path rule, not a demand the proposer added, so it is not a failure. A check for a shaft-only
+difference is a no-model note, and adding one costs one line.
+
+**Not stricter than supported.** Body size and terminal style stay out, as the first review asked.
+
+**The test edit is legitimate.** tests/bom/board-requirements.test.ts changes the pot-name expectation to the new
+names, and it adds assertions on the two parameters, `audioPath` and the no-model check. That tightens the test: no
+coverage or position-key assertion was relaxed. Diffed against my commit `4c7093cc`, the review block I added is
+unchanged.
+
+**Catalog note, not a failure:** the current pot entries (RV16AF-10-15R1, a plain 6.35 mm shaft per their evidence)
+carry no `specs.type` and no `parameters`. So they misfit until the researcher records them. The h7 trimmers are in the
+same state.
+
+Review record: `boards/transistor-preamp-staged/requirements-review.json`, sha256
+`5644bd82fb5bfbcadad7cffc210242f96b569a2d38e450f95e5e3b5da2ffba63` of `canonicalRequirementsJson` at `76e54602`.
