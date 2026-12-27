@@ -169,6 +169,29 @@ every line whose part changed. Expected to catch: the 1 nF C0G on the expression
 Mouser showed with no stock on 2026-12-27 (1.5 MOhm R13/R22, 4.7 nF C87), and whichever part the owner found not
 regularly stocked.
 
+## Settled after the builder check (agent's calls unless marked)
+
+1. **The pick is recorded, not recomputed silently.** A networked selection step (a `bom select` verb, `make select`)
+   chooses and writes each pick into `bom.json` with "selected by rule" and the date; plain `make bom` stays offline,
+   never writes `bom.json`, and reports when a cheaper qualifying part now exists in the catalog without changing
+   anything. A price refresh or a new catalog entry therefore never changes a committed BOM.md or upload file by
+   itself. A hand choice is a pin with a why, as in §5.
+2. **Every board with a `bom.json` gets roles in this plan**: the six h7 boards, pt2399-core and
+   transistor-preamp-staged. The boards in hand are the proving ground (CLAUDE.md), and keeping an old line format
+   beside the new one would leave two patterns (supersede means delete). All eight are re-selected; their current
+   choices are not carried over as pins, except where a reviewer finds a reason a current part must stay.
+3. **The live check is the networked step, not `make check`.** `make select` (and an `order` step that refreshes
+   status and stock for an order about to be placed) needs the network and credentials and writes the upload files
+   with the date of the live check in BOM.md. `make check` stays offline: it re-derives BOM.md and the upload files
+   from the recorded picks and compares by content, and it prints the date of the last live check.
+4. **A role's review is checked by the tool.** A circuit's roles carry a review record bound to the sha256 of the
+   roles they cover (as layout approvals are bound in `drafted/`): who reviewed, against which commit, and the
+   reviewer's verdict file. `make bom` refuses roles whose bytes no longer match a review.
+5. **Roles cover resistors and capacitors only.** Other value-matched kinds (pots, trimmers, inductors,
+   photoresistors) keep today's rules; a role for one of them is a later, deliberate addition with a test.
+6. **Parts already held** - see the owner question below; until he answers, the tie-break in §5 uses only the
+   catalog's `stock: true` flag.
+
 ## Left to the builder
 
 - The exact role names and requirements, within the table's intent; adding a role is a deliberate edit with a test.
