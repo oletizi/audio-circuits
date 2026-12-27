@@ -30,14 +30,15 @@ on each board's real circuit, conditions and rail-bound dissipation and holds ev
   constrained to the non-polar dielectrics, because the model's reason for bipolar is polarity, which film or C0G meet
   as well. C_RF and C_O, which the model names C0G, carry a C0G constraint.
 - **Envelopes.** Every active part, relay, trimmer, socket and connector names the device the model names. All are
-  tier 1 (the named device from any maker) except the LM2940, which is tier 2 as the plan requires. Device names are
+  tier 1 (the named device from any maker) except the LM2940-12, which is tier 2 as the plan requires, and (after
+  review) the Seed sockets. Device names are
   maker-independent where the device is (1N4148, 1N5819, BAT43, 74HC125, H11L1, TN0702, LP0701, MCP6002, TLC2272A,
   LM2940-12), and the order code where only one maker makes it (R-78E3.3-0.5, G6K-2P-Y-DC3, PT6KV-103A2020,
-  PT6KV-203A2020, ESQ-114-14-G-D, ESQ-132-14-G-D, Keystone 5001).
+  PT6KV-203A2020, ESQ-114-14-G-D, ESQ-132-14-G-D, 801-43-020-10-012000, Keystone 5001).
 - **TLC2272A, not TLC2272.** The A grade is named because the output headroom and power-down step figures take its
   VIO 1.5 mV (`circuits/h7-seed-bench/supplies.ts:77`, `output-paths.ts:131-155`).
 - **Footprint positions** for the plain 2.54 mm headers (the four selector headers, the USB data-link header and the
-  spare header) and, after review, the Seed's two 1 x 20 sockets (see "Changes after review" below). The bus sockets are envelopes, because their -14 stack-through tails set the stack and are not
+  spare header). The bus sockets are envelopes, because their -14 stack-through tails set the stack and are not
   fixed by the stand-in footprint (`circuits/h7-seed-stack/bus.ts:31-35, :54-58`).
 
 ## The LM2940 envelope and its coupling (power board, U2 and C5)
@@ -109,11 +110,19 @@ rulings were applied as follows. Neither the shared `conditions.ts` nor the audi
    Those figures are in panel-io-figures.ts (TOL, line 14), pin21.ts (RESISTOR_LOW, line 66) and supplies.ts:154/157.
    The positions are R111, R115, R116, R117, R120, R121, R122, R123 to R126, R128 and R129. The false text "no figure
    rests on its tolerance" is gone. R127 stays 5 % by the owner's G382 decision, now cited with his words.
-4. **seed J1/J2:** footprint positions (the line is a socket strip, so the footprint fixes pitch, rows and pins). The
-   repository settles the height: the stack design spec :31-36 and heights.ts:113-150. The owner question is withdrawn.
-   The reviewer noted that mating to the Seed's pins does not follow from the footprint, and the footprint position
-   does not compare lead diameter. The `why` records the 801-43's 0.025-0.037 in range (decisions.md:207-208) so a
-   reviewer of the catalog pick can check it.
+4. **seed J1/J2:** the repository settles the height: the stack design spec :31-36 and heights.ts:113-150. The owner
+   question is withdrawn. The first fix made J1/J2 footprint positions. The re-review failed that: the footprint
+   checks package, rows, pins and pitch, but a 1 x 20 strip whose contacts take only thin round leads would pass and
+   not hold the Seed's 0.64 mm square pins. Per the controller's ruling, both are now a tier 2 envelope named
+   `801-43-020-10-012000`, with these parameters and no height parameter, `audioPath` false:
+   - `pitch-mm` 2.54 (min = max);
+   - `pins` 20 (min = max);
+   - `rows` 1 (min = max);
+   - `accepts-square-lead-mm` >= 0.64.
+
+   The first three cite the footprint (parts.ts:101-102, blocks/seed.ts:1-6). The lead parameter cites
+   mechanical-and-controls.md:216 ("accepts ... 0.64 square pins") and decisions.md:207-208. The tool's `equals` is a
+   string compare, so each numeric value is stated as min and max at the same value.
 
 ## The positions, board by board
 
@@ -314,8 +323,8 @@ Couplings:
 
 | Designator | Component id | Requirement | Why | Constraints / parameters (source) |
 | --- | --- | --- | --- | --- |
-| J1 | `seed_j_seed_a` | `footprint` | circuits/h7-seed-bench/blocks/seed.ts:25: the Seed's contract pins 1-20 socket, a 1 x 20 female strip at 2.54 mm; its height does not matter on the stack (stack design spec :31-36; heights.ts:113-150), so the socket-strip footprint fixes what it needs: pitch, rows and pins; the strip must take the Seed's pins, which the 801-43 does at 0.025-0.037 in (docs/h7-seed-prototype/decisions.md:207-208), and the footprint check does not compare that | none |
-| J2 | `seed_j_seed_b` | `footprint` | circuits/h7-seed-bench/blocks/seed.ts:26: the Seed's contract pins 21-40 socket, a 1 x 20 female strip at 2.54 mm; its height does not matter on the stack (stack design spec :31-36; heights.ts:113-150), so the socket-strip footprint fixes what it needs: pitch, rows and pins; the strip must take the Seed's pins, which the 801-43 does at 0.025-0.037 in (docs/h7-seed-prototype/decisions.md:207-208), and the footprint check does not compare that | none |
+| J1 | `seed_j_seed_a` | `envelope:801-43-020-10-012000+alt` | circuits/h7-seed-bench/blocks/seed.ts:25: the Seed's contract pins 1-20 socket. Its height does not matter on the stack (stack design spec :31-36; heights.ts:113-150); it must be a 1 x 20 strip at 2.54 mm whose contacts take the Seed's 0.64 mm square pins, which the footprint check alone does not compare | audioPath false<br>pitch-mm >= 2.54 <= 2.54 mm (circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical): the Seed's 0.1 in pin rows)<br>pins >= 20 <= 20  (circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical); circuits/h7-seed-bench/blocks/seed.ts:1-6 (two 1 x 20 female sockets))<br>rows >= 1 <= 1  (circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical); circuits/h7-seed-bench/blocks/seed.ts:1-6)<br>accepts-square-lead-mm >= 0.64 mm (docs/h7-platform/mechanical-and-controls.md:216 (the 801-43 "accepts 0.64 square pins", catalogue p. 53 FIG. 4); docs/h7-seed-prototype/decisions.md:207-208: the largest square lead the contacts accept must cover the Seed's 0.64 mm square header pins) |
+| J2 | `seed_j_seed_b` | `envelope:801-43-020-10-012000+alt` | circuits/h7-seed-bench/blocks/seed.ts:26: the Seed's contract pins 21-40 socket. Its height does not matter on the stack (stack design spec :31-36; heights.ts:113-150); it must be a 1 x 20 strip at 2.54 mm whose contacts take the Seed's 0.64 mm square pins, which the footprint check alone does not compare | audioPath false<br>pitch-mm >= 2.54 <= 2.54 mm (circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical): the Seed's 0.1 in pin rows)<br>pins >= 20 <= 20  (circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical); circuits/h7-seed-bench/blocks/seed.ts:1-6 (two 1 x 20 female sockets))<br>rows >= 1 <= 1  (circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical); circuits/h7-seed-bench/blocks/seed.ts:1-6)<br>accepts-square-lead-mm >= 0.64 mm (docs/h7-platform/mechanical-and-controls.md:216 (the 801-43 "accepts 0.64 square pins", catalogue p. 53 FIG. 4); docs/h7-seed-prototype/decisions.md:207-208: the largest square lead the contacts accept must cover the Seed's 0.64 mm square header pins) |
 | J38 | `bus_seed_1` | `envelope:ESQ-114-14-G-D` | J38, the audio part: a Samtec ESQ elevated stack-through socket: lead style -14 is the PC/104 'Stackthrough' tail that carries the bus through to the next board (circuits/h7-seed-stack/bus.ts:31-35, :60-77), so the stack height and mating rest on the part itself, not on the footprint alone (the footprints are stand-ins for the ESQ pad field, bus.ts:54-58) | audioPath false |
 | J39 | `bus_seed_2` | `envelope:ESQ-132-14-G-D` | J39, the digital part: a Samtec ESQ elevated stack-through socket: lead style -14 is the PC/104 'Stackthrough' tail that carries the bus through to the next board (circuits/h7-seed-stack/bus.ts:31-35, :60-77), so the stack height and mating rest on the part itself, not on the footprint alone (the footprints are stand-ins for the ESQ pad field, bus.ts:54-58) | audioPath false |
 ## Owner questions
