@@ -90,6 +90,11 @@ export interface Specs {
    * circuit's part number is compared with. `mpn` stays the real order code (e.g.
    * "2N3904BU"), which may carry packing or grade suffixes the type does not. */
   readonly type?: string
+  /** The electrical device this part is, as a position's envelope names it (e.g. "LM2940-12",
+   * "TLC2272A", "1N4148"): what envelope tier 1 compares with `envelope.named`, and what tier 2's
+   * `checks` are keyed by (tools/bom/requirement-fit.ts). Distinct from `type`, which the older
+   * part-number check in tools/bom/fit.ts still compares with the model's mpn. */
+  readonly device?: string
   /** A capacitor's dielectric. */
   readonly dielectric?: Dielectric
   /** A capacitor's datasheet-stated maximum ESR, in ohms. */
@@ -102,7 +107,7 @@ export interface Specs {
 const SPEC_KEY_LIST = [
   "ohms", "farads", "tolerancePercent", "volts", "watts", "leadSpacingMm", "diameterMm", "polarised", "henries",
   "package", "pinout", "pins", "rows", "pitchMm", "poles", "throws", "rowSpacingMm", "taper", "type",
-  "dielectric", "esrOhms",
+  "dielectric", "esrOhms", "device",
 ] as const
 
 function everySpecKey<T extends readonly (keyof Specs)[]>(
@@ -258,6 +263,7 @@ function parseSpecs(value: unknown, where: string): Specs {
     type: optionalNonEmptyString(record["type"], "specs.type", where),
     dielectric: optionalDielectric(record["dielectric"], "specs.dielectric", where),
     esrOhms: optionalNonNegative(record["esrOhms"], "specs.esrOhms", where),
+    device: optionalNonEmptyString(record["device"], "specs.device", where),
   }
 }
 

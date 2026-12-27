@@ -122,6 +122,19 @@ test("parseCatalogEntry reads specs.type, and requires evidence for it like ever
   )
 })
 
+test("parseCatalogEntry reads specs.device, and requires evidence for it like every spec", () => {
+  const entry = parseCatalogEntry(valid({
+    kind: "opamp",
+    specs: { device: "TLC2272A" },
+    evidence: [...VALID_EVIDENCE, { spec: "device", url: "https://example.com/tlc2272.pdf", note: "datasheet title" }],
+  }), FILE)
+  expect(entry.specs.device).toBe("TLC2272A")
+  expect(() => parseCatalogEntry(valid({ kind: "opamp", specs: { device: "TLC2272A" } }), FILE)).toThrow(
+    /specs.device is present but no evidence entry names it/,
+  )
+  expect(() => parseCatalogEntry(valid({ kind: "opamp", specs: { device: "" } }), FILE)).toThrow(/specs.device/)
+})
+
 test("parseCatalogEntry reads specs.polarised as a boolean, requiring evidence for it", () => {
   const polarityEvidence = { spec: "polarised", url: "https://example.com/cap.pdf", note: "datasheet title" }
   const entry = parseCatalogEntry(valid({

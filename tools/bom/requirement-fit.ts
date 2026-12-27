@@ -5,9 +5,9 @@
  *
  * A needed spec the entry does not state is a misfit with found "unstated", never assumed.
  *
- * Envelope, tier 1: the entry's `specs.type` is the named device. Tier 2: every declared
+ * Envelope, tier 1: the entry's `specs.device` is the named device. Tier 2: every declared
  * parameter is stated in `entry.parameters` and meets its bound. On an audio path, a tier 2 part
- * also needs a `checks` entry for its type, and a `simulation` check needs its record on disk.
+ * also needs a `checks` entry for its device, and a `simulation` check needs its record on disk.
  *
  * Design: docs/superpowers/specs/2026-12-27-part-selection-design.md sections 2, 2b.
  */
@@ -100,10 +100,10 @@ function parameterMisfit(parameter: EnvelopeParameter, entry: CatalogEntry): Mis
 function envelopeMisfits(
   envelope: Envelope, entry: CatalogEntry, exists: (repoPath: string) => boolean,
 ): readonly Misfit[] {
-  const type = entry.specs.type
-  if (type === envelope.named) return []
+  const device = entry.specs.device
+  if (device === envelope.named) return []
   if (envelope.parameters.length === 0) {
-    return [{ field: "type", needed: envelope.named, found: type ?? UNSTATED }]
+    return [{ field: "device", needed: envelope.named, found: device ?? UNSTATED }]
   }
   const out: Misfit[] = []
   for (const parameter of envelope.parameters) {
@@ -111,15 +111,15 @@ function envelopeMisfits(
     if (misfit !== undefined) out.push(misfit)
   }
   if (envelope.audioPath) {
-    if (type === undefined) {
-      out.push({ field: "type", needed: `${envelope.named}, or a part with a check in the envelope`, found: UNSTATED })
+    if (device === undefined) {
+      out.push({ field: "device", needed: `${envelope.named}, or a part with a check in the envelope`, found: UNSTATED })
       return out
     }
-    const check = envelope.checks[type]
+    const check = envelope.checks[device]
     if (check === undefined) {
-      out.push({ field: `checks.${type}`, needed: "a simulation or no-model check in the envelope", found: "no check" })
+      out.push({ field: `checks.${device}`, needed: "a simulation or no-model check in the envelope", found: "no check" })
     } else if (check.kind === "simulation" && !exists(check.record)) {
-      out.push({ field: `checks.${type}`, needed: "the simulation record file to exist", found: `${check.record} does not exist` })
+      out.push({ field: `checks.${device}`, needed: "the simulation record file to exist", found: `${check.record} does not exist` })
     }
   }
   return out
