@@ -35,11 +35,8 @@ function describe(lineId: string, chosen: Candidate): string {
   return `line "${lineId}" (${chosen.entry.id}@${chosen.site})`
 }
 
-/**
- * Every reason the pair fails, empty when it passes. Exported for the search's starting step,
- * which compares every pair of the two lines' candidates.
- */
-export function pairReasons(check: CouplingCheck, regulator: Candidate, capacitor: Candidate): readonly string[] {
+/** Every reason the pair fails, empty when it passes. */
+function pairReasons(check: CouplingCheck, regulator: Candidate, capacitor: Candidate): readonly string[] {
   const reg = `regulator ${describe(check.regulatorLine, regulator)}`
   const cap = `capacitor ${describe(check.capacitorLine, capacitor)}`
   const reasons: string[] = []

@@ -43,6 +43,17 @@ test("consolidation across boards", () => {
   expect(searchAssignment(lines, [], PROTOTYPE, 1, { consolidate: false }).cost.totalMicros).toBe(1_000_000)
 })
 
+test("the move loop takes a single-line move that beats the start", () => {
+  // Invented prices. X alone starts on P (0.50 beats S's 0.60), but Y already holds S, so moving
+  // X alone onto S buys 20 at the 20-break: 0.40 for both lines, down from the start's 1.10.
+  const p = candidate("p", { stock: false, breaks: [{ quantity: 1, unitPrice: 0.05 }] })
+  const s = candidate("s", { stock: false, breaks: [{ quantity: 1, unitPrice: 0.06 }, { quantity: 20, unitPrice: 0.02 }] })
+  const lines = [line("p|x", "p", 10, [p, s]), line("p|y", "p", 10, [s])]
+  const result = searchAssignment(lines, [], PROTOTYPE, 1, { consolidate: false })
+  expect(chosenIds(result.assignment)).toEqual({ "p|x": "s", "p|y": "s" })
+  expect(result.cost.totalMicros).toBe(400_000)
+})
+
 test("omitting the options is the same search as consolidate: true", () => {
   const lines = sharedBreakLines("p", "q")
   const omitted = searchAssignment(lines, [], PROTOTYPE, 1)

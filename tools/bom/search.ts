@@ -5,12 +5,16 @@
  * possible order among the catalog's candidates."
  *
  * 1. Start: each line takes its cheapest candidate at its own need (the line priced alone by
- *    `assignmentCost`). Then each coupling whose pair fails is given the cheapest passing pair
- *    of its two lines' candidates (the two lines priced together, alone); none passing is
- *    refused, with every pair's reason.
+ *    `assignmentCost`). Then couplings are grouped by shared lines, and each group that fails is
+ *    given the cheapest combination of its lines' candidates that passes every coupling in it;
+ *    none passing is refused, with each combination's reasons. The start pair or group is
+ *    priced on its own lines alone; the local search then corrects any interaction across the
+ *    order.
  * 2. Moves: change one line's candidate; or consolidate - for one (entry id, site), every line
  *    with that entry at that site among its candidates takes it. A move whose assignment fails
- *    `checkCouplings` is not taken.
+ *    `checkCouplings` is not taken. A consolidation that would break a coupling is rejected as
+ *    a whole, which limits what "no consolidation lowers this order's cost" covers: it covers
+ *    the consolidations that keep every coupling met.
  * 3. Repeat the move that lowers `totalMicros` most, until none lowers it.
  * 4. Ties go to more `stock: true` parts in the result, then to the lexically smallest list of
  *    chosen ids (per line in the order given: entry id, then site, then source index).
@@ -19,7 +23,7 @@
  */
 import type { Purchasing } from "./board-bom.ts"
 import type { Candidate } from "./candidates.ts"
-import { checkCouplings, pairReasons, type CouplingCheck } from "./coupling.ts"
+import { checkCouplings, type CouplingCheck } from "./coupling.ts"
 import { assignmentCost, type Assignment, type PlanCost, type SelectionLine } from "./plan-cost.ts"
 
 export interface SearchOptions {
@@ -99,35 +103,82 @@ function lineById(lines: readonly SelectionLine[], id: string, check: CouplingCh
   return found
 }
 
-function repairCoupling(
-  lines: readonly SelectionLine[], check: CouplingCheck, start: Map<string, Candidate>,
+/**
+ * Couplings that share a line, transitively, form one group and are repaired together: two
+ * regulators whose output capacitors fall on one capacitor line cannot be repaired one at a
+ * time, since the second repair may undo the first.
+ */
+function couplingGroups(couplings: readonly CouplingCheck[]): readonly (readonly CouplingCheck[])[] {
+  const groups: { lineIds: Set<string>; checks: CouplingCheck[] }[] = []
+  for (const check of couplings) {
+    const ids = [check.regulatorLine, check.capacitorLine]
+    const touching = groups.filter((group) => ids.some((id) => group.lineIds.has(id)))
+    const merged = { lineIds: new Set(ids), checks: [check] }
+    for (const group of touching) {
+      for (const id of group.lineIds) merged.lineIds.add(id)
+      merged.checks.unshift(...group.checks)
+      groups.splice(groups.indexOf(group), 1)
+    }
+    groups.push(merged)
+  }
+  return groups.map((group) => group.checks)
+}
+
+/** Every combination of the given lines' candidates, in candidate order. */
+function combinations(lines: readonly SelectionLine[]): readonly Assignment[] {
+  let out: Map<string, Candidate>[] = [new Map()]
+  for (const line of lines) {
+    out = out.flatMap((partial) => line.candidates.map((candidate) => new Map(partial).set(line.id, candidate)))
+  }
+  return out
+}
+
+/** How many failing combinations a refusal lists before it summarises the rest. */
+const LISTED_COMBINATIONS = 20
+
+function describeCombination(groupLines: readonly SelectionLine[], combination: Assignment): string {
+  return groupLines.map((line) => {
+    const chosen = combination.get(line.id)
+    return `${line.id}=${chosen === undefined ? "?" : `${chosen.entry.id}@${chosen.site}`}`
+  }).join(", ")
+}
+
+function repairGroup(
+  lines: readonly SelectionLine[], group: readonly CouplingCheck[], start: Map<string, Candidate>,
   purchasing: Purchasing, sets: number,
 ): void {
-  const reg = start.get(check.regulatorLine)
-  const cap = start.get(check.capacitorLine)
-  if (reg !== undefined && cap !== undefined && pairReasons(check, reg, cap).length === 0) return
-  const regLine = lineById(lines, check.regulatorLine, check)
-  const capLine = lineById(lines, check.capacitorLine, check)
+  if (checkCouplings(group, start).length === 0) return
+  const groupLines: SelectionLine[] = []
+  for (const check of group) {
+    for (const id of [check.regulatorLine, check.capacitorLine]) {
+      if (!groupLines.some((line) => line.id === id)) groupLines.push(lineById(lines, id, check))
+    }
+  }
   const passing: Scored[] = []
-  const reasons: string[] = []
-  for (const regulator of regLine.candidates) {
-    for (const capacitor of capLine.candidates) {
-      const failed = pairReasons(check, regulator, capacitor)
-      if (failed.length > 0) {
-        reasons.push(...failed)
-        continue
-      }
-      const pair = new Map([[regLine.id, regulator], [capLine.id, capacitor]])
-      passing.push(score([regLine, capLine], pair, purchasing, sets))
+  const failing: string[] = []
+  let failed = 0
+  for (const combination of combinations(groupLines)) {
+    const failures = checkCouplings(group, combination)
+    if (failures.length === 0) {
+      passing.push(score(groupLines, combination, purchasing, sets))
+      continue
+    }
+    failed += 1
+    if (failed <= LISTED_COMBINATIONS) {
+      failing.push(`${describeCombination(groupLines, combination)}:\n    ${failures.map((f) => f.reason).join("\n    ")}`)
     }
   }
   const chosen = best(passing)
   if (chosen === undefined) {
+    const named = group.map((check) =>
+      `regulator "${check.coupling.regulator}" with capacitor "${check.coupling.capacitor}" on board ` +
+        `"${check.board}" (${check.coupling.source})`)
+    const more = failed > LISTED_COMBINATIONS ? `\n  ... and ${failed - LISTED_COMBINATIONS} more combinations, each failing.` : ""
     throw new Error(
-      `searchAssignment: no pair of candidates for regulator "${check.coupling.regulator}" and capacitor ` +
-        `"${check.coupling.capacitor}" on board "${check.board}" meets their output-capacitor-stability ` +
-        `coupling (${check.coupling.source}). Every pair's reason:\n  ${reasons.join("\n  ")}\n` +
-        "Add a catalog part that meets the window, with evidence; a failing pair is never chosen.",
+      `searchAssignment: no combination of candidates meets every output-capacitor-stability coupling of ` +
+        `this group, which share lines: ${named.join("; ")}. Each combination's reasons:\n  ` +
+        `${failing.join("\n  ")}${more}\n` +
+        "Add a catalog part that meets every window, with evidence; a failing combination is never chosen.",
     )
   }
   for (const [id, candidate] of chosen.assignment) start.set(id, candidate)
@@ -138,12 +189,12 @@ function startAssignment(
 ): Assignment {
   const start = new Map<string, Candidate>()
   for (const line of lines) start.set(line.id, startLine(line, purchasing, sets))
-  for (const check of couplings) repairCoupling(lines, check, start, purchasing, sets)
+  for (const group of couplingGroups(couplings)) repairGroup(lines, group, start, purchasing, sets)
   const failures = checkCouplings(couplings, start)
   if (failures.length > 0) {
     throw new Error(
-      "searchAssignment: repairing each coupling in turn left these failing, because a line is shared by " +
-        `couplings that cannot all be met by one choice:\n  ${failures.map((f) => f.reason).join("\n  ")}`,
+      "searchAssignment: the start still fails a coupling after every group was repaired - groups share no " +
+        `line, so this is a bug in search.ts:\n  ${failures.map((f) => f.reason).join("\n  ")}`,
     )
   }
   return start
