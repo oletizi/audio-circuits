@@ -117,9 +117,21 @@ an unfrozen one. A passive line with no role refuses, naming the component, the 
 A role is proposed by a helper reading the circuit and checked by a reviewer that did not propose it; a position the
 two cannot settle from the circuit goes to the owner in plain words.
 
-Lines group by role as well as value and footprint, so two 100 nF positions with different roles are two lines. The
-circuit's named part number stops being part of a passive line's key: for a passive it is a suggestion, not a
-requirement. (The model's part numbers stay in the model; nothing frozen is edited.)
+**A role is a floor, not the whole requirement.** A position may also carry constraints of its own, each citing where
+in the circuit or its design notes it comes from: a tighter tolerance, a narrower dielectric list, a voltage rating,
+an ESR range, or a minimum effective capacitance at the rail's bias. The position's requirement is the intersection of
+its role and its constraints. Two worked cases from the h7 stack, which the plan's tests must express:
+`c_div_top_*` (110 pF) and `c_t_*` (160 pF) in `circuits/h7-seed-bench/blocks/audio-in.ts` are audio-precision but
+cite analog.md section 6.4 for C0G at +/-2 % or tighter, so a 5 % C0G part fails them although it passes the role; and
+`c_va_out` in `blocks/power.ts` cites the LM2940 datasheet (COUT >= 22 uF, ESR 100 mOhm to 1 ohm), which the supply
+role alone does not carry. Where the model's comment already states a requirement, the role's reviewer checks that
+the position's constraints carry it; a role looser than a requirement the circuit cites, with no constraint to
+tighten it, is a review failure.
+
+Lines group by their full requirement (role and constraints) as well as value and footprint, so two 100 nF positions
+with different requirements are two lines. Two lines may still buy the same catalog part when it meets both, and the
+order then buys it once (§5). The circuit's named part number stops being part of a passive line's key: for a passive
+it is a suggestion, not a requirement. (The model's part numbers stay in the model; nothing frozen is edited.)
 
 ### 2b. Envelopes (every other position)
 
@@ -144,11 +156,22 @@ envelope supersedes the `substitutions` record (G382): an approved stand-in is a
 record and its code are deleted in the same plan, with the LM2940CT-12 case carried by the power board's regulator
 envelope.
 
+### 2c. Couplings (requirements of a pair)
+
+Some requirements belong to two positions together, not to either alone: a regulator is stable only with an output
+capacitor inside the capacitance and ESR window its datasheet states. A coupling names its positions, the check, and
+its source (for the h7 power board: `u_va` with `c_va_out`, the selected regulator's stated output-capacitor window
+against the selected capacitor's capacitance and ESR). Qualifying each member on its own proves nothing about the
+pair. A coupling is checked against the final selected combination, whenever any member changes - including a swap of
+the capacitor alone - and after every change the live stock check makes (§6). A value the check needs and the
+evidence does not state (an unstated ESR, a regulator with no stated window) fails the coupling. Couplings are
+declared and reviewed like roles and envelopes.
+
 ### 3. Specs and evidence
 
 `Specs` (`tools/bom/catalog.ts`) gains `dielectric` (C0G, X7R, X5R, Y5V, Z5U, film, electrolytic, bipolar-electrolytic)
-with evidence. `tolerancePercent` exists and becomes compared. `fit.ts` checks both against the role's requirement; an
-unstated one is a misfit.
+and, for capacitors where a coupling or constraint needs it, ESR, each with evidence. `tolerancePercent` exists and
+becomes compared. `fit.ts` checks them against the position's full requirement (§2); an unstated one is a misfit.
 
 ### 4. Supplier status
 
@@ -163,25 +186,45 @@ qualify. A status the tool cannot read does not qualify.
 
 ### 5. Choosing
 
-For each line: candidates are catalog entries that fit (specs, role, status). For each site, a candidate's cost is its
-price for the line's need at the break that quantity reaches; the cheapest is the line's pick at that site, ties to
-the part already bought in bulk elsewhere in the catalog's stock, then by id. Then the existing bulk rule sets the buy
-quantity of the pick. (Comparing at the need, not at 100, keeps a bulk buy from looking dear against a part bought by
-the handful; agent's call.)
+For each line, candidates are the catalog entries that fit (specs, full requirement, status). An **assignment** gives
+every line of the order (the whole board set, for a set) one candidate. **An assignment's cost is what the existing
+purchasing procedure would actually spend on it**: the same part chosen by several lines or several boards is summed
+first (`tools/bom/set.ts`), then `planBuys` (`tools/bom/bulk.ts`) sets every buy quantity with its price breaks,
+minimum order quantities, unit-price cap and order-wide overage cap, and the cost is the sum of the resulting buys.
+There is one cost procedure, and the site choice, the split-order comparison and the stock fallback all use it.
 
-The one-site rule: the order's site is the one where every line has a qualifying pick at the lowest order total; a
-line with no qualifying pick there goes to the other site. Board sets choose across the whole set. BOM.md gains a
-section: the site chosen, each line sent to the other site and why, and what splitting the order line by line would
-save.
+The draft ranked each line at its own need and applied the bulk rule afterwards. That optimises a different thing: in
+the PR review's counterexample (one line needing 10; A at 0.10 then 0.09 at 100, B at 0.11 then 0.005 at 100;
+overage cap 20 %), need-first picks A for 1.00 USD while the purchasing rule would buy 100 of B for 0.50 USD. The
+overage cap is order-wide and parts are shared across lines and boards, so the choice of one line changes the cost of
+others.
+
+**The search is a disclosed local search, not a guaranteed optimum** (agent's call: the exact problem couples every
+line through the overage cap, and a search that is exact only for small orders would be two procedures). It starts from
+each line's cheapest candidate at its need, then repeatedly applies the single move that lowers the assignment's cost
+most, until none does. Moves are: change one line's pick; and move every line that a candidate qualifies for onto that
+candidate (consolidation, which is what reaches a shared price break). Ties go to the part already marked `stock: true`
+in the catalog, then by id. What it guarantees, and what BOM.md says: no single line change and no consolidation lowers
+the order's cost. It does not claim the cheapest possible order among the catalog's candidates.
+
+**The one-site rule.** For each site, a plan is built: every line takes candidates at that site where it has any, a
+line with none there goes to the other site, and the search above runs on the whole plan (each site's order is costed
+by the same procedure, the caps applying per supplier order as `bulk.ts` does today). The plans are compared by the
+number of lines sent to the other site, then by total cost; so a site that covers every line is preferred over one
+that does not, and between two sites that both do, the cheaper wins (agent's call, from the owner's *"Prefer keeping
+the order at one site"*). BOM.md gains a section: the site chosen, each line sent to the other site and why, and what
+the same search would save with every line free to go to either site.
 
 Hand choices in `bom.json` stay possible as a pin (a chosen id with a required why) and are shown as such; a pinned
 part must still fit.
 
 ### 6. Live stock at generation
 
-Before writing upload files, the tool fetches live stock and status for every source it will write. A line short of
-stock or no longer qualifying moves to the next qualifying pick; if none, no upload file is written and the tool names
-the line and why. (This settles the open item in the 2026-12-25 spec, "Left open after execution" (a).) A run with no
+Before writing upload files, the tool fetches live stock and status for every source it will write. A source short of
+stock for its buy quantity, or no longer qualifying, is struck from the candidates and the whole plan of §5 is
+recomputed - site choice, search, buy quantities and couplings (§2c) - then checked live again, until every source
+written has the stock and status it needs. A line left with no candidate means no upload file is written, and the tool
+names the line and why. (This settles the open item in the 2026-12-25 spec, "Left open after execution" (a).) A run with no
 network says so loudly and writes no upload files; a skipped check never looks like a pass.
 
 ### 7. Candidates
@@ -197,6 +240,18 @@ regenerated; the new set BOM.md compared with the current one (commit 8aa13eb6),
 every line whose part changed. Expected to catch: the 1 nF C0G on the expression input (C81, control role), the parts
 Mouser showed with no stock on 2026-12-27 (1.5 MOhm R13/R22, 4.7 nF C87), and whichever part the owner found not
 regularly stocked.
+
+## Controls the plan's tests must include (from the PR 43 design review)
+
+- The counterexample in §5: B is chosen, and the order costs 0.50 USD, not 1.00.
+- A shared part: two lines with different requirements, each with a cheaper part of its own at its need, and one
+  part meeting both whose combined quantity reaches a price break that makes the order cheaper; consolidation chooses
+  it. The same across two boards of a set.
+- Neither site covers every line: both primary-site plans are built and compared as §5 states.
+- A stock shortfall at the live check recomputes the whole plan, and the BOM.md totals match the buys written.
+- A 5 % C0G part is refused at `c_div_top_*` and `c_t_*` although the audio-precision role passes it.
+- A capacitor of the right value outside the selected regulator's stated ESR window is refused at `c_va_out` although
+  the supply role passes it, and changing only the capacitor reruns the coupling.
 
 ## Settled after the builder check (agent's calls unless marked)
 
