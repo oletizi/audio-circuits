@@ -6066,3 +6066,12 @@ The owner's words, verbatim: *"approved"*
 
 Read as: the design binds the implementation plan written from it; the calls marked as the agent's in it stand unless
 the plan's execution finds a reason to rule otherwise, recorded in its execution record.
+
+### G385 - OWNER DIRECTIVE, 2026-12-27: the h7 Seed stack's PCB layouts may not change; they are in fabrication
+
+During the part-selection plan (docs/superpowers/plans/2026-12-27-part-selection.md), the owner said, verbatim:
+*"you can't change the pcb layout. It's already in fabrication"*
+
+Read as: part selection must fit the six stack boards exactly as laid out and ordered (Plan 4's fab packages, commit
+441c6d94) - same footprints, same holes, same spacing. The design already excludes a different footprint (spec
+Non-goals); this makes it binding for every task, and a part that would need a layout change is not a candidate.
