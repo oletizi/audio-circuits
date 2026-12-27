@@ -107,9 +107,9 @@ describe("h7 Seed stack: the requirements the model cites are carried", () => {
     ])
     const regulator = position(derived, "power_u_va")
     if (regulator.kind !== "envelope") throw new Error("power_u_va is not an envelope position")
-    expect(regulator.envelope.named).toBe("LM2940")
+    expect(regulator.envelope.named).toBe("LM2940-12")
     const names = regulator.envelope.parameters.map((p) => p.name)
-    for (const name of ["vout-min-volts", "vout-max-volts", "dropout-max-volts", "iout-max-amps",
+    for (const name of ["vout-nominal-volts", "pinout", "dropout-ground-current-amps", "vout-min-volts", "vout-max-volts", "dropout-max-volts", "iout-max-amps",
       "cout-min-farads", "cout-esr-min-ohms", "cout-esr-max-ohms"]) {
       expect(names).toContain(name)
     }

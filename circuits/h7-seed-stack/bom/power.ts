@@ -109,6 +109,22 @@ const VA_BUDGET = railVaBudget()
  */
 const LM2940_PARAMETERS: readonly EnvelopeParameter[] = [
   {
+    name: "vout-nominal-volts", unit: "V", equals: "12",
+    source: `${P}:17-18 and :78-79 (VA_PROTO, the LM2940CT-12; CR-SEED-VA-PROTO) and ${S}:39-44 (LM2940CT-12/NOPB): ` +
+      "the fixed 12 V device",
+  },
+  {
+    name: "pinout", unit: "", equals: "IN-GND-OUT",
+    source: `${P}:79 (TI SNVS769J p. 3, TO-220 NDE: 1 IN, 2 GND, 3 OUT): pads 1, 2, 3 of the footprint are wired ` +
+      "VIN_9V, GND, VA_PROTO, so a substitute in the same TO-220 must take the same order",
+  },
+  {
+    name: "dropout-ground-current-amps", unit: "A", max: LM2940_12.dropoutQuiescentAllowanceA.value,
+    source: `${S}:45-54 LM2940_12.dropoutQuiescentAllowanceA (${LM2940_12.dropoutQuiescentAllowanceA.source}): the ` +
+      "regulator's own draw in dropout, which vin9vCurrent (supplies.ts:225-234) adds to the VIN_9V diode current and " +
+      "vaProtoMin (:237-240) takes through the diode's drop; a larger ground current lowers VA_PROTO under the headroom figures",
+  },
+  {
     name: "vout-min-volts", unit: "V", min: LM2940_12.voutMin.value,
     source: `${S}:42 LM2940_12.voutMin (${LM2940_12.voutMin.source}): VA_PROTO's least regulated value, which the ` +
       "minimum-load check (supplies.ts:195) and the stages' headroom take",
@@ -194,7 +210,7 @@ export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
     power_d_9v: envelope("1N5819", `${P}:63-64: VIN_9V's reverse-polarity Schottky, one per branch (power.md:26)`, false),
     power_u_3v3: envelope("R-78E3.3-0.5",
       `${P}:69-70: the 3.3 V switching regulator module, RECOM R-78E3.3-0.5 on its own footprint (supplies.ts:61-68)`, false),
-    power_u_va: envelopeWith("LM2940",
+    power_u_va: envelopeWith("LM2940-12",
       `${P}:78-79: VA_PROTO's 12 V clamp (CR-SEED-VA-PROTO); G382: bought as LM2940CT-12 for the model's LM2940CT-12/NOPB`,
       false, LM2940_PARAMETERS),
     power_u_vmid: tlc2272a(`${P}:92-96: the VMID_PROTO follower; VMID_PROTO is the reference every audio stage sits on, so ` +

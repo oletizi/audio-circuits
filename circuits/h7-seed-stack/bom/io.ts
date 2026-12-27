@@ -152,14 +152,16 @@ function raBound(k: number): { readonly volts: number; readonly basis: string } 
 // ---- Parts-selection requirements (plan Task 9; spec sections 2, 2b) ------------------------------------------------
 
 const B = `${BLOCKS}/io.ts`
-const MIDI_LOOP = "the MIDI loop's current, set by CA-033's values (blocks/io.ts:58-68); no figure rests on its tolerance"
+const PIF = "circuits/h7-seed-bench/panel-io-figures.ts"
+const P21 = "circuits/h7-seed-bench/pin21.ts"
+const SUP = "circuits/h7-seed-bench/supplies.ts"
 
 export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
   stackRequirements({
     // The expression input (analog.md sections 9.6, 10): slow, ratiometric, calibrated by firmware (analog.md:331).
     io_d_refblk: envelope("BAT43", `${B}:98-99: U_REFBLK's stand-in, blocking back-feed from the ring into VREF_A (analog.md:307)`, false),
     io_d_rclamp: envelope("BAT43", `${B}:100: D_RCLAMP, the ring reference's clamp to GND (analog.md:310, :323)`, false),
-    io_r_ref: role("control", `${B}:101: R_REF 3.30 kOhm to the ring; the reading is ratiometric and calibrated (analog.md:331)`),
+    io_r_ref: constrained("control", `${B}:101: R_REF 3.30 kOhm to the ring; the reading is ratiometric and calibrated (analog.md:331)`, [{ kind: "tolerance", maxPercent: 1, source: `${P21}:66 RESISTOR_LOW and :143: the ring current on VREF_A taken at R_REF -1 %, budgeted against the contract's 10 mA (pin21.ts:55-61); ${PIF}:196-200 detectHighRatio takes it at +1 %` }]),
     io_c_ring: role("control", `${B}:102: 100 nF at the ring to GND (analog.md:331), a slow reference's filter`),
     io_r_tip: role("control", `${B}:103: R_TIP 22.0 kOhm in series from the tip (analog.md:335)`),
     io_c_tip: role("control",
@@ -171,10 +173,10 @@ export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
     io_u_exp: envelope("MCP6002",
       `${B}:107-111: U_EXP, the expression follower on VREF_A (CR-SEED-EXPRESSION; Microchip DS20001733L)`, false),
     io_c_exp: role("supply", `${B}:112: U_EXP's VDD 100 nF`),
-    io_r_exp_out: role("control", `${B}:113: 1.00 kOhm to EXPR_TIP, the ADC pin's filter (analog.md:339, 1.6 kHz)`),
+    io_r_exp_out: constrained("control", `${B}:113: 1.00 kOhm to EXPR_TIP, the ADC pin's filter (analog.md:339, 1.6 kHz)`, [{ kind: "tolerance", maxPercent: 1, source: `${P21}:66 RESISTOR_LOW and :158: VREF_A's peak charging term (analog.md:268) taken at the resistor's -1 %` }]),
     io_c_exp_out: role("control", `${B}:114: 100 nF at EXPR_TIP, the ADC's sample charge (analog.md:339)`),
-    io_r_det: role("control", `${B}:115: plug detect, ring-normal to EXPR_DETECT (analog.md:340), a logic level`),
-    io_r_det_pd: role("control", `${B}:116: EXPR_DETECT's 100 kOhm to GND (analog.md:340)`),
+    io_r_det: constrained("control", `${B}:115: plug detect, ring-normal to EXPR_DETECT (analog.md:340)`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:196-200 detectHighRatio: the no-plug reading against VIH 0.7 VDD (analog.md:340), R_DET at +1 %` }]),
+    io_r_det_pd: constrained("control", `${B}:116: EXPR_DETECT's 100 kOhm to GND (analog.md:340)`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:196-200 detectHighRatio: the 100 kOhm at -1 %, against VIH 0.7 VDD (analog.md:340)` }]),
     // HW_REV (analog.md section 11).
     io_r_hwrev_top: role("precision-reference",
       `${B}:122: HW_REV's divider top, R_top 2.49 kOhm; the revision bands are formed from resistors +/-1 % ` +
@@ -186,24 +188,25 @@ export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
       `${B}:130-135: U_MIDIDRV, one gate of a quad 3-state buffer pulling Q_MIDI's gate low (TI SCLS104F); the ` +
         "spec's own tier 1 example (SN74HC125N or CD74HC125E)", false),
     io_c_mididrv: role("supply", `${B}:136: the HC125's VCC 100 nF (SCLS104F p. 14 section 10)`),
-    io_r_txs: role("control", `${B}:137-138: R_TXS 1.00 kOhm, limiting the HC125's input-clamp current (IIK 20 mA)`),
-    io_r_txpu: role("control", `${B}:139: R_TXPU 18.0 kOhm, the buffer input's pull-up`),
+    io_r_txs: constrained("control", `${B}:137-138: R_TXS 1.00 kOhm, limiting the HC125's input-clamp current (IIK 20 mA)`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:99-127 midiTxSeries: R_TXS at -1 % for the clamp current and +1 % for the 1OE node against VIL/VIH` }]),
+    io_r_txpu: constrained("control", `${B}:139: R_TXPU 18.0 kOhm, the buffer input's pull-up`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:104 midiTxSeries takes R_TXPU at -1 %, and ${SUP}:154 the 3.3 V budget at 18 kOhm x 0.99` }]),
     io_q_midi: envelope("LP0701",
       `${B}:140-141: Q_MIDI, the MIDI OUT high-side P-MOSFET; LP0701N3-G, VGS(th) -0.5 to -1 V, RDS(on) 2 ohm at -3 V ` +
         "(circuits/h7-seed-bench/parts.ts:75-76)", false),
-    io_r_mgp: role("control", `${B}:142: R_MGP 1.00 kOhm, Q_MIDI's gate pull-up`),
-    io_r_ra1: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
-    io_r_ra2: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
-    io_r_ra3: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
-    io_r_ra4: role("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4: ${MIDI_LOOP}`),
+    io_r_mgp: constrained("control", `${B}:142: R_MGP 1.00 kOhm, Q_MIDI's gate pull-up`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:135-136 midiGateCurrentMax at -1 % and :155-158 midiGateTurnOffS at +1 %, against CA-033's 2 us` }]),
+    io_r_ra1: constrained("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4, which set the MIDI OUT loop current`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:39-50 midiLoopCurrentMax/Min take RA at its 1 % limits (the minimum held against CA-033's 4.472 mA), and :130-132 midiShortCurrentMax at -1 % (panel-io-figures.ts:14, TOL 0.01)` }]),
+    io_r_ra2: constrained("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4, which set the MIDI OUT loop current`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:39-50 midiLoopCurrentMax/Min take RA at its 1 % limits (the minimum held against CA-033's 4.472 mA), and :130-132 midiShortCurrentMax at -1 % (panel-io-figures.ts:14, TOL 0.01)` }]),
+    io_r_ra3: constrained("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4, which set the MIDI OUT loop current`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:39-50 midiLoopCurrentMax/Min take RA at its 1 % limits (the minimum held against CA-033's 4.472 mA), and :130-132 midiShortCurrentMax at -1 % (panel-io-figures.ts:14, TOL 0.01)` }]),
+    io_r_ra4: constrained("control", `${B}:143-144: RA, one of four 130 ohm in parallel to MIDI pin 4, which set the MIDI OUT loop current`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:39-50 midiLoopCurrentMax/Min take RA at its 1 % limits (the minimum held against CA-033's 4.472 mA), and :130-132 midiShortCurrentMax at -1 % (panel-io-figures.ts:14, TOL 0.01)` }]),
     io_r_rc: role("control",
-      `${B}:145: RC 10 ohm from pin 5 to GND: ${MIDI_LOOP}; the owner chose a 5 % 1 W part for it (docs/known-gaps.md G382)`),
-    io_r_rb: role("control", `${B}:151: RB 220 ohm in the MIDI IN pin 5 line (CA-033 p. 3 Figure 2)`),
+      `${B}:145: RC 10 ohm from pin 5 to GND. The MIDI loop figures take it at 1 % (${PIF}:39-50), but the owner ` +
+        "chose a 5 % 1 W part for R127 (docs/known-gaps.md G382: \"switch to the 5% resistor\"), and his decision binds"),
+    io_r_rb: constrained("control", `${B}:151: RB 220 ohm in the MIDI IN pin 5 line (CA-033 p. 3 Figure 2)`, [{ kind: "tolerance", maxPercent: 1, source: `${PIF}:181-188 midiInForwardCurrent takes RB at its 1 % limits, against the opto's IF(on) and IF maximum` }]),
     io_u_midiin: envelope("H11L1",
       `${B}:152-153: U_MIDIIN, the MIDI IN Schmitt-output optocoupler (onsemi H11L3M/D); the spec's own tier 1 example ` +
         "(H11L1M or H11L1 from another maker)", false),
     io_d_midiin: diode1n4148(`${B}:154: the reverse diode across the opto's LED (CA-033 p. 3 Figure 2, D1 1N914)`),
-    io_r_rd: role("control", `${B}:155: RD 270 ohm, the opto output's load to V_MIDI (H11L3M/D p. 3 RL)`),
+    io_r_rd: constrained("control", `${B}:155: RD 270 ohm, the opto output's load to V_MIDI (H11L3M/D p. 3 RL)`, [{ kind: "tolerance", maxPercent: 1, source: `${SUP}:157 the 3.3 V budget takes RD at 270 ohm x 0.99; so does the V_MIDI link bound (circuits/h7-seed-stack/bom/power.ts RESISTOR_LOW)` }]),
     io_c_midiin: role("supply", `${B}:156: the opto's VCC 100 nF (H11L3M/D p. 5)`),
     // USB: the receptacle is not on this board; its CC, shield and VBUS-sense parts are.
     io_r_cc1: role("control",

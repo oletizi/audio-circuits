@@ -11,6 +11,8 @@
  */
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
 import type { PartBound } from "../../../tools/bom/rail-bound.ts"
+import { STANDARD_CAPACITOR_VOLTS, requiredCapacitorVolts } from "../../../tools/bom/ratings.ts"
+import { TLC2272, VA_RESISTORS } from "../../h7-seed-bench/supplies.ts"
 import type {
   BoardRequirements, BoardRequirementsExport, Constraint, PositionRequirement,
 } from "../../../tools/bom/requirements.ts"
@@ -90,6 +92,25 @@ const NON_POLAR = (source: string): Constraint => ({
   kind: "dielectric", allowed: ["C0G", "film", "bipolar-electrolytic"], source,
 })
 
+/**
+ * C_IN's DC: the jack side follows the tip at DC (R_PD 22 MOhm is its only load), up to the input's stated limit
+ * of -12 V (analog.md:181); the follower side sits at VMID_PROTO through R1 and R2, at most VA_PROTO x 1.01 / 2 plus the
+ * buffer's VIO (stageHeadroom's vmidHi, circuits/h7-seed-bench/supplies.ts:255-260). The rating is the next standard one
+ * at or above the sum (tools/bom/ratings.ts STANDARD_CAPACITOR_VOLTS).
+ */
+const VMID_MAX_V = (VA_MAX_V * (1 + VA_RESISTORS.tolerance.value)) / 2 + TLC2272.vioMax.value
+const C_IN_DC_V = INPUT_LIMIT_V + VMID_MAX_V
+const C_IN_RATED_V = ((): number => {
+  const rating = STANDARD_CAPACITOR_VOLTS.find((volts) => volts >= C_IN_DC_V)
+  if (rating === undefined) {
+    throw new Error(
+      `circuits/h7-seed-stack/bom/audio-in.ts: C_IN can hold ${sig(C_IN_DC_V)} V, above every rating in ` +
+        "tools/bom/ratings.ts STANDARD_CAPACITOR_VOLTS. Extend that table (with a test); the rating is not defaulted.",
+    )
+  }
+  return rating
+})()
+
 function channel(x: "l" | "r"): Readonly<Record<string, PositionRequirement>> {
   const ch = x === "l" ? "left" : "right"
   return {
@@ -104,9 +125,18 @@ function channel(x: "l" | "r"): Readonly<Record<string, PositionRequirement>> {
     [`audio_in_r_pd_${x}`]: role("audio-coupling",
       `${B}:85: R_PD 22 MOhm keeps C_IN charged with no plug (analog.md:163); bias only`),
     [`audio_in_c_in_${x}`]: constrained("audio-coupling",
-      `${B}:86: C_IN 47 nF, the input coupling capacitor (corner 1.35 Hz, analog.md:168)`, [
+      `${B}:86: C_IN 47 nF, the input coupling capacitor (corner 1.35 Hz, analog.md:168). With -12 V on the tip ` +
+        `(analog.md:181) and VMID_PROTO on its other side it holds ${INPUT_LIMIT_V} + ${sig(VMID_MAX_V)} = ` +
+        `${sig(C_IN_DC_V)} V, so it is rated at least ${C_IN_RATED_V} V`, [
         C0G_ONLY(`analog.md:168 (section 6.3): C_IN 47 nF C0G, "C0G because it sees signal plus DC"`),
         { kind: "tolerance", maxPercent: 5, source: "analog.md:190 (section 6.7): the passband's worst corner takes C_IN +/-5 %" },
+        {
+          kind: "volts", min: C_IN_RATED_V,
+          source: `analog.md:181 (section 6.6, "External DC limit +/-12 V") with VMID_PROTO at its highest ` +
+            `(circuits/h7-seed-bench/supplies.ts:255-260): ${INPUT_LIMIT_V} V + ${sig(VA_MAX_V)} V x 1.01 / 2 + ` +
+            `${TLC2272.vioMax.value * 1e3} mV = ${sig(C_IN_DC_V)} V across C_IN, so the next standard rating, ` +
+            `${C_IN_RATED_V} V; the rail-derived ${requiredCapacitorVolts(VA_MAX_V)} V does not cover it`,
+        },
       ]),
     [`audio_in_r_div_top_${x}`]: role("audio-precision",
       `${B}:87: R1 1.50 MOhm, the compensated divider's top leg; its ratio 0.40000 sets the follower's level ` +
