@@ -4,6 +4,7 @@
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
 import type { ComponentKind } from "../../lib/model/types.ts"
+import type { PositionRequirement } from "./requirements.ts"
 
 /** The physical facts a footprint implies, for matching a catalog part to a line. */
 export type Physical =
@@ -89,6 +90,13 @@ export interface BomLine {
   readonly minVolts?: number
   /** Resistors: operating-point dissipation x 2, never less than 0.25 W. */
   readonly minWatts?: number
+}
+
+/** A line grouped by its position's full requirement (tools/bom/needs.ts `deriveRequiredNeeds`). */
+export type RequiredLine = BomLine & {
+  /** Component ids of the designators, sorted. */
+  readonly componentIds: readonly string[]
+  readonly requirement: PositionRequirement
 }
 
 /**

@@ -1,0 +1,136 @@
+import { test, expect } from "bun:test"
+import { requirementMisfits, requiredMisfits } from "../../tools/bom/requirement-fit.ts"
+import type { RequiredLine } from "../../tools/bom/types.ts"
+import type { CatalogEntry } from "../../tools/bom/catalog.ts"
+import type { PositionRequirement, SimulationCheck } from "../../tools/bom/requirements.ts"
+
+const NEVER = (): boolean => false
+
+function entry(overrides: Partial<CatalogEntry> = {}): CatalogEntry {
+  return {
+    id: "fixture",
+    kind: "capacitor",
+    description: "fixture",
+    specs: {},
+    parameters: {}, evidence: [],
+    why: "test fixture",
+    stock: false,
+    // Prices are invented for this test.
+    sources: [{ supplier: "Mouser", url: "https://mouser.com/x", currency: "USD", breaks: [{ quantity: 1, unitPrice: 0.1 }], checked: "2026-09-01", use: "standard" }],
+    ...overrides,
+  }
+}
+
+function capLine(requirement: PositionRequirement): RequiredLine {
+  return {
+    key: "capacitor 110p", placement: "on-board", designators: ["C1"], quantity: 1, kind: "capacitor",
+    farads: 110e-12, physical: { kind: "disc-capacitor", maxDiameterMm: 5, leadSpacingMm: 2.5 },
+    componentIds: ["c1"], requirement,
+  }
+}
+
+const DIVIDER: PositionRequirement = {
+  kind: "role", role: "audio-precision", why: "test",
+  constraints: [{ kind: "tolerance", maxPercent: 2, source: "analog.md:171 (section 6.4)" }],
+}
+const PLAIN_PRECISION: PositionRequirement = { kind: "role", role: "audio-precision", constraints: [], why: "test" }
+
+test("a 5 % C0G is refused at the compensated divider", () => {
+  const c0g5 = entry({ specs: { dielectric: "C0G", tolerancePercent: 5 } })
+  expect(requirementMisfits(capLine(DIVIDER), c0g5, NEVER)).toEqual([
+    { field: "tolerancePercent", needed: "<= 2", found: "5" },
+  ])
+  expect(requirementMisfits(capLine(PLAIN_PRECISION), c0g5, NEVER)).toEqual([])
+})
+
+test("an X7R is refused at audio-coupling", () => {
+  const line = capLine({ kind: "role", role: "audio-coupling", constraints: [], why: "test" })
+  const found = requirementMisfits(line, entry({ specs: { dielectric: "X7R", tolerancePercent: 10 } }), NEVER)
+  expect(found).toHaveLength(1)
+  expect(found[0]?.field).toBe("dielectric")
+  expect(found[0]?.found).toBe("X7R")
+})
+
+test("an unstated dielectric is a misfit", () => {
+  const found = requirementMisfits(capLine(PLAIN_PRECISION), entry({ specs: { tolerancePercent: 5 } }), NEVER)
+  expect(found).toContainEqual({ field: "dielectric", needed: "C0G|film", found: "unstated" })
+})
+
+test("an unstated tolerance is a misfit, and a dielectric constraint narrows the role", () => {
+  const line = capLine({
+    kind: "role", role: "supply", why: "test",
+    constraints: [{ kind: "dielectric", allowed: ["C0G"], source: "x" }],
+  })
+  const found = requirementMisfits(line, entry({ specs: { dielectric: "X7R" } }), NEVER)
+  expect(found.map((m) => m.field).sort()).toEqual(["dielectric", "tolerancePercent"])
+})
+
+test("esr and volts constraints are checked, an unstated esr is a misfit", () => {
+  const line = capLine({
+    kind: "role", role: "supply", why: "test",
+    constraints: [
+      { kind: "esr", maxOhms: 0.5, source: "x" },
+      { kind: "volts", min: 16, source: "x" },
+    ],
+  })
+  const found = requirementMisfits(line, entry({ specs: { dielectric: "X7R", tolerancePercent: 10, volts: 10 } }), NEVER)
+  expect(found).toContainEqual({ field: "esrOhms", needed: "<= 0.5", found: "unstated" })
+  expect(found).toContainEqual({ field: "volts", needed: ">= 16", found: "10" })
+})
+
+function opampLine(audioPath: boolean, checks: Readonly<Record<string, SimulationCheck>> = {}): RequiredLine {
+  return {
+    key: "opamp", placement: "on-board", designators: ["U1"], quantity: 1, kind: "opamp",
+    partType: "TLC2272", physical: { kind: "dip", pins: 8, rowSpacingMm: 7.62, pitchMm: 2.54 },
+    componentIds: ["u1"],
+    requirement: {
+      kind: "envelope", why: "test",
+      envelope: {
+        named: "TLC2272", audioPath, checks,
+        parameters: [{ name: "supply-min-volts", unit: "V", max: 4.5, source: "datasheet" }],
+      },
+    },
+  }
+}
+
+const MCP = (parameters: Record<string, number | string>): CatalogEntry =>
+  entry({ kind: "opamp", specs: { type: "MCP6002" }, parameters })
+
+test("tier 2 op-amp: stated parameter within bound fits, silence is refused naming the parameter", () => {
+  expect(requirementMisfits(opampLine(false), MCP({ "supply-min-volts": 1.8 }), NEVER)).toEqual([])
+  const found = requirementMisfits(opampLine(false), MCP({}), NEVER)
+  expect(found).toHaveLength(1)
+  expect(found[0]?.field).toContain("supply-min-volts")
+  expect(found[0]?.found).toBe("unstated")
+  const over = requirementMisfits(opampLine(false), MCP({ "supply-min-volts": 5 }), NEVER)
+  expect(over[0]?.found).toBe("5")
+})
+
+test("tier 1: the named type fits with no parameters stated", () => {
+  const named = entry({ kind: "opamp", specs: { type: "TLC2272" } })
+  expect(requirementMisfits(opampLine(true), named, NEVER)).toEqual([])
+})
+
+test("audio-path tier 2 needs a check", () => {
+  const found = requirementMisfits(opampLine(true), MCP({ "supply-min-volts": 1.8 }), NEVER)
+  expect(found).toHaveLength(1)
+  expect(found[0]?.field).toBe("checks.MCP6002")
+})
+
+test("audio-path tier 2: a simulation check needs its record on disk; a no-model check stands", () => {
+  const withCheck = (check: SimulationCheck): RequiredLine => opampLine(true, { MCP6002: check })
+  const e = MCP({ "supply-min-volts": 1.8 })
+  expect(requirementMisfits(withCheck({ kind: "simulation", record: "docs/sim.md" }), e, () => true)).toEqual([])
+  const missing = requirementMisfits(withCheck({ kind: "simulation", record: "docs/sim.md" }), e, NEVER)
+  expect(missing).toHaveLength(1)
+  expect(missing[0]?.found).toContain("docs/sim.md")
+  expect(requirementMisfits(withCheck({ kind: "no-model", why: "none" }), e, NEVER)).toEqual([])
+})
+
+test("requiredMisfits replaces the type check with the envelope check", () => {
+  const line = opampLine(false)
+  expect(requiredMisfits(line, MCP({ "supply-min-volts": 1.8 }), undefined, NEVER)
+    .filter((m) => m.field === "type")).toEqual([])
+  expect(requiredMisfits(line, entry({ kind: "resistor" }), undefined, NEVER))
+    .toEqual([{ field: "kind", needed: "opamp", found: "resistor" }])
+})

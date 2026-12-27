@@ -229,7 +229,21 @@ export function misfits(
   if (entry.kind !== line.kind) {
     return [{ field: "kind", needed: line.kind, found: entry.kind }]
   }
+  return collectMisfits(line, entry, allowance, typeBinds(line) ? () => checkType(line, entry.specs.type, substitution) : undefined)
+}
 
+/**
+ * `misfits` for a line whose part-type match is replaced by something else (an envelope,
+ * tools/bom/requirement-fit.ts): every check except the type check. The caller checks the kind.
+ */
+export function misfitsExceptType(line: BomLine, entry: CatalogEntry, allowance: Allowance | undefined): readonly Misfit[] {
+  return collectMisfits(line, entry, allowance, undefined)
+}
+
+function collectMisfits(
+  line: BomLine, entry: CatalogEntry, allowance: Allowance | undefined,
+  typeCheck: (() => Misfit | undefined) | undefined,
+): readonly Misfit[] {
   const specs = entry.specs
   const result: Misfit[] = []
   const push = (misfit: Misfit | undefined): void => {
@@ -250,7 +264,7 @@ export function misfits(
   // drawn for, which the value, rating and physical checks already cover. A module or test
   // loop footprint fixes no part at all, so there the type binds whatever the kind (checked
   // once, not twice, when both hold - a relay modelled as an ic).
-  if (typeBinds(line)) push(checkType(line, specs.type, substitution))
+  if (typeCheck !== undefined) push(typeCheck())
   push(checkAtLeast("volts", line.minVolts, specs.volts))
   push(checkAtLeast("watts", line.minWatts, specs.watts))
   result.push(...physicalMisfits(line, specs, allowance))

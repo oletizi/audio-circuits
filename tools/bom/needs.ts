@@ -33,7 +33,9 @@ import {
   photoresistorInput, potentiometerInput, resistorInput, switchInput, type LineInput,
 } from "./line-input.ts"
 import { requiredCapacitorVolts } from "./ratings.ts"
-import type { BomLine, NothingToBuy } from "./types.ts"
+import { requirementLabel, type BoardRequirements, type PositionRequirement } from "./requirements.ts"
+import { ROLE_LIST } from "./roles.ts"
+import type { BomLine, NothingToBuy, RequiredLine } from "./types.ts"
 
 function isResistor(component: Component): component is ResistorComponent {
   return component.kind === "resistor"
@@ -72,16 +74,18 @@ function sortedComponents(circuit: BoardCircuit): readonly (readonly [string, Co
 interface Accumulator {
   readonly first: LineInput
   readonly designators: string[]
+  readonly componentIds: string[]
   minWatts?: number
 }
 
-function addToGroup(groups: Map<string, Accumulator>, ref: string, input: LineInput): void {
-  const existing = groups.get(input.key)
+function addToGroup(groups: Map<string, Accumulator>, key: string, ref: string, id: string, input: LineInput): void {
+  const existing = groups.get(key)
   if (existing === undefined) {
-    groups.set(input.key, { first: input, designators: [ref], minWatts: input.minWatts })
+    groups.set(key, { first: input, designators: [ref], componentIds: [id], minWatts: input.minWatts })
     return
   }
   existing.designators.push(ref)
+  existing.componentIds.push(id)
   if (input.minWatts !== undefined) {
     existing.minWatts = existing.minWatts === undefined
       ? input.minWatts
@@ -146,29 +150,138 @@ export function deriveNeeds(
   for (const [ref, component] of sortedComponents(circuit)) {
     if (noPartRuleFor(footprintOf(component)) !== undefined) continue
     for (const input of inputsFor(component, circuit, highestRailVolts, dissipation)) {
-      addToGroup(groups, ref, input)
+      addToGroup(groups, input.key, ref, component.id, input)
     }
   }
+  return [...groups.entries()].map(([key, group]) => lineFrom(key, group))
+}
 
-  return [...groups.entries()].map(([key, group]) => {
-    const { first } = group
-    return {
-      key,
-      placement: first.placement,
-      designators: [...group.designators].sort(compareRefs),
-      quantity: group.designators.length,
-      kind: first.kind,
-      ...(first.ohms !== undefined ? { ohms: first.ohms } : {}),
-      ...(first.farads !== undefined ? { farads: first.farads } : {}),
-      ...(first.henries !== undefined ? { henries: first.henries } : {}),
-      ...(first.taper !== undefined ? { taper: first.taper } : {}),
-      ...(first.poles !== undefined ? { poles: first.poles } : {}),
-      ...(first.throws !== undefined ? { throws: first.throws } : {}),
-      ...(first.partType !== undefined ? { partType: first.partType } : {}),
-      physical: first.physical,
-      ...(first.minVolts !== undefined ? { minVolts: first.minVolts } : {}),
-      ...(group.minWatts !== undefined ? { minWatts: group.minWatts } : {}),
+function lineFrom(key: string, group: Accumulator): BomLine {
+  const { first } = group
+  return {
+    key,
+    placement: first.placement,
+    designators: [...group.designators].sort(compareRefs),
+    quantity: group.designators.length,
+    kind: first.kind,
+    ...(first.ohms !== undefined ? { ohms: first.ohms } : {}),
+    ...(first.farads !== undefined ? { farads: first.farads } : {}),
+    ...(first.henries !== undefined ? { henries: first.henries } : {}),
+    ...(first.taper !== undefined ? { taper: first.taper } : {}),
+    ...(first.poles !== undefined ? { poles: first.poles } : {}),
+    ...(first.throws !== undefined ? { throws: first.throws } : {}),
+    ...(first.partType !== undefined ? { partType: first.partType } : {}),
+    physical: first.physical,
+    ...(first.minVolts !== undefined ? { minVolts: first.minVolts } : {}),
+    ...(group.minWatts !== undefined ? { minWatts: group.minWatts } : {}),
+  }
+}
+
+function takesRole(component: Component): boolean {
+  return isResistor(component) || isCapacitor(component)
+}
+
+/** The requirement a component's position must carry, or a refusal naming what to add. */
+function requirementFor(component: Component, requirements: BoardRequirements, where: string): PositionRequirement {
+  const position = requirements.positions[component.id]
+  const wantsRole = takesRole(component)
+  if (position === undefined) {
+    throw new Error(
+      `${where}: component "${component.id}" (kind "${component.kind}") has no position in bomRequirements(). ` +
+        (wantsRole
+          ? `Add a role position for it; the role vocabulary is ${ROLE_LIST.join(", ")}. `
+          : "Add an envelope position for it (a named device, optionally with parameters). ") +
+        "It is not defaulted: a part chosen for an unstated requirement is chosen for the wrong one.",
+    )
+  }
+  if (wantsRole && position.kind !== "role") {
+    throw new Error(
+      `${where}: component "${component.id}" (kind "${component.kind}") has an envelope in bomRequirements(); ` +
+        `a ${component.kind} takes a role (${ROLE_LIST.join(", ")}).`,
+    )
+  }
+  if (!wantsRole && position.kind !== "envelope") {
+    throw new Error(
+      `${where}: component "${component.id}" (kind "${component.kind}") has a role in bomRequirements(); ` +
+        "only a resistor or capacitor takes a role. Give it an envelope.",
+    )
+  }
+  if (component.kind === "resistor" && position.kind === "role") {
+    const bad = position.constraints.find((constraint) => constraint.kind === "dielectric" || constraint.kind === "esr")
+    if (bad !== undefined) {
+      throw new Error(
+        `${where}: resistor "${component.id}" carries a "${bad.kind}" constraint in bomRequirements(), which ` +
+          "describes a capacitor. Remove it.",
+      )
     }
+  }
+  return position
+}
+
+function checkCouplings(circuit: BoardCircuit, requirements: BoardRequirements, where: string): void {
+  const byId = new Map([...circuit.byRef.values()].map((component) => [component.id, component]))
+  requirements.couplings.forEach((coupling, index) => {
+    const regulator = byId.get(coupling.regulator)
+    const capacitor = byId.get(coupling.capacitor)
+    if (regulator === undefined) {
+      throw new Error(`${where}: couplings[${index}].regulator "${coupling.regulator}" is not a component of the circuit.`)
+    }
+    if (capacitor === undefined) {
+      throw new Error(`${where}: couplings[${index}].capacitor "${coupling.capacitor}" is not a component of the circuit.`)
+    }
+    if (requirements.positions[coupling.regulator]?.kind !== "envelope") {
+      throw new Error(
+        `${where}: couplings[${index}].regulator "${coupling.regulator}" has no envelope position in ` +
+          "bomRequirements(); the coupling reads its catalog entry's parameters through the envelope.",
+      )
+    }
+    if (requirements.positions[coupling.capacitor]?.kind !== "role") {
+      throw new Error(
+        `${where}: couplings[${index}].capacitor "${coupling.capacitor}" has no role position in bomRequirements().`,
+      )
+    }
+  })
+}
+
+/**
+ * What a board needs, one line per shared requirement: `deriveNeeds`' grouping with each
+ * position's requirement in the key. A resistor or capacitor key drops the circuit's part number
+ * (the role replaces it); every key ends `[<requirementLabel>]`. `where` names the module that
+ * declared `bomRequirements`, for refusals.
+ */
+export function deriveRequiredNeeds(
+  circuit: BoardCircuit,
+  highestRailVolts: number,
+  dissipation: ReadonlyMap<string, number>,
+  requirements: BoardRequirements,
+  where: string,
+): readonly RequiredLine[] {
+  const known = new Set([...circuit.byRef.values()].map((component) => component.id))
+  for (const id of Object.keys(requirements.positions)) {
+    if (!known.has(id)) {
+      throw new Error(
+        `${where}: bomRequirements() has a position for "${id}", which is not a component of the circuit. ` +
+          "Rename or remove it.",
+      )
+    }
+  }
+  checkCouplings(circuit, requirements, where)
+
+  const groups = new Map<string, Accumulator>()
+  const requirementByKey = new Map<string, PositionRequirement>()
+  for (const [ref, component] of sortedComponents(circuit)) {
+    if (noPartRuleFor(footprintOf(component)) !== undefined) continue
+    const requirement = requirementFor(component, requirements, where)
+    for (const input of inputsFor(component, circuit, highestRailVolts, dissipation)) {
+      const key = `${takesRole(component) ? input.partlessKey ?? input.key : input.key} [${requirementLabel(requirement)}]`
+      addToGroup(groups, key, ref, component.id, input)
+      requirementByKey.set(key, requirement)
+    }
+  }
+  return [...groups.entries()].map(([key, group]) => {
+    const requirement = requirementByKey.get(key)
+    if (requirement === undefined) throw new Error(`deriveRequiredNeeds: no requirement recorded for line "${key}". This is a defect in the walk.`)
+    return { ...lineFrom(key, group), componentIds: [...group.componentIds].sort(), requirement }
   })
 }
 

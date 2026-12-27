@@ -50,6 +50,9 @@ import type { Physical } from "./types.ts"
 /** What one component (or, for a panel pot, one placement of it) contributes to a line. */
 export interface LineInput {
   readonly key: string
+  /** Resistors and capacitors: the key without the circuit's part number, which a position's
+   * requirement replaces (tools/bom/needs.ts `deriveRequiredNeeds`). */
+  readonly partlessKey?: string
   readonly placement: "on-board" | "off-board"
   readonly kind: ComponentKind
   readonly ohms?: number
@@ -120,6 +123,7 @@ export function resistorInput(component: ResistorComponent, dissipation: Readonl
   const partType = component.part?.mpn
   return {
     key: lineKey(component.kind, valueFor(component), [], partType, footprintName(footprint)),
+    partlessKey: lineKey(component.kind, valueFor(component), [], undefined, footprintName(footprint)),
     placement: "on-board", kind: component.kind, ohms: component.parameters.ohms, partType,
     physical: physicalFor(footprint, component, {}),
     minWatts: requiredResistorWatts(watts),
@@ -131,6 +135,7 @@ export function capacitorInput(component: CapacitorComponent, requiredVolts: num
   const partType = component.part?.mpn
   return {
     key: lineKey(component.kind, valueFor(component), [], partType, footprintName(footprint)),
+    partlessKey: lineKey(component.kind, valueFor(component), [], undefined, footprintName(footprint)),
     placement: "on-board", kind: component.kind, farads: component.parameters.farads, partType,
     physical: physicalFor(footprint, component, {}),
     minVolts: requiredVolts,
