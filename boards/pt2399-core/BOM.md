@@ -9,7 +9,7 @@ Supply 5 V on "+5V" (J1 pin 1); no controls. Resistor power ratings are bounded 
 | C6, C11 | 560pF, non-polarised, <= 5 mm dia, 2.5 mm leads, min 6.3 V | 2 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
 | C8, C12 | 5600pF, non-polarised, <= 5 mm dia, 2.5 mm leads, min 6.3 V | 2 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
 | C9 | .01uF, non-polarised, <= 5 mm dia, 2.5 mm leads, min 6.3 V | 1 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
-| C1, C4, C5, C13, C14 | .1uF, non-polarised, <= 5 mm dia, 2.5 mm leads, min 6.3 V | 5 | 6<br>6 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-10-16)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-10-16) | 0.22 USD<br>0.29 USD | 1.32 USD<br>1.74 USD |
+| C1, C4, C5, C13, C14 | .1uF, non-polarised, <= 5 mm dia, 2.5 mm leads, min 6.3 V | 5 | 6<br>6 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-12-26)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-12-26) | 0.24 USD<br>0.27 USD | 1.44 USD<br>1.62 USD |
 | C7 | 4.7uF, radial, <= 5 mm dia, 2.5 mm leads, min 6.3 V | 1 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
 | C10 | 10uF, radial, <= 5 mm dia, 2.5 mm leads, min 6.3 V | 1 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
 | C3 | 47uF, radial, <= 6.3 mm dia, 2.5 mm leads, min 6.3 V | 1 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
@@ -31,8 +31,8 @@ Supply 5 V on "+5V" (J1 pin 1); no controls. Resistor power ratings are bounded 
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
-| Digi-Key | USD | 6.28 |
-| Mouser | USD | 5.64 |
+| Digi-Key | USD | 6.16 |
+| Mouser | USD | 5.76 |
 | PedalPCB | USD | 3.00 |
 
 ## Bulk buys

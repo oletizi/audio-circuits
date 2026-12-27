@@ -66,15 +66,15 @@
       "breaks": [
         {
           "quantity": 1,
-          "unitPrice": 0.22
+          "unitPrice": 0.24
         },
         {
           "quantity": 10,
-          "unitPrice": 0.112
+          "unitPrice": 0.114
         },
         {
           "quantity": 100,
-          "unitPrice": 0.099
+          "unitPrice": 0.101
         },
         {
           "quantity": 500,
@@ -82,11 +82,11 @@
         },
         {
           "quantity": 1000,
-          "unitPrice": 0.076
+          "unitPrice": 0.077
         },
         {
           "quantity": 2500,
-          "unitPrice": 0.074
+          "unitPrice": 0.076
         },
         {
           "quantity": 5000,
@@ -101,7 +101,7 @@
           "unitPrice": 0.059
         }
       ],
-      "checked": "2026-10-16",
+      "checked": "2026-12-26",
       "use": "standard"
     },
     {
@@ -112,26 +112,26 @@
       "breaks": [
         {
           "quantity": 1,
-          "unitPrice": 0.29
+          "unitPrice": 0.27
         },
         {
           "quantity": 10,
-          "unitPrice": 0.167
+          "unitPrice": 0.157
         },
         {
           "quantity": 50,
-          "unitPrice": 0.1206
+          "unitPrice": 0.1138
         },
         {
           "quantity": 100,
-          "unitPrice": 0.1065
+          "unitPrice": 0.1004
         },
         {
           "quantity": 500,
-          "unitPrice": 0.08274
+          "unitPrice": 0.078
         }
       ],
-      "checked": "2026-10-16",
+      "checked": "2026-12-26",
       "use": "standard"
     }
   ]

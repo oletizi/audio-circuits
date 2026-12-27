@@ -8,7 +8,7 @@ h7 Seed stack io board on the stack's rails at their highest: power_VIN_JACK and
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | C81 | 1000pF, K102J15C0GF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 1 | 2<br>2 | 1000pF, 50V, C0G, 5%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm), straight leads, bulk | Vishay BCcomponents K102J15C0GF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K102J15C0GF53L2?qs=Mig2RDu1Bfp2x8pA52uzng%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K102J15C0GF53L2/2820308) (checked 2026-12-25) | 0.54 USD<br>0.54 USD | 1.08 USD<br>1.08 USD |
 | C87 | 4700pF, S472M47Z5UP63K7R, non-polarised, <= 12 mm dia, 7.5 mm leads, min 16 V | 1 | 2<br>2 | 4700pF (4.7nF), 2kV DC, Z5U, 20%, ceramic single-layer disc capacitor, 12.0mm max diameter, 7.5mm lead spacing, kinked leads, bulk | Vishay BCcomponents S472M47Z5UP63K7R | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/S472M47Z5UP63K7R?qs=5W%252BGeepUzodIibL2GSw95g%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/S472M47Z5UP63K7R/2831420) (checked 2026-12-25) | 0.54 USD<br>0.54 USD | 1.08 USD<br>1.08 USD |
-| C80, C82, C83, C84, C85, C86, C88 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 7 | 8<br>8 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-10-16)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-10-16) | 0.22 USD<br>0.29 USD | 1.76 USD<br>2.32 USD |
+| C80, C82, C83, C84, C85, C86, C88 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 7 | 8<br>8 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-12-26)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-12-26) | 0.24 USD<br>0.27 USD | 1.92 USD<br>2.16 USD |
 | J20 | TSW-102-07-G-D, 2x2 (4-pin) 2.54 mm header | 1 | 2<br>2 | 4-position 2-row male pin header, straight (vertical), 2.54 mm (0.1 in) pitch, through hole, Samtec TSW-102-07-G-D | Samtec TSW-102-07-G-D | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Samtec/TSW-102-07-G-D?qs=rHlcMk0NooKIxxRjDbkUJA%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/samtec-inc/TSW-102-07-G-D/1101275) (checked 2026-12-25) | 0.28 USD<br>0.38 USD | 0.56 USD<br>0.76 USD |
 | J21 | TSW-107-07-G-S, 7-pin 2.54 mm header | 1 | 2<br>2 | 7-position 1-row male pin header, straight (vertical), 2.54 mm (0.1 in) pitch, through hole, Samtec TSW-107-07-G-S | Samtec TSW-107-07-G-S | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Samtec/TSW-107-07-G-S?qs=iT52DjcXuduhnXKBhaMEyg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/samtec-inc/TSW-107-07-G-S/1101320) (checked 2026-12-25) | 0.63 USD<br>0.76 USD | 1.26 USD<br>1.52 USD |
 | D12 | 1N4148-TAP, DO-35 axial, 7.62 mm leads, min 12.600000000000001 V | 1 | 2<br>2 | 1N4148 small-signal switching diode, DO-35, Vishay ammo-pack order code 1N4148-TAP | Vishay Semiconductors 1N4148-TAP | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/1N4148-TAP?qs=j6bfm3UnQnzzWicd%2FOfTEw%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-general-semiconductor-diodes-division/1N4148-TAP/3104053) (checked 2026-12-25) | 0.26 USD<br>0.26 USD | 0.52 USD<br>0.52 USD |
@@ -53,8 +53,8 @@ h7 Seed stack io board on the stack's rails at their highest: power_VIN_JACK and
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
-| Digi-Key | USD | 38.94 |
-| Mouser | USD | 36.80 |
+| Digi-Key | USD | 38.78 |
+| Mouser | USD | 36.96 |
 
 ## Bulk buys
 
@@ -114,5 +114,5 @@ Each file is the whole order at that supplier, at the buy quantities above. Neit
 
 | Supplier | File | Items | Order total | Not carried there |
 | --- | --- | --- | --- | --- |
-| Digi-Key | digikey-upload.csv | 30 | 38.94 USD | - |
-| Mouser | mouser-upload.csv | 30 | 36.80 USD | - |
+| Digi-Key | digikey-upload.csv | 30 | 38.78 USD | - |
+| Mouser | mouser-upload.csv | 30 | 36.96 USD | - |

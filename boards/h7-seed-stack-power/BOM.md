@@ -6,8 +6,8 @@ h7 Seed stack power board on the stack's rails at their highest: power_VIN_JACK 
 
 | Designators | Needs | Qty | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C2, C3, C7 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 3 | 4<br>4 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-10-16)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-10-16) | 0.22 USD<br>0.29 USD | 0.88 USD<br>1.16 USD |
-| C1, C4, C6, C8 | 10uF, ECA-1VM100, radial, <= 5 mm dia, 2 mm leads, min 16 V | 4 | 5<br>5 | 10uF, 35V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing | Panasonic Industry ECA-1VM100 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1VM100?qs=F80sRR%252BEZdBj42PTfvMN%2FQ%3D%3D) (checked 2026-09-30)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1VM100/245020) (checked 2026-10-09) | 0.30 USD<br>0.23 USD | 1.50 USD<br>1.15 USD |
+| C2, C3, C7 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 3 | 4<br>4 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-12-26)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-12-26) | 0.24 USD<br>0.27 USD | 0.96 USD<br>1.08 USD |
+| C1, C4, C6, C8 | 10uF, ECA-1VM100, radial, <= 5 mm dia, 2 mm leads, min 16 V | 4 | 5<br>5 | 10uF, 35V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing | Panasonic Industry ECA-1VM100 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1VM100?qs=F80sRR%252BEZdBj42PTfvMN%2FQ%3D%3D) (checked 2026-12-26)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1VM100/245020) (checked 2026-12-26) | 0.30 USD<br>0.24 USD | 1.50 USD<br>1.20 USD |
 | C5 | 100uF, UPJ1V101MPD, radial, <= 8 mm dia, 3.5 mm leads, min 16 V | 1 | 2<br>2 | 100uF, 35V, 20%, polarised radial aluminum electrolytic (Nichicon UPJ), 8x11.5mm body, 3.5mm lead spacing | Nichicon UPJ1V101MPD | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Nichicon/UPJ1V101MPD?qs=OAzHGkhREL3IvLSgI5j%2FrA%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/nichicon/UPJ1V101MPD/2428096) (checked 2026-12-25) | 0.43 USD<br>0.50 USD | 0.86 USD<br>1.00 USD |
 | TP10, TP11, TP12, TP13 | 5001, test loop | 4 | 5<br>5 | Keystone 5001 black miniature through-hole PC test point (test loop), 2.5 mm base, 1.0 mm mounting hole | Keystone Electronics 5001 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/keystone-electronics/5001/255327) (checked 2026-12-25) | 0.26 USD<br>0.27 USD | 1.30 USD<br>1.35 USD |
 | D1, D2 | 1N5819RLG, DO-41 axial, 10.16 mm leads, min 12.600000000000001 V | 2 | 3<br>3 | 1N5819RLG 1 A 40 V Schottky rectifier, axial DO-41 (case 59), tape and reel packaging | onsemi 1N5819RLG | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/onsemi/1N5819RLG?qs=y2kkmE52mdN7fhfvNgYV6A%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/onsemi/1N5819RLG/918061) (checked 2026-12-25) | 0.56 USD<br>0.56 USD | 1.68 USD<br>1.68 USD |
@@ -50,8 +50,8 @@ Each part below is bought under a different part number from the one the circuit
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
-| Digi-Key | USD | 43.92 |
-| Mouser | USD | 39.12 |
+| Digi-Key | USD | 43.89 |
+| Mouser | USD | 39.20 |
 
 ## Bulk buys
 
@@ -79,5 +79,5 @@ Each file is the whole order at that supplier, at the buy quantities above. Neit
 
 | Supplier | File | Items | Order total | Not carried there |
 | --- | --- | --- | --- | --- |
-| Digi-Key | digikey-upload.csv | 13 | 43.92 USD | - |
-| Mouser | mouser-upload.csv | 12 | 39.12 USD | h7-seed-stack-power: U2 (ic-lm2940ct-12-to220) |
+| Digi-Key | digikey-upload.csv | 13 | 43.89 USD | - |
+| Mouser | mouser-upload.csv | 12 | 39.20 USD | h7-seed-stack-power: U2 (ic-lm2940ct-12-to220) |

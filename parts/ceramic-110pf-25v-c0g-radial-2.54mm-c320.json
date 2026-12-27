@@ -49,7 +49,7 @@
       "note": "KEMET C1049 Features: 'Non-polar device, minimizing installation concerns'."
     }
   ],
-  "why": "The model's order code, C320C111F3G5TA: KEMET Goldmax C320 C0G 110pF 1% 25V. Datasheet length 5.08 mm max exceeds the footprint's 5.0 mm D and spacing is 2.54 not 2.5, so fit.ts reports diameterMm and leadSpacingMm misfits; the entry states the datasheet's figures and is not altered to pass. Mouser stock was 216 on 2026-12-25.",
+  "why": "The model's order code, C320C111F3G5TA: KEMET Goldmax C320 C0G 110pF 1% 25V. Datasheet length 5.08 mm max exceeds the footprint's 5.0 mm D, and spacing is 2.54 not 2.5. fit.ts accepts the spacing (within 0.05 mm is the same 0.1 inch pitch) and reports only the body (diameterMm) as a misfit; the entry states the datasheet's figures and is not altered to pass. The body is accepted on the audio-in board through a per-line allowance in that board's bom.json, which names the clearance measured on the approved layout (C16 to TP17 courtyard gap 0.219 mm). Mouser stock was 216 on 2026-12-25.",
   "stock": true,
   "sources": [
     {

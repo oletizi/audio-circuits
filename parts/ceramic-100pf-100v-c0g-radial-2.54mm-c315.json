@@ -49,7 +49,7 @@
       "note": "KEMET C1049 Features: 'Non-polar device, minimizing installation concerns'."
     }
   ],
-  "why": "The model's order code, C315C101G1G5TA: KEMET Goldmax C0G 100pF 2% 100V. Its lead spacing is 2.54 mm nominal (+-0.78 mm) while the footprint P is 2.50 mm, so tools/bom/fit.ts reports leadSpacingMm 2.5 needed / 2.54 found; this entry states 2.54 because that is what the datasheet and both suppliers state - the spacing is not altered to pass. Lead length minimum 7.0 mm; no lead length for bulk is stated beyond that.",
+  "why": "The model's order code, C315C101G1G5TA: KEMET Goldmax C0G 100pF 2% 100V. Its lead spacing is 2.54 mm nominal (+-0.78 mm) while the footprint P is 2.50 mm; this entry states 2.54 because that is what the datasheet and both suppliers state - the spacing is not altered to pass. tools/bom/fit.ts treats lead spacings within 0.05 mm as equal (2.54 and 2.50 are both the 0.1 inch pitch), so this part fits the footprint and the board needs no allowance for it. Lead length minimum 7.0 mm; no lead length for bulk is stated beyond that.",
   "stock": true,
   "sources": [
     {
