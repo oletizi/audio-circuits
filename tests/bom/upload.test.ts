@@ -33,7 +33,7 @@ function source(supplier: string, sku: string | undefined, minimum = 1, unitPric
 function entry(id: string, mpn: string, sources: readonly Source[]): CatalogEntry {
   return {
     id, kind: "resistor", description: id, manufacturer: "Maker", mpn,
-    specs: {}, evidence: [], why: "test fixture", stock: false, sources,
+    specs: {}, parameters: {}, evidence: [], why: "test fixture", stock: false, sources,
   }
 }
 

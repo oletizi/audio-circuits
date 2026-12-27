@@ -9,7 +9,7 @@ function entry(overrides: Partial<CatalogEntry> = {}): CatalogEntry {
     kind: "resistor",
     description: "100k resistor",
     specs: {},
-    evidence: [],
+    parameters: {}, evidence: [],
     why: "test fixture",
     stock: false,
     sources: [{ supplier: "Mouser", url: "https://mouser.com/x", currency: "USD", breaks: [{ quantity: 1, unitPrice: 0.1 }], checked: "2026-09-01", use: "standard" }],

@@ -13,7 +13,7 @@ function source(breaks: Source["breaks"], supplier = "Mouser"): Source {
 }
 
 function entry(id: string, stock: boolean, sources: readonly Source[]): CatalogEntry {
-  return { id, kind: "resistor", description: id, specs: {}, evidence: [], why: "test", stock, sources }
+  return { id, kind: "resistor", description: id, specs: {}, parameters: {}, evidence: [], why: "test", stock, sources }
 }
 
 /** need 1 -> cover ceil(1 * 1.1) = 2 in every case below. */

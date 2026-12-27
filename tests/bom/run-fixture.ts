@@ -50,7 +50,7 @@ export function fittingResistor(checked: string = "2026-09-01"): CatalogEntry {
     manufacturer: "Yageo",
     mpn: "MFR-25FBF52-100K",
     specs: { ohms: 100_000, watts: 0.25, package: "0207", leadSpacingMm: 10.16 },
-    evidence: [],
+    parameters: {}, evidence: [],
     why: "test fixture",
     stock: false,
     sources: [{

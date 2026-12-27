@@ -26,7 +26,7 @@ function resistorLine(key: string, designators: readonly string[]): BomLine {
 
 function entry(id: string, stock: boolean, unitPrice: number): CatalogEntry {
   return {
-    id, kind: "resistor", description: id, specs: {}, evidence: [], why: "test", stock,
+    id, kind: "resistor", description: id, specs: {}, parameters: {}, evidence: [], why: "test", stock,
     sources: [{
       supplier: "Mouser", url: "https://mouser.example/x", currency: "USD",
       breaks: [{ quantity: 1, unitPrice }], checked: "2026-12-01", use: "standard",

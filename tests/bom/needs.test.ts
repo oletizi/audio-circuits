@@ -334,7 +334,7 @@ test("an opamp's line is matched on specs.type", () => {
   if (line === undefined) return
   const specs = { pins: 8, rowSpacingMm: 7.62, pitchMm: 2.54 }
   const opampEntry = (type: string): CatalogEntry => ({
-    id: "opamp", kind: "opamp", description: "dual op-amp", specs: { ...specs, type }, evidence: [], why: "test",
+    id: "opamp", kind: "opamp", description: "dual op-amp", specs: { ...specs, type }, parameters: {}, evidence: [], why: "test",
     stock: false, sources: [],
   })
   expect(misfits(line, opampEntry("TLC2272ACP"))).toEqual([])
@@ -412,7 +412,7 @@ test("a TO-92 ic with no PIN_NUMBERS derives a line matched on type, with no pin
   expect(line).toMatchObject({ kind: "ic", partType: "TN0702N3-G", physical: { kind: "to92-by-type" } })
   if (line === undefined) return
   const fet = (specs: CatalogEntry["specs"]): CatalogEntry => ({
-    id: "fet", kind: "ic", description: "N-MOSFET", specs, evidence: [], why: "test", stock: false, sources: [],
+    id: "fet", kind: "ic", description: "N-MOSFET", specs, parameters: {}, evidence: [], why: "test", stock: false, sources: [],
   })
   expect(misfits(line, fet({ type: "TN0702N3-G", package: "TO-92" }))).toEqual([])
   expect(misfits(line, fet({ type: "LP0701N3-G", package: "TO-92" })))

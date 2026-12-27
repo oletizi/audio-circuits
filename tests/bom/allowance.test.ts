@@ -47,7 +47,7 @@ function disc(specs: Partial<Specs> = {}): CatalogEntry {
     kind: "capacitor",
     description: "100pF C0G radial ceramic",
     specs: { farads: 1e-10, volts: 100, diameterMm: 5.0, leadSpacingMm: 2.5, polarised: false, ...specs },
-    evidence: [],
+    parameters: {}, evidence: [],
     why: "test fixture",
     stock: false,
     sources: [{

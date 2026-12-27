@@ -15,7 +15,7 @@ function entry(overrides: Partial<CatalogEntry> = {}): CatalogEntry {
     kind: "resistor",
     description: "100k resistor",
     specs: {},
-    evidence: [],
+    parameters: {}, evidence: [],
     why: "test fixture",
     stock: false,
     sources: [],

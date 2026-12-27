@@ -11,6 +11,8 @@ import fs from "node:fs"
 import { ALL_KINDS, isKnownKind } from "../../lib/model/index.ts"
 import type { ComponentKind } from "../../lib/model/types.ts"
 import { isRecord } from "../perfboard/guards.ts"
+import { parseSourceStatus, requireIsoDate } from "./status.ts"
+import type { SourceStatus } from "./status.ts"
 
 export type SourceUse = "standard" | "bulk" | "specialty" | "prototype-fast"
 
@@ -36,6 +38,23 @@ export interface Source {
   /** YYYY-MM-DD. */
   readonly checked: string
   readonly use: SourceUse
+  /** The supplier's own availability statement, absent when none was captured. Never defaulted. */
+  readonly status?: SourceStatus
+}
+
+export type Dielectric =
+  | "C0G" | "X7R" | "X5R" | "Y5V" | "Z5U" | "film" | "electrolytic" | "bipolar-electrolytic"
+
+/** `C0G` covers NP0. */
+export const DIELECTRIC_LIST = [
+  "C0G", "X7R", "X5R", "Y5V", "Z5U", "film", "electrolytic", "bipolar-electrolytic",
+] as const
+
+/** The class 2 ceramics, whose capacitance moves with bias and temperature. */
+export const CLASS_2: ReadonlySet<Dielectric> = new Set<Dielectric>(["X7R", "X5R", "Y5V", "Z5U"])
+
+function isDielectric(value: string): value is Dielectric {
+  return DIELECTRIC_LIST.some((item) => item === value)
 }
 
 export interface Specs {
@@ -71,6 +90,10 @@ export interface Specs {
    * circuit's part number is compared with. `mpn` stays the real order code (e.g.
    * "2N3904BU"), which may carry packing or grade suffixes the type does not. */
   readonly type?: string
+  /** A capacitor's dielectric. */
+  readonly dielectric?: Dielectric
+  /** A capacitor's datasheet-stated maximum ESR, in ohms. */
+  readonly esrOhms?: number
 }
 
 /** Every field `Specs` declares. `everySpecKey` below turns a field added to `Specs` and
@@ -79,6 +102,7 @@ export interface Specs {
 const SPEC_KEY_LIST = [
   "ohms", "farads", "tolerancePercent", "volts", "watts", "leadSpacingMm", "diameterMm", "polarised", "henries",
   "package", "pinout", "pins", "rows", "pitchMm", "poles", "throws", "rowSpacingMm", "taper", "type",
+  "dielectric", "esrOhms",
 ] as const
 
 function everySpecKey<T extends readonly (keyof Specs)[]>(
@@ -92,13 +116,13 @@ const SPEC_KEY_SET: ReadonlySet<string> = new Set<string>(SPEC_KEY_LIST)
 const EVIDENCE_SPEC_SET: ReadonlySet<string> = new Set<string>([...SPEC_KEY_LIST, "mpn"])
 
 export interface Evidence {
-  readonly spec: keyof Specs | "mpn"
+  readonly spec: keyof Specs | "mpn" | `param:${string}`
   readonly url: string
   readonly note: string
 }
 
-function isEvidenceSpecKey(value: string): value is keyof Specs | "mpn" {
-  return EVIDENCE_SPEC_SET.has(value)
+function isEvidenceSpecKey(value: string): value is keyof Specs | "mpn" | `param:${string}` {
+  return EVIDENCE_SPEC_SET.has(value) || (value.startsWith("param:") && value.length > "param:".length)
 }
 
 /** `accessory`: sockets, stripboard, wire, knobs - extras only, with no place in the
@@ -118,6 +142,8 @@ export interface CatalogEntry {
   readonly manufacturer?: string
   readonly mpn?: string
   readonly specs: Specs
+  /** Device parameters a selection compares (e.g. "gbw-hz"); each needs `param:<name>` evidence. */
+  readonly parameters: Readonly<Record<string, number | string>>
   readonly evidence: readonly Evidence[]
   /** Why this part was chosen over the alternatives. */
   readonly why: string
@@ -186,24 +212,6 @@ function optionalBoolean(value: unknown, what: string, where: string): boolean |
   return requireBoolean(value, what, where)
 }
 
-const ISO_DATE_PATTERN = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/
-
-/** Whether year/month/day round-trip through `Date.UTC` unchanged - rejects a syntactically
- * matching but impossible date such as 2026-02-30. */
-function isRealCalendarDate(year: number, month: number, day: number): boolean {
-  const date = new Date(Date.UTC(year, month - 1, day))
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-}
-
-function requireIsoDate(value: unknown, what: string, where: string): string {
-  const text = requireNonEmptyString(value, what, where)
-  const match = ISO_DATE_PATTERN.exec(text)
-  if (match === null || !isRealCalendarDate(Number(match[1]), Number(match[2]), Number(match[3]))) {
-    throw new Error(`${where}: ${what} "${text}" is not a valid "YYYY-MM-DD" date.`)
-  }
-  return text
-}
-
 function optionalStringArray(value: unknown, what: string, where: string): readonly string[] | undefined {
   if (value === undefined) return undefined
   if (!Array.isArray(value)) {
@@ -248,7 +256,47 @@ function parseSpecs(value: unknown, where: string): Specs {
     rowSpacingMm: optionalFiniteNumber(record["rowSpacingMm"], "specs.rowSpacingMm", where),
     taper: optionalTaper(record["taper"], "specs.taper", where),
     type: optionalNonEmptyString(record["type"], "specs.type", where),
+    dielectric: optionalDielectric(record["dielectric"], "specs.dielectric", where),
+    esrOhms: optionalNonNegative(record["esrOhms"], "specs.esrOhms", where),
   }
+}
+
+function optionalNonNegative(value: unknown, what: string, where: string): number | undefined {
+  if (value === undefined) return undefined
+  return requireNonNegativeNumber(value, what, where)
+}
+
+function optionalDielectric(value: unknown, what: string, where: string): Dielectric | undefined {
+  if (value === undefined) return undefined
+  const text = requireNonEmptyString(value, what, where)
+  if (!isDielectric(text)) {
+    throw new Error(
+      `${where}: ${what} "${text}" is not one of ${DIELECTRIC_LIST.join(", ")}. C0G covers NP0; add a ` +
+        "new dielectric to DIELECTRIC_LIST deliberately, with a test, rather than guessing a class.",
+    )
+  }
+  return text
+}
+
+function parseParameters(value: unknown, evidence: readonly Evidence[], where: string): Readonly<Record<string, number | string>> {
+  if (value === undefined) return {}
+  const record = requireRecord(value, "parameters", where)
+  const out: Record<string, number | string> = {}
+  for (const [name, item] of Object.entries(record)) {
+    if (typeof item === "number") {
+      requireFiniteNumber(item, `parameters.${name}`, where)
+    } else if (typeof item !== "string" || item.trim() === "") {
+      throw new Error(`${where}: parameters.${name} must be a finite number or a non-empty string.`)
+    }
+    if (!evidence.some((entry) => entry.spec === `param:${name}`)) {
+      throw new Error(
+        `${where}: parameters.${name} is present but no evidence entry names it. Add an evidence entry ` +
+          `with spec: "param:${name}"; a parameter with no evidence is a guess.`,
+      )
+    }
+    out[name] = item
+  }
+  return out
 }
 
 function parseEvidence(value: unknown, index: number, where: string): Evidence {
@@ -332,6 +380,7 @@ function parseSource(value: unknown, index: number, where: string): Source {
     breaks: parseBreaks(record["breaks"], index, where),
     checked: requireIsoDate(record["checked"], `${what}.checked`, where),
     use: useText,
+    status: record["status"] === undefined ? undefined : parseSourceStatus(record["status"], `${where}: sources[${index}]`),
   }
 }
 
@@ -387,11 +436,12 @@ export function parseCatalogEntry(json: unknown, file: string): CatalogEntry {
     )
   }
 
+  const parameters = parseParameters(record["parameters"], evidence, file)
   const why = requireNonEmptyString(record["why"], "why", file)
   const stock = requireBoolean(record["stock"], "stock", file)
   const sources = parseSources(record["sources"], file)
 
-  return { id, kind: kindText, description, manufacturer, mpn, specs, evidence, why, stock, sources }
+  return { id, kind: kindText, description, manufacturer, mpn, specs, parameters, evidence, why, stock, sources }
 }
 
 /**

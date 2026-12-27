@@ -238,3 +238,60 @@ test("loadCatalog throws naming the directory when it cannot be read", () => {
     /could not read catalog directory/,
   )
 })
+
+const DS = "https://example.com/datasheet.pdf"
+const BASE_SPECS = { ohms: 100_000, tolerancePercent: 5, watts: 0.25, leadSpacingMm: 10.16, package: "0207" }
+
+test("parses dielectric and esrOhms with evidence", () => {
+  const entry = parseCatalogEntry(
+    valid({
+      specs: { ...BASE_SPECS, dielectric: "C0G", esrOhms: 0.3 },
+      evidence: [
+        ...VALID_EVIDENCE,
+        { spec: "dielectric", url: DS, note: "C0G per table 1" },
+        { spec: "esrOhms", url: DS, note: "ESR max 0.3 ohm" },
+      ],
+    }),
+    FILE,
+  )
+  expect(entry.specs.dielectric).toBe("C0G")
+  expect(entry.specs.esrOhms).toBe(0.3)
+})
+
+test("refuses an unknown dielectric", () => {
+  expect(() =>
+    parseCatalogEntry(
+      valid({
+        specs: { ...BASE_SPECS, dielectric: "NP0" },
+        evidence: [...VALID_EVIDENCE, { spec: "dielectric", url: DS, note: "x" }],
+      }),
+      FILE,
+    ),
+  ).toThrow(/C0G, X7R, X5R, Y5V, Z5U, film, electrolytic, bipolar-electrolytic[\s\S]*C0G covers NP0/)
+})
+
+test("refuses a parameter without evidence", () => {
+  expect(() => parseCatalogEntry(valid({ parameters: { "gbw-hz": 2.2e6 } }), FILE)).toThrow(/param:gbw-hz/)
+})
+
+test("parses a parameter with evidence, and absent parameters are empty", () => {
+  const entry = parseCatalogEntry(
+    valid({
+      parameters: { "gbw-hz": 2.2e6 },
+      evidence: [...VALID_EVIDENCE, { spec: "param:gbw-hz", url: DS, note: "GBW typ" }],
+    }),
+    FILE,
+  )
+  expect(entry.parameters["gbw-hz"]).toBe(2.2e6)
+  expect(parseCatalogEntry(valid(), FILE).parameters).toEqual({})
+})
+
+test("parses a source status and leaves an absent one absent", () => {
+  const status: Record<string, unknown> = { lifecycle: "active", stocking: "normally-stocked", seen: "2026-12-27", text: "Active" }
+  const entry = parseCatalogEntry(valid({ sources: [{ ...VALID_SOURCE, status }] }), FILE)
+  expect(entry.sources[0].status?.lifecycle).toBe("active")
+  expect(entry.sources[0].status?.stocking).toBe("normally-stocked")
+  expect(entry.sources[0].status?.seen).toBe("2026-12-27")
+  expect(entry.sources[0].status?.text).toBe("Active")
+  expect(parseCatalogEntry(valid(), FILE).sources[0].status).toBeUndefined()
+})

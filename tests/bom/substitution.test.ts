@@ -31,7 +31,7 @@ const RESISTOR_LINE: BomLine = {
 function regulator(type: string, pins = 3): CatalogEntry {
   return {
     id: PART, kind: "ic", description: "12 V regulator", mpn: type,
-    specs: { type, package: "TO-220", pins }, evidence: [], why: "test fixture", stock: false,
+    specs: { type, package: "TO-220", pins }, parameters: {}, evidence: [], why: "test fixture", stock: false,
     sources: [{
       supplier: "Digi-Key", url: "https://digikey.com/x", currency: "USD",
       breaks: [{ quantity: 1, unitPrice: 2.4 }], checked: "2026-12-26", use: "standard",

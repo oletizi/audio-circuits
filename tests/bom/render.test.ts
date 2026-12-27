@@ -50,7 +50,7 @@ function entry(overrides: Partial<CatalogEntry> = {}): CatalogEntry {
     manufacturer: "Yageo",
     mpn: "CFR-25JB-52-100K",
     specs: { ohms: 100_000, watts: 0.25, package: "0207", leadSpacingMm: 10.16 },
-    evidence: [],
+    parameters: {}, evidence: [],
     why: "test fixture",
     stock: true,
     sources: [source()],
@@ -136,7 +136,7 @@ test("a stock part whose target is above every break buys the target at the larg
 test("off-board lines render under \"Off the board\"", () => {
   const catalog = new Map([["pot_25k", {
     id: "pot_25k", kind: "potentiometer" as const, description: "25k linear pot, 16mm, solid shaft, PCB pins",
-    specs: { ohms: 25_000, taper: "linear" as const }, evidence: [], why: "test", stock: false,
+    specs: { ohms: 25_000, taper: "linear" as const }, parameters: {}, evidence: [], why: "test", stock: false,
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 1.5 }] })],
   }]])
   const text = renderBomMarkdown({ nothingToBuy: [], uploadGate: COMPLETE,
@@ -150,7 +150,7 @@ test("off-board lines render under \"Off the board\"", () => {
 test("extras render under \"Extras\", using the reason as the identifying label", () => {
   const catalog = new Map([["transistor_socket_to92", {
     id: "transistor_socket_to92", kind: "accessory" as const, description: "TO-92 transistor socket",
-    specs: {}, evidence: [], why: "test", stock: true,
+    specs: {}, parameters: {}, evidence: [], why: "test", stock: true,
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 0.1 }, { quantity: 50, unitPrice: 0.05 }] })],
   }]])
   const text = renderBomMarkdown({ nothingToBuy: [], uploadGate: COMPLETE,
@@ -165,7 +165,7 @@ test("extras render under \"Extras\", using the reason as the identifying label"
 test("an extra with spares false buys its quantity without the shrinkage margin", () => {
   const catalog = new Map([["wire_kit", {
     id: "wire_kit", kind: "accessory" as const, description: "hookup wire kit",
-    specs: {}, evidence: [], why: "test", stock: false,
+    specs: {}, parameters: {}, evidence: [], why: "test", stock: false,
     sources: [source({ breaks: [{ quantity: 1, unitPrice: 25.33 }] })],
   }]])
   const extra = { part: "wire_kit", quantity: 1, why: "wiring" }
