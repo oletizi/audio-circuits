@@ -189,8 +189,10 @@ regularly stocked.
    reviewer's verdict file. `make bom` refuses roles whose bytes no longer match a review.
 5. **Roles cover resistors and capacitors only.** Other value-matched kinds (pots, trimmers, inductors,
    photoresistors) keep today's rules; a role for one of them is a later, deliberate addition with a test.
-6. **Parts already held** - see the owner question below; until he answers, the tie-break in §5 uses only the
-   catalog's `stock: true` flag.
+6. **Parts already held are out of scope (owner, 2026-12-27):** *"I don't want to worry about my parts on hand yet. We
+   can add that to later versions. I want to focus on cost efficiency first."* No on-hand inventory record; every order
+   is priced as if nothing is held, and the tie-break in §5 uses only the catalog's `stock: true` flag (docs/known-gaps.md
+   G383).
 
 ## Left to the builder
 

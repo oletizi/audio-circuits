@@ -6041,3 +6041,15 @@ recommendations for the other two"*
 Read as: R127 is bought as the 5 % 1 W PR01 part; C10/C15 as KEMET C315C473J3G5TA; U2 as LM2940CT-12, standing in for
 the model's LM2940CT-12/NOPB, which the frozen model keeps naming. The reading of the second sentence as acceptance of
 the recommendations is the agent's, and was said back to the owner in the same exchange.
+
+### G383 - OWNER DECLINATION, 2026-12-27: the part-selection tool does not track parts on hand, for now
+
+Designing part selection (docs/superpowers/specs/2026-12-27-part-selection-design.md), the owner was asked whether the
+tool should keep a list of parts already on his shelf (the 100-piece stock buys), so a later order could leave them out
+and prefer them, at the cost of keeping the list current; the agent suggested leaving it out for now.
+
+The owner's words, verbatim: *"I don't want to worry about my parts on hand yet. We can add that to later versions. I
+want to focus on cost efficiency first."*
+
+Read as: no on-hand inventory in this version; every order is priced as if nothing is held. Declined for now, not
+closed: it belongs to a later version, and is not to be raised again unprompted.
