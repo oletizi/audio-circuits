@@ -6075,3 +6075,14 @@ During the part-selection plan (docs/superpowers/plans/2026-12-27-part-selection
 Read as: part selection must fit the six stack boards exactly as laid out and ordered (Plan 4's fab packages, commit
 441c6d94) - same footprints, same holes, same spacing. The design already excludes a different footprint (spec
 Non-goals); this makes it binding for every task, and a part that would need a layout change is not a candidate.
+
+### G386 - OWNER DIRECTIVE, 2026-12-27: future designs optimise parts for cost before PCB layout
+
+After G385 (the stack's layouts are in fabrication and fix its footprints), the owner said, verbatim:
+*"Future designs should optimize parts for cost prior to pcb layout"*
+
+Read as: for a board headed to PCB layout, part selection runs before layout, and the layout is drawn for the parts
+chosen, so a cheaper part with a different footprint stays available. The current part-selection plan keeps its
+non-goal (no footprint change) because its first boards are already fabricated; choosing footprints by cost before
+layout is follow-on work, noted in the spec's "Left open". Recorded in CLAUDE.md beside "WHERE A FULLY SPECIFIED BOM
+BINDS".

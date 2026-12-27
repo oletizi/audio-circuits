@@ -284,3 +284,12 @@ regularly stocked.
 - The supplier status fields and their mapping, from live responses captured as fixtures.
 - How `dielectric` evidence is quoted for a datasheet that states it only in the ordering code.
 - Whether existing catalog entries are back-filled with `dielectric` and status in one pass or as boards need them.
+
+## Left open (owner directives after approval)
+
+- **Before layout, not after (G386).** The owner, 2026-12-27: *"Future designs should optimize parts for cost prior
+  to pcb layout"*. This design takes the footprint as fixed because its first boards are already in fabrication
+  (G385: *"you can't change the pcb layout. It's already in fabrication"*). For a board not yet laid out, selection
+  should run first and be allowed to choose the footprint as well, which means letting candidates of different
+  footprints compete for one position and handing the chosen footprint to layout. That is follow-on work, not part of
+  this plan.

@@ -71,6 +71,18 @@ for SMD assembly, often not for THT, and never for a schematic or a hand-built
 stripboard layout. `docs/known-gaps.md` **G245** records the gate this corrected
 and the measurement behind it.
 
+**PARTS ARE COST-OPTIMISED BEFORE A PCB IS LAID OUT.** The owner, 2026-12-27,
+after the h7 Seed stack went to fabrication with parts chosen afterwards:
+
+> *"Future designs should optimize parts for cost prior to pcb layout"*
+
+So for a board headed to PCB layout, run part selection
+(`docs/superpowers/specs/2026-12-27-part-selection-design.md`) before layout
+begins, and lay the board out for the parts it chose. That way a cheaper part
+with a different footprint can still be picked. Once a board is fabricated, its
+footprints are fixed (`docs/known-gaps.md` **G385**). **G386** records this
+directive.
+
 **This section is longer than the sentence it replaces because the narrow
 reading cost a day.** Until 2026-10-21 it said only that the repository exists
 to carry *a* circuit to *something* buildable. An agent read that as the eleven
