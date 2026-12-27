@@ -22,6 +22,8 @@ What is here
 - `task-N-review.md`, `task-N-rereview.md` - the reviewers' verdicts and re-reviews.
 - `task-7-research-brief.md`, `task-7b-brief.md`, `task-7c-brief.md` - the part-research and owner-choice work.
 - `task-8-extra.md` - the controller's additions to the final task.
+- `final-review.md` - the whole-plan review of 10d1fad8..25f5b06a, with its triage of every ledger item.
+- `final-fix-brief.md`, `final-fix-report.md` - the fixes made after that review and what was run to show them.
 - `allowances/` - the committed script that measured the per-line body allowances (it predates this README).
 
 Not kept: the `review-*.diff` packages, which regenerate from `git diff`, and the Task 7 scratch mapping

@@ -161,3 +161,5 @@ Open owner questions: KEMET 47nF for C10/C15; LM2940CT-12 substitution (recommen
 Task 7c: complete (commits 899540c8..353555a1, review clean). substitutions field; set complete. DK 189.33/58, Mouser 212.53/61.
 Ruling: keep TDK FG16 catalog entry - it records why the model's own part misfits and a committed measurement script cites it - cost if wrong: one unused file.
 Deferred minors (7c): M2 substitution on unchosen line not refused; M3 no test for no-mpn refusal; M4 report count.
+Task 8: complete (commits 353555a1..25f5b06a). Integration 1286/10/11; the six stack DRC-parity failures reproduce at pre-plan 10d1fad8 (controller ran it in a temp worktree), so pre-existing; seed board's are 'No corresponding pin found in schematic' on J2/TP14 pin 18 and J39 51-54.
+Controller live stock check 2026-12-27 of mouser-upload.csv: short at Mouser S472M47Z5UP63K7R (C87, stock 0) and MFR-25FBF52-1M5 (R13/R22, stock 0); Digi-Key has both (5868, 1874). Keystone 5001 not checked (lookup ambiguous). Gap: the tool does not check live stock against buy quantity before writing upload files - record in spec open items.
