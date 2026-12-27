@@ -45,7 +45,7 @@ Not bought in bulk:
 
 ## Upload files
 
-Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit.
+Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit. A customer reference longer than 48 characters is cut and ends "... see BOM.md": the full designator list for every line is in this file.
 
 | Supplier | File | Items | Order total | Not carried there |
 | --- | --- | --- | --- | --- |

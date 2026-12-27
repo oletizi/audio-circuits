@@ -166,6 +166,8 @@ const USAGE = [
   "                           reached the board's own clause. It is a DIAGNOSTIC",
   "                           and no number is attached to it; it costs the full",
   "                           evaluation cap per seed.",
+  "  --set-paths              bom: print every bom-set.json's directory beneath",
+  "                           here, for make/aggregate.mk's check; none is exit 0.",
   "  --validate               board-info: build the declared circuit; fail naming",
   "                           the module and export if either does not exist.",
   "  --field sch|netlist|kind board-info: print only that resolved path (or an",

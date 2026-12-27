@@ -17,7 +17,19 @@ test("a derived power rating is shown to three significant figures", () => {
   expect(needsText(line({
     kind: "resistor", ohms: 22, minWatts: 0.51234,
     physical: { kind: "axial-resistor", body: "0207", leadSpacingMm: 10.16 },
-  }))).toBe("22R, 0207 axial, 10.16 mm leads, min 0.512 W")
+  }))).toBe("22R, 0207 axial, 10.16 mm leads, min 0.513 W")
+})
+
+test("a derived power rating is rounded up, so the shown minimum is never below the real one", () => {
+  const shown = (minWatts: number): string => needsText(line({
+    kind: "resistor", ohms: 10, minWatts,
+    physical: { kind: "axial-resistor", body: "0207", leadSpacingMm: 10.16 },
+  }))
+  expect(shown(0.60031)).toBe("10R, 0207 axial, 10.16 mm leads, min 0.601 W")
+  expect(shown(0.6)).toBe("10R, 0207 axial, 10.16 mm leads, min 0.6 W")
+  expect(shown(0.9994)).toBe("10R, 0207 axial, 10.16 mm leads, min 1 W")
+  expect(shown(0.25)).toBe("10R, 0207 axial, 10.16 mm leads, min 0.25 W")
+  expect(shown(1.2341)).toBe("10R, 0207 axial, 10.16 mm leads, min 1.24 W")
 })
 
 test("radial electrolytic: value, maximum diameter, lead spacing and voltage rating", () => {

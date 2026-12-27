@@ -308,6 +308,14 @@ function boundedPotWatts(
     )
   }
   const watts = "volts" in bound ? (bound.volts ** 2) / ohms : bound.amps ** 2 * ohms
+  // THIS FIGURE IS COMPARED WITH THE BOARD'S RESISTOR CLAIM, NOT THE POT'S OWN RATING.
+  // assertBoundedFigureFits checks the doubled figure against railBound's resistor
+  // watts (or the bound's `rated`), and the map entry returned here is read by no
+  // rating rule: line-input.ts potentiometerInput puts no minWatts on the pot's line,
+  // and fit.ts has no watts check for a trimmer. So a trimmer rated 0.1 W fits a line
+  // whose bound needs 0.2 W, as long as 0.2 W is under the board's 1/4 W claim. What
+  // would close it: put requiredResistorWatts(watts) on the pot's line as minWatts,
+  // and give trimmer and pot catalog entries `specs.watts` for fit.ts to compare.
   assertBoundedFigureFits(`potentiometer "${id}" (${ohms} ohms end to end)`, watts, bound, railBound, where)
   return watts
 }

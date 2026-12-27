@@ -1,7 +1,7 @@
 Digi-Key Part Number,Manufacturer Part Number,Quantity 1,Customer Reference
 BC5131-ND,K102J15C0GF53L2,2,h7-seed-stack-io: C81
 S472M47Z5UP63K7R-ND,S472M47Z5UP63K7R,2,h7-seed-stack-io: C87
-BC3324-ND,K104K15X7RF53L2,8,"h7-seed-stack-io: C80, C82, C83, C84, C85, C86, C88"
+BC3324-ND,K104K15X7RF53L2,8,"h7-seed-stack-io: C80, C82, C83 ... see BOM.md"
 612-TSW-102-07-G-D-ND,TSW-102-07-G-D,2,h7-seed-stack-io: J20
 612-TSW-107-07-G-S-ND,TSW-107-07-G-S,2,h7-seed-stack-io: J21
 1N4148-TAPCT-ND,1N4148-TAP,2,h7-seed-stack-io: D12
@@ -26,6 +26,6 @@ MFR-25FBF52-22K-ND,MFR-25FBF52-22K,2,h7-seed-stack-io: R112
 1.00MXBK-ND,MFR-25FBF52-1M,2,h7-seed-stack-io: R132
 MFR-25FBF52-2M2-ND,MFR-25FBF52-2M2,2,h7-seed-stack-io: R114
 BC4869CT-ND,VR25000001005JA100,2,h7-seed-stack-io: R113
-A120347-ND,1-2199298-2,2,"h7-seed-stack-io: DIP-8 socket (7.62 mm rows) under U17 (MCP6002-I/P, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
-A120348-ND,1-2199298-3,2,"h7-seed-stack-io: DIP-14 socket (7.62 mm rows) under U18 (SN74HC125N, DIP-14_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
-A120346-ND,1-2199298-1,2,"h7-seed-stack-io: DIP-6 socket (7.62 mm rows) under U19 (H11L1M, DIP-6_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
+A120347-ND,1-2199298-2,2,h7-seed-stack-io: DIP-8 socket ... see BOM.md
+A120348-ND,1-2199298-3,2,h7-seed-stack-io: DIP-14 socket ... see BOM.md
+A120346-ND,1-2199298-1,2,h7-seed-stack-io: DIP-6 socket ... see BOM.md

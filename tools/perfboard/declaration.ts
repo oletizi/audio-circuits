@@ -257,14 +257,24 @@ export function boardName(declaration: PerfboardDeclaration): string {
  * declaration, and picking one up would check a board nobody declared.
  */
 export function discoverDeclarations(root: string): string[] {
+  return discoverNamedFiles(root, "perfboard.json")
+}
+
+/**
+ * Every file whose basename is exactly `fileName` under `root`, as absolute
+ * sorted paths: the one walk behind both board discovery (perfboard.json) and
+ * set discovery (bom-set.json, tools/cli/perfboard-bom-verb.ts `--set-paths`),
+ * so the two can never skip different directories.
+ */
+export function discoverNamedFiles(root: string, fileName: string): string[] {
   const found: string[] = []
   const walk = (dir: string): void => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const fullPath = path.join(dir, entry.name)
       if (entry.isSymbolicLink()) {
         // A symlinked directory is neither `entry.isDirectory()` (that reflects the
-        // link itself, not its target) nor named "perfboard.json", so the loop below
-        // would silently step over it: a board reachable only through the symlink
+        // link itself, not its target) nor named `fileName`, so the loop below
+        // would silently step over it: a declaration reachable only through the symlink
         // would be neither descended into nor reported, and the run would exit 0
         // having checked fewer boards than exist. A skipped check must never look
         // like a passing one, so this refuses rather than following - following
@@ -279,19 +289,19 @@ export function discoverDeclarations(root: string): string[] {
         }
         if (resolvesToDirectory) {
           throw new Error(
-            `${fullPath}: is a symlink to a directory. discoverDeclarations does not follow ` +
-              "symlinked board directories, because a perfboard.json reachable only through one " +
+            `${fullPath}: is a symlink to a directory. Discovery does not follow ` +
+              `symlinked directories, because a ${fileName} reachable only through one ` +
               "would otherwise be silently skipped. Replace the symlink with a real directory if " +
               "this board needs to live there.",
           )
         }
-        if (entry.name === "perfboard.json") found.push(fullPath)
+        if (entry.name === fileName) found.push(fullPath)
         continue
       }
       if (entry.isDirectory()) {
         if (SKIP_DIRECTORIES.has(entry.name) || entry.name.endsWith("-backups")) continue
         walk(fullPath)
-      } else if (entry.name === "perfboard.json") {
+      } else if (entry.name === fileName) {
         found.push(fullPath)
       }
     }

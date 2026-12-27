@@ -35,8 +35,8 @@
  *   - a DigiKey part number, a quantity, and a "Customer Reference ... often used for
  *   customer internal part numbers, line item notes, or PCB reference designators". That
  *   guide is for a cart URL, not a file. Forum posts say about 48 characters of the
- *   customer reference print on the label; nothing here truncates it, since a cut
- *   reference would silently drop designators.
+ *   customer reference print on the label, so the reference is capped at that length
+ *   (`customerReference`, below).
  * - Mouser, BOM Tool: https://www.mouser.com/create-bom/ (and its .ca, .in and eu mirrors)
  *   could NOT be read from here on 2026-12-25 - the fetches timed out and a direct request
  *   got Mouser's automation block page. Search-result summaries of those pages say an
@@ -52,6 +52,16 @@
  *   a person mapping by hand cannot misread a column, which is why `BOM.md` tells the
  *   reader to check the mapping on the upload screen (controller ruling, Task 5 of the
  *   plan "Parts lists for every board").
+ *
+ * THE CUSTOMER REFERENCE IS CAPPED AT 48 CHARACTERS (`CUSTOMER_REFERENCE_LIMIT`). A set's
+ * reference names every board and designator a part covers, and an extra's carries its whole
+ * reason: one ran to 938 characters. Neither site documents its field limit; the one figure
+ * on record is Digi-Key's label printing about 48 characters (above), and a longer
+ * reference is cut by the supplier where nobody sees it, or rejected. So a reference over
+ * the limit is cut HERE, at a word, and ends "... see BOM.md": the cut is marked, and the
+ * full designator list for every line is in BOM.md, whose upload section says so. The row's
+ * identity is its supplier part number, not the reference, so a cut reference cannot make
+ * the file order the wrong part.
  *
  * CSV: RFC 4180 quoting (a field with a comma, a double quote or a line break is quoted,
  * its quotes doubled), LF line ends, a trailing newline. Deterministic for the same
@@ -120,6 +130,21 @@ export function withheldOutput(gate: UploadGate): readonly string[] {
 /** `uploadFiles`, or no files at all while the gate is shut. */
 export function gatedUploadFiles(items: readonly BuyItem[], plan: BuyPlan, gate: UploadGate): ReadonlyMap<string, string> {
   return gate.complete ? uploadFiles(items, plan) : new Map()
+}
+
+/** The longest customer reference written; see the module comment for the figure's source. */
+export const CUSTOMER_REFERENCE_LIMIT = 48
+const CUT_MARK = " ... see BOM.md"
+
+/** An item's label as its customer reference: verbatim when it fits the limit, else cut at a
+ * word with CUT_MARK appended, so the result is never longer than CUSTOMER_REFERENCE_LIMIT. */
+export function customerReference(label: string): string {
+  if (label.length <= CUSTOMER_REFERENCE_LIMIT) return label
+  const budget = CUSTOMER_REFERENCE_LIMIT - CUT_MARK.length
+  const head = label.slice(0, budget + 1)
+  const boundary = head.lastIndexOf(" ")
+  const kept = boundary > 0 ? head.slice(0, boundary) : label.slice(0, budget)
+  return `${kept.replace(/[\s,;:(]+$/, "")}${CUT_MARK}`
 }
 
 export function csvField(text: string): string {
@@ -193,7 +218,8 @@ export function uploadFiles(items: readonly BuyItem[], plan: BuyPlan): ReadonlyM
     const order = orderAt(format, items, plan)
     if (order.lines.length === 0) continue
     const rows = order.lines.map((line) => csvLine([
-      requireSku(line, format.supplier), line.item.entry.mpn ?? "", String(line.suggestion.quantity), line.item.label,
+      requireSku(line, format.supplier), line.item.entry.mpn ?? "", String(line.suggestion.quantity),
+      customerReference(line.item.label),
     ]))
     files.set(format.file, `${[csvLine(format.header), ...rows].join("\n")}\n`)
   }
@@ -251,7 +277,9 @@ export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate:
   return [
     "", "## Upload files", "",
     "Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed " +
-      "header: check the column mapping on the upload screen before you submit.",
+      "header: check the column mapping on the upload screen before you submit. A customer reference longer " +
+      `than ${CUSTOMER_REFERENCE_LIMIT} characters is cut and ends "${CUT_MARK.trim()}": the full designator ` +
+      "list for every line is in this file.",
     "",
     "| Supplier | File | Items | Order total | Not carried there |",
     "| --- | --- | --- | --- | --- |",

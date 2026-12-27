@@ -19,6 +19,13 @@
  *   purchase spec, so it is not put on the line.
  * - bjt, ic, connector, opamp: identified by value, part type and footprint, with
  *   no rating of their own. An active device's type is matched in tools/bom/fit.ts.
+ * - relay (modelled as an ic, on a Relay_* footprint): matched on part type only.
+ *   The spec's "relay: coil voltage against the rail that drives it" is NOT BUILT -
+ *   parked in the plan. The order code fixes the coil voltage, so a part whose type
+ *   matches the model's is the model's coil, but nothing here compares the model's
+ *   chosen coil with the rail that drives it. Do not read a fitting relay line as a
+ *   checked coil. What would close it: a coil-volts spec on the catalog entry and
+ *   the drive rail per relay in the board's conditions, compared here.
  *
  * A diode, an op-amp, an ic and a photoresistor REQUIRE the circuit's `part.mpn`: the
  * type is the part's identity (a signal diode and a Schottky share a DO-35 body; any

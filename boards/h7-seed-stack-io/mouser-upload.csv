@@ -1,7 +1,7 @@
 Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference
 594-K102J15C0GF53L2,K102J15C0GF53L2,2,h7-seed-stack-io: C81
 594-S472M47Z5UP63K7R,S472M47Z5UP63K7R,2,h7-seed-stack-io: C87
-594-K104K15X7RF53L2,K104K15X7RF53L2,8,"h7-seed-stack-io: C80, C82, C83, C84, C85, C86, C88"
+594-K104K15X7RF53L2,K104K15X7RF53L2,8,"h7-seed-stack-io: C80, C82, C83 ... see BOM.md"
 200-TSW10207GD,TSW-102-07-G-D,2,h7-seed-stack-io: J20
 200-TSW10707GS,TSW-107-07-G-S,2,h7-seed-stack-io: J21
 78-1N4148-TAP,1N4148-TAP,2,h7-seed-stack-io: D12
@@ -26,6 +26,6 @@ Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference
 603-MFR-25FBF52-1M,MFR-25FBF52-1M,2,h7-seed-stack-io: R132
 603-MFR-25FBF52-2M2,MFR-25FBF52-2M2,2,h7-seed-stack-io: R114
 594-5043DM10M00J,VR25000001005JA100,2,h7-seed-stack-io: R113
-571-1-2199298-2,1-2199298-2,2,"h7-seed-stack-io: DIP-8 socket (7.62 mm rows) under U17 (MCP6002-I/P, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
-571-1-2199298-3,1-2199298-3,2,"h7-seed-stack-io: DIP-14 socket (7.62 mm rows) under U18 (SN74HC125N, DIP-14_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
-571-1-2199298-1,1-2199298-1,2,"h7-seed-stack-io: DIP-6 socket (7.62 mm rows) under U19 (H11L1M, DIP-6_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
+571-1-2199298-2,1-2199298-2,2,h7-seed-stack-io: DIP-8 socket ... see BOM.md
+571-1-2199298-3,1-2199298-3,2,h7-seed-stack-io: DIP-14 socket ... see BOM.md
+571-1-2199298-1,1-2199298-1,2,h7-seed-stack-io: DIP-6 socket ... see BOM.md

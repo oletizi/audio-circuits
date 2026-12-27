@@ -11,4 +11,4 @@ LM2940CT-12-ND,LM2940CT-12,2,h7-seed-stack-power: U2
 MFR-25FBF52-2K2-ND,MFR-25FBF52-2K2,100,h7-seed-stack-power: R5
 10.0KXBK-ND,MFR-25FBF52-10K,100,h7-seed-stack-power: R8
 100KXBK-ND,MFR-25FBF52-100K,100,"h7-seed-stack-power: R6, R7"
-A120347-ND,1-2199298-2,2,"h7-seed-stack-power: DIP-8 socket (7.62 mm rows) under U3 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
+A120347-ND,1-2199298-2,2,h7-seed-stack-power: DIP-8 socket ... see BOM.md

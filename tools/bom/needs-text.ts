@@ -62,9 +62,17 @@ function physicalText(physical: Physical): string {
   }
 }
 
-/** Three significant figures: a derived power rating (dissipation x 2) is not a round number. */
+/**
+ * Three significant figures, ROUNDED UP: a derived power rating (dissipation x 2) is not a
+ * round number, and the shown minimum must never be below the real one. Rounded to nearest,
+ * a 0.60031 W need read "min 0.6 W", so a person shopping from BOM.md would buy a 0.6 W
+ * part that the fit check then refuses with no visible reason; it now reads "min 0.601 W".
+ */
 function wattsText(watts: number): string {
-  return String(Number(watts.toPrecision(3)))
+  const nearest = Number(watts.toPrecision(3))
+  if (nearest >= watts) return String(nearest)
+  const step = 10 ** (Math.floor(Math.log10(nearest)) - 2)
+  return String(Number((nearest + step).toPrecision(3)))
 }
 
 export function needsText(line: BomLine): string {

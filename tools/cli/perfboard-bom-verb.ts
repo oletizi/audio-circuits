@@ -17,6 +17,13 @@
  * unchosen lines do not fail it, a stale BOM.md or upload file, an unmet choice or an unknown
  * catalog id do (the same rule as tools/perfboard/check.ts).
  *
+ * `bom --set-paths` prints the directory of every bom-set.json in or under the directory and
+ * acts on none. make/aggregate.mk's `check` reads it to run each set's own `make -C <set>
+ * check`, so a stale set order file fails the repository-wide check: the board walk finds
+ * perfboard.json only, and a set directory has none. Finding no set prints nothing and
+ * exits 0, unlike `boards`, which refuses on none: a subtree with no set is ordinary, while a
+ * subtree with no board means every declaration was lost.
+ *
  * Split out of tools/cli/perfboard.ts to keep that file under the repository's
  * size ceiling. Like every other single-board verb, the directory you are
  * standing in (or -C) is the board. It needs no VeroRoute binary: it reads
@@ -25,6 +32,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { boardHere, errorMessage, reportLines } from "./perfboard-support.ts"
+import { discoverNamedFiles } from "../perfboard/declaration.ts"
+import { BOM_SET_FILE } from "../bom/set.ts"
 import { checkBoardBom, runBom, type BomDeps, type BomRun } from "../bom/run.ts"
 import type { PerfboardDeclaration } from "../perfboard/declaration.ts"
 import { bomSetPath, checkBomSet, holdsBomSet, runBomSet } from "../bom/run-set.ts"
@@ -64,6 +73,17 @@ async function boardCheck(
   return { exitCode: 1, output: "" }
 }
 
+function setPaths(cwd: string, log: (line: string) => void, error: (line: string) => void): number {
+  try {
+    for (const file of discoverNamedFiles(cwd, BOM_SET_FILE)) log(path.dirname(file))
+    return 0
+  } catch (caught) {
+    error(`FAIL ${cwd}`)
+    for (const line of reportLines(errorMessage(caught))) error(line)
+    return 1
+  }
+}
+
 export async function dispatchBom(
   cwd: string,
   args: readonly string[],
@@ -72,10 +92,14 @@ export async function dispatchBom(
   log: (line: string) => void,
   error: (line: string) => void,
 ): Promise<number> {
+  if (args[0] === "--set-paths" && args.length === 1) return setPaths(cwd, log, error)
   const check = args[0] === "--check"
   const unknown = check ? args[1] : args[0]
   if (unknown !== undefined) {
-    error(`unknown flag "${unknown}" for "bom". It takes only --check (compare, write nothing); run it from the board's or the set's directory.`)
+    error(
+      `unknown flag "${unknown}" for "bom". It takes only --check (compare, write nothing), run from the ` +
+        "board's or the set's directory, or --set-paths alone (list every set's directory beneath here).",
+    )
     return 1
   }
   const deps: BomDeps = { ...bomDeps, repoRoot: bomDeps?.repoRoot ?? repoRoot }

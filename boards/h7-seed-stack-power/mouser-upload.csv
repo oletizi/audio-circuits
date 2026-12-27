@@ -10,4 +10,4 @@ Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference
 603-MFR-25FBF52-2K2,MFR-25FBF52-2K2,100,h7-seed-stack-power: R5
 603-MFR-25FBF52-10K,MFR-25FBF52-10K,100,h7-seed-stack-power: R8
 603-MFR-25FBF52-100K,MFR-25FBF52-100K,100,"h7-seed-stack-power: R6, R7"
-571-1-2199298-2,1-2199298-2,2,"h7-seed-stack-power: DIP-8 socket (7.62 mm rows) under U3 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
+571-1-2199298-2,1-2199298-2,2,h7-seed-stack-power: DIP-8 socket ... see BOM.md

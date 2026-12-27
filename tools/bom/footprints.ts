@@ -5,7 +5,7 @@
  * guessing - a part search built on a guessed body size buys the wrong part.
  *
  * KEYED ON THE FOOTPRINT'S NAME, NEVER ITS LIBRARY. A project library that forks
- * a stock footprint keeps the stock name (`h7_seed_stack:C_Disc_..._LaidDown`), so
+ * a stock footprint keeps the stock name (`<project_lib>:C_Disc_..._LaidDown`), so
  * the library half of `<Library>:<Name>` says nothing about the body and is
  * dropped before any pattern is tried. Nothing here names a circuit, a board or
  * a library (the plan's Global Constraints).

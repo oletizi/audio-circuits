@@ -10,7 +10,9 @@ import { planBuys, type BuyItem } from "../../tools/bom/bulk.ts"
 import type { CatalogEntry, Source } from "../../tools/bom/catalog.ts"
 import { checkBoardBom, runBom } from "../../tools/bom/run.ts"
 import { checkBomSet, runBomSet } from "../../tools/bom/run-set.ts"
-import { COMPLETE, csvField, renderUploadNote, uploadFiles } from "../../tools/bom/upload.ts"
+import {
+  COMPLETE, CUSTOMER_REFERENCE_LIMIT, csvField, customerReference, renderUploadNote, uploadFiles,
+} from "../../tools/bom/upload.ts"
 import { deriveNeeds } from "../../tools/bom/needs.ts"
 import { boardCircuitFrom } from "../../tools/perfboard/board-circuit.ts"
 import { bomJson, declarationIn, demoDeps, demoNetwork, fittingResistor, memoryFs } from "./run-fixture.ts"
@@ -121,6 +123,33 @@ test("csv fields with commas, quotes or line breaks are quoted, quotes doubled",
   expect(csvField("R1, R2")).toBe('"R1, R2"')
   expect(csvField('say "hi"')).toBe('"say ""hi"""')
   expect(csvField("a\nb")).toBe('"a\nb"')
+})
+
+test("a customer reference within the limit is written verbatim", () => {
+  const fits = "a".repeat(CUSTOMER_REFERENCE_LIMIT)
+  expect(customerReference(fits)).toBe(fits)
+  expect(customerReference("board: R1, R2")).toBe("board: R1, R2")
+})
+
+test("a longer customer reference is cut at a word, marked, and never over the limit", () => {
+  const long = "board-a: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11; board-b: R1, R2"
+  const reference = customerReference(long)
+  expect(reference).toBe("board-a: R1, R2, R3, R4, R5, R6 ... see BOM.md")
+  expect(reference.length).toBeLessThanOrEqual(CUSTOMER_REFERENCE_LIMIT)
+  const unbroken = "x".repeat(200)
+  expect(customerReference(unbroken)).toBe(`${"x".repeat(CUSTOMER_REFERENCE_LIMIT - 15)} ... see BOM.md`)
+  expect(customerReference(unbroken).length).toBe(CUSTOMER_REFERENCE_LIMIT)
+})
+
+test("the upload file carries the capped reference, and BOM.md says the full list is in BOM.md", () => {
+  const long = `board: DIP-8 socket under U3; ${"the owner approved this reason at length ".repeat(20)}`
+  const items = [item("a", long, BOTH, 1)]
+  const plan = planBuys(items, PURCHASING)
+  const row = csvRows(uploadFiles(items, plan).get("mouser-upload.csv") ?? "")[1]
+  expect(row).toBe(`603-MPN-BOTH,MPN-BOTH,2,${customerReference(long)}`)
+  expect(customerReference(long).length).toBeLessThanOrEqual(CUSTOMER_REFERENCE_LIMIT)
+  expect(renderUploadNote(items, plan, COMPLETE).join("\n"))
+    .toContain(`longer than ${CUSTOMER_REFERENCE_LIMIT} characters is cut and ends "... see BOM.md"`)
 })
 
 const DIR = "/repo/boards/demo"

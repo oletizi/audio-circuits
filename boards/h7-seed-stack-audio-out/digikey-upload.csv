@@ -12,5 +12,5 @@ BC100ZCT-ND,MBB02070C1000FRP00,3,"h7-seed-stack-audio-out: R35, R43"
 MFR-25FBF52-33K-ND,MFR-25FBF52-33K,100,h7-seed-stack-audio-out: R45
 13-MFR-25FBF52-36K-ND,MFR-25FBF52-36K,100,"h7-seed-stack-audio-out: R31, R39"
 100KXBK-ND,MFR-25FBF52-100K,100,"h7-seed-stack-audio-out: R34, R36, R42, R44"
-1.00MXBK-ND,MFR-25FBF52-1M,100,"h7-seed-stack-audio-out: R29, R32, R33, R37, R40, R41"
-A120347-ND,1-2199298-2,3,"h7-seed-stack-audio-out: DIP-8 socket (7.62 mm rows) under U6 and U7 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
+1.00MXBK-ND,MFR-25FBF52-1M,100,h7-seed-stack-audio-out: R29 ... see BOM.md
+A120347-ND,1-2199298-2,3,h7-seed-stack-audio-out: DIP-8 ... see BOM.md

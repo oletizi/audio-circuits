@@ -159,6 +159,40 @@ test("bom refuses a set whose member is missing, naming the set file", async () 
   expect(files.writes).toEqual([])
 })
 
+test("bom --set-paths lists every bom-set.json directory beneath here, and none is exit 0", async () => {
+  await inTree(async (root) => {
+    const lines: string[] = []
+    const errors: string[] = []
+    const none = await runCli(["bom", "--set-paths"], {
+      cwd: root, log: (line) => lines.push(line), error: (line) => errors.push(line),
+    })
+    expect(none).toBe(0)
+    expect(lines).toEqual([])
+
+    const setDir = path.join(root, "nested", "some-set")
+    fs.mkdirSync(setDir, { recursive: true })
+    fs.writeFileSync(path.join(setDir, "bom-set.json"), "{}\n")
+    fs.writeFileSync(path.join(root, "not-a-set.bom-set.json"), "{}\n")
+    const found = await runCli(["bom", "--set-paths"], {
+      cwd: root, log: (line) => lines.push(line), error: (line) => errors.push(line),
+    })
+    expect(found).toBe(0)
+    expect(errors).toEqual([])
+    expect(lines).toEqual([setDir])
+  })
+})
+
+test("bom --set-paths takes no other flag", async () => {
+  await inTree(async (root) => {
+    const errors: string[] = []
+    const code = await runCli(["bom", "--set-paths", "--check"], {
+      cwd: root, log: () => {}, error: (line) => errors.push(line),
+    })
+    expect(code).toBe(1)
+    expect(errors.join("\n")).toContain('"--set-paths"')
+  })
+})
+
 test("help lists the bom verb", async () => {
   const lines: string[] = []
   await runCli(["--help"], { log: (line) => lines.push(line) })

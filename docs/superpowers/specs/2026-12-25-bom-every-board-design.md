@@ -119,3 +119,24 @@ these boards (his words above). This file is the second version; the first was w
 
 The shape of each new needs rule, the set file's exact fields, the upload column layouts (from each supplier's
 documentation) and the file layout, following the parts-list design and this repository's rules.
+
+## Left open after execution
+
+Recorded from the final review of the plan (2026-12-27). Each says what was found, the evidence, and what would settle
+it. None is fixed by the plan.
+
+- **Live stock is not checked against the buy quantity before the upload files are written.** Found: the tool writes
+  `mouser-upload.csv` from catalog sources whatever the supplier holds. Evidence: on 2026-12-27 the controller found
+  Mouser stock 0 for S472M47Z5UP63K7R (io C87) and MFR-25FBF52-1M5 (audio-in R13, R22) while `mouser-upload.csv`
+  lists them; Digi-Key had 5868 and 1874. Confirmed by the controller, relayed here. What would settle it: a stock
+  check at generation time that refuses or flags a line whose supplier stock is below its buy quantity.
+- **G381's "at least 0.6 W" for R35/R43 is met by the chosen part but not enforced.** Found: the parts' `rated` claim
+  of 0.6 W raises the claim the bound is checked against, not the line's minimum. Evidence: the bound needs 0.5 W
+  (the audio-out BOM.md line reads "min 0.501 W" since the display rounds up), so a 0.5 W part would pass; the chosen
+  Vishay MBB0207 is 0.6 W. What would settle it: a `PartBound.rated` claim of 0.6 W that the line enforces as its
+  minimum on those lines, or a ruling that the bound is the requirement.
+- **Six integration tests fail at HEAD and before the plan.** Found: "DRC parity with the schematic" in
+  `integration/circuits/h7-seed-stack-boards-populated.test.ts`, six tests. Evidence: they fail at HEAD and also at
+  the pre-plan commit 10d1fad8 (the controller ran it in a temporary worktree), so this plan did not cause them; on
+  the seed board they are "No corresponding pin found in schematic" on J2/TP14 pin 18 and J39 pins 51-54. What would
+  settle it: diagnosis.
