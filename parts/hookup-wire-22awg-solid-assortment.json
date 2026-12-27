@@ -23,11 +23,17 @@
       "breaks": [
         {
           "quantity": 1,
-          "unitPrice": 25.33
+          "unitPrice": 25.95
         }
       ],
-      "checked": "2026-09-30",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 48 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -40,8 +46,14 @@
           "unitPrice": 25.95
         }
       ],
-      "checked": "2026-10-09",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

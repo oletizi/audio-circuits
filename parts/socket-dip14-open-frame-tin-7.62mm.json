@@ -77,8 +77,14 @@
           "unitPrice": 0.142
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 29872 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -123,8 +129,14 @@
           "unitPrice": 0.16037
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

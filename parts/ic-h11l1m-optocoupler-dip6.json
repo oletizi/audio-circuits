@@ -8,7 +8,8 @@
     "type": "H11L1M",
     "pins": 6,
     "rowSpacingMm": 7.62,
-    "pitchMm": 2.54
+    "pitchMm": 2.54,
+    "device": "H11L1"
   },
   "evidence": [
     {
@@ -35,6 +36,11 @@
       "spec": "pitchMm",
       "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
       "note": "onsemi H11L1M datasheet, page 6 mechanical outline case 646BX: 2.54 BSC; the case name reads 'PDIP6 8.51x6.35, 2.54P'."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11LxM datasheet (fetched 2026-12-27), title '6-Pin DIP Schmitt Trigger Output Optocoupler  H11L1M, H11L2M, H11L3M'; ordering table 'H11L1M  DIP 6-Pin  50 Units/Tube'. The H11L1M is onsemi's H11L1 device (the M suffix is onsemi's series designation, as the H11L1M/H11L2M/H11L3M family title shows)."
     }
   ],
   "why": "The model's own order code, onsemi's straight-lead 0.3 inch DIP-6 (case 646BX), Mouser 512-H11L1M and Digi-Key H11L1-MQT-ND. Everlight also sells an H11L1M (Mouser 638-H11L1M, Digi-Key H11L1MEL-ND, 0 stock) but Digi-Key states that one as 6-DIP 0.400\" (10.16 mm), which would not fit a 7.62 mm footprint, so it was not used.",
@@ -75,8 +81,14 @@
           "unitPrice": 0.507
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 33066 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -117,8 +129,14 @@
           "unitPrice": 0.63615
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

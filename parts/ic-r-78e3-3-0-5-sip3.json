@@ -5,7 +5,8 @@
   "manufacturer": "RECOM Power",
   "mpn": "R-78E3.3-0.5",
   "specs": {
-    "type": "R-78E3.3-0.5"
+    "type": "R-78E3.3-0.5",
+    "device": "R-78E3.3-0.5"
   },
   "evidence": [
     {
@@ -17,6 +18,11 @@
       "spec": "type",
       "url": "https://recom-power.com/pdf/Innoline/R-78E-0.5.pdf",
       "note": "RECOM R-78E-0.5 datasheet (fetched 2026-12-25), selection guide: 'R-78E3.3-0.5, input 6-28 VDC, output 3.3 V, 0.5 A, SIP3 package'."
+    },
+    {
+      "spec": "device",
+      "url": "https://recom-power.com/pdf/Innoline/R-78E-0.5.pdf",
+      "note": "RECOM R-78E-0.5 datasheet (fetched 2026-12-27), selection guide row: 'R-78E3.3-0.5  6-28  3.3  0.5  88  75  220' (input VDC, output V, output A, efficiency, capacitive load)."
     }
   ],
   "why": "The model's own order code, sold by Mouser (919-R-78E3.3-0.5) and Digi-Key (945-1661-5-ND, tube). The footprint is manufacturer-specific, so the line matches on type alone. RECOM states the SIP3 body as 11.6 x 8.5 x 10.4 mm and Digi-Key the same.",
@@ -57,8 +63,14 @@
           "unitPrice": 3.07
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 19782 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -99,8 +111,14 @@
           "unitPrice": 3.25012
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

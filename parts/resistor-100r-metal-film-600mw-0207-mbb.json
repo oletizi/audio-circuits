@@ -52,18 +52,51 @@
       "sku": "594-MBB02070C1000FRP",
       "currency": "USD",
       "breaks": [
-        { "quantity": 1, "unitPrice": 0.26 },
-        { "quantity": 10, "unitPrice": 0.162 },
-        { "quantity": 25, "unitPrice": 0.121 },
-        { "quantity": 100, "unitPrice": 0.108 },
-        { "quantity": 250, "unitPrice": 0.093 },
-        { "quantity": 500, "unitPrice": 0.083 },
-        { "quantity": 1000, "unitPrice": 0.075 },
-        { "quantity": 5000, "unitPrice": 0.06 },
-        { "quantity": 10000, "unitPrice": 0.055 }
+        {
+          "quantity": 1,
+          "unitPrice": 0.26
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.162
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.121
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.108
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.093
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.083
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.075
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.06
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.055
+        }
       ],
-      "checked": "2026-12-26",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 4796 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -71,17 +104,47 @@
       "sku": "BC100ZCT-ND",
       "currency": "USD",
       "breaks": [
-        { "quantity": 1, "unitPrice": 0.26 },
-        { "quantity": 10, "unitPrice": 0.162 },
-        { "quantity": 25, "unitPrice": 0.1368 },
-        { "quantity": 50, "unitPrice": 0.121 },
-        { "quantity": 100, "unitPrice": 0.1073 },
-        { "quantity": 250, "unitPrice": 0.09236 },
-        { "quantity": 500, "unitPrice": 0.08298 },
-        { "quantity": 1000, "unitPrice": 0.07502 }
+        {
+          "quantity": 1,
+          "unitPrice": 0.26
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.162
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.1368
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.121
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1073
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.09236
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.08298
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.07502
+        }
       ],
-      "checked": "2026-12-26",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

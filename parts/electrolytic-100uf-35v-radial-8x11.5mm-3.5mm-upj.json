@@ -10,7 +10,8 @@
     "tolerancePercent": 20,
     "leadSpacingMm": 3.5,
     "diameterMm": 8,
-    "polarised": true
+    "polarised": true,
+    "dielectric": "electrolytic"
   },
   "evidence": [
     {
@@ -47,6 +48,11 @@
       "spec": "polarised",
       "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
       "note": "Nichicon UPJ datasheet (CAT.8100M, fetched 2026-12-25): page 1 headed 'ALUMINUM ELECTROLYTIC CAPACITORS / UPJ', Radial Lead Type drawing marks the leads + and -. Digi-Key Product Information API, 2026-12-25: 'Polarization: Polar'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
+      "note": "Nichicon UPJ series datasheet (CAT.8100M, fetched 2026-12-27), page 1 heading: 'ALUMINUM ELECTROLYTIC CAPACITORS / UPJ'; dimensions table row '100  8× 11.5  0.12  105  0.26  0.65  460  305  UPJ1V101MPD'. ESR is NOT stated: the table gives impedance (0.26 ohm max at 100 kHz, 20 C) and tan delta (0.12 at 120 Hz), so specs.esrOhms is left unstated."
     }
   ],
   "why": "The model's order code, UPJ1V101MPD: Nichicon UPJ 100uF/35V, 8x11.5 mm with 3.5 mm leads, exactly the CP_Radial_D8.0mm_P3.50mm footprint, 35V against the 16V this board needs (12.6 V rail x 1.2). The existing 100uF entry (electrolytic-100uf-35v-radial-6.3x11.2mm) is a different part with different pitch.",
@@ -71,8 +77,14 @@
           "unitPrice": 0.177
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 1544 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -113,8 +125,14 @@
           "unitPrice": 0.11723
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "nrnd",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Not For New Designs; NormallyStocking: true"
+      }
     }
   ]
 }

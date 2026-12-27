@@ -5,7 +5,8 @@
   "manufacturer": "Keystone Electronics",
   "mpn": "5001",
   "specs": {
-    "type": "5001"
+    "type": "5001",
+    "device": "5001"
   },
   "evidence": [
     {
@@ -17,6 +18,11 @@
       "spec": "type",
       "url": "https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D",
       "note": "Mouser Search API, 2026-12-25: the order code 5001 is the part the model names (circuits/h7-seed-bench/parts.ts records Keystone 5001, miniature THM PC test point, from the Keystone catalog p. 62)."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D",
+      "note": "Mouser Search API (bun run parts lookup 5001, 2026-12-27): 'Mouser 534-5001 - 5001 (Keystone Electronics)', 'Test Plugs & Test Jacks TEST POINT BLACK'. Keystone's own datasheet could not be read from here (the Mouser-linked 5000_5004.PDF did not answer, keyelco.com refused the fetch), so this rests on the supplier listing: Keystone catalog number 5001 is the device."
     }
   ],
   "why": "The model's own part, Keystone 5001, sold by both suppliers at about 0.26 USD each in ones. The test-loop footprint fixes no part by itself, so the line matches on the type (the order code 5001). Mouser also lists unrelated parts under the bare number 5001 (Inspired LED, Wiremold); the source uses Mouser part 534-5001, the Keystone one. Mechanical data (2.5 mm base, 1.25 mm loop, 1.0 mm mounting hole) is from the Keystone catalog page cited in circuits/h7-seed-bench/layout/heights.ts; the tool stated no parameters, so none are recorded as specs beyond the type.",
@@ -65,8 +71,14 @@
           "unitPrice": 0.111
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 747081 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -95,8 +107,14 @@
           "unitPrice": 0.14
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

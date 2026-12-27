@@ -10,7 +10,8 @@
     "tolerancePercent": 5,
     "leadSpacingMm": 2.5,
     "diameterMm": 4,
-    "polarised": false
+    "polarised": false,
+    "dielectric": "C0G"
   },
   "evidence": [
     {
@@ -47,6 +48,11 @@
       "spec": "polarised",
       "url": "https://www.vishay.com/docs/45171/kseries.pdf",
       "note": "Vishay document 45171, page 1 title 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose' - a multilayer ceramic has no polarity."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay BCcomponents K Series datasheet (document 45171, fetched 2026-12-27): 'Class 1: C0G', 'Class 2: X7R'; ordering-code field 9-10 is the T.C. code; the 'ORDERING CODES, DIELECTRIC C0G' table lists '1000  K102#10C0GF5### K102#15C0GF5###' (size 15, F = 50 VDC) for K102J15C0GF53L2, the order-code pattern this part's mpn follows."
     }
   ],
   "why": "The model's order code, K102J15C0GF53L2: Vishay K Series 1000pF C0G 50V at 2.5 mm pitch, the same family and body (size 15, Wb 4.0 mm, T 2.6 mm max) as the existing 0.1uF entry, so it fits C_Disc_D5.0mm_W2.5mm_P2.50mm the same way. Bulk-packed straight leads, 30 mm +-5 mm long (note under the dimension table). C0G suits the io board's RF/EMI filtering.",
@@ -79,8 +85,14 @@
           "unitPrice": 0.176
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 17708 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -109,8 +121,14 @@
           "unitPrice": 0.17894
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

@@ -11,7 +11,8 @@
       "source",
       "gate",
       "drain"
-    ]
+    ],
+    "device": "LP0701"
   },
   "evidence": [
     {
@@ -33,6 +34,11 @@
       "spec": "pinout",
       "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
       "note": "DS20005447A Table 3-1, 3-lead TO-92 pin function table: pin 1 Source, pin 2 Gate, pin 3 Drain."
+    },
+    {
+      "spec": "device",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
+      "note": "Microchip LP0701 datasheet DS20005447A (fetched 2026-12-27), title 'LP0701 P-Channel Enhancement-Mode Lateral MOSFET'; product identification: 'a) LP0701N3-G: P-Channel Enhancement-Mode Lateral MOSFET, 3-lead TO-92, 1000/Bag'."
     }
   ],
   "why": "The model's own order code, a MOSFET modelled as an ic on a to92-by-type line, so the match is package plus type and the order code fixes the pinout. Sold by Mouser (689-LP0701N3-G) and Digi-Key (LP0701N3-G-ND, bag). Pinout recorded for the reader; the fit check does not compare it for this line.",
@@ -57,8 +63,14 @@
           "unitPrice": 1.5
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 2767 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -79,8 +91,14 @@
           "unitPrice": 1.5
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

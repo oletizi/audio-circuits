@@ -8,7 +8,8 @@
     "type": "SN74HC125N",
     "pins": 14,
     "rowSpacingMm": 7.62,
-    "pitchMm": 2.54
+    "pitchMm": 2.54,
+    "device": "74HC125"
   },
   "evidence": [
     {
@@ -35,6 +36,11 @@
       "spec": "pitchMm",
       "url": "https://www.ti.com/lit/ml/mpdi002/mpdi002.pdf",
       "note": "TI mechanical drawing N (R-PDIP-T**) (4040049/E 12/2002): lead pitch 0.100 (2.54)."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf",
+      "note": "TI SN74HC125 datasheet SCLS104F (revised April 2021, fetched 2026-12-27), title 'SNx4HC125 Quadruple Buffers with 3-State Outputs'; orderable table 'SN74HC125N  Active  Production  PDIP (N) | 14  25 | TUBE'. SN74HC125N is TI's 74HC125 in PDIP."
     }
   ],
   "why": "The model's own order code, sold by Mouser (595-SN74HC125N) and Digi-Key (296-1572-5-ND, tube from TI). Digi-Key also lists a Rochester Electronics Marketplace listing (2156-SN74HC125N-ND, 324+ minimum), which `parts source` refuses and which was not used. The TI datasheet's own N0014A drawing is not in its text layer; the PDIP dimensions come from TI's generic N (R-PDIP-T**) drawing.",
@@ -71,8 +77,14 @@
           "unitPrice": 0.831
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 5895 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -117,8 +129,14 @@
           "unitPrice": 0.94048
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

@@ -6,7 +6,8 @@
   "mpn": "TN0702N3-G",
   "specs": {
     "type": "TN0702N3-G",
-    "package": "TO-92"
+    "package": "TO-92",
+    "device": "TN0702"
   },
   "evidence": [
     {
@@ -23,6 +24,11 @@
       "spec": "package",
       "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702%20C080813.pdf",
       "note": "TN0702 datasheet C080813: ordering table 'TN0702N3-G TO-92'; '3-Lead TO-92 Package Outline (N3)', 'JEDEC Registration TO-92'. Digi-Key: Package / Case TO-226-3, TO-92-3 (TO-226AA)."
+    },
+    {
+      "spec": "device",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702%20C080813.pdf",
+      "note": "Microchip (Supertex) TN0702 datasheet C080813 (fetched 2026-12-27), title 'TN0702 N-Channel Enhancement-Mode Vertical DMOS FET'; ordering table 'TN0702N3-G  TO-92  1000/Bag'."
     }
   ],
   "why": "The model's own order code, a MOSFET modelled as an ic on a to92-by-type line (package plus type). Sold by Mouser (689-TN0702N3-G) and Digi-Key (TN0702N3-G-ND, bag). The datasheet's pin configuration is an image labelled SOURCE, GATE, DRAIN; its pin numbering was not read from text, so no pinout is recorded (the fit check does not need one here).",
@@ -47,8 +53,14 @@
           "unitPrice": 1.14
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 1007 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -69,8 +81,14 @@
           "unitPrice": 1.14
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

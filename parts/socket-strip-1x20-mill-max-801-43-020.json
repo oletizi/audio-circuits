@@ -8,7 +8,13 @@
     "package": "socket-strip",
     "pins": 20,
     "rows": 1,
-    "pitchMm": 2.54
+    "pitchMm": 2.54,
+    "device": "801-43-020-10-012000"
+  },
+  "parameters": {
+    "pitch-mm": 2.54,
+    "pins": 20,
+    "rows": 1
   },
   "evidence": [
     {
@@ -35,6 +41,26 @@
       "spec": "pitchMm",
       "url": "https://www.digikey.com/en/products/detail/digikey-va/801-43-020-10-012000/1212369",
       "note": "Digi-Key Product Information API, 2026-12-25: 'Pitch - Mating: 0.100\" (2.54mm)'; 'Mounting Type: Through Hole'."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.mill-max.com/products/datasheet/801-43-020-10-012000",
+      "note": "Mill-Max data sheet 'PRODUCT NUMBER: 801-43-020-10-012000' (fetched 2026-12-27), 'Type: Machined Pin Socket', 'Description: Standard Solder Tail Socket'. The order code is the device the envelope names."
+    },
+    {
+      "spec": "param:pitch-mm",
+      "url": "https://www.mill-max.com/products/datasheet/801-43-020-10-012000",
+      "note": "Mill-Max 801-43-020-10-012000 data sheet (fetched 2026-12-27), General Information: 'Pitch: .100\" (2,540mm)'."
+    },
+    {
+      "spec": "param:pins",
+      "url": "https://www.mill-max.com/products/datasheet/801-43-020-10-012000",
+      "note": "Mill-Max 801-43-020-10-012000 data sheet (fetched 2026-12-27), General Information: 'Number of Pins: 20'."
+    },
+    {
+      "spec": "param:rows",
+      "url": "https://www.mill-max.com/products/datasheet/801-43-020-10-012000",
+      "note": "Mill-Max 801-43-020-10-012000 data sheet (fetched 2026-12-27), Product Attributes: 'Rows: Single Row'."
     }
   ],
   "why": "The model's own part number (the socket a Seed module plugs into). Only Mouser lists a price and stock for it (35 in stock at 7.19 USD in ones, 5.54 at 100); Digi-Key lists it as ED6536-20-ND at 0 stock with no price, which the tool refuses as a source, so this entry is Mouser-only. Specs are the supplier's own stated parameters; no Mill-Max datasheet was read for the 20-position part (the Digi-Key link is the generic 801-43-012 sheet).",
@@ -83,8 +109,14 @@
           "unitPrice": 3.88
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 35 In Stock"
+      }
     }
   ]
 }

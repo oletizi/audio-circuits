@@ -7,7 +7,8 @@
   "specs": {
     "ohms": 20000,
     "taper": "linear",
-    "package": "RM-065"
+    "package": "RM-065",
+    "device": "PT6KV-203A2020"
   },
   "evidence": [
     {
@@ -29,6 +30,11 @@
       "spec": "package",
       "url": "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf",
       "note": "Piher PT6 datasheet, page 3 'V = horizontal mounting - vertical adjustment' PCB pad drawing: two 0.9 mm pins 5 mm apart and a third centered, offset 5 mm perpendicular - the same isosceles triangle (base 5, height 5) as the Runtron RM-065's 1.0 mm-hole pattern and the repository's Potentiometer_Runtron_RM-065_Vertical footprint. Same comparison as the existing trimmer-2k-linear-rm065 entry; Digi-Key Product Information API, 2026-12-25 gives 'Termination Style: PC Pins', 'Adjustment Type: Top Adjustment', 'Size / Dimension: Round - 0.248\" Dia (6.30mm)'."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf",
+      "note": "Amphenol Piher PT6 datasheet (fetched 2026-12-27), How to order: 'PT-6 K V - 221 A 2020', 'V = Vertical adjust', 'A = Lin.'; resistance code table '20K ... 203'. PT6KV-203A2020 is the vertical-adjust 20K linear model, the device the envelope names."
     }
   ],
   "why": "The model's part is a Piher PT6KV-203A2020 and both suppliers sell exactly that order code (Mouser 531-PT6KV-20K, Digi-Key's 1993 series, bulk), so this is the model's own part, not a substitute. Same family and pin-pattern reasoning as trimmer-2k-linear-rm065 (the PT6 'V' style matches the RM-065 triangle; Bourns 3306 does not). Prices: Mouser 0.54-0.62 USD in ones.",
@@ -69,8 +75,14 @@
           "unitPrice": 0.331
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 1026 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -115,8 +127,14 @@
           "unitPrice": 0.27078
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

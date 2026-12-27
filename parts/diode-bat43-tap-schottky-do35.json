@@ -7,7 +7,8 @@
   "specs": {
     "type": "BAT43-TAP",
     "volts": 30,
-    "package": "DO-35"
+    "package": "DO-35",
+    "device": "BAT43"
   },
   "evidence": [
     {
@@ -29,6 +30,11 @@
       "spec": "package",
       "url": "https://www.vishay.com/docs/85660/bat42.pdf",
       "note": "Vishay BAT42/BAT43 datasheet (fetched 2026-12-25), mechanical data: 'Case: DO-35 (DO-204AH)'; package dimensions drawing DO-35 (DO-204AH)."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.vishay.com/docs/85660/bat42.pdf",
+      "note": "Vishay BAT42/BAT43 datasheet (document 85660, fetched 2026-12-27), title 'BAT42, BAT43 Small Signal Schottky Diode'; ordering information row: 'BAT43  BAT43-TR or BAT43-TAP  Single  BAT43  Tape and reel/ammopack'."
     }
   ],
   "why": "The model's own order code, BAT43-TAP (ammo pack), at Mouser and Digi-Key (cut tape, 112-BAT43-TAPCT-ND). 30 V reverse rating clears the 12.6 V board rail. Small cheap diode worth stocking.",
@@ -77,8 +83,14 @@
           "unitPrice": 0.076
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 29594 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -107,8 +119,14 @@
           "unitPrice": 0.14502
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

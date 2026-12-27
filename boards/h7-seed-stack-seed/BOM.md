@@ -6,7 +6,7 @@ h7 Seed stack seed board on the stack's rails at their highest: power_VIN_JACK a
 
 | Designators | Needs | Qty | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| J1, J2 | 801-43-020-10-012000, 1x20 (20-pin) 2.54 mm socket strip | 2 | 3 | 20-position single-row female socket strip, 2.54 mm pitch, through hole, Mill-Max 801-43-020-10-012000 (low profile, long insulator) | Mill-Max 801-43-020-10-012000 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Mill-Max/801-43-020-10-012000?qs=%252B7DTYBcHwZQU9gFToe4oMQ%3D%3D) (checked 2026-12-25) | 7.19 USD | 21.57 USD |
+| J1, J2 | 801-43-020-10-012000, 1x20 (20-pin) 2.54 mm socket strip | 2 | 3 | 20-position single-row female socket strip, 2.54 mm pitch, through hole, Mill-Max 801-43-020-10-012000 (low profile, long insulator) | Mill-Max 801-43-020-10-012000 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Mill-Max/801-43-020-10-012000?qs=%252B7DTYBcHwZQU9gFToe4oMQ%3D%3D) (checked 2026-12-27) | 7.19 USD | 21.57 USD |
 
 ## Not bought here
 

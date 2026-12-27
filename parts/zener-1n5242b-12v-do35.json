@@ -6,7 +6,8 @@
   "mpn": "1N5242B",
   "specs": {
     "type": "1N5242B",
-    "package": "DO-35"
+    "package": "DO-35",
+    "device": "1N5242B"
   },
   "evidence": [
     {
@@ -23,6 +24,11 @@
       "spec": "package",
       "url": "https://www.digikey.com/en/products/detail/onsemi/1N5242B/977596",
       "note": "Digi-Key Product Information API, 2026-12-25: 1N5242B-ND (onsemi, Bulk): Package / Case DO-204AH, DO-35, Axial; Voltage - Zener (Nom) 12 V; Power - Max 500 mW."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.onsemi.com/pdf/datasheet/1n5221b-d.pdf",
+      "note": "onsemi 1N5221B-1N5252B datasheet (fetched 2026-12-27), title 'Zener Diodes 1N5221B - 1N5252B'; electrical table row '1N5242B  11.400  12.0  12.600'; ordering table '1N5242B  2B  5000 / Bulk Bag'."
     }
   ],
   "why": "The model's order code is the bare 1N5242B; onsemi's is sold by both Mouser (512-1N5242B) and Digi-Key (1N5242B-ND), bulk, cheapest listing. Microchip's 1N5242B (about $2) and the SMC and Taiwan Semiconductor listings were seen and passed over. No `volts` spec is recorded: the circuit draws it on a zener symbol, which carries no rail rule, and the zener voltage (12 V) is not a reverse rating.",
@@ -63,8 +69,14 @@
           "unitPrice": 0.033
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 41796 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -93,8 +105,14 @@
           "unitPrice": 0.04756
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

@@ -10,7 +10,8 @@
     "tolerancePercent": 20,
     "leadSpacingMm": 7.5,
     "diameterMm": 12,
-    "polarised": false
+    "polarised": false,
+    "dielectric": "Z5U"
   },
   "evidence": [
     {
@@ -47,6 +48,11 @@
       "spec": "polarised",
       "url": "https://www.vishay.com/docs/28515/sseries.pdf",
       "note": "Vishay document 28515, page 1 title 'Ceramic Singlelayer DC Disc Capacitors for General Purpose'; the capacitor is a ceramic disc with an electrode on each side - no polarity."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.vishay.com/docs/28515/sseries.pdf",
+      "note": "Vishay BCcomponents S Series datasheet (document 28515, fetched 2026-12-27): 'Class 2: X7R, Y5P, X5F, Z5U'; table 'DIELECTRIC Z5U (1000 VDC / 2000 VDC)' row '4700 ... S472#47Z5UP6###R  12.0  4.5', the pattern of S472M47Z5UP63K7R."
     }
   ],
   "why": "The model's order code, S472M47Z5UP63K7R: the 4.7nF 2kV disc the io board's footprint C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown was drawn for; datasheet diameter 12.0 mm max, thickness 4.5 mm max, lead spacing 7.5 mm match D12.0 / W4.5 / P7.50 exactly. Mouser shows 0 in stock on 2026-12-25 (price listed); Digi-Key stocks it. The 2 kV rating is far above the 10 V this line needs; it is the model's chosen part (mains-safety style disc across the isolation).",
@@ -95,8 +101,14 @@
           "unitPrice": 0.155
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "unknown",
+        "stocking": "unknown",
+        "seen": "2026-12-27",
+        "text": "Availability: None"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -125,8 +137,14 @@
           "unitPrice": 0.1807
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

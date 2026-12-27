@@ -10,7 +10,8 @@
     "tolerancePercent": 1,
     "leadSpacingMm": 2.54,
     "diameterMm": 5.08,
-    "polarised": false
+    "polarised": false,
+    "dielectric": "C0G"
   },
   "evidence": [
     {
@@ -47,6 +48,11 @@
       "spec": "polarised",
       "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
       "note": "KEMET C1049 Features: 'Non-polar device, minimizing installation concerns'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), title: 'Goldmax, 300 Series, Conformally Coated, C0G Dielectric'; Ordering Information: dielectric field 'G = C0G', the ninth character of C320C111F3G5TA."
     }
   ],
   "why": "The model's order code, C320C111F3G5TA: KEMET Goldmax C320 C0G 110pF 1% 25V. Datasheet length 5.08 mm max exceeds the footprint's 5.0 mm D, and spacing is 2.54 not 2.5. fit.ts accepts the spacing (within 0.05 mm is the same 0.1 inch pitch) and reports only the body (diameterMm) as a misfit; the entry states the datasheet's figures and is not altered to pass. The body is accepted on the audio-in board through a per-line allowance in that board's bom.json, which names the clearance measured on the approved layout (C16 to TP17 courtyard gap 0.219 mm). Mouser stock was 216 on 2026-12-25.",
@@ -95,8 +101,14 @@
           "unitPrice": 0.47
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 216 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -125,8 +137,14 @@
           "unitPrice": 0.88858
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

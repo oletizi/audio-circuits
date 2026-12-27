@@ -8,7 +8,8 @@
     "type": "MCP6002-I/P",
     "pins": 8,
     "rowSpacingMm": 7.62,
-    "pitchMm": 2.54
+    "pitchMm": 2.54,
+    "device": "MCP6002"
   },
   "evidence": [
     {
@@ -35,6 +36,11 @@
       "spec": "pitchMm",
       "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
       "note": "DS20001733L package drawing C04-018-P Rev E: Pitch e = .100 BSC (2.54 mm)."
+    },
+    {
+      "spec": "device",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "note": "Microchip MCP6001/1R/1U/2/4 datasheet DS20001733L (fetched 2026-12-27), title 'MCP6001/1R/1U/2/4 1 MHz, Low-Power Op Amp'; product identification 'b) MCP6002-I/P: Industrial Temperature, 8LD PDIP package'."
     }
   ],
   "why": "The model's own order code, sold by Mouser (579-MCP6002-I/P) and Digi-Key (MCP6002-I/P-ND, tube). Cheap 3.3 V-capable dual op-amp (Digi-Key: supply 1.8 to 6 V).",
@@ -59,8 +65,14 @@
           "unitPrice": 0.34
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 4963 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -81,8 +93,14 @@
           "unitPrice": 0.34
         }
       ],
-      "checked": "2026-12-25",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }
