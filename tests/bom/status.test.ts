@@ -18,3 +18,14 @@ test("refuses a status with a lifecycle outside the vocabulary", () => {
 test("refuses a non-date seen", () => {
   expect(() => parseSourceStatus({ ...OK, seen: "yesterday" }, "x")).toThrow(/seen/)
 })
+
+test("accepts an empty text: a site that states nothing is unknown/unknown with text \"\"", () => {
+  const parsed = parseSourceStatus({ lifecycle: "unknown", stocking: "unknown", seen: "2026-12-27", text: "" }, "x")
+  expect(parsed.text).toBe("")
+})
+
+test("still refuses a text that is not a string", () => {
+  expect(() => parseSourceStatus({ ...OK, text: 3 }, "x")).toThrow(/status\.text/)
+  const { text: _omitted, ...withoutText } = OK
+  expect(() => parseSourceStatus(withoutText, "x")).toThrow(/status\.text/)
+})

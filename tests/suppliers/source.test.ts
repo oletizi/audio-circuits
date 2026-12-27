@@ -50,9 +50,12 @@ test("offerToSource carries supplier, url, sku, currency, checked and use across
   })
 })
 
-test("offerToSource refuses an offer whose site states no status, naming the SKU", () => {
-  const unstated = { ...OFFER, status: { lifecycle: "unknown", stocking: "unknown", seen: "2026-09-30", text: "" } } as const
-  expect(() => offerToSource(unstated, "standard")).toThrow(/603-MFR-25FBF52-100K states neither a lifecycle nor a stocking status/)
+test("offerToSource accepts an offer whose site states no status, and the result parses as a catalog source", () => {
+  const status = { lifecycle: "unknown", stocking: "unknown", seen: "2026-09-30", text: "" } as const
+  const source = offerToSource({ ...OFFER, status }, "standard")
+  expect(source.status).toEqual(status)
+  const entry = parseCatalogEntry(MINIMAL_ENTRY(source), "parts/r_100k_test.json")
+  expect(entry.sources[0].status).toEqual(status)
 })
 
 test("offerToSource leaves pack unset on every break", () => {

@@ -417,7 +417,7 @@ async function dispatchRefresh(
 
   const dir = path.join(deps.repoRoot, "parts")
   try {
-    const result = await refreshCatalog(dir, ids, clients, deps.readFile, deps.writeFile)
+    const result = await refreshCatalog(dir, ids, clients, deps.readFile, deps.writeFile, deps.today)
     for (const report of result.reports) log(formatReport(report))
     log(result.writtenIds.length === 0 ? "no files changed." : `wrote: ${result.writtenIds.join(", ")}`)
     return 0

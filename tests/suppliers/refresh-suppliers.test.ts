@@ -3,6 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { refreshCatalog, type SupplierClients } from "../../tools/suppliers/refresh.ts"
 import {
+  REFRESH_TODAY,
   tmpCatalogDir, writeEntry, realIo, offer, READY_CLIENT, fakeClient,
 } from "./refresh-fixtures.ts"
 
@@ -33,7 +34,7 @@ test("a Digi-Key source is refreshed through the Digi-Key client, by its own Dig
       },
     }
     const io = realIo()
-    const result = await refreshCatalog(dir, ["d_part"], clients, io.readFile, io.writeFile)
+    const result = await refreshCatalog(dir, ["d_part"], clients, io.readFile, io.writeFile, REFRESH_TODAY)
     expect(asked).toEqual(["311-100KCRCT-ND"])
     expect(result.reports).toEqual([
       {
@@ -69,7 +70,7 @@ test("a source from a non-refreshable supplier (Tayda) is untouched and never re
       ],
     })
     const io = realIo()
-    const result = await refreshCatalog(dir, ["t_part"], {}, io.readFile, io.writeFile)
+    const result = await refreshCatalog(dir, ["t_part"], {}, io.readFile, io.writeFile, REFRESH_TODAY)
     expect(result.reports).toEqual([])
     expect(result.writtenIds).toEqual([])
   } finally {
@@ -100,7 +101,7 @@ test("a Mouser source with missing credentials refuses the whole run before any 
         message: "/home/x/.config/mouser/mouser-credentials.txt: could not read the credentials file",
       },
     }
-    await expect(refreshCatalog(dir, ["r_100k"], clients, io.readFile, io.writeFile)).rejects.toThrow(
+    await expect(refreshCatalog(dir, ["r_100k"], clients, io.readFile, io.writeFile, REFRESH_TODAY)).rejects.toThrow(
       /mouser-credentials\.txt/,
     )
     expect(io.written).toEqual([])
@@ -143,7 +144,7 @@ test("critical: when the second entry's lookup throws, writeFile is never called
       if (sku === "603-SECOND") throw new Error("Mouser search/partnumber request failed (HTTP 500): boom")
       return offer({ sku: "603-FIRST", breaks: [{ quantity: 1, unitPrice: 0.05 }] })
     })
-    await expect(refreshCatalog(dir, ["a_first", "b_second"], clients, io.readFile, io.writeFile)).rejects.toThrow(
+    await expect(refreshCatalog(dir, ["a_first", "b_second"], clients, io.readFile, io.writeFile, REFRESH_TODAY)).rejects.toThrow(
       /HTTP 500/,
     )
     expect(io.written).toEqual([])
@@ -188,7 +189,7 @@ test("critical: when the second entry's rewritten entry fails validation, writeF
         ? offer({ sku: "603-FIRST", breaks: [{ quantity: 1, unitPrice: 0.05 }] })
         : offer({ sku: "603-SECOND", breaks: [{ quantity: -1, unitPrice: 0.01 }] }),
     )
-    await expect(refreshCatalog(dir, ["a_first", "b_second"], clients, io.readFile, io.writeFile)).rejects.toThrow(
+    await expect(refreshCatalog(dir, ["a_first", "b_second"], clients, io.readFile, io.writeFile, REFRESH_TODAY)).rejects.toThrow(
       /breaks\[0\]\.quantity \(-1\) must be a positive integer/,
     )
     expect(io.written).toEqual([])

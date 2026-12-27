@@ -95,15 +95,52 @@ test("Mouser Factory Special Order is factory-order stocking even with stock on 
 })
 
 test("Mouser: any other string is unknown, and text keeps it", () => {
-  // "Non-Stocked" and "Not Recommended for New Designs" are the spec's guesses; no capture
-  // carried either. "New Product" and "New At Mouser" were captured and are not mapped.
-  for (const lifecycle of ["New Product", "New At Mouser", "Not Recommended for New Designs"]) {
+  // "Not Recommended for New Designs" is the spec's guess; Mouser sends "NRND".
+  for (const lifecycle of ["Not Recommended for New Designs", "Preliminary"]) {
     const mapped = mapMouserStatus(lifecycle, "10 In Stock", SEEN)
     expect(mapped.lifecycle).toBe("unknown")
     expect(mapped.text).toContain(lifecycle)
   }
-  const nonStocked = mapMouserStatus(undefined, "Non-Stocked", SEEN)
-  expect(nonStocked).toEqual({ lifecycle: "unknown", stocking: "unknown", seen: SEEN, text: "Availability: Non-Stocked" })
+})
+
+test("Mouser New Product and New At Mouser beside stock are active: a newly introduced line is active", () => {
+  for (const lifecycle of ["New Product", "New At Mouser"]) {
+    expect(mapMouserStatus(lifecycle, "10 In Stock", SEEN)).toEqual({
+      lifecycle: "active",
+      stocking: "normally-stocked",
+      seen: SEEN,
+      text: `LifecycleStatus: ${lifecycle}; Availability: 10 In Stock`,
+    })
+  }
+})
+
+test("Mouser New Product without stock is unknown", () => {
+  expect(mapMouserStatus("New Product", "None", SEEN)).toEqual({
+    lifecycle: "unknown",
+    stocking: "unknown",
+    seen: SEEN,
+    text: "LifecycleStatus: New Product; Availability: None",
+  })
+  expect(mapMouserStatus("New At Mouser", "0 In Stock", SEEN).lifecycle).toBe("unknown")
+})
+
+test("Mouser 0 In Stock is not normally-stocked: with a null lifecycle it is unknown/unknown", () => {
+  expect(mapMouserStatus(undefined, "0 In Stock", SEEN)).toEqual({
+    lifecycle: "unknown",
+    stocking: "unknown",
+    seen: SEEN,
+    text: "Availability: 0 In Stock",
+  })
+  expect(mapMouserStatus("NRND", "0 In Stock", SEEN).stocking).toBe("unknown")
+})
+
+test("Mouser Non-Stocked is non-stocked (not seen in a capture; the owner reports the website shows it)", () => {
+  expect(mapMouserStatus(undefined, "Non-Stocked", SEEN)).toEqual({
+    lifecycle: "unknown",
+    stocking: "non-stocked",
+    seen: SEEN,
+    text: "Availability: Non-Stocked",
+  })
 })
 
 test("Mouser states nothing: unknown / unknown with empty text", () => {

@@ -22,16 +22,24 @@
  *   "Factory Special Order", "New Product", "New At Mouser".
  * - `Availability`: "<n> In Stock", "<n> On Order", "None", or absent altogether
  *   (Obsolete listings Mouser does not sell in the region, and some "New At Mouser" ones).
- *   No response carried "Non-Stocked", the spec's example; it is the website's wording.
+ *   No response carried "Non-Stocked", the spec's example; it is mapped to `non-stocked`
+ *   anyway (it can only refuse a part, and the owner reports seeing it on the website).
  * - `AvailabilityInStock` (a numeric string, or null), `AvailabilityOnOrder` (dated
  *   quantities), `FactoryStock`, `LeadTime` ("70 Days") and `InfoMessages` ("Mouser does
  *   not presently sell this product in your region.") are also present and not read here.
  *
+ * MOUSER STATES NO STOCKING FLAG. Its `normally-stocked` is INFERRED from current stock:
+ * "<n> In Stock" with n > 0. "0 In Stock", "None", "<n> On Order" and an absent Availability
+ * are `unknown`, so a part Mouser normally stocks but is out of today reads unknown and does
+ * not qualify. Digi-Key's `normally-stocked`, by contrast, is its own `NormallyStocking` flag.
+ *
+ * Mouser lifecycle `active` is likewise inferred: a null lifecycle, "New Product" or "New At
+ * Mouser" (a newly introduced line is active) is `active` only beside n > 0 in stock, and
+ * `unknown` otherwise.
+ *
  * A string not listed above maps to `unknown`, and `text` keeps it, so it can be read and a
  * mapping added deliberately - a guessed mapping would be a quiet widening. `unknown` never
  * qualifies. A status the site does not state at all is `unknown`/`unknown` with `text: ""`.
- * "New Product" and "New At Mouser" are deliberately unknown: they say a part is new, not
- * that it is in production and stocked.
  *
  * Design: docs/superpowers/specs/2026-12-27-part-selection-design.md section 4
  */
@@ -54,7 +62,20 @@ const MOUSER_LIFECYCLE: Readonly<Record<string, Lifecycle>> = {
 /** Mouser's lifecycle word for a part only made to order; it is a stocking statement. */
 const MOUSER_FACTORY_ORDER = "Factory Special Order"
 
-const MOUSER_IN_STOCK = /^[0-9][0-9,]* In Stock$/
+const MOUSER_IN_STOCK = /^([0-9][0-9,]*) In Stock$/
+
+/** Mouser's word for a part it does not hold in stock (the website's; no capture carried it). */
+const MOUSER_NON_STOCKED = "Non-Stocked"
+
+/** Lifecycle words that mean "active" only when the listing has stock: null (absent), and the
+ * two Mouser uses for a newly introduced line. */
+const MOUSER_ACTIVE_WITH_STOCK: ReadonlySet<string | undefined> = new Set([undefined, "New Product", "New At Mouser"])
+
+/** True for "<n> In Stock" with n > 0. */
+function hasStock(availability: string | undefined): boolean {
+  const match = availability === undefined ? null : MOUSER_IN_STOCK.exec(availability)
+  return match !== null && Number(match[1].replace(/,/g, "")) > 0
+}
 
 function lookup<T>(table: Readonly<Record<string, T>>, key: string | undefined): T | undefined {
   if (key === undefined || !Object.hasOwn(table, key)) return undefined
@@ -80,11 +101,20 @@ export function mapDigikeyStatus(
 }
 
 export function mapMouserStatus(lifecycle: string | undefined, availability: string | undefined, seen: string): SourceStatus {
-  const inStock = availability !== undefined && MOUSER_IN_STOCK.test(availability)
-  const factoryOrder = lifecycle === MOUSER_FACTORY_ORDER
-  const stocking: Stocking = factoryOrder ? "factory-order" : inStock ? "normally-stocked" : "unknown"
-  const mapped: Lifecycle | undefined =
-    lifecycle === undefined ? (inStock ? "active" : undefined) : lookup(MOUSER_LIFECYCLE, lifecycle)
+  const inStock = hasStock(availability)
+  const stocking: Stocking =
+    lifecycle === MOUSER_FACTORY_ORDER
+      ? "factory-order"
+      : availability === MOUSER_NON_STOCKED
+        ? "non-stocked"
+        : inStock
+          ? "normally-stocked"
+          : "unknown"
+  const mapped: Lifecycle | undefined = MOUSER_ACTIVE_WITH_STOCK.has(lifecycle)
+    ? inStock
+      ? "active"
+      : undefined
+    : lookup(MOUSER_LIFECYCLE, lifecycle)
   const words: string[] = []
   if (lifecycle !== undefined) words.push(`LifecycleStatus: ${lifecycle}`)
   if (availability !== undefined) words.push(`Availability: ${availability}`)

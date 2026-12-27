@@ -36,6 +36,15 @@ function requireText(value: unknown, what: string, where: string): string {
   return value
 }
 
+/** `text` may be empty: a site that states nothing is `unknown`/`unknown` with `text: ""`
+ * (tools/suppliers/status-map.ts), and `unknown` never qualifies. It must still be present. */
+function requireString(value: unknown, what: string, where: string): string {
+  if (typeof value !== "string") {
+    throw new Error(`${where}: ${what} is missing or not a string (use "" when the site states nothing).`)
+  }
+  return value
+}
+
 const ISO_DATE_PATTERN = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/
 
 /** Rejects a syntactically matching but impossible date such as 2026-02-30. */
@@ -74,6 +83,6 @@ export function parseSourceStatus(value: unknown, where: string): SourceStatus {
     lifecycle,
     stocking,
     seen: requireIsoDate(value["seen"], "status.seen", where),
-    text: requireText(value["text"], "status.text", where),
+    text: requireString(value["text"], "status.text", where),
   }
 }

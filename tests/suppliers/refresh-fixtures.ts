@@ -8,6 +8,9 @@ import path from "node:path"
 import type { SupplierClients } from "../../tools/suppliers/refresh.ts"
 import type { SupplierClient, SupplierName, SupplierOffer } from "../../tools/suppliers/types.ts"
 
+/** The date a refresh runs on: what a not-listed source's status is `seen`. */
+export const REFRESH_TODAY = (): string => "2026-12-27"
+
 export function tmpCatalogDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "parts-refresh-test-"))
 }
