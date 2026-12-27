@@ -17,7 +17,7 @@
     "resistor 10K MFR-25FBF52-10K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-10k-metal-film-0207",
     "connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm": "test-loop-keystone-5001",
     "ic R-78E3.3-0.5 Converter_DCDC_RECOM_R-78E-0.5_THT": "ic-r-78e3-3-0-5-sip3",
-    "ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown": "ic-lm2940ct-12-nopb-to220",
+    "ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown": "ic-lm2940ct-12-to220",
     "opamp TLC2272ACP DIP-8_W7.62mm": "opamp-tlc2272acp-dip8"
   },
   "extras": [
@@ -36,5 +36,11 @@
       "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
-  ]
+  ],
+  "substitutions": {
+    "ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown": {
+      "standIn": "LM2940CT-12",
+      "why": "G382 (docs/known-gaps.md), the owner, 2026-12-26: \"switch to the 5% resistor. Your recommendations for the other two\" - accepting the recommendation to buy LM2940CT-12 for U2. The model's LM2940CT-12/NOPB had no stock at Mouser or Digi-Key; LM2940CT-12 is the same TI device (LM2940C, SNVS769J), package and pins, in an older order code that may have a tin-lead finish and that one third party calls not recommended for new designs (unconfirmed with TI). Digi-Key only. The frozen model keeps naming LM2940CT-12/NOPB."
+    }
+  }
 }

@@ -1,0 +1,84 @@
+{
+  "id": "ic-lm2940ct-12-to220",
+  "kind": "ic",
+  "description": "LM2940CT-12 12 V 1 A low-dropout linear regulator, TO-220-3 (the older order code without /NOPB)",
+  "manufacturer": "Texas Instruments",
+  "mpn": "LM2940CT-12",
+  "specs": {
+    "type": "LM2940CT-12",
+    "package": "TO-220",
+    "pins": 3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12/3695162",
+      "note": "Digi-Key Product Information API, 2026-12-26: exact match for LM2940CT-12 (Texas Instruments), LM2940CT-12-ND, 'IC REG LINEAR 12V 1A TO220-3', tube, stock 9553. Mouser Search API, same day: 926-LM2940CT-12 listed with no stock and no price, so no Mouser source."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12/3695162",
+      "note": "Digi-Key Product Information API, 2026-12-26: manufacturer part number LM2940CT-12, Texas Instruments; parameters output 12 V fixed, 1 A, input max 26 V, dropout max 0.8 V at 1 A, operating temperature 0 to 125 C, protections over-current, over-temperature, reverse polarity, short circuit; datasheet link TI lm2940-n. TI's LM2940-N/LM2940C datasheet SNVS769J (fetched 2026-12-26) covers the LM2940C in TO-220 (NDE), 0 to 125 C, but its orderable addendum lists only LM2940CT-12/NOPB (Active, lead finish SN) for this voltage and package, NOT this code: TI's own status and lead finish for LM2940CT-12 were not confirmed."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12/3695162",
+      "note": "Digi-Key Product Information API, 2026-12-26: Package / Case TO-220-3, Supplier Device Package TO-220-3, Mounting Type Through Hole. TI SNVS769J p. 3: TO-220 (NDE) package, pins IN 1, GND 2, OUT 3, tab (4) GND."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
+      "note": "TI SNVS769J p. 3 pin functions, NDE (TO-220): IN 1, GND 2, OUT 3, GND 4 (the tab), so 3 leads; Digi-Key, 2026-12-26: TO-220-3."
+    }
+  ],
+  "why": "G382 (the owner, 2026-12-26, accepting the recommendation: 'Your recommendations for the other two') buys U2 as LM2940CT-12, standing in for the model's LM2940CT-12/NOPB (no stock at either supplier on 2026-12-25); boards/h7-seed-stack-power/bom.json carries the substitution and its why. It is the same TI device family, grade (LM2940C, 0 to 125 C), package and pinout as the model's part, the same datasheet (SNVS769J), with the same output, dropout and output-capacitor rules the model relies on. NOT CONFIRMED, said honestly: this older code (no /NOPB) is absent from TI's current orderable addendum, so its lead finish may be tin-lead (the /NOPB suffix marks TI's lead-free codes; the addendum gives SN for /NOPB only), and one third party (Radiolocman) calls it not recommended for new designs with /NOPB as the replacement - neither claim was confirmed with TI. DIGI-KEY ONLY: Mouser lists it with no stock or price (2026-12-26).",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12/3695162",
+      "sku": "LM2940CT-12-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.42
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.792
+        },
+        {
+          "quantity": 45,
+          "unitPrice": 1.55556
+        },
+        {
+          "quantity": 135,
+          "unitPrice": 1.43578
+        },
+        {
+          "quantity": 270,
+          "unitPrice": 1.37715
+        },
+        {
+          "quantity": 540,
+          "unitPrice": 1.32889
+        },
+        {
+          "quantity": 1035,
+          "unitPrice": 1.29138
+        },
+        {
+          "quantity": 2520,
+          "unitPrice": 1.25002
+        },
+        {
+          "quantity": 5040,
+          "unitPrice": 1.22425
+        }
+      ],
+      "checked": "2026-12-26",
+      "use": "standard"
+    }
+  ]
+}

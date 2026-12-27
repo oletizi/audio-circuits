@@ -127,6 +127,8 @@ interface RecordedDivergence {
  * recorded with its own datasheet's body figures, and none records a lead length: no lead
  * length is invented here, as for the MFR-25. Task 7b (the owner's ruling G381) added two more:
  * a 0.6 W Vishay MBB0207 - the span table's own series, but taped - and a 1 W Vishay Dale CPF1.
+ * Task 7c (the owner's ruling G382) replaced the CPF1 with a 5 % 1 W Vishay PR01, and the CPF1
+ * record went with its part file.
  */
 const DIVERGENT: ReadonlyMap<string, readonly RecordedDivergence[]> = new Map([
   [
@@ -179,15 +181,16 @@ const DIVERGENT: ReadonlyMap<string, readonly RecordedDivergence[]> = new Map([
           "28mm untaped lead does not cover, so the ceiling is unverified for it.",
       },
       {
-        catalogue: "Vishay Dale",
-        series: "CPF1",
+        catalogue: "Vishay / BC Components",
+        series: "PR01",
         recorded: "Vishay MBB/SMA 0207",
         why:
-          "The 1 W 10 ohm R127 on io (parts/resistor-10r-metal-film-1w-0207-cpf1.json, G381). Vishay " +
-          "Dale CPF datasheet (doc 31021, rev. 26-May-2025) DIMENSIONS: CPF1 L 6.10 +- 0.51mm, D 2.29 " +
-          "+- 0.20mm, L1 max 7.87mm. The FLOOR does not move even at L1: 7.87 + 2 x 0.8 = 9.47mm, 4 " +
-          "steps, 5 holes; worst-case D 2.49mm is inside MBB/SMA's 2.5mm. The order code's EE6 is tape " +
-          "and reel and the entry records no lead length, so the 28mm-lead ceiling is unverified.",
+          "The 1 W 10 ohm R127 on io (parts/resistor-10r-metal-film-1w-0207-pr01.json, G381 and G382). " +
+          "Vishay BCcomponents PR01/PR02/PR03 datasheet (doc 28729, rev. 08-Jul-2025) DIMENSIONS, " +
+          "straight lead type: PR01 D max 2.5mm, L1 max 6.5mm, L2 max 8.0mm, DIN size 0207. The FLOOR " +
+          "does not move even at L2: 8.0 + 2 x 0.8 = 9.6mm, 4 steps, 5 holes; D max 2.5mm is MBB/SMA's " +
+          "own. The order code's R5 is a 52mm taped reel pack and the entry records no lead length, so " +
+          "the 28mm-lead ceiling is unverified.",
       },
     ],
   ],

@@ -7,6 +7,7 @@
     "maxStockOverage": 0.5
   },
   "lines": {
+    "capacitor .047uF FG16C0G1H473JNT00 C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-47nf-25v-c0g-radial-2.54mm-c315",
     "capacitor 100pF C315C101G1G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-100pf-100v-c0g-radial-2.54mm-c315",
     "capacitor 110pF C320C111F3G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-110pf-25v-c0g-radial-2.54mm-c320",
     "capacitor 160pF C326C161FAG5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-160pf-250v-c0g-radial-2.54mm-c326",

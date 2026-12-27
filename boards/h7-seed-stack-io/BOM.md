@@ -17,10 +17,10 @@ h7 Seed stack io board on the stack's rails at their highest: power_VIN_JACK and
 | Q5 | LP0701N3-G, TO-92 | 1 | 2<br>2 | LP0701N3-G P-channel enhancement-mode MOSFET, 16.5 V, TO-92, Microchip (Supertex) | Microchip Technology LP0701N3-G | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Microchip-Technology/LP0701N3-G?qs=6p9pSPW679aHybLpgzVvvQ%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/microchip-technology/LP0701N3-G/4902364) (checked 2026-12-25) | 1.96 USD<br>1.96 USD | 3.92 USD<br>3.92 USD |
 | U18 | SN74HC125N, DIP-14, 7.62 mm rows, 2.54 mm pitch | 1 | 2<br>2 | SN74HC125N quad non-inverting 3-state bus buffer, 14-pin PDIP (300 mil), TI | Texas Instruments SN74HC125N | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Texas-Instruments/SN74HC125N?qs=gqbMQSs93zPnqY7zyK8v9w%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/texas-instruments/SN74HC125N/277218) (checked 2026-12-25) | 1.52 USD<br>1.90 USD | 3.04 USD<br>3.80 USD |
 | U17 | MCP6002-I/P, DIP-8, 7.62 mm rows, 2.54 mm pitch | 1 | 2<br>2 | MCP6002-I/P dual 1.8 V rail-to-rail 1 MHz op-amp, 8-pin PDIP (300 mil), Microchip | Microchip Technology MCP6002-I/P | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Microchip-Technology/MCP6002-I-P?qs=Ux5rHyN1IXStLRM979v6Rg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/microchip-technology/MCP6002-I-P/500875) (checked 2026-12-25) | 0.45 USD<br>0.45 USD | 0.90 USD<br>0.90 USD |
-| R127 | 10R, MFR-25FBF52-10R, 0207 axial, 10.16 mm leads, min 0.6 W | 1 | 2<br>2 | 10 ohm, 1%, 1 W metal-film axial resistor, 0207-size body (Vishay Dale CPF1) | Vishay Dale CPF110R000FKEE6 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-Dale/CPF110R000FKEE6?qs=nHuOPoDtCcRYGzG%2F36k2Kg%3D%3D) (checked 2026-12-26)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-dale/CPF110R000FKEE6/2713038) (checked 2026-12-26) | 1.32 USD<br>1.32 USD | 2.64 USD<br>2.64 USD |
+| R127 | 10R, MFR-25FBF52-10R, 0207 axial, 10.16 mm leads, min 0.6 W | 1 | 2<br>2 | 10 ohm, 5%, 1 W power metal-film axial resistor, DIN 0207 body (Vishay BCcomponents PR01) | Vishay / BC Components PR01000101009JR500 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/PR01000101009JR500?qs=LCMWAU1DZczaTp4QIQxlig%3D%3D) (checked 2026-12-26)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/PR01000101009JR500/595972) (checked 2026-12-26) | 0.28 USD<br>0.28 USD | 0.56 USD<br>0.56 USD |
 | R123, R124, R125, R126 | 130R, MFR-25FBF52-130R, 0207 axial, 10.16 mm leads, min 0.25 W | 4 | 100<br>100 | 130 ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-130R | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-130R?qs=oAGoVhmvjhwyW0nL3d6Z9Q%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-130R/12819) (checked 2026-12-25) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
 | R128 | 220R, MFR-25FBF52-220R, 0207 axial, 10.16 mm leads, min 0.25 W | 1 | 2<br>2 | 220 ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-220R | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-220R?qs=oAGoVhmvjhynYLBJsFgcyA%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-220R/9138097) (checked 2026-12-25) | 0.10 USD<br>0.10 USD | 0.20 USD<br>0.20 USD |
-| R129 | 270R, MFR-25FBF52-270R, 0207 axial, 10.16 mm leads, min 0.25 W | 1 | 2<br>100 | 270 ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-270R | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-270R?qs=oAGoVhmvjhzMD07QhQL%2Fbg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-270R/9138105) (checked 2026-12-25) | 0.10 USD<br>0.0268 USD | 0.20 USD<br>2.68 USD |
+| R129 | 270R, MFR-25FBF52-270R, 0207 axial, 10.16 mm leads, min 0.25 W | 1 | 2<br>2 | 270 ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-270R | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-270R?qs=oAGoVhmvjhzMD07QhQL%2Fbg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-270R/9138105) (checked 2026-12-25) | 0.10 USD<br>0.10 USD | 0.20 USD<br>0.20 USD |
 | R115, R116, R120, R122 | 1K, MFR-25FBF52-1K, 0207 axial, 10.16 mm leads, min 0.25 W | 4 | 100<br>100 | 1k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-1K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1K?qs=oAGoVhmvjhwCAC47ReWjsQ%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-1K/13011) (checked 2026-12-25) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
 | R118 | 2.49K, MFR-25FBF52-2K49, 0207 axial, 10.16 mm leads, min 0.25 W | 1 | 2<br>2 | 2.49k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-2K49 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-2K49?qs=oAGoVhmvjhwfmQMP0IrT5Q%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-2K49/13088) (checked 2026-12-25) | 0.10 USD<br>0.10 USD | 0.20 USD<br>0.20 USD |
 | R111 | 3.3K, MFR-25FBF52-3K3, 0207 axial, 10.16 mm leads, min 0.25 W | 1 | 100<br>100 | 3.3k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-3K3 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-3K3?qs=oAGoVhmvjhyFP90zxNOWaQ%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-3K3/9138148) (checked 2026-12-25) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
@@ -53,15 +53,14 @@ h7 Seed stack io board on the stack's rails at their highest: power_VIN_JACK and
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
-| Digi-Key | USD | 43.50 |
-| Mouser | USD | 38.88 |
+| Digi-Key | USD | 38.94 |
+| Mouser | USD | 36.80 |
 
 ## Bulk buys
 
 Bought in bulk:
 
 - R123, R124, R125, R126 (resistor-130r-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
-- R129 (resistor-270r-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
 - R115, R116, R120, R122 (resistor-1k-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
 - R111 (resistor-3k3-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
 - R130, R131 (resistor-5k1-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
@@ -80,8 +79,9 @@ Not bought in bulk:
 - J21 (pin-header-1x07-2.54mm) at Digi-Key: not 100 - its unit price 0.5486 USD is over the 0.15 USD bulk cap; buying 2
 - D12 (diode-1n4148-tap-do35) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
 - D10, D11 (diode-bat43-tap-schottky-do35) at Digi-Key: not 100 - its unit price 0.1938 USD is over the 0.15 USD bulk cap; buying 3
-- R127 (resistor-10r-metal-film-1w-0207-cpf1) at Digi-Key: not 100 - its unit price 0.6 USD is over the 0.15 USD bulk cap; buying 2
+- R127 (resistor-10r-metal-film-1w-0207-pr01) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
 - R128 (resistor-220r-metal-film-0207) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
+- R129 (resistor-270r-metal-film-0207) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
 - R118 (resistor-2k49-metal-film-0207) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
 - R133 (resistor-12k-metal-film-0207) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
 - R121 (resistor-18k-metal-film-0207) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 2
@@ -96,7 +96,7 @@ Not bought in bulk:
 - J21 (pin-header-1x07-2.54mm) at Mouser: not 100 - its unit price 0.548 USD is over the 0.15 USD bulk cap; buying 2
 - D12 (diode-1n4148-tap-do35) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - D10, D11 (diode-bat43-tap-schottky-do35) at Mouser: not 100 - its unit price 0.194 USD is over the 0.15 USD bulk cap; buying 3
-- R127 (resistor-10r-metal-film-1w-0207-cpf1) at Mouser: not 100 - its unit price 0.662 USD is over the 0.15 USD bulk cap; buying 2
+- R127 (resistor-10r-metal-film-1w-0207-pr01) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - R128 (resistor-220r-metal-film-0207) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - R129 (resistor-270r-metal-film-0207) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - R118 (resistor-2k49-metal-film-0207) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
@@ -114,5 +114,5 @@ Each file is the whole order at that supplier, at the buy quantities above. Neit
 
 | Supplier | File | Items | Order total | Not carried there |
 | --- | --- | --- | --- | --- |
-| Digi-Key | digikey-upload.csv | 30 | 43.50 USD | - |
-| Mouser | mouser-upload.csv | 30 | 38.88 USD | - |
+| Digi-Key | digikey-upload.csv | 30 | 38.94 USD | - |
+| Mouser | mouser-upload.csv | 30 | 36.80 USD | - |

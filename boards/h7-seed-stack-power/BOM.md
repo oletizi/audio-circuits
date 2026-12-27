@@ -11,7 +11,7 @@ h7 Seed stack power board on the stack's rails at their highest: power_VIN_JACK 
 | C5 | 100uF, UPJ1V101MPD, radial, <= 8 mm dia, 3.5 mm leads, min 16 V | 1 | 2<br>2 | 100uF, 35V, 20%, polarised radial aluminum electrolytic (Nichicon UPJ), 8x11.5mm body, 3.5mm lead spacing | Nichicon UPJ1V101MPD | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Nichicon/UPJ1V101MPD?qs=OAzHGkhREL3IvLSgI5j%2FrA%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/nichicon/UPJ1V101MPD/2428096) (checked 2026-12-25) | 0.43 USD<br>0.50 USD | 0.86 USD<br>1.00 USD |
 | TP10, TP11, TP12, TP13 | 5001, test loop | 4 | 5<br>5 | Keystone 5001 black miniature through-hole PC test point (test loop), 2.5 mm base, 1.0 mm mounting hole | Keystone Electronics 5001 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/keystone-electronics/5001/255327) (checked 2026-12-25) | 0.26 USD<br>0.27 USD | 1.30 USD<br>1.35 USD |
 | D1, D2 | 1N5819RLG, DO-41 axial, 10.16 mm leads, min 12.600000000000001 V | 2 | 3<br>3 | 1N5819RLG 1 A 40 V Schottky rectifier, axial DO-41 (case 59), tape and reel packaging | onsemi 1N5819RLG | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/onsemi/1N5819RLG?qs=y2kkmE52mdN7fhfvNgYV6A%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/onsemi/1N5819RLG/918061) (checked 2026-12-25) | 0.56 USD<br>0.56 USD | 1.68 USD<br>1.68 USD |
-| U2 | LM2940CT-12/NOPB, TO-220-3 | 1 | 2<br>2 | LM2940CT-12/NOPB 12 V 1 A low-dropout linear regulator, TO-220-3 | Texas Instruments LM2940CT-12/NOPB | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Texas-Instruments/LM2940CT-12-NOPB?qs=X1J7HmVL2ZGCzo1AhKACEg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12-NOPB/148140) (checked 2026-12-25) | 2.54 USD<br>2.52 USD | 5.08 USD<br>5.04 USD |
+| U2 | LM2940CT-12/NOPB, TO-220-3 | 1 | 2 | LM2940CT-12 12 V 1 A low-dropout linear regulator, TO-220-3 (the older order code without /NOPB) | Texas Instruments LM2940CT-12 | [Digi-Key (standard)](https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12/3695162) (checked 2026-12-26) | 2.42 USD | 4.84 USD |
 | U1 | R-78E3.3-0.5, part for footprint Converter_DCDC_RECOM_R-78E-0.5_THT | 1 | 2<br>2 | RECOM R-78E3.3-0.5 non-isolated 3.3 V 0.5 A switching regulator module, 3-pin SIP (TO-220 compatible) | RECOM Power R-78E3.3-0.5 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/RECOM-Power/R-78E3.3-0.5?qs=W2iVYWQZWNCE79Y%252BXUlz8Q%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/recom-power/R-78E3-3-0-5/3593412) (checked 2026-12-25) | 3.58 USD<br>3.76 USD | 7.16 USD<br>7.52 USD |
 | U3 | TLC2272ACP, DIP-8, 7.62 mm rows, 2.54 mm pitch | 1 | 2<br>2 | TLC2272ACP dual rail-to-rail CMOS op-amp, 8-pin PDIP (300 mil), TI | Texas Instruments TLC2272ACP | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/texas-instruments/TLC2272ACP/378507) (checked 2026-12-25) | 6.00 USD<br>6.07 USD | 12.00 USD<br>12.14 USD |
 | R1, R2, R3, R4 | 0R, ZOR-25-R-52-0R, 0207 axial, 10.16 mm leads, min 0.25 W | 4 | 100<br>100 | 0 ohm jumper, 1/4 W axial, 0207 body (Yageo ZOR-25) | Yageo ZOR-25-R-52-0R | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/ZOR-25-R-52-0R?qs=19cKSROHwrBldFCFfigtUg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/ZOR-25-R-52-0R/18795) (checked 2026-12-25) | 0.045 USD<br>0.045 USD | 4.50 USD<br>4.50 USD |
@@ -32,6 +32,14 @@ h7 Seed stack power board on the stack's rails at their highest: power_VIN_JACK 
 | J38 | ESQ-114-14-G-D, 2x14 (28-pin) 2.54 mm socket strip | I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself. |
 | J39 | ESQ-132-14-G-D, 2x32 (64-pin) 2.54 mm socket strip | I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself. |
 
+## Substitutions
+
+Each part below is bought under a different part number from the one the circuit model names, standing in for it; every other requirement of its line is checked as usual.
+
+| Designators | Model part | Bought as | Why |
+| --- | --- | --- | --- |
+| U2 | LM2940CT-12/NOPB | LM2940CT-12 | G382 (docs/known-gaps.md), the owner, 2026-12-26: "switch to the 5% resistor. Your recommendations for the other two" - accepting the recommendation to buy LM2940CT-12 for U2. The model's LM2940CT-12/NOPB had no stock at Mouser or Digi-Key; LM2940CT-12 is the same TI device (LM2940C, SNVS769J), package and pins, in an older order code that may have a tin-lead finish and that one third party calls not recommended for new designs (unconfirmed with TI). Digi-Key only. The frozen model keeps naming LM2940CT-12/NOPB. |
+
 ## Nothing to buy
 
 | Designators | What | Footprint |
@@ -42,8 +50,8 @@ h7 Seed stack power board on the stack's rails at their highest: power_VIN_JACK 
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
-| Digi-Key | USD | 44.12 |
-| Mouser | USD | 44.20 |
+| Digi-Key | USD | 43.92 |
+| Mouser | USD | 39.12 |
 
 ## Bulk buys
 
@@ -71,5 +79,5 @@ Each file is the whole order at that supplier, at the buy quantities above. Neit
 
 | Supplier | File | Items | Order total | Not carried there |
 | --- | --- | --- | --- | --- |
-| Digi-Key | digikey-upload.csv | 13 | 44.12 USD | - |
-| Mouser | mouser-upload.csv | 13 | 44.20 USD | - |
+| Digi-Key | digikey-upload.csv | 13 | 43.92 USD | - |
+| Mouser | mouser-upload.csv | 12 | 39.12 USD | h7-seed-stack-power: U2 (ic-lm2940ct-12-to220) |

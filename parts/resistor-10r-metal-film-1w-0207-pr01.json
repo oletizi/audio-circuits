@@ -1,0 +1,138 @@
+{
+  "id": "resistor-10r-metal-film-1w-0207-pr01",
+  "kind": "resistor",
+  "description": "10 ohm, 5%, 1 W power metal-film axial resistor, DIN 0207 body (Vishay BCcomponents PR01)",
+  "manufacturer": "Vishay / BC Components",
+  "mpn": "PR01000101009JR500",
+  "specs": {
+    "ohms": 10,
+    "tolerancePercent": 5,
+    "watts": 1,
+    "package": "0207",
+    "diameterMm": 2.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/PR01000101009JR500?qs=LCMWAU1DZczaTp4QIQxlig%3D%3D",
+      "note": "Mouser Search API, 2026-12-26: exact match for PR01000101009JR500 (Vishay / BC Components), Mouser part 594-5073NW10R00J, 'Metal Film Resistors - Through Hole 1watt 10ohms 5%', cut tape. Digi-Key Product Information API, same day: exact match, 56-PR01000101009JR500CT-ND (cut tape), 'RES 10 OHM 5% 1W AXIAL'. Datasheet (vishay.com/docs/28729/pr010203.pdf, rev. 08-Jul-2025) p. 3 part-number table decodes it: PR0100 type, 0 variant, 1 = Cu 0.58 mm wire, 0 standard TCR, 100 + multiplier 9 (x10^-1) = 10 ohm, J = 5%, R5 packaging, 00 standard."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/PR01000101009JR500/595972",
+      "note": "Digi-Key Product Information API, 2026-12-26: Resistance 10 Ohms; Mouser Search API, same day: '1watt 10ohms 5%'. Datasheet p. 3: resistance digits 1009 = 100 x 10^-1 = 10 ohm."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/28729/pr010203.pdf",
+      "note": "Datasheet p. 3 part-number table: tolerance code J = +/-5%. Digi-Key, 2026-12-26: Tolerance +/-5%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.vishay.com/docs/28729/pr010203.pdf",
+      "note": "Datasheet (doc 28729, rev. 08-Jul-2025) p. 1 technical specifications: PR01 rated dissipation P70, 1 ohm <= R, 1 W (0.6 W applies only below 1 ohm); p. 2 operation mode table: PR01 P70 1 W. Digi-Key and Mouser both list 1 W. The line needs 0.60031 W (G381's bound, doubled), which a 0.6 W part would not meet."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.vishay.com/docs/28729/pr010203.pdf",
+      "note": "Datasheet p. 1 technical specifications: PR01 DIN size 0207; features '1 W / 0207 size'. Dimensions table (straight lead type): PR01 D max 2.5 mm, L1 max 6.5 mm, L2 max 8.0 mm, Cu wire 0.58 mm - the same 6.5 mm maximum body the MBB0207 and VR25 entries already fit to this footprint. Packaging R5 is axial (p. 2 termination wire types: PR01 A1, A5, R5 axial Cu 0.58 mm). Digi-Key, 2026-12-26: Size / Dimension 2.50 mm Dia x 6.50 mm L."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/28729/pr010203.pdf",
+      "note": "Datasheet dimensions table (straight lead type): PR01 D max 2.5 mm (a maximum, recorded as such)."
+    }
+  ],
+  "why": "G382 (the owner, 2026-12-26: 'switch to the 5% resistor') puts R127 on the 5% 1 W PR01 in place of the 1% Vishay Dale CPF1 (CPF110R000FKEE6, 1.32 USD each); 5% is ample for a resistor that only limits current. G381's bound needs 0.60031 W, so the 1 W rating is required: a 0.6 W part does not meet it. This order code is the PR01 10 ohm 5% sold at both suppliers (Mouser 36598 cut tape, Digi-Key 16763 cut tape, 2026-12-26); its 1% codes are Mouser only (task 7b's research). R5 is a 52 mm taped reel pack; both suppliers sell it cut from the tape. At 0.12 USD at 100 it is inside the stack's 0.15 USD bulk cap.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/PR01000101009JR500?qs=LCMWAU1DZczaTp4QIQxlig%3D%3D",
+      "sku": "594-5073NW10R00J",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.135
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.12
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.103
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.087
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.072
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.062
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.058
+        }
+      ],
+      "checked": "2026-12-26",
+      "use": "standard"
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/PR01000101009JR500/595972",
+      "sku": "56-PR01000101009JR500CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.152
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1344
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1193
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.10272
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.09236
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.08353
+        }
+      ],
+      "checked": "2026-12-26",
+      "use": "standard"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ h7 Seed stack audio-in board on the stack's rails at their highest: power_VIN_JA
 | C9, C14 | 100pF, C315C101G1G5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3<br>3 | 100pF, 100V, C0G, 2%, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C315C101G1G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C315C101G1G5TA?qs=nfiUXiPFtER%2FJw6pp8g5Fw%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/kemet/C315C101G1G5TA/6562317) (checked 2026-12-25) | 1.21 USD<br>1.50 USD | 3.63 USD<br>4.50 USD |
 | C11, C16 | 110pF, C320C111F3G5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3<br>3 | 110pF, 25V, C0G, 1%, KEMET Goldmax C320 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C320C111F3G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C320C111F3G5TA?qs=h3%2Fj8evtlm1jwFVI%252BLd15Q%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/kemet/C320C111F3G5TA/6650658) (checked 2026-12-25) | 1.38 USD<br>2.12 USD | 4.14 USD<br>6.36 USD |
 | C12, C17 | 160pF, C326C161FAG5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3 | 160pF, 250V, C0G, 1%, KEMET Goldmax C326 radial-leaded multilayer ceramic, 2.54mm lead spacing, outside-kink leads, bulk | KEMET C326C161FAG5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C326C161FAG5TA?qs=h3%2Fj8evtlm109oB88SPN%2Fw%3D%3D) (checked 2026-12-25) | 1.38 USD | 4.14 USD |
-| C10, C15 | .047uF, FG16C0G1H473JNT00, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
+| C10, C15 | .047uF, FG16C0G1H473JNT00, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3 | 47nF (0.047uF), 25V, C0G, 5%, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C315C473J3G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C315C473J3G5TA?qs=h3%2Fj8evtlm0MJRYAGfpQpg%3D%3D) (checked 2026-12-26) | 0.74 USD | 2.22 USD |
 | C19, C21 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3<br>3 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-10-16)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-10-16) | 0.22 USD<br>0.29 USD | 0.66 USD<br>0.87 USD |
 | C20, C22 | 10uF, ECA-1VM100, radial, <= 5 mm dia, 2 mm leads, min 16 V | 2 | 3<br>3 | 10uF, 35V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing | Panasonic Industry ECA-1VM100 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1VM100?qs=F80sRR%252BEZdBj42PTfvMN%2FQ%3D%3D) (checked 2026-09-30)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1VM100/245020) (checked 2026-10-09) | 0.30 USD<br>0.23 USD | 0.90 USD<br>0.69 USD |
 | C13, C18 | 10uF, UES1H100MPM, non-polarised radial, <= 8 mm dia, 3.5 mm leads, min 16 V | 2 | 3<br>3 | 10uF, 50V, 20%, bi-polarised (non-polarised) radial aluminum electrolytic for audio (Nichicon UES), 8x11.5mm body, 3.5mm lead spacing | Nichicon UES1H100MPM | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Nichicon/UES1H100MPM?qs=kArNe9LFxXklZCpwKNvlZg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/nichicon/UES1H100MPM/2597899) (checked 2026-12-25) | 0.67 USD<br>0.71 USD | 2.01 USD<br>2.13 USD |
@@ -55,7 +55,7 @@ h7 Seed stack audio-in board on the stack's rails at their highest: power_VIN_JA
 | Supplier | Currency | Total |
 | --- | --- | --- |
 | Digi-Key | USD | 55.61 |
-| Mouser | USD | 56.56 |
+| Mouser | USD | 58.78 |
 
 ## Bulk buys
 
@@ -84,10 +84,16 @@ Not bought in bulk:
 - C9, C14 (ceramic-100pf-100v-c0g-radial-2.54mm-c315) at Mouser: not 100 - its unit price 0.552 USD is over the 0.15 USD bulk cap; buying 3
 - C11, C16 (ceramic-110pf-25v-c0g-radial-2.54mm-c320) at Mouser: not 100 - its unit price 0.786 USD is over the 0.15 USD bulk cap; buying 3
 - C12, C17 (ceramic-160pf-250v-c0g-radial-2.54mm-c326) at Mouser: not 100 - its unit price 0.683 USD is over the 0.15 USD bulk cap; buying 3
+- C10, C15 (ceramic-47nf-25v-c0g-radial-2.54mm-c315) at Mouser: not 100 - its unit price 0.342 USD is over the 0.15 USD bulk cap; buying 3
 - C19, C21 (ceramic-100nf-50v-x7r-radial-2.5mm) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 3
 - J8, J9 (pin-header-3position-2.54mm) at Mouser: not 1000 - its unit price 0.165 USD is over the 0.15 USD bulk cap; buying 3
 - R12, R21 (resistor-22m-metal-film-vr25-0207) at Mouser: not 100 - its unit price 0.166 USD is over the 0.15 USD bulk cap; buying 3
 
 ## Upload files
 
-Withheld until the list is complete: 1 line(s) with no part chosen. A partial order is not written as an upload file; make bom writes the Digi-Key and Mouser files once nothing is missing.
+Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit.
+
+| Supplier | File | Items | Order total | Not carried there |
+| --- | --- | --- | --- | --- |
+| Digi-Key | digikey-upload.csv | 16 | 55.61 USD | h7-seed-stack-audio-in: C12, C17 (ceramic-160pf-250v-c0g-radial-2.54mm-c326)<br>h7-seed-stack-audio-in: C10, C15 (ceramic-47nf-25v-c0g-radial-2.54mm-c315) |
+| Mouser | mouser-upload.csv | 18 | 58.78 USD | - |
