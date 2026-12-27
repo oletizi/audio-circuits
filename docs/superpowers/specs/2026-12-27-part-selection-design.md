@@ -1,0 +1,177 @@
+# Part selection: suitable alternatives, real order cost, regular stock
+
+Status: draft for the owner's review (2026-12-27). Builds on the parts-list tool
+(`docs/superpowers/specs/2026-09-30-bom-design.md`, `docs/superpowers/specs/2026-12-25-bom-every-board-design.md`).
+
+## Intent
+
+Today a line's part is whatever the circuit file names, researched by a helper and checked by `tools/bom/fit.ts`. Nothing
+looks for a cheaper part that would do the same job, the buy-quantity rule is applied only after the part is chosen,
+and a supplier's stocking status is thrown away. The first order built this way (the h7 Seed stack) carried parts the
+owner had to question by eye: a 1 nF C0G at 0.54 USD where an X7R costs 0.22 (0.081 at 100), and at least one part
+Mouser does not regularly stock.
+
+The tool should choose each part from every part that is suitable for its position, on what the order really costs at
+the quantity bought, from parts the supplier regularly stocks, and keep the order at one site. It must work for every
+circuit in the repository; the h7 Seed stack is the proving ground.
+
+## The owner's words (2026-12-27)
+
+- *"There are alternatives half the price ... the bulk discount is steep ... it sure seems like there's room for an
+  order of magnitude lower price for some of these parts."*
+- *"I think you may need to build (or find) a part selection module that takes into account suitable alternatives and
+  bulk pricing."*
+- *"We also need to be judicious in our choice of parts--do we really need 5% accuracy and high-end ceramics?
+  Especially for parts that aren't in the audio path, I think we need to make wise choices about tolerances and
+  behaviors. This is a low-voltage, low-power device that will not operate in extreme conditions."*
+- On being in the loop, offered "tool chooses, you see the result" or "tool proposes, you approve": the agent
+  recommended the first; the owner answered with the judiciousness point above and then *"that sounds right"* to the
+  playback built on the first.
+- *"Prefer keeping the order at one site"*.
+- *"You also need to check whether a part is regularly stocked... there is at least one part in the mouser BOM that is
+  not regularly stocked, so I'd have to manually find an alternative."*
+- Approach B (below) with the stocking additions: *"that sounds right"*.
+
+## Goals
+
+1. **Requirements from what a position does.** Each passive position (resistor, capacitor, and any other kind matched
+   on value rather than part number) carries a role, and the role sets the loosest requirement the position tolerates:
+   capacitor dielectric class, tolerance, and resistor tolerance, on top of the value, size, lead spacing and ratings
+   lines already carry. A board states its operating conditions once.
+2. **Suitable alternatives.** Any catalog part that meets a line's requirement is a candidate, whatever part number the
+   circuit file names.
+3. **Real order cost.** The tool picks among candidates on the cost of the order, with the existing bulk rule
+   (`tools/bom/bulk.ts`) and the one-site rule.
+4. **One site.** The order goes to one site; a line goes to the other only when the first sells no qualifying part.
+   The parts list shows what splitting would have saved.
+5. **Regular stock.** A part qualifies only if the site stocks it as a normal line and it is an active product.
+   Upload files are written only after a live stock check against the buy quantity.
+6. **General.** Roles, operating conditions and the selection rule are data and code that every circuit uses; nothing
+   in `tools/` names a board, project or part.
+
+## Non-goals
+
+- Cheaper alternatives for active parts (op-amps, regulators, relays, ICs). They stay matched on the circuit's part
+  number, with the existing `substitutions` record (G382) for an owner-approved stand-in. Changing an active part is a
+  design change.
+- Fully automatic discovery of candidates from supplier search results (approach A below).
+- Optimising shipping cost; the one-site rule stands in for it.
+
+## Anti-goals (failure even if it technically works)
+
+- Accepting a part on supplier data the tool could not read: an unstated dielectric, tolerance, lead spacing or body
+  size is a misfit, never a pass.
+- A role chosen by whoever picks the parts. Roles are criteria; the project's invariant is that the producer of an
+  artifact never authors its criteria (CLAUDE.md). A role is proposed with a reason and checked by a separate reviewer.
+- A cheap part in an audio-path position that changes the sound (an X7R or Y5V in a filter or coupling position).
+- An upload file that sends the owner hunting: a line short of stock, non-stocked, factory-order, last-time-buy or
+  obsolete is never written silently.
+- Moving the owner's judgement back onto him. He has said he cannot judge C0G against X7R; a role that is genuinely
+  unclear comes to him as a plain-words question about what the circuit does, never as a part choice.
+
+## Approaches
+
+- **A. The tool does it all**: reads roles, queries both sites' search services, parses each result's listed specs,
+  picks. Rejected: supplier spec data is patchy (Mouser often gives no machine-readable lead spacing or body size; a
+  dielectric may be only in the description), so the tool would either refuse good parts or accept wrong ones
+  silently, which the anti-goals forbid.
+- **B. A helper finds candidates, the tool chooses. CHOSEN.** The tool derives each line's requirement from its role.
+  The part researcher searches as it does now but for every qualifying part, cheapest first, and writes each into
+  `parts/` with evidence. The tool picks among every fitting catalog entry by arithmetic. Searching and datasheet
+  reading is the ambiguous work and gets an agent loop; choosing among known-good parts is understood and gets an
+  algorithm (CONSTITUTION). The catalog becomes a reusable library across circuits.
+- **C. A house parts library**: one standard set of commodity parts bought in bulk and used by default. Not chosen as
+  the design, but B grows into it: a cheap part bought at 100 for one board is in the catalog for the next.
+
+## The design
+
+### 1. Operating conditions (per board)
+
+A board's `bomConditions` (the existing per-board declaration, `tools/bom/conditions.ts`) gains its operating
+conditions: an ambient temperature range and a statement that it is a low-voltage, low-power, indoor device where that
+is so. Ratings already come from the rails. The conditions decide whether a temperature coefficient matters at all and
+are quoted in BOM.md. Agent's call, pending the builder check: 0 to 40 degrees C ambient for the h7 stack.
+
+### 2. Roles (per position)
+
+A closed vocabulary of roles, each with its requirement, defined once in `tools/bom/`. Proposed set (the builder may
+refine it; every role states what it protects):
+
+| Role | Typical positions | Capacitor | Resistor |
+| --- | --- | --- | --- |
+| audio-precision | filter, EQ, gain-setting, oscillator timing in the audio path | C0G/NP0 or film; tolerance <= 5 % | <= 1 % |
+| audio-coupling | coupling and DC blocking in the audio path | film, C0G, electrolytic or bipolar electrolytic; never class-2 ceramic (X7R, X5R, Y5V, Z5U) | <= 5 % |
+| supply | decoupling, bulk, smoothing | any dielectric; tolerance <= 20 % (electrolytic as the footprint dictates) | n/a or <= 5 % |
+| control | expression input, pull-ups, LED current, sensing, slow signals, debounce | any dielectric; <= 20 % | <= 5 % |
+| precision-reference | voltage references, dividers whose ratio sets a threshold the circuit depends on | as audio-precision | <= 1 % |
+
+Roles are declared beside the circuit, keyed by component id, each with a one-line reason: in the circuit's
+`bomConditions` module for a frozen model (the h7 stack's `circuits/h7-seed-stack/bom/`), or by the circuit module for
+an unfrozen one. A passive line with no role refuses, naming the component, the file to add it to and the vocabulary.
+A role is proposed by a helper reading the circuit and checked by a reviewer that did not propose it; a position the
+two cannot settle from the circuit goes to the owner in plain words.
+
+Lines group by role as well as value and footprint, so two 100 nF positions with different roles are two lines. The
+circuit's named part number stops being part of a passive line's key: for a passive it is a suggestion, not a
+requirement. (The model's part numbers stay in the model; nothing frozen is edited.)
+
+### 3. Specs and evidence
+
+`Specs` (`tools/bom/catalog.ts`) gains `dielectric` (C0G, X7R, X5R, Y5V, Z5U, film, electrolytic, bipolar-electrolytic)
+with evidence. `tolerancePercent` exists and becomes compared. `fit.ts` checks both against the role's requirement; an
+unstated one is a misfit.
+
+### 4. Supplier status
+
+`SupplierOffer` (`tools/suppliers/types.ts`) keeps each site's own stocking and lifecycle status, which the parsers
+drop today (Digi-Key product status and its normally-stocking flag; Mouser lifecycle and availability text, e.g.
+"Non-Stocked", factory lead time). The exact fields are confirmed against live responses by the builder, with
+fixtures. A catalog source records the status seen and its date.
+
+A source qualifies when its status is active and normally stocked. "Not recommended for new designs" qualifies only
+when no active part fits the line, and BOM.md flags it. Non-stocked, factory-order, last-time-buy and obsolete never
+qualify. A status the tool cannot read does not qualify.
+
+### 5. Choosing
+
+For each line: candidates are catalog entries that fit (specs, role, status). For each site, a candidate's cost is its
+price for the line's need at the break that quantity reaches; the cheapest is the line's pick at that site, ties to
+the part already bought in bulk elsewhere in the catalog's stock, then by id. Then the existing bulk rule sets the buy
+quantity of the pick. (Comparing at the need, not at 100, keeps a bulk buy from looking dear against a part bought by
+the handful; agent's call.)
+
+The one-site rule: the order's site is the one where every line has a qualifying pick at the lowest order total; a
+line with no qualifying pick there goes to the other site. Board sets choose across the whole set. BOM.md gains a
+section: the site chosen, each line sent to the other site and why, and what splitting the order line by line would
+save.
+
+Hand choices in `bom.json` stay possible as a pin (a chosen id with a required why) and are shown as such; a pinned
+part must still fit.
+
+### 6. Live stock at generation
+
+Before writing upload files, the tool fetches live stock and status for every source it will write. A line short of
+stock or no longer qualifying moves to the next qualifying pick; if none, no upload file is written and the tool names
+the line and why. (This settles the open item in the 2026-12-25 spec, "Left open after execution" (a).) A run with no
+network says so loudly and writes no upload files; a skipped check never looks like a pass.
+
+### 7. Candidates
+
+`.claude/agents/part-researcher.md` changes from "research the model's part" to "for each line's requirement, find
+every qualifying part at both sites, cheapest first, until the cheapest few are in the catalog", writing entries with
+evidence for dielectric, tolerance, size, spacing and status. Reuse of an existing entry is still first.
+
+## First use: the h7 Seed stack
+
+Roles for every passive position on the six boards, with reasons and a review; candidates researched; the set
+regenerated; the new set BOM.md compared with the current one (commit 8aa13eb6), line by line, with the saving and
+every line whose part changed. Expected to catch: the 1 nF C0G on the expression input (C81, control role), the parts
+Mouser showed with no stock on 2026-12-27 (1.5 MOhm R13/R22, 4.7 nF C87), and whichever part the owner found not
+regularly stocked.
+
+## Left to the builder
+
+- The exact role names and requirements, within the table's intent; adding a role is a deliberate edit with a test.
+- The supplier status fields and their mapping, from live responses captured as fixtures.
+- How `dielectric` evidence is quoted for a datasheet that states it only in the ordering code.
+- Whether existing catalog entries are back-filled with `dielectric` and status in one pass or as boards need them.
