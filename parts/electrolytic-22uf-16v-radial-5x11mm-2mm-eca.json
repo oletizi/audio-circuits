@@ -1,0 +1,142 @@
+{
+  "id": "electrolytic-22uf-16v-radial-5x11mm-2mm-eca",
+  "kind": "capacitor",
+  "description": "22uF, 16V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing, Panasonic Industry ECA-1CM220",
+  "manufacturer": "Panasonic Industry",
+  "mpn": "ECA-1CM220",
+  "specs": {
+    "farads": 0.000022,
+    "volts": 16,
+    "leadSpacingMm": 2,
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic",
+    "tolerancePercent": 20
+  },
+  "parameters": {
+    "body-height-mm": 11
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1CM220?qs=j0Lv2M7F2CSoZTNo0g3u8Q%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for ECA-1CM220 (Panasonic Industry), 22 uF 16 V radial aluminium electrolytic, bulk."
+    },
+    {
+      "spec": "farads",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25): 22 uF; Digi-Key Product Information API, 2026-12-27: 'Capacitance: 22 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25): rated voltage 16 V; Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 16 V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218), characteristics list header 'Capacitance (+-20 %)'; Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25), characteristics list, 16 V section: row '22 uF, case 5.0 x 11.0 mm, lead space straight 2.0 mm, part no. ECA1CM220( )'. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.079 in (2.00mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25), characteristics list, 16 V section: row '22 uF, case 5.0 x 11.0 mm, lead space straight 2.0 mm, part no. ECA1CM220( )'. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.197 in Dia (5.00mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25): page 1 is 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series', and its Dimensions drawing marks the two leads + and - - a polarised part."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25), page 1 heading: 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218), characteristics list: case size 5.0 x 11.0 mm for the series' 5 mm cans (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472 in (12.00mm)'). 11 is the nominal body length; the length tolerance was not read. Same basis as the other 5x11 entries."
+    }
+  ],
+  "why": "Panasonic Industry ECA-1CM220: a 22 uF 16 V +-20% radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads, the CP_Radial_D5.0mm_P2.00mm footprint's size, a replacement for the Nichicon UPJ1V220MDD the audio-out C_DC line was written around (End of Life per Mouser's API, so its source no longer qualifies). Meets the line's >= 16 V and tolerance <= 20 % and is the same 5x11 size, so it needs no layout change. Panasonic's M-A is the 85 C, 2000 h family the other lines use. ",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1CM220?qs=j0Lv2M7F2CSoZTNo0g3u8Q%3D%3D",
+      "sku": "667-ECA-1CM220",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.24
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.105
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 5931 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1CM220/244994",
+      "sku": "P5135-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.24
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.145
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1048
+        },
+        {
+          "quantity": 200,
+          "unitPrice": 0.08115
+        },
+        {
+          "quantity": 600,
+          "unitPrice": 0.06757
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.06248
+        },
+        {
+          "quantity": 2600,
+          "unitPrice": 0.0546
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.05026
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

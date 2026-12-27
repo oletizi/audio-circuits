@@ -1,0 +1,150 @@
+{
+  "id": "ceramic-100nf-50v-x7r-radial-2.5mm-k104-size10",
+  "kind": "capacitor",
+  "description": "0.1 uF, 50 V, X7R, 10 %, radial multilayer ceramic, 2.5 mm lead spacing, Vishay BCcomponents K104K10X7RF53L2",
+  "manufacturer": "Vishay BCcomponents",
+  "mpn": "K104K10X7RF53L2",
+  "specs": {
+    "farads": 1e-7,
+    "volts": 50,
+    "tolerancePercent": 10,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 3.6,
+    "polarised": false,
+    "dielectric": "X7R"
+  },
+  "parameters": {
+    "body-height-mm": 5.2
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K10X7RF53L2?qs=8fb2TFeI5qFAfcWBwenwwg%3D%3D",
+      "note": "Mouser Search API, 2026-12-27 / Digi-Key Product Information API, 2026-12-27: exact match for K104K10X7RF53L2 (Vishay BCcomponents), 0.1 uF 50 V X7R 10 % radial multilayer ceramic, 2.5 mm lead spacing."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 (Revision 11-Dec-2026), ordering code digits 2-4 '104' = 0.1 uF. Digi-Key Product Information API, 2026-12-27: 'Capacitance: 0.1 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, digit 11 'F = 50 VDC'. Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 50V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, digit 5 'K = +-10 %'. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-10%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, ordering code digits 14-15 'L = straight', '2 = 2.5 mm'; outline L2 lead spacing 2.5 +-0.8 mm. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, dimension table SIZE CODE 10: Wb max 3.6 mm (body width across the lead axis, recorded as diameterMm). Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.142 in L x 0.091 in W (3.60mm x 2.30mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 title 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose' - a multilayer ceramic has no polarity."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171: 'Class 1: C0G', 'Class 2: X7R'; ordering-code field 9-10 T.C. code 'X7R' (K104#10X7RF5### in the ordering-code table). Digi-Key Product Information API, 2026-12-27: 'Temperature Coefficient: X7R'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171: size 10 H max 3.6 mm plus maximum seating height L2 1.6 mm = 5.2 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 5.2 mm'."
+    }
+  ],
+  "why": "Vishay BCcomponents K104K10X7RF53L2: 0.1 uF, 50 V, X7R 10 %, a radial multilayer ceramic with 2.5 mm lead spacing and a 3.6 mm body along the lead axis, so it fits C_Disc_D5.0mm_W2.5mm_P2.50mm like the K Series part already fitted. Seated height 5.2 mm, not above the 5.6 mm of the size-15 Vishay part it stands in for. Bulk packed (digit 13 '3'), 30 mm leads, same K Series decoding as the other Vishay entries (docs/parts/sourcing-notes.md, 2026-10-16). The 50 V rating is above the line's 16 V minimum.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K10X7RF53L2?qs=8fb2TFeI5qFAfcWBwenwwg%3D%3D",
+      "sku": "594-K104K10X7RF53L2",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.26
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.111
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.098
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.076
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.073
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.072
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.063
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 22009 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K10X7RF53L2/2820500",
+      "sku": "BC5137-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.26
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.153
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1108
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0977
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0758
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

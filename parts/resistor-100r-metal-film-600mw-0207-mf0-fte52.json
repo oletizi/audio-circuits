@@ -1,0 +1,150 @@
+{
+  "id": "resistor-100r-metal-film-600mw-0207-mf0-fte52",
+  "kind": "resistor",
+  "description": "100 ohm, 1%, 0.6 W metal-film axial resistor, 0207 body, Yageo MF0207FTE52-100R",
+  "manufacturer": "Yageo",
+  "mpn": "MF0207FTE52-100R",
+  "specs": {
+    "ohms": 100,
+    "tolerancePercent": 1,
+    "watts": 0.6,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MF0207FTE52-100R?qs=KUIzHt%2Fe91mLdHANpbpgog%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for MF0207FTE52-100R (Yageo), 100 ohm 1% 0.6 W axial metal film."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MF0207FTE52-100R/9125352",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'RES 100 OHM 1% 0.6W AXIAL'. Yageo MF0 datasheet (V.4, 13-Jan-2026) Ordering Information (7): 'E24 & E96 Series, Example: 100R = 100 ohm'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MF0_DATASHEET.pdf",
+      "note": "Yageo MF0 datasheet (V.4, 13-Jan-2026), Ordering Information: (3) TOLERANCE F = +-1%, the F after MF0207. Digi-Key API 2026-12-27: Tolerance +-1%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MF0_DATASHEET.pdf",
+      "note": "Yageo MF0 datasheet (V.4, 13-Jan-2026), Ordering Information (2): 207 = 0.6W; Electrical Characteristics: MF0207 Power Rating at 70 C = 0.6W. Digi-Key API 2026-12-27: 0.6W."
+    },
+    {
+      "spec": "package",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MF0_DATASHEET.pdf",
+      "note": "Yageo MF0 datasheet (V.4, 13-Jan-2026), Dimensions: MF0207 L = 6.3 +-0.5 mm, D = 2.4 +-0.2 mm, the DIN0207 body size. Digi-Key API 2026-12-27: Size / Dimension 2.40mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MF0_DATASHEET.pdf",
+      "note": "Yageo MF0 datasheet (V.4, 13-Jan-2026), Dimensions: MF0207 D = 2.4 +-0.2 mm; nominal recorded as the MFR-25 entries do (upper tolerance 2.6 mm)."
+    }
+  ],
+  "why": "Yageo MF0207FTE52-100R: a 0.6 W metal-film 0207 resistor of 100 ohm, 1 %. R35/R43 carry the TLC2272's worst-case short-circuit current (G381: 0.05 A x 0.05 A x 100 ohm = 0.25 W, doubled 0.5 W) and need 0.6 W; this part is rated 0.6 W at 70 C in the same DIN 0207 body as the 1/4 W MFR-25 parts, at roughly a third of the price of the Vishay MBB0207 entry. Order code MF0 207 F T E 52: series MF0, 0.6 W, tolerance F (1%), packaging T (box pack, Mouser sells it as ammo pack), temperature coefficient E (+-50 ppm/C), forming 52 (52.4 mm), per the MF0 datasheet's Ordering Information. The leads are bent to the footprint's 10.16 mm pitch on the bench.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MF0207FTE52-100R?qs=KUIzHt%2Fe91mLdHANpbpgog%3D%3D",
+      "sku": "603-MF0207FTE52-100R",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.11
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.057
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.037
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.032
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.028
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.024
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.018
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.016
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 6858 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MF0207FTE52-100R/9125352",
+      "sku": "13-MF0207FTE52-100RCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.054
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0452
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0398
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0349
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02972
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.02644
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.02365
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

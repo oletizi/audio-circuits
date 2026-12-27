@@ -1,0 +1,158 @@
+{
+  "id": "ceramic-220pf-50v-c0g-radial-2.5mm-k221-f53",
+  "kind": "capacitor",
+  "description": "220 pF, 50 V, C0G, 5 %, radial multilayer ceramic, 2.5 mm lead spacing, Vishay BCcomponents K221J15C0GF53L2",
+  "manufacturer": "Vishay BCcomponents",
+  "mpn": "K221J15C0GF53L2",
+  "specs": {
+    "farads": 2.2e-10,
+    "volts": 50,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4,
+    "polarised": false,
+    "dielectric": "C0G"
+  },
+  "parameters": {
+    "body-height-mm": 5.6
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K221J15C0GF53L2?qs=jPcpbI%252BG3FUPeowoxULEIA%3D%3D",
+      "note": "Mouser Search API, 2026-12-27 / Digi-Key Product Information API, 2026-12-27: exact match for K221J15C0GF53L2 (Vishay BCcomponents), 220 pF 50 V C0G 5 % radial multilayer ceramic, 2.5 mm lead spacing."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 (Revision 11-Dec-2026), ordering code digits 2-4 '221' = 220 pF. Digi-Key Product Information API, 2026-12-27: 'Capacitance: 220 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, digit 11 'F = 50 VDC'. Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 50V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, digit 5 'J = +-5 %'. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, ordering code digits 14-15 'L = straight', '2 = 2.5 mm'; outline L2 lead spacing 2.5 +-0.8 mm. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171, dimension table SIZE CODE 15: Wb max 4 mm (body width across the lead axis, recorded as diameterMm). Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.157 in L x 0.102 in W (4.00mm x 2.60mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171 title 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose' - a multilayer ceramic has no polarity."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171: 'Class 1: C0G', 'Class 2: X7R'; ordering-code field 9-10 T.C. code 'C0G' (K221#15C0GF5### in the ordering-code table). Digi-Key Product Information API, 2026-12-27: 'Temperature Coefficient: C0G, NP0'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay document 45171: size 15 H max 4.0 mm plus maximum seating height L2 1.6 mm = 5.6 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 5.6 mm'."
+    }
+  ],
+  "why": "Vishay BCcomponents K221J15C0GF53L2: 220 pF, 50 V, C0G 5 %, a radial multilayer ceramic with 2.5 mm lead spacing and a 4 mm body along the lead axis, so it fits C_Disc_D5.0mm_W2.5mm_P2.50mm like the K Series part already fitted. Seated height 5.6 mm, not above the 5.6 mm of the size-15 Vishay part it stands in for. Bulk packed (digit 13 '3'), 30 mm leads, same K Series decoding as the other Vishay entries (docs/parts/sourcing-notes.md, 2026-10-16). The 50 V rating is above the line's 16 V minimum.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K221J15C0GF53L2?qs=jPcpbI%252BG3FUPeowoxULEIA%3D%3D",
+      "sku": "594-K221J15C0GF53L2",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.122
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.108
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.084
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.083
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.081
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.071
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.067
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.065
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 16569 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K221J15C0GF53L2/2821668",
+      "sku": "K221J15C0GF53L2-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.167
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1212
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1072
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.08356
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

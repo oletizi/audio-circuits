@@ -1,0 +1,154 @@
+{
+  "id": "electrolytic-22uf-25v-radial-5x11mm-2mm-esh",
+  "kind": "capacitor",
+  "description": "22uF, 25V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing, KEMET ESH226M025AC3AA",
+  "manufacturer": "KEMET",
+  "mpn": "ESH226M025AC3AA",
+  "specs": {
+    "farads": 0.000022,
+    "volts": 25,
+    "leadSpacingMm": 2,
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic",
+    "tolerancePercent": 20
+  },
+  "parameters": {
+    "body-height-mm": 11
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESH226M025AC3AA?qs=w9hhVRgtvfmuJMS2XYbVYQ%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for ESH226M025AC3AA (KEMET), 22 uF 25 V radial aluminium electrolytic, bulk."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet A4005_ESH (2026-06-30): 22 uF; Digi-Key Product Information API, 2026-12-27: 'Capacitance: 22 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet A4005_ESH (2026-06-30): rated voltage 25 V; Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 25 V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH 2026-06-30), Part Number System: tolerance M = +-20%, and Performance Characteristics 'Capacitance Tolerance +-20% at 120 Hz/20 C'. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet A4005_ESH (2026-06-30), fetched 2026-12-27, ratings table: row '25 V, 22.0 uF, 5 x 11, ... ESH226M025AC3(1)'; the Dimensions table's size code C3 is D 5.0 +-0.5, L 11.0 +-1.5, P 2.0 +-0.5, d 0.5; packaging code AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.079 in (2.00mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet A4005_ESH (2026-06-30), fetched 2026-12-27, ratings table: row '25 V, 22.0 uF, 5 x 11, ... ESH226M025AC3(1)'; the Dimensions table's size code C3 is D 5.0 +-0.5, L 11.0 +-1.5, P 2.0 +-0.5, d 0.5; packaging code AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.197 in Dia (5.00mm)'. The nominal 5.0 mm is recorded; the size table gives +-0.5 mm."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH), page 1 heading 'Radial Aluminum Electrolytic Capacitors', and the marking drawing's 'Polarity Stripe (-)'; the usage notes say 'Verify the correct polarization of the capacitor on the board.'"
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH 2026-06-30), page 1 heading: 'Radial Aluminum Electrolytic Capacitors / ESH, +105 C'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH), ratings table case size 5 x 11 (D x L) for ESH226M025AC3; Dimensions table size code C3, L nominal 11.0 mm, tolerance +-1.5 mm, so up to 12.5 mm (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'). 11 is the nominal body length, the same basis as the 5x11 part it stands in for (Nichicon UPJ1V220MDD / Panasonic ECA-1VM100, both 5x11)."
+    }
+  ],
+  "why": "KEMET ESH226M025AC3AA: a 22 uF 25 V +-20% radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads, the CP_Radial_D5.0mm_P2.00mm footprint's size, a replacement for the Nichicon UPJ1V220MDD the audio-out C_DC line was written around (End of Life per Mouser's API, so its source no longer qualifies). Meets the line's >= 16 V and tolerance <= 20 % and is the same 5x11 size, so it needs no layout change. KEMET's ESH is a 105 C, 2000 h series; the AA code is bulk with straight leads. ",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESH226M025AC3AA?qs=w9hhVRgtvfmuJMS2XYbVYQ%3D%3D",
+      "sku": "80-ESH226M025AC3AA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.081
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.068
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.052
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.047
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 205 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESH226M025AC3AA/3082977",
+      "sku": "399-6562-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.112
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0802
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0701
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.05252
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.04695
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.04099
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.03735
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}
