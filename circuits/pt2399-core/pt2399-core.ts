@@ -57,6 +57,8 @@
 import { circuit, NC } from "../../lib/model/index.ts"
 import type { Network } from "../../lib/model/index.ts"
 import type { BomConditions, BomConditionsExport } from "../../tools/bom/conditions.ts"
+import type { BoardRequirements, BoardRequirementsExport, PositionRequirement } from "../../tools/bom/requirements.ts"
+import type { Role } from "../../tools/bom/roles.ts"
 
 /** Semantic id -> the built unit's reference designator. */
 export const DESIGNATORS: Readonly<Record<string, string>> = {
@@ -297,3 +299,72 @@ export const BOM_RAIL: Readonly<{ port: string; volts: number }> = {
   port: RAIL_PORT,
   volts: RAIL_VOLTS,
 }
+
+// ---- Parts-selection requirements (docs/superpowers/specs/2026-12-27-part-selection-design.md sections 1, 2, 2b) ----
+
+/** Where each position is declared, for the reasons below. */
+const M = "circuits/pt2399-core/pt2399-core.ts"
+
+/** The PT2399's own pin table, read in the Princeton datasheet V1.6 (February 2010), p. 3 "PIN DESCRIPTION": the copy
+ * docs/parts/sourcing-notes.md:556 names as readable (static.chipdip.ru/lib/370/DOC004370558.pdf). */
+const PT2399_PINS = "PT2399 datasheet V1.6 p. 3 PIN DESCRIPTION (the copy docs/parts/sourcing-notes.md:556 names)"
+
+function role(r: Role, why: string): PositionRequirement {
+  return { kind: "role", role: r, constraints: [], why }
+}
+
+/**
+ * Every bought position on the built PT2399 delay core, keyed by the network's component ids. No figure in this
+ * module, its tests or its design notes takes any part at a tolerance, a dielectric, an ESR or a voltage beyond the
+ * rail, so no position carries a constraint of its own; each takes its role's floor. The filter, mix and integrator
+ * positions are the delay path's audio, so they take `audio-precision`; the bias and coupling positions
+ * `audio-coupling`; the bypasses on the rail and on the chip's DC pins `supply`. Proposed by one agent and reviewed by
+ * another (plan Task 9).
+ */
+export const bomRequirements: BoardRequirementsExport = (): BoardRequirements => ({
+  positions: {
+    supply_bypass_local: role("supply", `${M}:99-100: C1 100 nF on +5V, the local supply decoupling`),
+    supply_bulk: role("supply", `${M}:99, :102: C2 100 uF on +5V, the bulk supply decoupling`),
+    reference_bypass: role("supply",
+      `${M}:105-106: C3 47 uF bypassing pin 2, REF, the "Analog reference voltage (1/2VCC)" (${PT2399_PINS}); a DC node`),
+    oscillator_cc0_bypass: role("supply",
+      `${M}:105, :108: C5 100 nF bypassing pin 8, CC0, "Current control 0" (${PT2399_PINS}); a DC control node`),
+    oscillator_cc1_bypass: role("supply",
+      `${M}:105, :110: C4 100 nF bypassing pin 7, CC1, "Current control 1" (${PT2399_PINS}); a DC control node`),
+    input_coupling_cap: role("audio-coupling", `${M}:113-114: C7 4.7 uF, the input coupling capacitor`),
+    input_bias_resistor: role("audio-coupling", `${M}:116: R4 100 kOhm, the input's bias to GND; bias only`),
+    input_mix_resistor: role("audio-precision",
+      `${M}:118: R3 15 kOhm, the input's resistor into the LPF1 summing node; with C8 it sets the input filter and mix`),
+    lpf1_node_filter_cap: role("audio-precision", `${M}:121-122: C8 5600 pF, the LPF1 summing node's filter capacitor`),
+    lpf1_input_resistor: role("audio-precision", `${M}:124: R1 10 kOhm into LPF1-IN, part of low-pass filter 1`),
+    lpf1_feedback_resistor: role("audio-precision", `${M}:126: R2 15 kOhm from LPF1-OUT, part of low-pass filter 1`),
+    lpf1_feedback_cap: role("audio-precision", `${M}:128: C6 560 pF across LPF1, part of low-pass filter 1`),
+    regen_node_filter_cap: role("audio-precision", `${M}:131-132: C12 5600 pF, the LPF2 / regeneration node's filter capacitor`),
+    regen_feedback_resistor: role("audio-precision", `${M}:134: R6 15 kOhm from LPF2-OUT, part of low-pass filter 2`),
+    regen_input_resistor: role("audio-precision", `${M}:136: R7 10 kOhm into LPF2-IN, part of low-pass filter 2`),
+    op2_mix_resistor: role("audio-precision", `${M}:138: R8 15 kOhm from OP2-OUT into the LPF2 node, the delayed signal's mix`),
+    lpf2_feedback_cap: role("audio-precision", `${M}:140: C11 560 pF across LPF2, part of low-pass filter 2`),
+    op1_feedback_cap: role("audio-precision",
+      `${M}:143-144: C14 100 nF across OP1, which the datasheet names the "modulated/Demodulated integrator by ` +
+        `connecting capacitor" (${PT2399_PINS}, pins 9-10): the delay's audio passes through it`),
+    op2_feedback_cap: role("audio-precision",
+      `${M}:143, :146: C13 100 nF across OP2, the second "Modulated/Demodulated Integrator by connecting Capacitor" ` +
+        `(${PT2399_PINS}, pins 11-12): the delay's audio passes through it`),
+    output_mix_resistor: role("audio-precision", `${M}:149-150: R5 2.7 kOhm from LPF2-OUT, with C9 the output filter`),
+    output_node_filter_cap: role("audio-precision", `${M}:152: C9 10 nF, the output node's filter capacitor with R5`),
+    output_coupling_cap: role("audio-coupling", `${M}:154: C10 10 uF, the output coupling capacitor`),
+    delay_ic: {
+      kind: "envelope",
+      envelope: { named: "PT2399", parameters: [], audioPath: true, checks: {} },
+      why:
+        `${M}:157-163: U1, the PT2399 echo processor the built unit carries (part.mpn); a single-maker device with no ` +
+        "SPICE model here (bomConditions above, point 2), so tier 1: the named device only",
+    },
+    power_signal_header: {
+      kind: "footprint",
+      why: `${M}:187-195: J1, a generic 1 x 5 2.54 mm pin header (no MPN, :188-190); pins, rows and pitch are all it needs`,
+    },
+  },
+  couplings: [],
+  operating: { ambientC: { min: 0, max: 40 }, statement: "low-voltage, low-power, indoor" },
+})

@@ -14,6 +14,7 @@ import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { checkRequirementsReview, type RequirementsReviewFs } from "../../tools/bom/requirements-review.ts"
 import { declaredBomConditions, highestRailVolts } from "../../tools/bom/conditions.ts"
+import { resistorDissipation } from "../../tools/bom/dissipation.ts"
 import { noPartRuleFor } from "../../tools/bom/footprints.ts"
 import { footprintOf } from "../../tools/bom/line-input.ts"
 import { deriveRequiredNeeds } from "../../tools/bom/needs.ts"
@@ -43,16 +44,16 @@ async function derive(board: string): Promise<Derived> {
     assertDesignators(module["DESIGNATORS"], declaration),
     assertPinNumbers(module["PIN_NUMBERS"], declaration),
   )
-  const where = declaration.bomConditionsPath
-  if (where === undefined) {
-    throw new Error(`${declaration.file}: names no "bomConditions" module, which carries this board's bomRequirements.`)
-  }
-  const conditionsModule = await importDeclaredModule(where, "the bomConditions module", declaration)
+  // As evaluate() in tools/bom/run.ts: the declared bomConditions module when the board names one, else the circuit
+  // module; and the rail-bound arm or the simulated operating point, whichever the conditions declare.
+  const where = declaration.bomConditionsPath ?? declaration.circuitPath
+  const conditionsModule = declaration.bomConditionsPath === undefined
+    ? module
+    : await importDeclaredModule(declaration.bomConditionsPath, "the bomConditions module", declaration)
   const conditions = await declaredBomConditions(conditionsModule, where)
-  if (conditions.railBound === undefined) {
-    throw new Error(`${where}: the h7 Seed stack boards take the rail-bound arm; this one declares none.`)
-  }
-  const dissipation = railBoundResistorWatts(network, conditions.railBound, where)
+  const dissipation = conditions.railBound === undefined
+    ? await resistorDissipation(network, conditions)
+    : railBoundResistorWatts(network, conditions.railBound, where)
   const requirements = await declaredRequirements(conditionsModule, where)
   const lines = deriveRequiredNeeds(circuit, highestRailVolts(conditions), dissipation, requirements, where)
   return { circuit, requirements, lines }
@@ -134,5 +135,59 @@ describe("h7 Seed stack: the requirements the model cites are carried", () => {
       "cout-min-farads", "cout-esr-min-ohms", "cout-esr-max-ohms"]) {
       expect(names).toContain(name)
     }
+  })
+})
+
+/** The two boards whose `bomRequirements` sit beside `bomConditions` in the circuit module itself. Their review records
+ * are the reviewer's step, so no review check runs for them here. */
+const CIRCUIT_MODULE_BOARDS = ["pt2399-core", "transistor-preamp-staged"] as const
+
+describe("circuit-module boards: every bought position carries a declared requirement", () => {
+  for (const board of CIRCUIT_MODULE_BOARDS) {
+    test(board, async () => {
+      const derived = await derive(board)
+      const bought = boughtIds(derived.circuit)
+      expect(bought.length).toBeGreaterThan(0)
+      const covered = [...new Set(derived.lines.flatMap((line) => line.componentIds))].sort()
+      expect(covered).toEqual(bought)
+      expect(Object.keys(derived.requirements.positions).sort()).toEqual(bought)
+      expect(derived.requirements.operating).toEqual({
+        ambientC: { min: 0, max: 40 }, statement: "low-voltage, low-power, indoor",
+      })
+      expect(derived.requirements.couplings).toEqual([])
+    })
+  }
+})
+
+describe("circuit-module boards: the roles and envelopes the circuits call for", () => {
+  test("pt2399-core: the delay path's filter and integrator positions are audio-precision; U1 is the PT2399", async () => {
+    const derived = await derive("pt2399-core")
+    for (const id of ["lpf1_feedback_cap", "lpf2_feedback_cap", "op1_feedback_cap", "op2_feedback_cap",
+      "lpf1_node_filter_cap", "regen_node_filter_cap", "output_node_filter_cap"]) {
+      const found = position(derived, id)
+      if (found.kind !== "role") throw new Error(`${id} is not a role position`)
+      expect(found.role).toBe("audio-precision")
+    }
+    const chip = position(derived, "delay_ic")
+    if (chip.kind !== "envelope") throw new Error("delay_ic is not an envelope position")
+    expect(chip.envelope).toEqual({ named: "PT2399", parameters: [], audioPath: true, checks: {} })
+  })
+
+  test("transistor-preamp-staged: Q1-Q3 are any 2N3904, and the panel pots name their element", async () => {
+    const derived = await derive("transistor-preamp-staged")
+    for (const id of ["gain_transistor", "second_gain_transistor", "buffer_transistor"]) {
+      const found = position(derived, id)
+      if (found.kind !== "envelope") throw new Error(`${id} is not an envelope position`)
+      expect(found.envelope.named).toBe("2N3904")
+    }
+    const named = ["drive_pot", "character_pot", "transformer_drive_pot"].map((id) => {
+      const found = position(derived, id)
+      if (found.kind !== "envelope") throw new Error(`${id} is not an envelope position`)
+      return found.envelope.named
+    })
+    expect(named).toEqual(["25K linear panel potentiometer", "1K linear panel potentiometer", "25K linear panel potentiometer"])
+    // A panel pot's 3-pin header is a footprint line the tool declares, beside the pot's own envelope line.
+    const headerLines = derived.lines.filter((line) => line.requirement.kind === "footprint" && line.componentIds.includes("drive_pot"))
+    expect(headerLines.length).toBe(1)
   })
 })

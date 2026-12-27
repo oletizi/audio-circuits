@@ -48,6 +48,8 @@ import { runOperatingPoint } from "../../lib/sim/operating-point.ts"
 import type { PowerUpChecks, PowerUpChecksExport } from "../../tools/guide/power-up.ts"
 import type { GuideNotesExport } from "../../tools/guide/guide-notes.ts"
 import type { BomConditions, BomConditionsExport } from "../../tools/bom/conditions.ts"
+import type { BoardRequirements, BoardRequirementsExport, PositionRequirement } from "../../tools/bom/requirements.ts"
+import type { Role } from "../../tools/bom/roles.ts"
 import { addFollower, followerNotes } from "./buffered-board.ts"
 import * as buffered from "./buffered-board.ts"
 import { addFeedbackStage } from "./feedback-board.ts"
@@ -351,3 +353,104 @@ export const powerUpChecks: PowerUpChecksExport = async (): Promise<PowerUpCheck
     ],
   }
 }
+
+// ---- Parts-selection requirements (docs/superpowers/specs/2026-12-27-part-selection-design.md sections 1, 2, 2b) ----
+
+const SB = "circuits/transistor-preamp/staged-board.ts"
+const FB = "circuits/transistor-preamp/feedback-board.ts"
+const BB = "circuits/transistor-preamp/buffered-board.ts"
+/** The staged board's design: the authority for every part and value (this module's header). */
+const SPEC = "docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md"
+/** Stage 1's fixed legs. */
+const FIXED = "docs/superpowers/specs/2026-11-02-staged-preamp-fixed-stage-one-design.md"
+
+function requirementRole(r: Role, why: string): PositionRequirement {
+  return { kind: "role", role: r, constraints: [], why }
+}
+
+/** A 2N3904 from any maker: the design's operator decision is that it must work with any 2N3904, unmatched. */
+function any2N3904(why: string): PositionRequirement {
+  return {
+    kind: "envelope",
+    envelope: { named: "2N3904", parameters: [], audioPath: true, checks: {} },
+    why: `${why}; ${SPEC}:37 and :86, "Any 2N3904 will do; no matching"`,
+  }
+}
+
+/** An off-board panel pot. The model names no part for it (circuits/transistor-preamp/parts.ts PANEL_POT carries a
+ * header footprint and a symbol only), so the envelope names the device by what the line already fixes - its element
+ * and taper - and nothing more; its header is a footprint line the tool declares itself. */
+function panelPotEnvelope(value: string, why: string): PositionRequirement {
+  return {
+    kind: "envelope",
+    envelope: { named: `${value} linear panel potentiometer`, parameters: [], audioPath: true, checks: {} },
+    why: `${why}; an off-board panel pot on a 3-pin header (${SPEC}:39), linear as modelled (parts.ts panelPot)`,
+  }
+}
+
+function footprintOnly(why: string): PositionRequirement {
+  return { kind: "footprint", why: `${why}; a 1 x 2 2.54 mm pin header, whose pins, rows and pitch are all it needs` }
+}
+
+/**
+ * Every bought position on the staged board, keyed by the network's component ids. No figure in the design or its
+ * tests takes a part at a tolerance, dielectric, ESR or voltage of its own: the bench resolution the fixed stage 1 was
+ * chosen within is "5% resistors" (FIXED:43), and capacitor voltage ratings are "not a concern for the test boards"
+ * (SPEC:42; the tool still rates each capacitor from the 24 V rail). So no position carries a constraint. Q3's
+ * gain-setting resistors take `audio-precision` (the role table's gain-setting case); every bias, coupling and
+ * bypass position in the signal path `audio-coupling`; the rail's decoupling `supply`. Proposed by one agent and
+ * reviewed by another (plan Task 9).
+ */
+export const bomRequirements: BoardRequirementsExport = (): BoardRequirements => ({
+  positions: {
+    input_header: footprintOnly(`${SB}:98: J1, the input header`),
+    power_header: footprintOnly(`${FB}:146: J3, the 24 V power header`),
+    output_header: footprintOnly(`${BB}:58: J2, the output header`),
+    feedback_resistor: requirementRole("audio-coupling",
+      `${FB}:124, ${SB}:84: R1 820 kOhm, stage 1's collector-to-base bias leg; the fixed values land within the ` +
+        `bench's resolution of "5% resistors" and "the ratio of the two legs sets the bias" (${FIXED}:42-44)`),
+    base_ground_resistor: requirementRole("audio-coupling",
+      `${FB}:125, ${SB}:84: R2 270 kOhm, stage 1's base-to-ground bias leg; as R1 (${FIXED}:42-44)`),
+    collector_resistor: requirementRole("audio-coupling",
+      `${FB}:126, ${SB}:84: R3 2.7 kOhm, stage 1's collector load, "the E24 value nearest" the tuned leg ` +
+        `(${FIXED}:105); chosen within the same 5 % bench resolution (${FIXED}:42-44)`),
+    emitter_dc_resistor: requirementRole("audio-coupling",
+      `${FB}:129: R4 1.5 kOhm, Q1's emitter DC path; the emitter is fully bypassed (${SB}:23-27), so it sets bias only`),
+    emitter_bypass_cap: requirementRole("audio-coupling",
+      `${FB}:131: C1 220 uF, Q1's emitter bypass; its corner is the stage's recorded bass shelf (${SPEC}:41, :141-148)`),
+    gain_transistor: any2N3904(`${FB}:139: Q1, stage 1's gain transistor`),
+    input_coupling_cap: requirementRole("audio-coupling", `${FB}:140: C2 10 uF, the input coupling capacitor into Q1`),
+    output_coupling_cap: requirementRole("audio-coupling", `${FB}:142: C3 10 uF, Q1's collector to DRIVE's top`),
+    supply_decoupling_cap: requirementRole("supply", `${FB}:144: C4 100 uF, the 24 V rail's decoupling`),
+    drive_pot: panelPotEnvelope("25K", `${SB}:104: RV5, DRIVE, 25 kOhm`),
+    drive_coupling_cap: requirementRole("audio-coupling", `${SB}:105: C6 22 uF, DRIVE's wiper to Q3's base`),
+    q3_bias_upper: requirementRole("audio-coupling",
+      `${SB}:108: R8 100 kOhm, the upper leg of Q3's stiff base divider (${SPEC}:80-84); bias only`),
+    q3_bias_lower: requirementRole("audio-coupling", `${SB}:109: R9 15 kOhm, the lower leg of Q3's base divider; as R8`),
+    q3_collector_resistor: requirementRole("audio-precision",
+      `${SB}:110: R10 5.6 kOhm, Q3's collector load: its gain is "R_C / (unbypassed emitter resistance + r_e)" ` +
+        `(${SPEC}:84-86)`),
+    q3_emitter_resistor: requirementRole("audio-precision",
+      `${SB}:111: R11 1.2 kOhm, Q3's emitter DC resistor, and part of the unbypassed emitter resistance that sets its ` +
+        `gain beside the CHARACTER branch (${SPEC}:84-86, :105-108)`),
+    second_gain_transistor: any2N3904(`${SB}:112: Q3, the second gain stage`),
+    character_bypass_cap: requirementRole("audio-coupling",
+      `${SB}:115: C7 470 uF in the CHARACTER bypass branch, "the bypass corner near 10 Hz" (${SPEC}:109-110)`),
+    character_floor: requirementRole("audio-precision",
+      `${SB}:117: R12 22 ohm, the CHARACTER floor that "caps Q3's gain at about 110" (${SPEC}:105-108)`),
+    character_pot: panelPotEnvelope("1K", `${SB}:118: RV6, CHARACTER, 1 kOhm as a rheostat`),
+    q3_output_cap: requirementRole("audio-coupling", `${SB}:120: C8 10 uF, Q3's collector to TRANSFORMER DRIVE's top`),
+    transformer_drive_pot: panelPotEnvelope("25K", `${SB}:122: RV7, TRANSFORMER DRIVE, 25 kOhm`),
+    buffer_input_cap: requirementRole("audio-coupling", `${SB}:123: C9 10 uF, TRANSFORMER DRIVE's wiper to Q2's base`),
+    buffer_bias_upper: requirementRole("audio-coupling",
+      `${BB}:52: R5 100 kOhm, the follower's base bias, "SOFT ON PURPOSE ... no precise operating point is needed" ` +
+        `(${BB}:16-21)`),
+    buffer_bias_lower: requirementRole("audio-coupling", `${BB}:53: R6 100 kOhm, the follower's base bias; as R5`),
+    buffer_transistor: any2N3904(`${BB}:54: Q2, the emitter follower`),
+    buffer_emitter_resistor: requirementRole("audio-coupling",
+      `${BB}:55: R7 1.5 kOhm, the follower's emitter load; a follower's gain does not rest on it (${BB}:16-21)`),
+    buffer_output_cap: requirementRole("audio-coupling", `${BB}:56: C5 10 uF, the follower's output coupling capacitor`),
+  },
+  couplings: [],
+  operating: { ambientC: { min: 0, max: 40 }, statement: "low-voltage, low-power, indoor" },
+})
