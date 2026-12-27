@@ -31,13 +31,20 @@ circuit in the repository; the h7 Seed stack is the proving ground.
 - *"You also need to check whether a part is regularly stocked... there is at least one part in the mouser BOM that is
   not regularly stocked, so I'd have to manually find an alternative."*
 - Approach B (below) with the stocking additions: *"that sounds right"*.
+- On the draft limiting roles to resistors and capacitors: *"Why did you restrict the roles to resistors and
+  capacitors? You should also cost-optimize active components like transistors and ICs. Those can amount to
+  significant cost"*.
 
 ## Goals
 
-1. **Requirements from what a position does.** Each passive position (resistor, capacitor, and any other kind matched
-   on value rather than part number) carries a role, and the role sets the loosest requirement the position tolerates:
-   capacitor dielectric class, tolerance, and resistor tolerance, on top of the value, size, lead spacing and ratings
-   lines already carry. A board states its operating conditions once.
+1. **Requirements from what a position does, for every part bought.** A resistor or capacitor position carries a
+   role (§2), which sets the loosest dielectric and tolerance it tolerates. Every other position - transistors,
+   diodes, op-amps, regulators, logic, optocouplers, relays, MOSFETs, trimmers, sockets and connectors - carries an
+   envelope (§2b): the electrical and mechanical properties the position actually depends on, so any part meeting it
+   in the same footprint qualifies, whatever part number the circuit names. The owner, 2026-12-27: *"You should also
+   cost-optimize active components like transistors and ICs. Those can amount to significant cost"*. On the h7 stack
+   they are about 110 USD of the 217 USD order (op-amps 36.90, sockets 24.54, ICs 17.92, relay 13.17, MOSFETs 6.96,
+   diodes and zener 10.62). A board states its operating conditions once.
 2. **Suitable alternatives.** Any catalog part that meets a line's requirement is a candidate, whatever part number the
    circuit file names.
 3. **Real order cost.** The tool picks among candidates on the cost of the order, with the existing bulk rule
@@ -51,9 +58,8 @@ circuit in the repository; the h7 Seed stack is the proving ground.
 
 ## Non-goals
 
-- Cheaper alternatives for active parts (op-amps, regulators, relays, ICs). They stay matched on the circuit's part
-  number, with the existing `substitutions` record (G382) for an owner-approved stand-in. Changing an active part is a
-  design change.
+- A different footprint. A candidate must fit the board's footprint as laid out; a cheaper part that needs a new
+  footprint is a layout change, outside this tool.
 - Fully automatic discovery of candidates from supplier search results (approach A below).
 - Optimising shipping cost; the one-site rule stands in for it.
 
@@ -114,6 +120,29 @@ two cannot settle from the circuit goes to the owner in plain words.
 Lines group by role as well as value and footprint, so two 100 nF positions with different roles are two lines. The
 circuit's named part number stops being part of a passive line's key: for a passive it is a suggestion, not a
 requirement. (The model's part numbers stay in the model; nothing frozen is edited.)
+
+### 2b. Envelopes (every other position)
+
+An envelope states, per position, what the circuit depends on, in two tiers:
+
+- **Same device, another source.** The same device from another maker, grade or packaging (2N3904 from onsemi or
+  Central; 1N4148 from any maker; SN74HC125N or CD74HC125E; H11L1M or H11L1 from another maker), confirmed by its
+  datasheet to share the pinout and to meet or beat the named part on every parameter the envelope lists. A position
+  whose envelope is "the named device" admits these and nothing else.
+- **A different device.** Any part whose datasheet meets the envelope's parameters with the same pinout in the same
+  footprint: for an op-amp, for example, supply range covering the rails, input and output swing the stage needs,
+  gain-bandwidth, noise and input bias where the stage depends on them; for a regulator, output voltage and
+  tolerance, dropout, current, and output-capacitor stability with the capacitor fitted; for a relay, coil voltage and
+  current, contact form and rating; for a socket or connector, pitch, pin count, rows, and mating to the part it
+  holds. A different device in an audio-path position also needs its effect on the stage checked by simulation where
+  the repository has a model for both parts (`lib/sim/models/`), and the envelope says when it does not.
+
+Envelopes are declared, reasoned and reviewed exactly as roles are (§2, and the review record of Settled 4), beside
+the circuit, keyed by component id. Each listed parameter cites where in the circuit or its design notes the need
+comes from. A position the proposer and reviewer cannot settle from the circuit goes to the owner in plain words. The
+envelope supersedes the `substitutions` record (G382): an approved stand-in is a part that meets an envelope, so the
+record and its code are deleted in the same plan, with the LM2940CT-12 case carried by the power board's regulator
+envelope.
 
 ### 3. Specs and evidence
 
@@ -187,8 +216,8 @@ regularly stocked.
 4. **A role's review is checked by the tool.** A circuit's roles carry a review record bound to the sha256 of the
    roles they cover (as layout approvals are bound in `drafted/`): who reviewed, against which commit, and the
    reviewer's verdict file. `make bom` refuses roles whose bytes no longer match a review.
-5. **Roles cover resistors and capacitors only.** Other value-matched kinds (pots, trimmers, inductors,
-   photoresistors) keep today's rules; a role for one of them is a later, deliberate addition with a test.
+5. **Every bought position is covered**: resistors and capacitors by roles, everything else by envelopes (§2b). The
+   first draft limited this to resistors and capacitors; the owner overruled it (Goal 1).
 6. **Parts already held are out of scope (owner, 2026-12-27):** *"I don't want to worry about my parts on hand yet. We
    can add that to later versions. I want to focus on cost efficiency first."* No on-hand inventory record; every order
    is priced as if nothing is held, and the tie-break in §5 uses only the catalog's `stock: true` flag (docs/known-gaps.md
