@@ -53,6 +53,11 @@
       "spec": "dielectric",
       "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
       "note": "KEMET C1049 Goldmax datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), title: 'Goldmax, 300 Series, Conformally Coated, C0G Dielectric'; Ordering Information: dielectric field 'G = C0G', the ninth character of C315C473J3G5TA."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/kemet/C315C473J3G5TA/6646372",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.183\" (4.66mm)' for C315C473J3G5TA (Size 3.81mm x 2.54mm)."
     }
   ],
   "why": "G382 (the owner, 2026-12-26, accepting the recommendation: 'Your recommendations for the other two') buys C10 and C15 as this part. The model's TDK FG16C0G1H473JNT00 is unbuyable; this is the same C0G kind, value and 5% tolerance, rated 25 V against the TDK's 50 V (the line needs 16 V), and in the same KEMET C315 family as the board's C9/C14 100 pF. Its 3.81 x 2.54 mm body is under the footprint's 5.0 mm, so no body allowance is needed. MOUSER ONLY: Digi-Key lists it with stock 0 and only a 13000+ price break (2026-12-26), so the order for this line is a Mouser order. The other 47 nF C0G candidate seen, KEMET C320C473J5G5TA (50 V), had no stock or price at either supplier and a 5.08 mm body over the footprint's D.",
@@ -110,5 +115,8 @@
         "text": "Availability: 216 In Stock"
       }
     }
-  ]
+  ],
+  "parameters": {
+    "body-height-mm": 4.66
+  }
 }
