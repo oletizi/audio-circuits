@@ -10,10 +10,14 @@
  * Both return `{ Errors: [...], SearchResults: { NumberOfResult, Parts: [...] } }`. A
  * non-empty `Errors` array is refused naming Mouser and every error's `Message`.
  *
+ * Each part's `LifecycleStatus` and `Availability` become the offer's `status`
+ * (tools/suppliers/status-map.ts records the strings the live responses carried).
+ *
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
 import { isRecord } from "../perfboard/guards.ts"
 import { postJson } from "./http.ts"
+import { mapMouserStatus } from "./status-map.ts"
 import type { FetchLike, PriceBreak, SupplierClient, SupplierOffer } from "./types.ts"
 import type { MouserCredentials } from "./credentials.ts"
 
@@ -161,6 +165,12 @@ function parsePart(value: unknown, index: number, endpoint: string, today: () =>
 
   const { breaks, currency } = parseBreaksAndCurrency(record["PriceBreaks"], sku, where)
   const parameters = parseParameters(record["ProductAttributes"], where)
+  const fetched = today()
+  const status = mapMouserStatus(
+    optionalText(record["LifecycleStatus"], `${sku}'s LifecycleStatus`, where),
+    optionalText(record["Availability"], `${sku}'s Availability`, where),
+    fetched,
+  )
 
   return {
     supplier: "Mouser",
@@ -174,8 +184,17 @@ function parsePart(value: unknown, index: number, endpoint: string, today: () =>
     currency,
     breaks,
     parameters,
-    fetched: today(),
+    status,
+    fetched,
   }
+}
+
+/** A text field Mouser may leave unstated: null, absent or an empty string is `undefined`
+ * (the recordings carry all three for unstated fields); any other non-string is refused. */
+function optionalText(value: unknown, what: string, where: string): string | undefined {
+  if (value === null || value === undefined) return undefined
+  if (typeof value !== "string") throw new Error(`Mouser ${where}: ${what} is a ${typeof value}, not a string.`)
+  return value.trim() === "" ? undefined : value
 }
 
 /** `Errors` non-empty is Mouser's own refusal (bad key, rate limit, malformed request); every

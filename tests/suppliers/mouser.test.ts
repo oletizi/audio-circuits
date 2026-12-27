@@ -55,6 +55,7 @@ test("mouserClient.lookup parses the recorded exact-match response", async () =>
     { quantity: 5000, unitPrice: 0.015 },
   ])
   expect(offer.parameters).toEqual({ Packaging: "Bulk", "Standard Pack Qty": "10000" })
+  expect(offer.status).toEqual({ lifecycle: "active", stocking: "normally-stocked", seen: "2026-09-30", text: "Availability: 22598 In Stock" })
   expect(offer.fetched).toBe("2026-09-30")
 })
 

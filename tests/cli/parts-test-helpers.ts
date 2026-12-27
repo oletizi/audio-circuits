@@ -134,6 +134,8 @@ export function listing(sku: string, mpn: string, description: string): Record<s
     Description: description,
     ProductDetailUrl: `https://mouser.com/${sku}`,
     DataSheetUrl: "",
+    LifecycleStatus: null,
+    Availability: "10 In Stock",
     AvailabilityInStock: "10",
     ProductAttributes: [],
     PriceBreaks: [{ Quantity: 1, Price: "$1.00", Currency: "USD" }],

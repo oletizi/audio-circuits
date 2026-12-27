@@ -18,6 +18,7 @@ const OFFER: SupplierOffer = {
     { quantity: 10, unitPrice: 0.042 },
   ],
   parameters: { Packaging: "Bulk" },
+  status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-09-30", text: "Availability: 22598 In Stock" },
   fetched: "2026-09-30",
 }
 
@@ -45,7 +46,13 @@ test("offerToSource carries supplier, url, sku, currency, checked and use across
     ],
     checked: "2026-09-30",
     use: "standard",
+    status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-09-30", text: "Availability: 22598 In Stock" },
   })
+})
+
+test("offerToSource refuses an offer whose site states no status, naming the SKU", () => {
+  const unstated = { ...OFFER, status: { lifecycle: "unknown", stocking: "unknown", seen: "2026-09-30", text: "" } } as const
+  expect(() => offerToSource(unstated, "standard")).toThrow(/603-MFR-25FBF52-100K states neither a lifecycle nor a stocking status/)
 })
 
 test("offerToSource leaves pack unset on every break", () => {

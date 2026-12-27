@@ -109,6 +109,12 @@ test("lookupSku of the cut-tape SKU returns the cut-tape listing and pricing, ne
       Tolerance: "±1%",
       "Package / Case": "0805 (2012 Metric)",
     }),
+    status: {
+      lifecycle: "active",
+      stocking: "normally-stocked",
+      seen: "2026-10-09",
+      text: "ProductStatus: Active; NormallyStocking: true",
+    },
     fetched: "2026-10-09",
   })
 })

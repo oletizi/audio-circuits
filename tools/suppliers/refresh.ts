@@ -1,6 +1,6 @@
 /**
  * Refreshing the Mouser and Digi-Key sources of catalog entries in place: rewriting
- * price breaks and `checked`, never touching which part was chosen and never touching a source from any other supplier
+ * price breaks, `status` (the site's lifecycle and stocking, tools/suppliers/status-map.ts) and `checked`, never touching which part was chosen and never touching a source from any other supplier
  * (Tayda, Amazon ...).
  *
  * A source whose SKU is still listed but now carries no price break (a factory-order or
@@ -226,7 +226,14 @@ async function prepareEntry(
     const oldBreaksValue = rawSource["breaks"]
     const oldBreaks = Array.isArray(oldBreaksValue) ? oldBreaksValue : []
     const newBreaks = rewriteBreaks(offer.breaks)
-    const newRawSource: Record<string, unknown> = { ...rawSource, breaks: newBreaks, checked: offer.fetched }
+    // The status the site states today replaces the recorded one; an unstated status (empty
+    // text) is refused by parseCatalogEntry below, before anything is written.
+    const newRawSource: Record<string, unknown> = {
+      ...rawSource,
+      breaks: newBreaks,
+      checked: offer.fetched,
+      status: offer.status,
+    }
 
     if (JSON.stringify(newRawSource) !== JSON.stringify(rawSource)) changed = true
 

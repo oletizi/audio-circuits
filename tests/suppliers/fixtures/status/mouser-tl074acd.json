@@ -1,0 +1,256 @@
+{
+  "comment": "A live Mouser lookup of \"TL074ACD\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "TL074ACD",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 2,
+          "Parts": [
+            {
+              "Availability": "30077 In Stock",
+              "DataSheetUrl": "",
+              "Description": "Operational Amplifiers - Op Amps Low Noise JFET Input",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/texasinstruments/images/ITP_TI_SOIC-14_D_t.jpg",
+              "Category": "Operational Amplifiers - Op Amps",
+              "LeadTime": "0 Days",
+              "LifecycleStatus": "End of Life",
+              "LifecycleDefinition": "Scheduled for obsolescence and will be discontinued by the manufacturer.",
+              "Manufacturer": "Texas Instruments",
+              "ManufacturerPartNumber": "TL074ACD",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "595-TL074ACD",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Tube"
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "1000"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$1.14",
+                  "RawPrice": 1.14,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$0.824",
+                  "RawPrice": 0.824,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 25,
+                  "Price": "$0.695",
+                  "RawPrice": 0.695,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$0.657",
+                  "RawPrice": 0.657,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 250,
+                  "Price": "$0.623",
+                  "RawPrice": 0.623,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$0.596",
+                  "RawPrice": 0.596,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$0.576",
+                  "RawPrice": 0.576,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 2000,
+                  "Price": "$0.551",
+                  "RawPrice": 0.551,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 5000,
+                  "Price": "$0.537",
+                  "RawPrice": 0.537,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": [
+                {
+                  "APMfrPN": "TL074ACDR"
+                }
+              ],
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/TL074ACD?qs=IEl3ej0IqwDYebSmaqV6vg%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "595-TL074ACDR",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.0001224
+              },
+              "AvailabilityInStock": "30077",
+              "AvailabilityOnOrder": [],
+              "InfoMessages": [],
+              "SurchargeMessages": null,
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8542330001"
+                },
+                {
+                  "ComplianceName": "CNHTS",
+                  "ComplianceValue": "8542339000"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8542330000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "8542330996"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8532331000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "8542330299"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Mexico",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            },
+            {
+              "DataSheetUrl": "",
+              "Description": "Operational Amplifiers - Op Amps Quad Low Noise JFET",
+              "FactoryStock": null,
+              "ImagePath": "https://www.mouser.com/images/mouserelectronics/images/SO_14_SPL.jpg",
+              "Category": "Operational Amplifiers - Op Amps",
+              "LeadTime": "0 Days",
+              "LifecycleStatus": "Obsolete",
+              "LifecycleDefinition": null,
+              "Manufacturer": "STMicroelectronics",
+              "ManufacturerPartNumber": "TL074ACD",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "511-TL074ACD",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Tube"
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "50"
+                }
+              ],
+              "PriceBreaks": [],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/STMicroelectronics/TL074ACD?qs=f9uBznyCLhYlDOa2LfYZ2w%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.0002592
+              },
+              "AvailabilityInStock": null,
+              "AvailabilityOnOrder": [],
+              "InfoMessages": [
+                "Mouser does not presently sell this product in your region."
+              ],
+              "SurchargeMessages": null,
+              "RestrictionMessage": "Mouser does not presently sell this product in your region.",
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8542330001"
+                },
+                {
+                  "ComplianceName": "CNHTS",
+                  "ComplianceValue": "8542319000"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8542330000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "8542330996"
+                },
+                {
+                  "ComplianceName": "TARIC",
+                  "ComplianceValue": "8542330000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "8542330299"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Morocco",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

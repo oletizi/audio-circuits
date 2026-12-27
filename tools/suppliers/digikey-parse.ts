@@ -18,6 +18,8 @@
  *   breaks; a Marketplace variation (`MarketPlace: true`) is sold by the third party named in
  *   its `Supplier`. Both are carried into the offer's `packaging` text.
  * - `Parameters` is a list of `{ ParameterText, ValueText }`.
+ * - `ProductStatus.Status` and `NormallyStocking` are per product, so every variation
+ *   carries its product's status (tools/suppliers/status-map.ts).
  *
  * Stock or prices a variation does not state (absent, null, or an empty pricing list) are
  * "not stated" / "not listed", exactly as for Mouser; a present value of the wrong type is
@@ -26,6 +28,8 @@
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
 import { isRecord } from "../perfboard/guards.ts"
+import type { SourceStatus } from "../bom/status.ts"
+import { mapDigikeyStatus } from "./status-map.ts"
 import type { PriceBreak, SupplierOffer } from "./types.ts"
 
 function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
@@ -142,6 +146,28 @@ interface ProductFields {
   readonly url: string
   readonly datasheetUrl?: string
   readonly parameters: Readonly<Record<string, string>>
+  readonly status: SourceStatus
+}
+
+/** `ProductStatus.Status` and `NormallyStocking`, per product (tools/suppliers/status-map.ts
+ * records what the live responses carried). Absent or null is "not stated"; a present value
+ * of the wrong type is malformed and refused. */
+function parseStatus(record: Record<string, unknown>, where: string, fetched: string): SourceStatus {
+  const statusValue = record["ProductStatus"]
+  let productStatus: string | undefined
+  if (statusValue !== null && statusValue !== undefined) {
+    const status = requireRecord(statusValue, "ProductStatus", where)
+    productStatus = requireNonEmptyString(status["Status"], "ProductStatus.Status", where)
+  }
+  const stockingValue = record["NormallyStocking"]
+  let normallyStocking: boolean | undefined
+  if (stockingValue !== null && stockingValue !== undefined) {
+    if (typeof stockingValue !== "boolean") {
+      throw new Error(`Digi-Key ${where}: NormallyStocking is a ${typeof stockingValue}, not a boolean.`)
+    }
+    normallyStocking = stockingValue
+  }
+  return mapDigikeyStatus(productStatus, normallyStocking, fetched)
 }
 
 interface ParsedVariation {
@@ -174,6 +200,7 @@ function parseVariation(value: unknown, index: number, product: ProductFields, w
     currency: breaks.length > 0 ? "USD" : undefined,
     breaks,
     parameters: product.parameters,
+    status: product.status,
     fetched,
   }
   return {
@@ -198,6 +225,7 @@ function parseProduct(value: unknown, what: string, endpoint: string, fetched: s
     url: requireNonEmptyString(record["ProductUrl"], "ProductUrl", where),
     datasheetUrl: typeof datasheet === "string" && datasheet.trim() !== "" ? datasheet : undefined,
     parameters: parseParameters(record["Parameters"], where),
+    status: parseStatus(record, where, fetched),
   }
   const variations = requireArray(record["ProductVariations"], `${mpn}'s ProductVariations`, where)
   if (variations.length === 0) {

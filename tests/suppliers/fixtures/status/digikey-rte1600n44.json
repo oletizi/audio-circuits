@@ -1,0 +1,533 @@
+{
+  "comment": "A live Digi-Key lookup of \"RTE1600N44\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Digi-Key",
+  "mpn": "RTE1600N44",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "products/v4/search/keyword",
+      "status": 200,
+      "body": {
+        "Products": [
+          {
+            "Description": {
+              "ProductDescription": "SWITCH DIP ROTARY HEX 100MA 30V",
+              "DetailedDescription": "Dip Switch Hexadecimal 16 Position Through Hole Rotary for Tool Actuator 100mA 30VDC"
+            },
+            "Manufacturer": {
+              "Id": 108,
+              "Name": "Littelfuse/C&K"
+            },
+            "ManufacturerProductNumber": "RTE1600N44",
+            "UnitPrice": 5.04,
+            "ProductUrl": "https://www.digikey.com/en/products/detail/littelfuse-c-k/RTE1600N44/1014471",
+            "DatasheetUrl": "https://www.littelfuse.com/assetdocs/littelfuse-c-k-dip-rte-series-datasheet?assetguid=0576fe13-7ff5-4454-a1bb-4ea74d7eee87",
+            "PhotoUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/860/RTE1600N43.jpg",
+            "ProductVariations": [
+              {
+                "DigiKeyProductNumber": "108-RTE1600N44-ND",
+                "PackageType": {
+                  "Id": 6,
+                  "Name": "Tube"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 5.04,
+                    "TotalPrice": 5.04
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 4.202,
+                    "TotalPrice": 42.02
+                  },
+                  {
+                    "BreakQuantity": 65,
+                    "UnitPrice": 3.59538,
+                    "TotalPrice": 233.6997
+                  },
+                  {
+                    "BreakQuantity": 130,
+                    "UnitPrice": 3.39854,
+                    "TotalPrice": 441.8102
+                  },
+                  {
+                    "BreakQuantity": 260,
+                    "UnitPrice": 3.21892,
+                    "TotalPrice": 836.9192
+                  },
+                  {
+                    "BreakQuantity": 520,
+                    "UnitPrice": 3.05681,
+                    "TotalPrice": 1589.5412
+                  },
+                  {
+                    "BreakQuantity": 1040,
+                    "UnitPrice": 2.91196,
+                    "TotalPrice": 3028.4384
+                  },
+                  {
+                    "BreakQuantity": 2535,
+                    "UnitPrice": 2.75008,
+                    "TotalPrice": 6971.4528
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": true,
+                "Supplier": {
+                  "Id": 108,
+                  "Name": "Littelfuse/C&K"
+                },
+                "QuantityAvailableforPackageType": 10506,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "DigiReelFee": 0
+              }
+            ],
+            "QuantityAvailable": 10506,
+            "ProductStatus": {
+              "Id": 4,
+              "Status": "Last Time Buy"
+            },
+            "BackOrderNotAllowed": false,
+            "NormallyStocking": true,
+            "Discontinued": false,
+            "EndOfLife": true,
+            "Ncnr": false,
+            "PrimaryVideoUrl": "https://www.digikey.com/api/videos/videoplayer/smallplayer/6013528102001",
+            "Parameters": [
+              {
+                "ParameterId": 130,
+                "ParameterText": "Circuit",
+                "ParameterType": "String",
+                "ValueId": "354470",
+                "ValueText": "Hexadecimal"
+              },
+              {
+                "ParameterId": 2245,
+                "ParameterText": "Number of Positions",
+                "ParameterType": "Double",
+                "ValueId": "16",
+                "ValueText": "16"
+              },
+              {
+                "ParameterId": 66,
+                "ParameterText": "Current Rating (Amps)",
+                "ParameterType": "String",
+                "ValueId": "68833",
+                "ValueText": "100mA"
+              },
+              {
+                "ParameterId": 63,
+                "ParameterText": "Voltage Rating",
+                "ParameterType": "String",
+                "ValueId": "184660",
+                "ValueText": "30VDC"
+              },
+              {
+                "ParameterId": 545,
+                "ParameterText": "Actuator Type",
+                "ParameterType": "String",
+                "ValueId": "397529",
+                "ValueText": "Rotary for Tool"
+              },
+              {
+                "ParameterId": 809,
+                "ParameterText": "Actuator Level",
+                "ParameterType": "String",
+                "ValueId": "348508",
+                "ValueText": "Flush, Recessed"
+              },
+              {
+                "ParameterId": 1084,
+                "ParameterText": "Contact Material",
+                "ParameterType": "String",
+                "ValueId": "323230",
+                "ValueText": "Bronze"
+              },
+              {
+                "ParameterId": 30,
+                "ParameterText": "Contact Finish",
+                "ParameterType": "String",
+                "ValueId": "350796",
+                "ValueText": "Gold"
+              },
+              {
+                "ParameterId": 759,
+                "ParameterText": "Height Above Board",
+                "ParameterType": "String",
+                "ValueId": "12628",
+                "ValueText": "0.167\" (4.25mm)"
+              },
+              {
+                "ParameterId": 69,
+                "ParameterText": "Mounting Type",
+                "ParameterType": "String",
+                "ValueId": "411897",
+                "ValueText": "Through Hole"
+              },
+              {
+                "ParameterId": 258,
+                "ParameterText": "Termination Style",
+                "ParameterType": "String",
+                "ValueId": "384842",
+                "ValueText": "PC Pin"
+              },
+              {
+                "ParameterId": 89,
+                "ParameterText": "Pitch",
+                "ParameterType": "String",
+                "ValueId": "9738",
+                "ValueText": "0.100\" (2.54mm), Full"
+              },
+              {
+                "ParameterId": 810,
+                "ParameterText": "Washable",
+                "ParameterType": "String",
+                "ValueId": "380240",
+                "ValueText": "No"
+              },
+              {
+                "ParameterId": 5,
+                "ParameterText": "Features",
+                "ParameterType": "String",
+                "ValueId": "1",
+                "ValueText": "-"
+              },
+              {
+                "ParameterId": 252,
+                "ParameterText": "Operating Temperature",
+                "ParameterType": "String",
+                "ValueId": "156454",
+                "ValueText": "-25°C ~ 85°C"
+              }
+            ],
+            "BaseProductNumber": {
+              "Id": 472966,
+              "Name": "RTE1600N"
+            },
+            "Category": {
+              "CategoryId": 15,
+              "ParentId": 0,
+              "Name": "Switches",
+              "ProductCount": 0,
+              "NewProductCount": 0,
+              "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/300/274/017/MFG_TL3215_tmb.jpg",
+              "SeoDescription": "Switches are devices used to interrupt the flow of electrical current in one or more circuits, under the direct physical control of some outside mechanism such as a user's finger or thumb, a magnet, or a moving machine component. Organization of sub-groups within the category occurs along lines of the physical style or form of switches' actuators, or a particular application or purpose for which they are designed.",
+              "ChildCategories": [
+                {
+                  "CategoryId": 194,
+                  "ParentId": 15,
+                  "Name": "DIP Switches",
+                  "ProductCount": 0,
+                  "NewProductCount": 0,
+                  "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/100/962/757/563_CHS-01TA_tmb%2864x64%29.jpg",
+                  "SeoDescription": "DIP Switches are electromechanical devices used to control current flow in a circuit. Devices in this family are usually groupings of small switches used as jumper blocks or small rotary type switches that require a tool to set. The actuator types are breakable (shunt), piano, rocker, rotary, slide, standard, and toggle with the number of positions ranging from 1 to 64.",
+                  "ChildCategories": []
+                }
+              ]
+            },
+            "DateLastBuyChance": "2027-04-23T05:00:00+00:00",
+            "ManufacturerLeadWeeks": "15",
+            "ManufacturerPublicQuantity": 0,
+            "Series": {
+              "Id": 13343,
+              "Name": "RTE"
+            },
+            "Classifications": {
+              "ReachStatus": "REACH Unaffected",
+              "RohsStatus": "ROHS3 Compliant",
+              "MoistureSensitivityLevel": "1  (Unlimited)",
+              "ExportControlClassNumber": "EAR99",
+              "HtsusCode": "8536.50.9020"
+            },
+            "OtherNames": [
+              "Y36D00043FP LFT",
+              "-RTE1600N44",
+              "Y36D00043FPLFT",
+              "-RTE1600N44-ND",
+              "-1731-Y36D00043FPLFT",
+              "108-RTE1600N44",
+              "-Y36D00043FP LFT",
+              "*RTE1600N44",
+              "401-1878-5-ND",
+              "-1731-RTE1600N44",
+              "401-1878-5",
+              "RTE1600N44",
+              "-1731-Y36D00043FPLFT-ND"
+            ]
+          }
+        ],
+        "ProductsCount": 1,
+        "ExactMatches": [
+          {
+            "Description": {
+              "ProductDescription": "SWITCH DIP ROTARY HEX 100MA 30V",
+              "DetailedDescription": "Dip Switch Hexadecimal 16 Position Through Hole Rotary for Tool Actuator 100mA 30VDC"
+            },
+            "Manufacturer": {
+              "Id": 108,
+              "Name": "Littelfuse/C&K"
+            },
+            "ManufacturerProductNumber": "RTE1600N44",
+            "UnitPrice": 5.04,
+            "ProductUrl": "https://www.digikey.com/en/products/detail/littelfuse-c-k/RTE1600N44/1014471",
+            "DatasheetUrl": "https://www.littelfuse.com/assetdocs/littelfuse-c-k-dip-rte-series-datasheet?assetguid=0576fe13-7ff5-4454-a1bb-4ea74d7eee87",
+            "PhotoUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/860/RTE1600N43.jpg",
+            "ProductVariations": [
+              {
+                "DigiKeyProductNumber": "108-RTE1600N44-ND",
+                "PackageType": {
+                  "Id": 6,
+                  "Name": "Tube"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 5.04,
+                    "TotalPrice": 5.04
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 4.202,
+                    "TotalPrice": 42.02
+                  },
+                  {
+                    "BreakQuantity": 65,
+                    "UnitPrice": 3.59538,
+                    "TotalPrice": 233.6997
+                  },
+                  {
+                    "BreakQuantity": 130,
+                    "UnitPrice": 3.39854,
+                    "TotalPrice": 441.8102
+                  },
+                  {
+                    "BreakQuantity": 260,
+                    "UnitPrice": 3.21892,
+                    "TotalPrice": 836.9192
+                  },
+                  {
+                    "BreakQuantity": 520,
+                    "UnitPrice": 3.05681,
+                    "TotalPrice": 1589.5412
+                  },
+                  {
+                    "BreakQuantity": 1040,
+                    "UnitPrice": 2.91196,
+                    "TotalPrice": 3028.4384
+                  },
+                  {
+                    "BreakQuantity": 2535,
+                    "UnitPrice": 2.75008,
+                    "TotalPrice": 6971.4528
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": true,
+                "Supplier": {
+                  "Id": 108,
+                  "Name": "Littelfuse/C&K"
+                },
+                "QuantityAvailableforPackageType": 10506,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "DigiReelFee": 0
+              }
+            ],
+            "QuantityAvailable": 10506,
+            "ProductStatus": {
+              "Id": 4,
+              "Status": "Last Time Buy"
+            },
+            "BackOrderNotAllowed": false,
+            "NormallyStocking": true,
+            "Discontinued": false,
+            "EndOfLife": true,
+            "Ncnr": false,
+            "PrimaryVideoUrl": "https://www.digikey.com/api/videos/videoplayer/smallplayer/6013528102001",
+            "Parameters": [
+              {
+                "ParameterId": 130,
+                "ParameterText": "Circuit",
+                "ParameterType": "String",
+                "ValueId": "354470",
+                "ValueText": "Hexadecimal"
+              },
+              {
+                "ParameterId": 2245,
+                "ParameterText": "Number of Positions",
+                "ParameterType": "Double",
+                "ValueId": "16",
+                "ValueText": "16"
+              },
+              {
+                "ParameterId": 66,
+                "ParameterText": "Current Rating (Amps)",
+                "ParameterType": "String",
+                "ValueId": "68833",
+                "ValueText": "100mA"
+              },
+              {
+                "ParameterId": 63,
+                "ParameterText": "Voltage Rating",
+                "ParameterType": "String",
+                "ValueId": "184660",
+                "ValueText": "30VDC"
+              },
+              {
+                "ParameterId": 545,
+                "ParameterText": "Actuator Type",
+                "ParameterType": "String",
+                "ValueId": "397529",
+                "ValueText": "Rotary for Tool"
+              },
+              {
+                "ParameterId": 809,
+                "ParameterText": "Actuator Level",
+                "ParameterType": "String",
+                "ValueId": "348508",
+                "ValueText": "Flush, Recessed"
+              },
+              {
+                "ParameterId": 1084,
+                "ParameterText": "Contact Material",
+                "ParameterType": "String",
+                "ValueId": "323230",
+                "ValueText": "Bronze"
+              },
+              {
+                "ParameterId": 30,
+                "ParameterText": "Contact Finish",
+                "ParameterType": "String",
+                "ValueId": "350796",
+                "ValueText": "Gold"
+              },
+              {
+                "ParameterId": 759,
+                "ParameterText": "Height Above Board",
+                "ParameterType": "String",
+                "ValueId": "12628",
+                "ValueText": "0.167\" (4.25mm)"
+              },
+              {
+                "ParameterId": 69,
+                "ParameterText": "Mounting Type",
+                "ParameterType": "String",
+                "ValueId": "411897",
+                "ValueText": "Through Hole"
+              },
+              {
+                "ParameterId": 258,
+                "ParameterText": "Termination Style",
+                "ParameterType": "String",
+                "ValueId": "384842",
+                "ValueText": "PC Pin"
+              },
+              {
+                "ParameterId": 89,
+                "ParameterText": "Pitch",
+                "ParameterType": "String",
+                "ValueId": "9738",
+                "ValueText": "0.100\" (2.54mm), Full"
+              },
+              {
+                "ParameterId": 810,
+                "ParameterText": "Washable",
+                "ParameterType": "String",
+                "ValueId": "380240",
+                "ValueText": "No"
+              },
+              {
+                "ParameterId": 5,
+                "ParameterText": "Features",
+                "ParameterType": "String",
+                "ValueId": "1",
+                "ValueText": "-"
+              },
+              {
+                "ParameterId": 252,
+                "ParameterText": "Operating Temperature",
+                "ParameterType": "String",
+                "ValueId": "156454",
+                "ValueText": "-25°C ~ 85°C"
+              }
+            ],
+            "BaseProductNumber": {
+              "Id": 472966,
+              "Name": "RTE1600N"
+            },
+            "Category": {
+              "CategoryId": 15,
+              "ParentId": 0,
+              "Name": "Switches",
+              "ProductCount": 0,
+              "NewProductCount": 0,
+              "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/300/274/017/MFG_TL3215_tmb.jpg",
+              "SeoDescription": "Switches are devices used to interrupt the flow of electrical current in one or more circuits, under the direct physical control of some outside mechanism such as a user's finger or thumb, a magnet, or a moving machine component. Organization of sub-groups within the category occurs along lines of the physical style or form of switches' actuators, or a particular application or purpose for which they are designed.",
+              "ChildCategories": [
+                {
+                  "CategoryId": 194,
+                  "ParentId": 15,
+                  "Name": "DIP Switches",
+                  "ProductCount": 0,
+                  "NewProductCount": 0,
+                  "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/100/962/757/563_CHS-01TA_tmb%2864x64%29.jpg",
+                  "SeoDescription": "DIP Switches are electromechanical devices used to control current flow in a circuit. Devices in this family are usually groupings of small switches used as jumper blocks or small rotary type switches that require a tool to set. The actuator types are breakable (shunt), piano, rocker, rotary, slide, standard, and toggle with the number of positions ranging from 1 to 64.",
+                  "ChildCategories": []
+                }
+              ]
+            },
+            "DateLastBuyChance": "2027-04-23T05:00:00+00:00",
+            "ManufacturerLeadWeeks": "15",
+            "ManufacturerPublicQuantity": 0,
+            "Series": {
+              "Id": 13343,
+              "Name": "RTE"
+            },
+            "Classifications": {
+              "ReachStatus": "REACH Unaffected",
+              "RohsStatus": "ROHS3 Compliant",
+              "MoistureSensitivityLevel": "1  (Unlimited)",
+              "ExportControlClassNumber": "EAR99",
+              "HtsusCode": "8536.50.9020"
+            },
+            "OtherNames": [
+              "Y36D00043FP LFT",
+              "-RTE1600N44",
+              "Y36D00043FPLFT",
+              "-RTE1600N44-ND",
+              "-1731-Y36D00043FPLFT",
+              "108-RTE1600N44",
+              "-Y36D00043FP LFT",
+              "*RTE1600N44",
+              "401-1878-5-ND",
+              "-1731-RTE1600N44",
+              "401-1878-5",
+              "RTE1600N44",
+              "-1731-Y36D00043FPLFT-ND"
+            ]
+          }
+        ],
+        "FilterOptions": {
+          "Manufacturers": [
+            {
+              "Id": 108,
+              "Value": "Littelfuse/C&K",
+              "ProductCount": 1
+            }
+          ]
+        },
+        "SearchLocaleUsed": {
+          "Site": "US",
+          "Language": "en",
+          "Currency": "USD"
+        },
+        "AppliedParametricFiltersDto": []
+      }
+    }
+  ]
+}

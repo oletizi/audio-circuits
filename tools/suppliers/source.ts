@@ -45,6 +45,13 @@ export function offerToSource(offer: SupplierOffer, use: SourceUse): Source {
       `${offer.supplier} ${offer.sku} has price breaks but no currency; inspect the offer before sourcing it.`,
     )
   }
+  if (offer.status.text === "") {
+    throw new Error(
+      `${offer.supplier} ${offer.sku} states neither a lifecycle nor a stocking status, and a catalog ` +
+        "source's status records the site's own words (tools/bom/status.ts refuses an empty status.text). " +
+        "It is not defaulted: a status the site does not state cannot qualify the part. Choose another listing.",
+    )
+  }
   const breaks: readonly PriceBreak[] = offer.breaks.map((brk) => ({
     quantity: brk.quantity,
     unitPrice: brk.unitPrice,
@@ -57,5 +64,6 @@ export function offerToSource(offer: SupplierOffer, use: SourceUse): Source {
     breaks,
     checked: offer.fetched,
     use,
+    status: offer.status,
   }
 }

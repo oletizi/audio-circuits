@@ -60,6 +60,7 @@ export function offer(overrides: Partial<SupplierOffer> = {}): SupplierOffer {
       { quantity: 100, unitPrice: 0.05 },
     ],
     parameters: {},
+    status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-10-01", text: "Availability: 100 In Stock" },
     fetched: "2026-10-01",
     ...overrides,
   }

@@ -254,3 +254,42 @@ test("refuses naming the file when a named id does not exist in the directory", 
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test("writes the offer's status, with its seen date, into the source", async () => {
+  const dir = tmpCatalogDir()
+  try {
+    writeEntry(dir, "r_100k", {
+      sources: [
+        {
+          supplier: "Mouser",
+          url: "https://mouser.com/r100k",
+          sku: "603-TEST",
+          currency: "USD",
+          breaks: [{ quantity: 1, unitPrice: 0.1 }],
+          checked: "2026-08-01",
+          use: "standard",
+          status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-08-01", text: "Availability: 9 In Stock" },
+        },
+      ],
+    })
+    const io = realIo()
+    const newStatus = {
+      lifecycle: "nrnd",
+      stocking: "normally-stocked",
+      seen: "2026-12-27",
+      text: "LifecycleStatus: NRND; Availability: 2533 In Stock",
+    } as const
+    await refreshCatalog(
+      dir,
+      ["r_100k"],
+      READY_CLIENT(async () => offer({ status: newStatus, fetched: "2026-12-27" })),
+      io.readFile,
+      io.writeFile,
+    )
+    const written = JSON.parse(fs.readFileSync(path.join(dir, "r_100k.json"), "utf8"))
+    expect(written.sources[0].status).toEqual(newStatus)
+    expect(written.sources[0].checked).toBe("2026-12-27")
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

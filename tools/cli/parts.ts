@@ -28,6 +28,7 @@ import { moduleRepoRoot } from "../perfboard/repo-root.ts"
 import { readDigikeyCredentials, readMouserCredentials } from "../suppliers/credentials.ts"
 import { digikeyClient } from "../suppliers/digikey.ts"
 import { mouserClient } from "../suppliers/mouser.ts"
+import { dispatchCapture } from "../suppliers/capture.ts"
 import { offerToSource } from "../suppliers/source.ts"
 import { refreshCatalog, type SupplierClients } from "../suppliers/refresh.ts"
 import type { FetchLike, SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
@@ -91,7 +92,10 @@ const USAGE = [
   "                          <use>: " + SOURCE_USE_LIST.join(", ") + ".",
   "  refresh [<id>...]      re-read every Mouser/Digi-Key source of the named catalog",
   "                          entries (all of them, when none are named) and rewrite their",
-  "                          price breaks and checked date in place.",
+  "                          price breaks, status and checked date in place.",
+  "  capture <mpn> --supplier mouser|digikey --out <path>",
+  "                          write one lookup's raw responses, redacted of every key",
+  "                          and token, to <path> (to make a test fixture).",
   "",
   "Flags:",
   "  --supplier mouser|digikey   narrow to one supplier (lookup, search, source).",
@@ -438,6 +442,7 @@ async function dispatch(
   if (verb === "search") return dispatchSearch(argv.slice(1), deps, log, error)
   if (verb === "source") return dispatchSource(argv.slice(1), deps, log, error)
   if (verb === "refresh") return dispatchRefresh(argv.slice(1), deps, log, error)
+  if (verb === "capture") return dispatchCapture(argv.slice(1), deps, log, error)
 
   error(`unknown verb "${verb}". Run with --help to see the verbs.`)
   return 1

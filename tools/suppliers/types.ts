@@ -7,6 +7,8 @@
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
 
+import type { SourceStatus } from "../bom/status.ts"
+
 export type SupplierName = "Mouser" | "Digi-Key"
 
 export interface PriceBreak {
@@ -44,6 +46,10 @@ export interface SupplierOffer {
    * (a factory-order or discontinued part). */
   readonly breaks: readonly PriceBreak[]
   readonly parameters: Readonly<Record<string, string>>
+  /** The site's own lifecycle and stocking statement for this listing (tools/suppliers/status-map.ts),
+   * seen on `fetched`. Always present: a status the site does not state is `unknown`/`unknown`,
+   * with `text: ""`. */
+  readonly status: SourceStatus
   /** YYYY-MM-DD. */
   readonly fetched: string
 }

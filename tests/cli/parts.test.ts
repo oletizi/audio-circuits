@@ -154,6 +154,7 @@ test("source prints a catalog Source for the one exact match", async () => {
     ],
     checked: "2026-10-02",
     use: "standard",
+    status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-10-02", text: "Availability: 22598 In Stock" },
   })
 })
 
