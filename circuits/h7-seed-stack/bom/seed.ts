@@ -21,14 +21,14 @@ export const bomConditions: BomConditionsExport = (): BomConditions => stackBomC
  * 0.64 mm square pins (mechanical-and-controls.md:216), so it is a tier 2 envelope on those four parameters: the
  * footprint check compares package, rows, pins and pitch but not what lead the contacts accept.
  */
-const FOOTPRINT = "circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical)"
+const SOCKET_PART_SOURCE = "circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical)"
 const MATE = "docs/h7-platform/mechanical-and-controls.md:216 (the 801-43 \"accepts 0.64 square pins\", catalogue p. 53 FIG. 4)"
 
 /** What the socket must be: a 1 x 20 strip at 2.54 mm whose contacts take the Seed's 0.64 mm square pins. No height. */
 const SEED_SOCKET_PARAMETERS: readonly EnvelopeParameter[] = [
-  { name: "pitch-mm", unit: "mm", min: 2.54, max: 2.54, source: `${FOOTPRINT}: the Seed's 0.1 in pin rows` },
-  { name: "pins", unit: "", min: 20, max: 20, source: `${FOOTPRINT}; ${BLOCKS}/seed.ts:1-6 (two 1 x 20 female sockets)` },
-  { name: "rows", unit: "", min: 1, max: 1, source: `${FOOTPRINT}; ${BLOCKS}/seed.ts:1-6` },
+  { name: "pitch-mm", unit: "mm", min: 2.54, max: 2.54, source: `${SOCKET_PART_SOURCE}: the Seed's 0.1 in pin rows` },
+  { name: "pins", unit: "", min: 20, max: 20, source: `${SOCKET_PART_SOURCE}; ${BLOCKS}/seed.ts:1-6 (two 1 x 20 female sockets)` },
+  { name: "rows", unit: "", min: 1, max: 1, source: `${SOCKET_PART_SOURCE}; ${BLOCKS}/seed.ts:1-6` },
   {
     name: "accepts-square-lead-mm", unit: "mm", min: 0.64,
     source: `${MATE}; docs/h7-seed-prototype/decisions.md:207-208: the largest square lead the contacts accept must ` +
