@@ -15,6 +15,7 @@
     "connector TSW-102-07-G-D PinHeader_2x02_P2.54mm_Vertical": "pin-header-2x02-2.54mm",
     "connector TSW-107-07-G-S PinHeader_1x07_P2.54mm_Vertical": "pin-header-1x07-2.54mm",
     "ic LP0701N3-G TO-92_Inline": "mosfet-lp0701n3-g-p-channel-to92",
+    "resistor 10R MFR-25FBF52-10R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-10r-metal-film-1w-0207-cpf1",
     "resistor 3.3K MFR-25FBF52-3K3 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-3k3-metal-film-0207",
     "resistor 22K MFR-25FBF52-22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-22k-metal-film-0207",
     "resistor 10M VR25000001005JA100 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-10m-metal-glaze-0207-vr25",

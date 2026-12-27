@@ -60,6 +60,14 @@ export const STACK_RATED_BASIS =
   'the parts-list design (docs/superpowers/specs/2026-09-30-bom-design.md, Decisions): "1/4 W is the smallest size the ' +
   'layouts assume"; every resistor on the stack boards is on an R_Axial_DIN0207 footprint, the 1/4 W body'
 
+/**
+ * The owner's ruling that R35, R43 (audio-out r_s) and R127 (io r_rc) are bought rated above the stack's 1/4 W claim
+ * (docs/known-gaps.md G381), quoted as the basis of each one's own `rated` claim (tools/bom/rail-bound.ts `PartRating`).
+ */
+export const G381_RATED_BASIS =
+  'the owner, 2026-12-26 (docs/known-gaps.md G381), asked "Do you want the 0.6 W parts, or 1/4 W with the faults ' +
+  'ruled out of the design?": ".6 watt parts is fine" - R35, R43 and R127 are bought rated at least 0.6 W'
+
 /** Four significant figures, for a figure quoted in a basis. */
 export function sig(value: number): string {
   return String(Number(value.toPrecision(4)))

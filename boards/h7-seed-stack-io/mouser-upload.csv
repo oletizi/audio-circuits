@@ -1,0 +1,31 @@
+Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference
+594-K102J15C0GF53L2,K102J15C0GF53L2,2,h7-seed-stack-io: C81
+594-S472M47Z5UP63K7R,S472M47Z5UP63K7R,2,h7-seed-stack-io: C87
+594-K104K15X7RF53L2,K104K15X7RF53L2,8,"h7-seed-stack-io: C80, C82, C83, C84, C85, C86, C88"
+200-TSW10207GD,TSW-102-07-G-D,2,h7-seed-stack-io: J20
+200-TSW10707GS,TSW-107-07-G-S,2,h7-seed-stack-io: J21
+78-1N4148-TAP,1N4148-TAP,2,h7-seed-stack-io: D12
+78-BAT43-TAP,BAT43-TAP,3,"h7-seed-stack-io: D10, D11"
+512-H11L1M,H11L1M,2,h7-seed-stack-io: U19
+689-LP0701N3-G,LP0701N3-G,2,h7-seed-stack-io: Q5
+595-SN74HC125N,SN74HC125N,2,h7-seed-stack-io: U18
+579-MCP6002-I/P,MCP6002-I/P,2,h7-seed-stack-io: U17
+71-CPF110R000FKEE6,CPF110R000FKEE6,2,h7-seed-stack-io: R127
+603-MFR-25FBF52-130R,MFR-25FBF52-130R,100,"h7-seed-stack-io: R123, R124, R125, R126"
+603-MFR-25FBF52-220R,MFR-25FBF52-220R,2,h7-seed-stack-io: R128
+603-MFR-25FBF52-270R,MFR-25FBF52-270R,2,h7-seed-stack-io: R129
+603-MFR-25FBF52-1K,MFR-25FBF52-1K,100,"h7-seed-stack-io: R115, R116, R120, R122"
+603-MFR-25FBF52-2K49,MFR-25FBF52-2K49,2,h7-seed-stack-io: R118
+603-MFR-25FBF52-3K3,MFR-25FBF52-3K3,100,h7-seed-stack-io: R111
+603-MFR-25FBF52-5K1,MFR-25FBF52-5K1,100,"h7-seed-stack-io: R130, R131"
+603-MFR-25FBF52-12K,MFR-25FBF52-12K,2,h7-seed-stack-io: R133
+603-MFR-25FBF52-18K,MFR-25FBF52-18K,2,h7-seed-stack-io: R121
+603-MFR-25FBF52-20K,MFR-25FBF52-20K,100,"h7-seed-stack-io: R119, R134"
+603-MFR-25FBF52-22K,MFR-25FBF52-22K,2,h7-seed-stack-io: R112
+603-MFR-25FBF52-100K,MFR-25FBF52-100K,2,h7-seed-stack-io: R117
+603-MFR-25FBF52-1M,MFR-25FBF52-1M,2,h7-seed-stack-io: R132
+603-MFR-25FBF52-2M2,MFR-25FBF52-2M2,2,h7-seed-stack-io: R114
+594-5043DM10M00J,VR25000001005JA100,2,h7-seed-stack-io: R113
+571-1-2199298-2,1-2199298-2,2,"h7-seed-stack-io: DIP-8 socket (7.62 mm rows) under U17 (MCP6002-I/P, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
+571-1-2199298-3,1-2199298-3,2,"h7-seed-stack-io: DIP-14 socket (7.62 mm rows) under U18 (SN74HC125N, DIP-14_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"
+571-1-2199298-1,1-2199298-1,2,"h7-seed-stack-io: DIP-6 socket (7.62 mm rows) under U19 (H11L1M, DIP-6_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan ""Parts lists for every board"", stack calls the owner approved)"

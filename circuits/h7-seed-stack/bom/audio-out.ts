@@ -10,23 +10,23 @@
  *
  * Not refused: every other resistor is 20 kOhm or more and is rated over the whole rail.
  *
- * THE r_s BOUND IS WITH THE OWNER (task-6 review C1), AND ITS VALUE IS NOT THE WORST CASE THE DATASHEET OFFERS. TI
- * SLOS190H (TLC2272, rev. March 2016) p. 5 section 6.1 Absolute Maximum Ratings gives output current IO +/-50 mA; its
+ * THE r_s BOUND IS THE DATASHEET'S WORST CASE, PER THE OWNER'S RULING (docs/known-gaps.md G381). TI SLOS190H
+ * (TLC2272, rev. March 2016) p. 5 section 6.1 Absolute Maximum Ratings gives output current IO +/-50 mA; its
  * electrical tables have no short-circuit (IOS) row, p. 5 note 4 allows the output shorted to either supply (duration
  * unlimited at or below 25 C), and the typical curves on p. 17 have current axes topping out at 16 mA (Fig. 20) and
- * 15 mA (Fig. 21). With the jack shorted, the output current is limited only by the op-amp, so the worst case the
- * datasheet offers is 50 mA: 0.05^2 x 100 = 0.25 W, which the tool doubles to 0.5 W, over the 1/4 W claim. The bound
- * still reads 30 mA, the earlier judgement (twice the typical curves' larger axis), pending the owner's ruling: a part
- * rated for 0.5 W on R35/R43, or a sustained shorted output ruled outside the design with his words here. A 1/4 W
- * claim holds r_s up to sqrt(0.125 W / 100 ohm) = 35.4 mA.
+ * 15 mA (Fig. 21). With the jack shorted, the output current is limited only by the op-amp, so the bound is 50 mA:
+ * 0.05^2 x 100 = 0.25 W, which the tool doubles to 0.5 W, over a 1/4 W part. G381 settles it: R35/R43 are bought as
+ * resistors rated at least 0.6 W (boards/h7-seed-stack-audio-out/bom.json), not held to 1/4 W by the earlier 30 mA
+ * judgement.
  */
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
 import type { PartBound } from "../../../tools/bom/rail-bound.ts"
-import { VA_MAX_V, VREF_MAX_V, sig, stackBomConditions } from "./conditions.ts"
+import { G381_RATED_BASIS, VA_MAX_V, VREF_MAX_V, sig, stackBomConditions } from "./conditions.ts"
 
-/** The earlier judgement, twice the 15 mA top of SLOS190H Fig. 21's axis, held pending the owner's ruling (review C1);
- * the datasheet's absolute maximum is +/-50 mA. */
-const TLC2272_SHORT_A = 0.03
+/** TI SLOS190H p. 5 section 6.1 Absolute Maximum Ratings, output current IO +/-50 mA: the worst case, per G381. */
+const TLC2272_MAX_OUT_A = 0.05
+/** R35/R43's own rating, the owner's 0.6 W (G381): 0.05^2 x 100 = 0.25 W, doubled 0.5 W, inside it. */
+const R_S_RATED_W = 0.6
 
 /** The level stage's input resistor, through which the trimmer's whole current flows (block values). */
 const R_OLIN_OHMS = 20e3
@@ -37,16 +37,17 @@ const OLVL_A = R_OLIN_MAX_V / R_OLIN_OHMS
 
 function seriesBound(side: string): PartBound {
   return {
-    amps: TLC2272_SHORT_A,
+    amps: TLC2272_MAX_OUT_A,
     basis:
       `between audio_out_OUT_OA_${side} (U_OCOM's follower output) and audio_out_OUT_S_${side}, which reaches the jack ` +
       `through C_DC 22 uF, so it carries the op-amp's output current; with the output jack shorted, its short-circuit ` +
       "current. TLC2272 (TI SLOS190H): p. 5 section 6.1 Absolute Maximum Ratings gives output current IO +/-50 mA; " +
       "there is no IOS row, p. 5 note 4 allows the output shorted to either supply, and the typical curves' axes " +
-      "(p. 17) top out at 16 mA (Fig. 20) and 15 mA (Fig. 21). At the 50 mA maximum r_s takes 0.25 W, 0.5 W after " +
-      `doubling, over the 1/4 W claim: WITH THE OWNER (task-6 review C1). Held at ${TLC2272_SHORT_A * 1e3} mA, the ` +
-      "earlier judgement (twice the larger typical axis), until he rules. In normal use it carries about 7.677 Vp-p / 2 " +
+      `(p. 17) top out at 16 mA (Fig. 20) and 15 mA (Fig. 21). Taken at the ${TLC2272_MAX_OUT_A * 1e3} mA absolute ` +
+      "maximum, the owner's ruling (docs/known-gaps.md G381): r_s takes 0.25 W, 0.5 W after doubling, so it is bought " +
+      "as a resistor rated at least 0.6 W. In normal use it carries about 7.677 Vp-p / 2 " +
       "into 10 kOhm (analog.md:94), 0.38 mA",
+    rated: { watts: R_S_RATED_W, basis: `${G381_RATED_BASIS}; R35/R43 at the 0.6 W the owner named` },
   }
 }
 

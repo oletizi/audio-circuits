@@ -14,7 +14,7 @@ h7 Seed stack audio-out board on the stack's rails at their highest: power_VIN_J
 | J10, J11 | TSW-103-07-G-S, 3-pin 2.54 mm header | 2 | 3<br>3 | 3-position single-row male pin header, straight (vertical), 2.54mm (0.1in) pitch, through-hole | Samtec TSW-103-07-G-S | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Samtec/TSW-103-07-G-S?qs=iT52DjcXudtntd1jApTIAw%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324) (checked 2026-12-25) | 0.17 USD<br>0.27 USD | 0.51 USD<br>0.81 USD |
 | U6, U7 | TLC2272ACP, DIP-8, 7.62 mm rows, 2.54 mm pitch | 2 | 3<br>3 | TLC2272ACP dual rail-to-rail CMOS op-amp, 8-pin PDIP (300 mil), TI | Texas Instruments TLC2272ACP | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/texas-instruments/TLC2272ACP/378507) (checked 2026-12-25) | 6.00 USD<br>6.07 USD | 18.00 USD<br>18.21 USD |
 | RV3, RV4 | 20K, linear, PT6KV-203A2020, RM-065 trimmer | 2 | 3<br>3 | 20K ohm, linear-taper, single-turn trimmer potentiometer, vertical (top) adjust, RM-065-compatible pin layout | Amphenol Piher PT6KV-203A2020 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Amphenol-Piher/PT6KV-203A2020?qs=PZ1ub9NEDaVTgHNFhjkctA%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/amphenol-piher-sensing-systems/PT6KV-203A2020/13244283) (checked 2026-12-25) | 0.54 USD<br>0.54 USD | 1.62 USD<br>1.62 USD |
-| R35, R43 | 100R, MFR-25FBF52-100R, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | not chosen | not chosen | not chosen | not chosen | not chosen | not chosen |
+| R35, R43 | 100R, MFR-25FBF52-100R, 0207 axial, 10.16 mm leads, min 0.5 W | 2 | 3<br>3 | 100 ohm, 1%, 0.6 W metal-film axial resistor, 0207 body (Vishay MBB0207) | Vishay Beyschlag MBB02070C1000FRP00 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-Beyschlag/MBB02070C1000FRP00?qs=II00gdp7%2FgAlQQlzRCNI7g%3D%3D) (checked 2026-12-26)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/MBB02070C1000FRP00/337980) (checked 2026-12-26) | 0.26 USD<br>0.26 USD | 0.78 USD<br>0.78 USD |
 | R30, R38 | 20K, MFR-25FBF52-20K, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | 100<br>100 | 20k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-20K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-20K?qs=oAGoVhmvjhz7wOoO1lnEYg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-20K/13276) (checked 2026-12-25) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
 | R46 | 24K, MFR-25FBF52-24K, 0207 axial, 10.16 mm leads, min 0.25 W | 1 | 100<br>100 | 24k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-24K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-24K?qs=oAGoVhmvjhynLX5Q9UakAg%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-24K/9138102) (checked 2026-12-25) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
 | R45 | 33K, MFR-25FBF52-33K, 0207 axial, 10.16 mm leads, min 0.25 W | 1 | 100<br>100 | 33k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-33K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-33K?qs=oAGoVhmvjhypx9q3px6Eqw%3D%3D) (checked 2026-12-25)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-33K/9138137) (checked 2026-12-25) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
@@ -45,8 +45,8 @@ h7 Seed stack audio-out board on the stack's rails at their highest: power_VIN_J
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
-| Digi-Key | USD | 44.13 |
-| Mouser | USD | 45.08 |
+| Digi-Key | USD | 44.91 |
+| Mouser | USD | 45.86 |
 
 ## Bulk buys
 
@@ -70,10 +70,17 @@ Not bought in bulk:
 - C25, C29 (ceramic-220pf-100v-c0g-radial-2.5mm-k221) at Digi-Key: not 100 - its unit price 0.1662 USD is over the 0.15 USD bulk cap; buying 3
 - C31, C33 (ceramic-100nf-50v-x7r-radial-2.5mm) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 3
 - J10, J11 (pin-header-3position-2.54mm) at Digi-Key: not 100 - its unit price 0.1949 USD is over the 0.15 USD bulk cap; buying 3
+- R35, R43 (resistor-100r-metal-film-600mw-0207-mbb) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 3
 - C25, C29 (ceramic-220pf-100v-c0g-radial-2.5mm-k221) at Mouser: not 100 - its unit price 0.163 USD is over the 0.15 USD bulk cap; buying 3
 - C31, C33 (ceramic-100nf-50v-x7r-radial-2.5mm) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 3
 - J10, J11 (pin-header-3position-2.54mm) at Mouser: not 1000 - its unit price 0.165 USD is over the 0.15 USD bulk cap; buying 3
+- R35, R43 (resistor-100r-metal-film-600mw-0207-mbb) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 3
 
 ## Upload files
 
-Withheld until the list is complete: 1 line(s) with no part chosen. A partial order is not written as an upload file; make bom writes the Digi-Key and Mouser files once nothing is missing.
+Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit.
+
+| Supplier | File | Items | Order total | Not carried there |
+| --- | --- | --- | --- | --- |
+| Digi-Key | digikey-upload.csv | 15 | 44.91 USD | h7-seed-stack-audio-out: C26, C30 (electrolytic-22uf-35v-radial-5x11mm) |
+| Mouser | mouser-upload.csv | 16 | 45.86 USD | - |

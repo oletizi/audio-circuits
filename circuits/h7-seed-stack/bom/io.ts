@@ -7,8 +7,8 @@
  * voltages a jack can see (taken from the platform's stated DC limits, docs/h7-platform/analog.md), and what a remote
  * MIDI transmitter can put on either MIDI jack (one transmitter for both loops: a CA-033 one, with its own fixed series
  * resistance and an ideal buffer). Taken at its worst, a 3.3 V MIDI OUT patched into this board's MIDI OUT puts
- * 0.300 W into io_r_rc, over the 1/4 W claim, and the bound says so: this board's parts list refuses until the owner
- * rules (task-6 review I1).
+ * 0.300 W into io_r_rc, 0.600 W doubled, over a 1/4 W part: the owner ruled it is bought as a resistor rated for it
+ * (docs/known-gaps.md G381).
  *
  * Not refused, so rated over the whole 12.6 V rail: io_r_ref 3.30 kOhm, io_r_tip 22.0 kOhm, io_r_tip_pd 10 MOhm,
  * io_r_expin 2.2 MOhm, io_r_det_pd 100 kOhm, io_r_hwrev_top 2.49 kOhm, io_r_hwrev_bottom 20.0 kOhm, io_r_txpu
@@ -17,7 +17,7 @@
 import { MIDI_VALUES } from "../../h7-seed-bench/blocks/io.ts"
 import { SEED_GPIO } from "../../h7-seed-bench/panel-io-figures.ts"
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
-import { V3_MAX_V, VREF_MAX_V, sig, stackBomConditions } from "./conditions.ts"
+import { G381_RATED_BASIS, V3_MAX_V, VREF_MAX_V, sig, stackBomConditions } from "./conditions.ts"
 
 /** docs/h7-platform/analog.md:331: "Ring external DC limit +/-5 V". */
 const RING_DC_LIMIT_V = 5
@@ -36,13 +36,19 @@ const REMOTE_RC_OHMS = 10
 /**
  * io_r_rc, the worst case: this board's MIDI OUT patched into another 3.3 V MIDI OUT. Tip meets tip (pin 5 to pin 5),
  * so the remote's idle-high pin 5 drives through its RC 10 ohm into this board's tip and RC 10 ohm to GND:
- * 3.465 V / 20 ohm = 0.1733 A, 0.300 W in RC, which the tool doubles to 0.600 W. That is over the 1/4 W claim, and it is
- * left so: the tool refuses this board until the owner rules (a part rated for it, or the out-to-out mis-patch ruled
- * outside the design with his words here). The board's own faults are smaller: ring shorted to tip,
+ * 3.465 V / 20 ohm = 0.1733 A, 0.300 W in RC, which the tool doubles to 0.600 W. That is over a 1/4 W part, and the
+ * owner ruled RC is bought rated for it rather than the mis-patch ruled out (docs/known-gaps.md G381; the part is in
+ * boards/h7-seed-stack-io/bom.json). The board's own faults are smaller: ring shorted to tip,
  * V_MIDI / (RA 32.5 + RC 10 ohm) = 80 mA.
  */
 const RC_OWN_SHORT_A = V3_MAX_V / (RA_GROUP_OHMS + MIDI_VALUES.rcOhms)
 const RC_A = REMOTE_3V3_TX_V / (REMOTE_RC_OHMS + MIDI_VALUES.rcOhms)
+/**
+ * R127's own rating (G381): 1 W, not the 0.6 W the owner named, because the doubled figure is 0.6003 W - a hair over
+ * 0.6 W, which tools/bom/fit.ts's `>=` would refuse - and "at least 0.6 W" is what he ruled. The 1 W part fitted is in
+ * boards/h7-seed-stack-io/bom.json.
+ */
+const RC_RATED_W = 1
 
 /**
  * io_r_rb: the remote transmitter's supply at 5 V + 5 %, through the least series resistance a CA-033 transmitter has
@@ -101,9 +107,14 @@ export const bomConditions: BomConditionsExport = (): BomConditions =>
         "tip; the remote's pin 5 idles high from its UART buffer through its own RC 10 ohm (CA-033 p. 2 Figure 1). " +
         `Judgement, the model does not settle it: its supply at 3.3 V + 5 % = ${sig(REMOTE_3V3_TX_V)} V and its buffer ` +
         "ideal (CA-033 fixes the series resistor, not the buffer's output resistance): " +
-        `${sig(REMOTE_3V3_TX_V)} V / (10 + 10) ohm = ${sig(RC_A)} A, ${sig(RC_A ** 2 * MIDI_VALUES.rcOhms)} W. OVER THE ` +
-        "1/4 W CLAIM after doubling, left as the honest figure for the owner to rule on. The board's own worst fault is " +
+        `${sig(REMOTE_3V3_TX_V)} V / (10 + 10) ohm = ${sig(RC_A)} A, ${sig(RC_A ** 2 * MIDI_VALUES.rcOhms)} W, over a ` +
+        "1/4 W part after doubling: bought rated for it, the owner's ruling (docs/known-gaps.md G381). The board's own worst fault is " +
         `smaller: ring shorted to tip, ${V3} / (${sig(RA_GROUP_OHMS)} + 10) ohm = ${sig(RC_OWN_SHORT_A)} A`,
+      rated: {
+        watts: RC_RATED_W,
+        basis: `${G381_RATED_BASIS}; R127 at ${RC_RATED_W} W because its doubled figure, ` +
+          `${sig(2 * RC_A ** 2 * MIDI_VALUES.rcOhms)} W, is over 0.6 W`,
+      },
     },
     io_r_rb: {
       amps: RB_A,

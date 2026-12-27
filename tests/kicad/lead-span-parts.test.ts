@@ -23,7 +23,7 @@
  * here: closing it means reading the MFR-25's own figure off its datasheet. What
  * this file forecloses is the gap WIDENING in silence, which is what happened the
  * first time. `DIVERGENT` below records each mismatched catalogue series with its
- * reason (three for 0207 since the h7 Seed stack's parts list), and a part file
+ * reason (five for 0207 since the h7 Seed stack's parts list), and a part file
  * naming a manufacturer or series the span table has not heard of fails the
  * second test by name rather than being absorbed.
  *
@@ -125,7 +125,8 @@ interface RecordedDivergence {
  * added the model's own order codes for three values the MFR-25 does not cover or is not:
  * a 0 ohm jumper (Yageo ZOR-25) and the 10M and 22M high-ohmic parts (Vishay VR25). Each is
  * recorded with its own datasheet's body figures, and none records a lead length: no lead
- * length is invented here, as for the MFR-25.
+ * length is invented here, as for the MFR-25. Task 7b (the owner's ruling G381) added two more:
+ * a 0.6 W Vishay MBB0207 - the span table's own series, but taped - and a 1 W Vishay Dale CPF1.
  */
 const DIVERGENT: ReadonlyMap<string, readonly RecordedDivergence[]> = new Map([
   [
@@ -165,6 +166,28 @@ const DIVERGENT: ReadonlyMap<string, readonly RecordedDivergence[]> = new Map([
           "figures, so the FLOOR does not move (6.5 + 2 x 0.8 = 8.1mm, 5 holes). The entries record " +
           "no lead length and the order code's A1 packaging is ammo tape, which MBB0207's own " +
           "leadLengthBasis says its 28mm untaped lead does not cover, so the ceiling is unverified.",
+      },
+      {
+        catalogue: "Vishay Beyschlag",
+        series: "MBB0207",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0.6 W 100 ohm R35/R43 on audio-out (parts/resistor-100r-metal-film-600mw-0207-mbb.json, " +
+          "G381). The span table's OWN series and body (doc 28766 p. 13: Dmax 2.5mm, Lmax 6.5mm), so " +
+          "the FLOOR is the recorded one; it diverges in packaging only: the order code's RP is " +
+          "taped on a reel (53mm tape, doc 28766 p. 6), which MBB0207's own leadLengthBasis says its " +
+          "28mm untaped lead does not cover, so the ceiling is unverified for it.",
+      },
+      {
+        catalogue: "Vishay Dale",
+        series: "CPF1",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 1 W 10 ohm R127 on io (parts/resistor-10r-metal-film-1w-0207-cpf1.json, G381). Vishay " +
+          "Dale CPF datasheet (doc 31021, rev. 26-May-2025) DIMENSIONS: CPF1 L 6.10 +- 0.51mm, D 2.29 " +
+          "+- 0.20mm, L1 max 7.87mm. The FLOOR does not move even at L1: 7.87 + 2 x 0.8 = 9.47mm, 4 " +
+          "steps, 5 holes; worst-case D 2.49mm is inside MBB/SMA's 2.5mm. The order code's EE6 is tape " +
+          "and reel and the entry records no lead length, so the 28mm-lead ceiling is unverified.",
       },
     ],
   ],
@@ -257,7 +280,7 @@ test("the 0207 divergence is the one on record, and it is the one the span table
   expect(resistors.filter((part) => part.mpn.startsWith("MFR-25")).length, "the MFR-25 files alone are nine")
     .toBeGreaterThanOrEqual(9)
   // Every 0207 part is one of the recorded series by name - not merely some
-  // manufacturer the table has heard of - so a fourth series fails here too.
+  // manufacturer the table has heard of - so a sixth series fails here too.
   for (const part of resistors) {
     expect(divergenceFor(part, entry.geometry.mpn), `${part.file}: ${part.manufacturer} ${part.mpn}`)
       .toBeDefined()
