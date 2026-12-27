@@ -6002,3 +6002,19 @@ into line with it in the next revision that goes to him.
 
 - shared (drafted/h7-seed-stack/layout-criteria/): placement-rules.json 332be333b59a22264d1e0568256ee29de63caf1db68037544ce5fc531b3f404b; placement-policy.json a9991d92b581657d09cd302f4a6ab56ef75a7ac9e76488cd2060803b7e093d7e; route-fab-floor.txt 0bbff961421cf183108a2c0fea530aedb20808d549d5cc12258d3f3961c4a8bc
 - each board's floorplan-intent.json and design-rules file: in its APPROVAL.md.
+
+### G381 - OWNER DECISION, 2026-12-26: R35, R43 and R127 are bought as 0.6 W resistors, not held to 1/4 W by judgement
+
+The parts-list tool requires a resistor's rating to be at least twice the most it can dissipate. Three stack resistors
+fail that against a 1/4 W part, each only under a fault: audio-out's R35 and R43 (audio_out_r_s_l/r, 100 ohm, in series
+with the output jack), at the TLC2272's absolute-maximum output current of 50 mA into a shorted jack, 0.25 W, 0.5 W
+doubled (circuits/h7-seed-stack/bom/audio-out.ts held them at a 30 mA judgement pending this ruling); and io's R127
+(io_r_rc, 10 ohm), with the MIDI OUT patched into another 3.3 V MIDI OUT, about 173 mA, 0.300 W, 0.600 W doubled
+(circuits/h7-seed-stack/bom/io.ts). The owner was told the faults are rare and usually brief, that 0.6 W parts are
+normally the same body size as 1/4 W ones and cost a few cents more, that a fitting part at both suppliers was not yet
+confirmed, and was asked: *"Do you want the 0.6 W parts, or ¼ W with the faults ruled out of the design?"*
+
+The owner's words, verbatim: *".6 watt parts is fine"*
+
+Read as: the three bounds take the datasheet's worst case (R35/R43 at 50 mA, no longer the 30 mA judgement; R127 as
+it stands), and those lines are filled with resistors rated at least 0.6 W that fit the boards' footprints.
