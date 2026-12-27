@@ -203,6 +203,39 @@ test("a bound whose result exceeds ratedWatts refuses", () => {
   expect(run).toThrow(/1\/4 W parts throughout/)
 })
 
+const RULING = "the owner: buy this one part at 0.6 W"
+
+test("a bound over the board's claim passes when that part claims its own, higher rating", () => {
+  // 50 mA through 100 ohms is 0.25 W, doubled 0.5 W: over the board's 1/4 W, inside the part's 0.6 W.
+  const bounds = withBounds({
+    led_resistor: { amps: 0.05, basis: "the op-amp's maximum output", rated: { watts: 0.6, basis: RULING } },
+  })
+  const watts = railBoundResistorWatts(smallResistor("100"), bounds, WHERE)
+  // The figure is the bound's arithmetic, not the claim: the line still asks for the doubled 0.5 W.
+  expect(watts.get("led_resistor")).toBeCloseTo(0.25, 9)
+  // The unbounded part is still rated over the whole rail against the board's claim.
+  expect(watts.get("bias")).toBeCloseTo(144 / 10_000, 9)
+})
+
+test("a bound over even the part's own rating refuses, naming that rating's basis", () => {
+  // 0.1733 A through 10 ohms is 0.300 W, doubled 0.6003 W: over a 0.6 W part.
+  const bounds = withBounds({
+    led_resistor: { amps: 0.17325, basis: "a mis-patched MIDI OUT", rated: { watts: 0.6, basis: RULING } },
+  })
+  const run = () => railBoundResistorWatts(smallResistor("10"), bounds, WHERE)
+  expect(run).toThrow(/above the 0\.6 W this part's own rating claims/)
+  expect(run).toThrow(/buy this one part at 0\.6 W/)
+})
+
+test("a part rating not above the board's claim is refused: it would say nothing, or lower the claim", () => {
+  for (const watts of [0.25, 0.125]) {
+    const bounds = withBounds({ led_resistor: { volts: 1, basis: "a small drop", rated: { watts, basis: RULING } } })
+    expect(() => railBoundResistorWatts(smallResistor("100"), bounds, WHERE)).toThrow(
+      new RegExp(`bounds\\["led_resistor"\\]\\.rated claims ${watts} W, not above the 0\\.25 W`),
+    )
+  }
+})
+
 test("a bound on an id the circuit lacks refuses", () => {
   const ghost = withBounds({ ghost: { volts: 1, basis: "a part since removed" } })
   expect(() => railBoundResistorWatts(fixture("2.7K"), { ...ghost, supplies: [{ port: "vcc", volts: 5 }] }, WHERE))

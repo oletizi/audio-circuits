@@ -33,7 +33,7 @@
 import type { ControlState } from "../../lib/model/control-state.ts"
 import type { LoadModel, OperatingPointEnvironment, SourceModel, SupplyModel } from "../../lib/sim/netlist.ts"
 import { isRecord } from "../perfboard/guards.ts"
-import type { PartBound, RailBoundPower } from "./rail-bound.ts"
+import type { PartBound, PartRating, RailBoundPower } from "./rail-bound.ts"
 
 /** The arm whose resistor dissipation comes from a solved operating point. */
 export interface SimulatedBomConditions {
@@ -163,6 +163,17 @@ function requirePositive(value: unknown, what: string, where: string): number {
   return figure
 }
 
+/** A bounded part's own claimed rating: a positive wattage and whose decision it is. Whether
+ * it is above the board's claim is `railBoundResistorWatts`'s check (tools/bom/rail-bound.ts). */
+function validatePartRating(value: unknown, what: string, where: string): PartRating {
+  const record = requireRecord(value, what, where)
+  const watts = requireFiniteNumber(record["watts"], `${what}.watts`, where)
+  if (!(watts > 0)) {
+    throw new Error(`${where}: ${what}.watts is ${watts}; a part's rating is a power above zero.`)
+  }
+  return { watts, basis: requireNonEmptyString(record["basis"], `${what}.basis`, where) }
+}
+
 /** One per-part bound: exactly one of `volts` or `amps`, and the reason it holds.
  * Whether the id names a part, and whether that part can take this bound, is the
  * circuit's question and `railBoundResistorWatts`'s check (tools/bom/rail-bound.ts). */
@@ -178,8 +189,9 @@ function validatePartBound(value: unknown, id: string, where: string): PartBound
         "two would be two ratings for one part with nothing deciding which binds. Declare one.",
     )
   }
-  if (hasVolts) return { volts: requirePositive(record["volts"], `${what}.volts`, where), basis }
-  if (hasAmps) return { amps: requirePositive(record["amps"], `${what}.amps`, where), basis }
+  const rated = record["rated"] === undefined ? {} : { rated: validatePartRating(record["rated"], `${what}.rated`, where) }
+  if (hasVolts) return { volts: requirePositive(record["volts"], `${what}.volts`, where), basis, ...rated }
+  if (hasAmps) return { amps: requirePositive(record["amps"], `${what}.amps`, where), basis, ...rated }
   throw new Error(
     `${where}: ${what} declares neither "volts" nor "amps", so it bounds nothing. Declare the most ` +
       'voltage across the part ("volts") or the most current through it ("amps").',

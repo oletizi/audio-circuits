@@ -225,3 +225,17 @@ test("a bound with no basis, or a non-positive figure, is refused", async () => 
     /railBound\.bounds\["r1"\]\.amps is 0/,
   )
 })
+
+test("a bound may carry its own rating; one with no basis or a non-positive wattage is refused", async () => {
+  const rated = withBounds({ r1: { amps: 0.05, basis: "x", rated: { watts: 0.6, basis: "the owner's ruling" } } })
+  const conditions = await declaredBomConditions(moduleOf({ bomConditions: () => rated }), WHERE)
+  expect(conditions.railBound?.bounds?.["r1"]?.rated).toEqual({ watts: 0.6, basis: "the owner's ruling" })
+  const noBasis = withBounds({ r1: { amps: 0.05, basis: "x", rated: { watts: 0.6 } } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => noBasis }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\]\.rated\.basis/,
+  )
+  const zero = withBounds({ r1: { amps: 0.05, basis: "x", rated: { watts: 0, basis: "y" } } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => zero }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\]\.rated\.watts is 0/,
+  )
+})

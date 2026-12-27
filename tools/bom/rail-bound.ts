@@ -31,6 +31,16 @@
  * with no bound is rated over the whole rail exactly as before; nothing is assumed for
  * a part the board said nothing about.
  *
+ * **A BOUNDED PART MAY CLAIM ITS OWN, HIGHER RATING, WITH ITS OWN BASIS.** Where a
+ * bound's honest figure needs more than the board's claim and the decision is to buy a
+ * bigger part rather than loosen the arithmetic, `PartBound.rated` states the rating
+ * that one part is bought at and whose decision that is. Its bound is then checked
+ * against that rating instead of the board's, by the same doubling rule, so it still
+ * refuses when the figure needs more than even that. It never lowers the claim: a
+ * part rating not above the board's is refused as meaning nothing or contradicting it.
+ * The line's own minimum rating is unchanged by it - `deriveNeeds` still asks for the
+ * doubled figure - so the part chosen is held to the arithmetic, not to the claim.
+ *
  * **A POTENTIOMETER IS ACCEPTED ONLY WITH A BOUND.** It runs no simulation and resolves
  * no control state, so a pot's section resistance - a function of its control, reaching
  * 0 ohms at a taper extreme - is not known here. What IS known is its end-to-end
@@ -45,12 +55,22 @@ import { unitPins } from "../../lib/model/kinds.ts"
 import { railBoundMinimumOhms, requiredResistorWatts } from "./ratings.ts"
 
 /**
+ * A rating claimed for one bounded part above the board's `ratedWatts`, and whose
+ * decision it is to buy that part (see the module comment).
+ */
+export interface PartRating {
+  readonly watts: number
+  readonly basis: string
+}
+
+/**
  * The most voltage across, or the most current through, one named part, with whose
- * judgement it is. Exactly one figure: two would be two ratings for one part.
+ * judgement it is. Exactly one figure: two would be two ratings for one part. `rated`,
+ * when present, is the part's own claimed rating, above the board's.
  */
 export type PartBound =
-  | { readonly volts: number; readonly basis: string }
-  | { readonly amps: number; readonly basis: string }
+  | { readonly volts: number; readonly basis: string; readonly rated?: PartRating }
+  | { readonly amps: number; readonly basis: string; readonly rated?: PartRating }
 
 /**
  * A board's declaration that its resistor power rating follows from its rail rather
@@ -160,20 +180,39 @@ function assertBoundsNameBoundableParts(network: Network, railBound: RailBoundPo
   }
 }
 
-/** The bounded figure must fit the claimed rating under the same rule `deriveNeeds`
- * applies - `requiredResistorWatts` doubles it - or the declaration contradicts itself. */
+/** A part's own rating must be above the board's claim: one equal to it says nothing, and
+ * one below it would quietly lower a claim the board makes for every resistor. */
+function assertPartRatingsRaiseTheClaim(railBound: RailBoundPower, where: string): void {
+  for (const [id, bound] of Object.entries(railBound.bounds ?? {})) {
+    if (bound.rated === undefined || bound.rated.watts > railBound.ratedWatts) continue
+    throw new Error(
+      `${where}: ${boundPath(id)}.rated claims ${bound.rated.watts} W, not above the ` +
+        `${railBound.ratedWatts} W the board claims for every resistor. A part rating exists to ` +
+        "state that one part is bought bigger than the board's claim (basis: " +
+        `${bound.rated.basis}); remove it, or state the rating the part is actually bought at.`,
+    )
+  }
+}
+
+/** The bounded figure must fit the claimed rating - the part's own where it claims one,
+ * else the board's - under the same rule `deriveNeeds` applies (`requiredResistorWatts`
+ * doubles it), or the declaration contradicts itself. */
 function assertBoundedFigureFits(
   what: string, watts: number, bound: PartBound, railBound: RailBoundPower, where: string,
 ): void {
   const required = requiredResistorWatts(watts)
-  if (required <= railBound.ratedWatts) return
+  const claim = bound.rated === undefined
+    ? { watts: railBound.ratedWatts, text: "the board claims for every resistor", basis: railBound.basis }
+    : { watts: bound.rated.watts, text: "this part's own rating claims", basis: bound.rated.basis }
+  if (required <= claim.watts) return
   throw new Error(
     `${where}: ${what}, bounded at ${boundText(bound)}, dissipates up to ${wattsText(watts)} W, ` +
       `which requiredResistorWatts doubles to ${wattsText(required)} W - above the ` +
-      `${railBound.ratedWatts} W the board claims for every resistor. The bound's basis was ` +
-      `${bound.basis}; the claimed rating's basis was ${railBound.basis}. Either the part needs a ` +
+      `${claim.watts} W ${claim.text}. The bound's basis was ` +
+      `${bound.basis}; the claimed rating's basis was ${claim.basis}. Either the part needs a ` +
       "bigger rating than the claim, or the bound is looser than the circuit allows: tighten it " +
-      "with a reason, raise ratedWatts with a basis, or change the part.",
+      "with a reason, raise the rating with a basis (the board's ratedWatts, or this part's own " +
+      "`rated` where the decision is to buy this one part bigger), or change the part.",
   )
 }
 
@@ -295,6 +334,7 @@ export function railBoundResistorWatts(
 ): ReadonlyMap<string, number> {
   assertSuppliesAreOnDeclaredPorts(network, railBound, where)
   assertBoundsNameBoundableParts(network, railBound, where)
+  assertPartRatingsRaiseTheClaim(railBound, where)
 
   const railVolts = boundingRailVolts(railBound, where)
   const minimumOhms = railBoundMinimumOhms(railVolts, railBound.ratedWatts)
