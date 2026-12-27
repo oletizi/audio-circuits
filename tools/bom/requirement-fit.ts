@@ -130,6 +130,7 @@ export function requirementMisfits(
   line: RequiredLine, entry: CatalogEntry, exists: (repoPath: string) => boolean,
 ): readonly Misfit[] {
   const requirement = line.requirement
+  if (requirement.kind === "footprint") return []
   if (requirement.kind === "envelope") return envelopeMisfits(requirement.envelope, entry, exists)
   return line.kind === "capacitor" ? capacitorMisfits(requirement, entry) : resistorMisfits(requirement, entry)
 }

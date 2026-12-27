@@ -50,6 +50,9 @@ export interface Envelope {
 export type PositionRequirement =
   | { readonly kind: "role"; readonly role: Role; readonly constraints: readonly Constraint[]; readonly why: string }
   | { readonly kind: "envelope"; readonly envelope: Envelope; readonly why: string }
+  /** The footprint fixes everything the position depends on, so only the physical checks apply. Valid
+   * only where the line's physical kind is a pin header or socket strip (tools/bom/needs.ts). */
+  | { readonly kind: "footprint"; readonly why: string }
 
 /** The regulator's catalog entry supplies `cout-min-farads`, `cout-esr-min-ohms` and `cout-esr-max-ohms`. */
 export interface Coupling {
@@ -231,7 +234,10 @@ function validatePosition(value: unknown, id: string, where: string): PositionRe
   if (record["kind"] === "envelope") {
     return { kind: "envelope", envelope: validateEnvelope(record["envelope"], `${what}.envelope`, where), why }
   }
-  throw new Error(`${where}: ${what}.kind is "${String(record["kind"])}"; a position is a "role" or an "envelope".`)
+  if (record["kind"] === "footprint") return { kind: "footprint", why }
+  throw new Error(
+    `${where}: ${what}.kind is "${String(record["kind"])}"; a position is a "role", an "envelope" or a "footprint".`,
+  )
 }
 
 function validateCoupling(value: unknown, index: number, where: string): Coupling {
@@ -333,10 +339,32 @@ function constraintLabel(constraint: Constraint): string {
 
 /** A deterministic label, so lines group by their full requirement and not by role alone. */
 export function requirementLabel(requirement: PositionRequirement): string {
+  if (requirement.kind === "footprint") return "footprint"
   if (requirement.kind === "envelope") {
     const alt = requirement.envelope.parameters.length > 0 ? "+alt" : ""
     return `envelope:${requirement.envelope.named}${alt}`
   }
   const ordered = CONSTRAINT_KINDS.flatMap((kind) => requirement.constraints.filter((c) => c.kind === kind))
   return [requirement.role, ...ordered.map(constraintLabel)].join(" ")
+}
+
+/** Review text: it explains a requirement and does not change what a part must meet. */
+const REVIEW_TEXT_KEYS: ReadonlySet<string> = new Set(["why", "source"])
+
+function withoutReviewText(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutReviewText)
+  if (isRecord(value)) {
+    const kept: Record<string, unknown> = {}
+    for (const key of Object.keys(value).sort()) {
+      if (!REVIEW_TEXT_KEYS.has(key)) kept[key] = withoutReviewText(value[key])
+    }
+    return kept
+  }
+  return value
+}
+
+/** Canonical JSON of what a position requires, with every `why` and `source` left out. Two positions
+ * with equal identities demand the same of a part, whatever their prose says. */
+export function requirementIdentity(requirement: PositionRequirement): string {
+  return JSON.stringify(withoutReviewText(requirement))
 }

@@ -134,3 +134,55 @@ test("requiredMisfits replaces the type check with the envelope check", () => {
   expect(requiredMisfits(line, entry({ kind: "resistor" }), undefined, NEVER))
     .toEqual([{ field: "kind", needed: "opamp", found: "resistor" }])
 })
+
+test("a resistor role path: a 1 % role refuses a 5 % part and accepts a 1 % part", () => {
+  const line: RequiredLine = {
+    key: "resistor 10k", placement: "on-board", designators: ["R1"], quantity: 1, kind: "resistor", ohms: 10_000,
+    physical: { kind: "axial-resistor", body: "0207", leadSpacingMm: 10.16 }, minWatts: 0.25,
+    componentIds: ["r1"], requirement: PLAIN_PRECISION,
+  }
+  const resistor = (tolerancePercent?: number): CatalogEntry =>
+    entry({ kind: "resistor", specs: { ohms: 10_000, watts: 0.25, package: "0207", ...(tolerancePercent === undefined ? {} : { tolerancePercent }) } })
+  expect(requirementMisfits(line, resistor(5), NEVER)).toEqual([{ field: "tolerancePercent", needed: "<= 1", found: "5" }])
+  expect(requirementMisfits(line, resistor(), NEVER)).toEqual([{ field: "tolerancePercent", needed: "<= 1", found: "unstated" }])
+  expect(requirementMisfits(line, resistor(1), NEVER)).toEqual([])
+  expect(requiredMisfits(line, resistor(5), undefined, NEVER).map((m) => m.field)).toEqual(["tolerancePercent"])
+})
+
+test("an esr minOhms bound is checked", () => {
+  const line = capLine({
+    kind: "role", role: "supply", why: "test", constraints: [{ kind: "esr", minOhms: 0.1, source: "x" }],
+  })
+  const specs = { dielectric: "X7R" as const, tolerancePercent: 10 }
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrOhms: 0.05 } }), NEVER))
+    .toEqual([{ field: "esrOhms", needed: ">= 0.1", found: "0.05" }])
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrOhms: 0.2 } }), NEVER)).toEqual([])
+})
+
+test("an equals envelope parameter must match exactly", () => {
+  const line: RequiredLine = {
+    ...opampLine(false),
+    requirement: {
+      kind: "envelope", why: "test",
+      envelope: {
+        named: "TLC2272", audioPath: false, checks: {},
+        parameters: [{ name: "package-family", unit: "", equals: "dip", source: "x" }],
+      },
+    },
+  }
+  expect(requirementMisfits(line, MCP({ "package-family": "dip" }), NEVER)).toEqual([])
+  expect(requirementMisfits(line, MCP({ "package-family": "soic" }), NEVER)[0]?.found).toBe("soic")
+  expect(requirementMisfits(line, MCP({}), NEVER)[0]?.found).toBe("unstated")
+})
+
+test("a footprint line runs the physical checks only: a pin-header entry fits, a wrong pitch does not", () => {
+  const line: RequiredLine = {
+    key: "connector Conn_01x03", placement: "on-board", designators: ["RV1"], quantity: 1, kind: "connector",
+    physical: { kind: "pin-header", rows: 1, pins: 3, pitchMm: 2.54 }, componentIds: ["pot"],
+    requirement: { kind: "footprint", why: "test" },
+  }
+  const header = (pitchMm: number): CatalogEntry =>
+    entry({ kind: "connector", specs: { package: "pin-header", rows: 1, pins: 3, pitchMm } })
+  expect(requiredMisfits(line, header(2.54), undefined, NEVER)).toEqual([])
+  expect(requiredMisfits(line, header(2), undefined, NEVER).map((m) => m.field)).toEqual(["pitchMm"])
+})

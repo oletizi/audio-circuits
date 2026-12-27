@@ -205,6 +205,13 @@ describe("requirementLabel", () => {
     expect(requirementLabel(tier1)).toBe("envelope:2N3904")
     expect(requirementLabel(alt)).toBe("envelope:TL072+alt")
   })
+
+  test("labels a footprint position and the parser reads it", async () => {
+    expect(requirementLabel({ kind: "footprint", why: "x" })).toBe("footprint")
+    const result = await declare(board({ j1: { kind: "footprint", why: "header" } }))
+    expect(result.positions["j1"]).toEqual({ kind: "footprint", why: "header" })
+    await expect(declare(board({ j1: { kind: "bogus", why: "x" } }))).rejects.toThrow(/"role", an "envelope" or a "footprint"/)
+  })
 })
 
 describe("canonicalRequirementsJson", () => {

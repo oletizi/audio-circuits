@@ -27,14 +27,14 @@ import type {
   CapacitorComponent, Component, InductorComponent, PotentiometerComponent, ResistorComponent, SwitchComponent,
 } from "../../lib/model/types.ts"
 import { isPanelPot, type BoardCircuit } from "../perfboard/board-circuit.ts"
-import { footprintName, noPartRuleFor } from "./footprints.ts"
+import { footprintName, noPartRuleFor, physicalFor } from "./footprints.ts"
 import {
   capacitorInput, diodeInput, footprintOf, inductorInput, packagedPartInput, panelPotHeaderInput, panelPotInput,
   photoresistorInput, potentiometerInput, resistorInput, switchInput, type LineInput,
 } from "./line-input.ts"
 import { requiredCapacitorVolts } from "./ratings.ts"
-import { requirementLabel, type BoardRequirements, type PositionRequirement } from "./requirements.ts"
-import { ROLE_LIST } from "./roles.ts"
+import { requirementIdentity, requirementLabel, type BoardRequirements, type PositionRequirement } from "./requirements.ts"
+import { ROLES, ROLE_LIST } from "./roles.ts"
 import type { BomLine, NothingToBuy, RequiredLine } from "./types.ts"
 
 function isResistor(component: Component): component is ResistorComponent {
@@ -182,7 +182,9 @@ function takesRole(component: Component): boolean {
 }
 
 /** The requirement a component's position must carry, or a refusal naming what to add. */
-function requirementFor(component: Component, requirements: BoardRequirements, where: string): PositionRequirement {
+function requirementFor(
+  component: Component, circuit: BoardCircuit, requirements: BoardRequirements, where: string,
+): PositionRequirement {
   const position = requirements.positions[component.id]
   const wantsRole = takesRole(component)
   if (position === undefined) {
@@ -196,26 +198,58 @@ function requirementFor(component: Component, requirements: BoardRequirements, w
   }
   if (wantsRole && position.kind !== "role") {
     throw new Error(
-      `${where}: component "${component.id}" (kind "${component.kind}") has an envelope in bomRequirements(); ` +
-        `a ${component.kind} takes a role (${ROLE_LIST.join(", ")}).`,
+      `${where}: component "${component.id}" (kind "${component.kind}") has ${position.kind === "envelope" ? "an envelope" : "a footprint position"} ` +
+        `in bomRequirements(); a ${component.kind} takes a role (${ROLE_LIST.join(", ")}).`,
     )
   }
-  if (!wantsRole && position.kind !== "envelope") {
+  if (!wantsRole && position.kind === "role") {
     throw new Error(
       `${where}: component "${component.id}" (kind "${component.kind}") has a role in bomRequirements(); ` +
         "only a resistor or capacitor takes a role. Give it an envelope.",
     )
   }
-  if (component.kind === "resistor" && position.kind === "role") {
-    const bad = position.constraints.find((constraint) => constraint.kind === "dielectric" || constraint.kind === "esr")
-    if (bad !== undefined) {
+  if (position.kind === "footprint") {
+    const physical = physicalFor(footprintOf(component), component, circuit.pinNumbers)
+    const fixed = physical.kind === "pin-header" || physical.kind === "socket-strip"
+    if (!fixed || isPanelPotComponent(component)) {
       throw new Error(
-        `${where}: resistor "${component.id}" carries a "${bad.kind}" constraint in bomRequirements(), which ` +
-          "describes a capacitor. Remove it.",
+        `${where}: component "${component.id}" has a footprint position in bomRequirements(), which is valid only ` +
+          `where the footprint is a "pin-header" or "socket-strip" and the part is not a panel pot (this is "${physical.kind}"` +
+          `${isPanelPotComponent(component) ? ", a panel pot" : ""}). Give it an envelope.`,
       )
     }
   }
+  if (position.kind === "role") checkRoleConstraints(component, position, where)
   return position
+}
+
+function isPanelPotComponent(component: Component): boolean {
+  return isPotentiometer(component) && isPanelPot(component)
+}
+
+function checkRoleConstraints(
+  component: Component, position: Extract<PositionRequirement, { kind: "role" }>, where: string,
+): void {
+  if (component.kind === "resistor") {
+    const bad = position.constraints.find(
+      (constraint) => constraint.kind === "dielectric" || constraint.kind === "esr" || constraint.kind === "volts",
+    )
+    if (bad !== undefined) {
+      throw new Error(
+        `${where}: resistor "${component.id}" carries a "${bad.kind}" constraint in bomRequirements(), which ` +
+          "is not checked for a resistor, so it would bind nothing. Remove it.",
+      )
+    }
+    return
+  }
+  const lists = position.constraints.flatMap((constraint) => (constraint.kind === "dielectric" ? [constraint.allowed] : []))
+  const left = lists.reduce((acc, list) => acc.filter((item) => list.includes(item)), ROLES[position.role].capacitor.dielectrics)
+  if (left.length === 0) {
+    throw new Error(
+      `${where}: no dielectric satisfies role ${position.role} and constraint ${lists.map((list) => list.join("|")).join(" and ")} ` +
+        `(component "${component.id}"). Widen the constraint or choose another role.`,
+    )
+  }
 }
 
 function checkCouplings(circuit: BoardCircuit, requirements: BoardRequirements, where: string): void {
@@ -268,18 +302,30 @@ export function deriveRequiredNeeds(
   checkCouplings(circuit, requirements, where)
 
   const groups = new Map<string, Accumulator>()
-  const requirementByKey = new Map<string, PositionRequirement>()
+  const requirementByKey = new Map<string, { readonly requirement: PositionRequirement; readonly id: string }>()
   for (const [ref, component] of sortedComponents(circuit)) {
     if (noPartRuleFor(footprintOf(component)) !== undefined) continue
-    const requirement = requirementFor(component, requirements, where)
+    const declared = requirementFor(component, circuit, requirements, where)
     for (const input of inputsFor(component, circuit, highestRailVolts, dissipation)) {
+      // A panel pot's wiring header is fixed by its footprint; nobody declares that.
+      const requirement: PositionRequirement = isPanelPotComponent(component) && input.kind === "connector"
+        ? { kind: "footprint", why: "the panel pot's wiring header; its footprint fixes the part" }
+        : declared
       const key = `${takesRole(component) ? input.partlessKey ?? input.key : input.key} [${requirementLabel(requirement)}]`
+      const earlier = requirementByKey.get(key)
+      if (earlier !== undefined && requirementIdentity(earlier.requirement) !== requirementIdentity(requirement)) {
+        throw new Error(
+          `${where}: components "${earlier.id}" and "${component.id}" share the line "${key}" but their requirements ` +
+            "differ (ignoring why and source). Make the requirements identical, or tell the positions apart " +
+            "(a different value, footprint or role); a line carries one requirement and is not defaulted to either.",
+        )
+      }
       addToGroup(groups, key, ref, component.id, input)
-      requirementByKey.set(key, requirement)
+      if (earlier === undefined) requirementByKey.set(key, { requirement, id: component.id })
     }
   }
   return [...groups.entries()].map(([key, group]) => {
-    const requirement = requirementByKey.get(key)
+    const requirement = requirementByKey.get(key)?.requirement
     if (requirement === undefined) throw new Error(`deriveRequiredNeeds: no requirement recorded for line "${key}". This is a defect in the walk.`)
     return { ...lineFrom(key, group), componentIds: [...group.componentIds].sort(), requirement }
   })

@@ -96,3 +96,76 @@ test("a coupling must name a regulator with an envelope and a capacitor with a r
   expect(() => deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf(positions, coupling("c_x", "c_x")), "m.ts")).toThrow(/envelope/)
   expect(() => deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf(positions, coupling("q_x", "q_x")), "m.ts")).toThrow(/role/)
 })
+
+function envelopeWith(named: string, max: number): PositionRequirement {
+  return {
+    kind: "envelope", why: "test",
+    envelope: { named, audioPath: false, checks: {}, parameters: [{ name: "p", unit: "V", max, source: "s" }] },
+  }
+}
+function resistor(id: string): Component {
+  return {
+    id, kind: "resistor", parameters: { ohms: 1000 },
+    part: { footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }, pins: {},
+    units: [{ name: "MAIN", pins: { a: net(`${id}_A`), b: net(`${id}_B`) } }],
+  }
+}
+const SMALL_HEADER = "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+
+test("two same-named envelopes with different bounds on one line refuse, naming both components", () => {
+  const components = [bjt("q_a"), bjt("q_b")]
+  const circuit = boardCircuitFrom({ blocks: [], components, ports: {} }, { q_a: "Q1", q_b: "Q2" }, BJT_PIN_NUMBERS)
+  const run = (a: PositionRequirement, b: PositionRequirement): unknown =>
+    deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf({ q_a: a, q_b: b }), "m.ts")
+  expect(() => run(envelopeWith("2N3904", 4.5), envelopeWith("2N3904", 5))).toThrow(/"q_a" and "q_b"/)
+  // Identical but for review text: one line.
+  const reworded: PositionRequirement = { ...envelopeWith("2N3904", 4.5), why: "another reason" }
+  expect(run(envelopeWith("2N3904", 4.5), reworded)).toHaveLength(1)
+})
+
+test("a panel pot gives a pot line with its envelope and a header line labelled footprint", () => {
+  const pot: Component = {
+    id: "drive_pot", kind: "potentiometer", parameters: { ohms: 25_000, taper: { type: "linear" } },
+    part: { footprint: SMALL_HEADER }, pins: {},
+    units: [{ name: "MAIN", pins: { ccw: net("A"), wiper: net("B"), cw: net("C") } }],
+  }
+  const circuit = boardCircuitFrom({ blocks: [], components: [pot], ports: {} }, { drive_pot: "RV1" }, {})
+  const lines = deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf({ drive_pot: ENVELOPE("A25K") }), "m.ts")
+  expect(lines).toHaveLength(2)
+  const header = lines.find((l) => l.kind === "connector")
+  const potLine = lines.find((l) => l.kind === "potentiometer")
+  expect(header?.requirement.kind).toBe("footprint")
+  expect(header?.key.endsWith("[footprint]")).toBe(true)
+  expect(potLine?.requirement.kind).toBe("envelope")
+  // Declaring a footprint position on a panel pot is refused.
+  expect(() => deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf({ drive_pot: { kind: "footprint", why: "x" } }), "m.ts"))
+    .toThrow(/panel pot/)
+})
+
+test("a footprint position is refused where the footprint does not fix the part", () => {
+  const circuit = boardCircuitFrom({ blocks: [], components: [bjt("q_x")], ports: {} }, { q_x: "Q1" }, BJT_PIN_NUMBERS)
+  expect(() => deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf({ q_x: { kind: "footprint", why: "x" } }), "m.ts"))
+    .toThrow(/pin-header.*socket-strip/s)
+})
+
+test("a volts, esr or dielectric constraint on a resistor is refused", () => {
+  const circuit = boardCircuitFrom({ blocks: [], components: [resistor("r_x")], ports: {} }, { r_x: "R1" }, {})
+  const dissipation = new Map([["r_x", 0.01]])
+  for (const constraint of [
+    { kind: "volts", min: 10, source: "s" },
+    { kind: "esr", maxOhms: 1, source: "s" },
+  ] as const) {
+    const position: PositionRequirement = { kind: "role", role: "supply", constraints: [constraint], why: "x" }
+    expect(() => deriveRequiredNeeds(circuit, 24, dissipation, requirementsOf({ r_x: position }), "m.ts"))
+      .toThrow(new RegExp(`"r_x".*"${constraint.kind}"`, "s"))
+  }
+})
+
+test("a dielectric constraint with no overlap with the role is refused", () => {
+  const circuit = boardCircuitFrom({ blocks: [], components: [capacitor("c_x", 1e-7)], ports: {} }, { c_x: "C1" }, {})
+  const position: PositionRequirement = {
+    kind: "role", role: "audio-precision", why: "x", constraints: [{ kind: "dielectric", allowed: ["X7R"], source: "s" }],
+  }
+  expect(() => deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf({ c_x: position }), "m.ts"))
+    .toThrow(/no dielectric satisfies role audio-precision and constraint X7R/)
+})
