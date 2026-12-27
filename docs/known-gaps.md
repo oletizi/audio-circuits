@@ -6053,3 +6053,16 @@ want to focus on cost efficiency first."*
 
 Read as: no on-hand inventory in this version; every order is priced as if nothing is held. Declined for now, not
 closed: it belongs to a later version, and is not to be raised again unprompted.
+
+### G384 - OWNER DECISION, 2026-12-27: the part-selection design approved
+
+The owner was shown the part-selection design (docs/superpowers/specs/2026-12-27-part-selection-design.md at commit
+8e062f97): roles and per-position constraints for resistors and capacitors, envelopes for every other bought part,
+couplings checked on the final picks, choosing by what the whole order would actually cost under the existing buying
+rule (a disclosed local search, not a guaranteed optimum), one site preferred, only active normally-stocked parts, and
+a live stock check before upload files are written. It included both findings of the PR 43 design review.
+
+The owner's words, verbatim: *"approved"*
+
+Read as: the design binds the implementation plan written from it; the calls marked as the agent's in it stand unless
+the plan's execution finds a reason to rule otherwise, recorded in its execution record.
