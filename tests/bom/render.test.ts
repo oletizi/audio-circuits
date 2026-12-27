@@ -65,6 +65,7 @@ function bom(overrides: Partial<BoardBom> = {}): BoardBom {
     extras: [],
     excluded: [],
     allowances: {},
+    substitutions: {},
     ...overrides,
   }
 }

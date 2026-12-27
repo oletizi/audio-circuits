@@ -13,6 +13,7 @@ import { excludedKeys, type BoardBom } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import { buyItems, planBuys, type BulkDecision } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
+import { checkSubstitutions } from "./substitution.ts"
 
 export interface BomReport {
   readonly unchosen: readonly BomLine[]
@@ -84,6 +85,7 @@ export function compareBom(
   ].filter((key) => !lineByKey.has(key))
 
   checkAllowances(lines, bom, "bom.json")
+  checkSubstitutions(lines, bom, "bom.json")
 
   const unknownPartIds = new Set<string>()
   for (const partId of Object.values(bom.lines)) {
@@ -99,7 +101,7 @@ export function compareBom(
     if (line === undefined) continue // reported as "removed" instead
     const entry = catalog.get(partId)
     if (entry === undefined) continue // reported as "unknownParts" instead
-    const found = misfits(line, entry, bom.allowances[key])
+    const found = misfits(line, entry, bom.allowances[key], bom.substitutions[key])
     if (found.length > 0) unmet.push({ line, part: partId, misfits: found })
   }
   unmet.sort((a, b) => compareLines(a.line, b.line))

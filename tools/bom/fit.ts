@@ -17,7 +17,7 @@
  */
 import type { BomLine } from "./types.ts"
 import type { CatalogEntry, Specs } from "./catalog.ts"
-import type { Allowance } from "./board-bom.ts"
+import type { Allowance, Substitution } from "./board-bom.ts"
 
 export interface Misfit {
   readonly field: string
@@ -194,9 +194,38 @@ const TYPE_BINDING_KINDS: ReadonlySet<string> = new Set(["bjt", "diode", "opamp"
 /** Footprints that fix no part by themselves: whatever the line's kind, its type is the match. */
 const TYPE_BINDING_PHYSICALS: ReadonlySet<string> = new Set(["module", "test-loop", "to92-by-type"])
 
+/** Whether a line's part type is its match (see the comment in `misfits`): the only lines a
+ * bom.json substitution can apply to (tools/bom/substitution.ts). */
+export function typeBinds(line: BomLine): boolean {
+  return TYPE_BINDING_KINDS.has(line.kind) || TYPE_BINDING_PHYSICALS.has(line.physical.kind)
+}
+
+/** The type check: against the model's part type, or against the board's stand-in for it when
+ * bom.json has one for this line - and then the misfit says so, so a reader never takes the
+ * stand-in for the model's part. */
+function checkType(line: BomLine, found: string | undefined, substitution: Substitution | undefined): Misfit | undefined {
+  if (substitution === undefined) return checkEqual("type", line.partType, found)
+  if (line.partType === undefined) {
+    throw new Error(
+      `misfits: "${line.key}" has a substitution but states no part type to stand in for. Call ` +
+        "checkSubstitutions (tools/bom/substitution.ts) first, as tools/bom/report.ts does: it refuses this.",
+    )
+  }
+  if (found === substitution.standIn) return undefined
+  return {
+    field: "type",
+    needed: `${substitution.standIn} (bom.json substitution for ${line.partType})`,
+    found: foundText(found),
+  }
+}
+
 /** `allowance`: the board's measured body allowance for this line, if bom.json has one - it is
- * validated against the line by `checkAllowance` (tools/bom/report.ts calls it for every one). */
-export function misfits(line: BomLine, entry: CatalogEntry, allowance?: Allowance): readonly Misfit[] {
+ * validated against the line by `checkAllowance` (tools/bom/report.ts calls it for every one).
+ * `substitution`: the board's stand-in for the line's part type, if bom.json has one - validated
+ * by `checkSubstitutions` (tools/bom/substitution.ts) before any comparison. */
+export function misfits(
+  line: BomLine, entry: CatalogEntry, allowance?: Allowance, substitution?: Substitution,
+): readonly Misfit[] {
   if (entry.kind !== line.kind) {
     return [{ field: "kind", needed: line.kind, found: entry.kind }]
   }
@@ -221,9 +250,7 @@ export function misfits(line: BomLine, entry: CatalogEntry, allowance?: Allowanc
   // drawn for, which the value, rating and physical checks already cover. A module or test
   // loop footprint fixes no part at all, so there the type binds whatever the kind (checked
   // once, not twice, when both hold - a relay modelled as an ic).
-  if (TYPE_BINDING_KINDS.has(line.kind) || TYPE_BINDING_PHYSICALS.has(line.physical.kind)) {
-    push(checkEqual("type", line.partType, specs.type))
-  }
+  if (typeBinds(line)) push(checkType(line, specs.type, substitution))
   push(checkAtLeast("volts", line.minVolts, specs.volts))
   push(checkAtLeast("watts", line.minWatts, specs.watts))
   result.push(...physicalMisfits(line, specs, allowance))

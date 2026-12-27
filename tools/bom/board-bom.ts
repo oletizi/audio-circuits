@@ -56,6 +56,20 @@ export interface Allowance {
   readonly why: string
 }
 
+/**
+ * A stand-in for one line's part number: the part type bought in place of the one the model
+ * names, where the model's part cannot be bought and the model is not to change. Only a line
+ * whose part type is its match (an active device, or a footprint that fixes no part:
+ * tools/bom/fit.ts `typeBinds`) can carry one. Fit then compares the catalog part's type with
+ * `standIn` instead of the model's; every other check is unchanged. `why` is the person's
+ * reason - a stand-in without one is a silent swap - and `BOM.md` shows it. Whether the line
+ * exists and can take a stand-in is checked in tools/bom/substitution.ts.
+ */
+export interface Substitution {
+  readonly standIn: string
+  readonly why: string
+}
+
 export interface BoardBom {
   readonly purchasing: Purchasing
   /** Line key (as `deriveNeeds` builds it) -> catalog id. */
@@ -67,6 +81,9 @@ export interface BoardBom {
   /** Line key -> measured body allowance. `"allowances"` in bom.json, optional; an absent
    * key is an empty record, so a body over the footprint's D is refused as before. */
   readonly allowances: Readonly<Record<string, Allowance>>
+  /** Line key -> the part type bought in place of the model's. `"substitutions"` in bom.json,
+   * optional; an absent key is an empty record, so every line matches the model's own part. */
+  readonly substitutions: Readonly<Record<string, Substitution>>
 }
 
 function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
@@ -276,13 +293,49 @@ function parseAllowances(value: unknown, where: string): Readonly<Record<string,
   return allowances
 }
 
+const SUBSTITUTION_FIELDS: ReadonlySet<string> = new Set(["standIn", "why"])
+
+function parseSubstitution(value: unknown, key: string, where: string): Substitution {
+  const what = `substitutions["${key}"]`
+  if (!isRecord(value)) {
+    throw new Error(`${where}: ${what} is a ${typeof value}, not an object { "standIn": "<part>", "why": "..." }.`)
+  }
+  for (const field of Object.keys(value)) {
+    if (!SUBSTITUTION_FIELDS.has(field)) {
+      throw new Error(
+        `${where}: ${what}.${field} is not a field of a substitution. A substitution has only "standIn" ` +
+          '(the part number bought in place of the model\'s) and "why" (the person\'s reason for the swap).',
+      )
+    }
+  }
+  const standIn = requireNonEmptyString(value["standIn"], `${what}.standIn`, where)
+  const why = requireNonEmptyString(
+    value["why"], `${what}.why (the reason this part stands in for the model's - a swap without one is silent)`, where,
+  )
+  return { standIn, why }
+}
+
+/** `substitutions` is optional (absent means none), so existing files are unchanged. Whether
+ * each key is a line that can take a stand-in is checked against the derived lines in
+ * tools/bom/substitution.ts, since only they know the model's part number. */
+function parseSubstitutions(value: unknown, where: string): Readonly<Record<string, Substitution>> {
+  if (value === undefined) return {}
+  if (Array.isArray(value)) {
+    throw new Error(`${where}: substitutions is an array, not an object keyed by line.`)
+  }
+  const record = requireRecord(value, "substitutions", where)
+  const substitutions: Record<string, Substitution> = {}
+  for (const [key, entry] of Object.entries(record)) substitutions[key] = parseSubstitution(entry, key, where)
+  return substitutions
+}
+
 /** The line keys a board excludes. */
 export function excludedKeys(bom: BoardBom): ReadonlySet<string> {
   return new Set(bom.excluded.map((exclusion) => exclusion.line))
 }
 
 /** Validate one board's `bom.json`. `file` names it in every refusal. `purchasing`, `lines`
- * and `extras` are all required (`excluded` and `allowances` are optional) - a fallback default for a missing key would silently accept
+ * and `extras` are all required (`excluded`, `allowances` and `substitutions` are optional) - a fallback default for a missing key would silently accept
  * a typo (e.g. "line" for "lines") as "no lines chosen yet". A board with genuinely no lines
  * or extras yet must say so explicitly, with `{}` / `[]`. */
 export function parseBoardBom(json: unknown, file: string): BoardBom {
@@ -292,5 +345,6 @@ export function parseBoardBom(json: unknown, file: string): BoardBom {
   const extras = parseExtras(record["extras"], file)
   const excluded = parseExcluded(record["excluded"], lines, file)
   const allowances = parseAllowances(record["allowances"], file)
-  return { purchasing, lines, extras, excluded, allowances }
+  const substitutions = parseSubstitutions(record["substitutions"], file)
+  return { purchasing, lines, extras, excluded, allowances, substitutions }
 }

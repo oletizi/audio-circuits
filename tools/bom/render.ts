@@ -26,6 +26,7 @@ import { boardUploadItems, renderUploadNote, type UploadGate } from "./upload.ts
 import { sortLines } from "./ordering.ts"
 import { needsText } from "./needs-text.ts"
 import { ALLOWANCE_HEADER, allowanceCells } from "./allowance-text.ts"
+import { SUBSTITUTION_HEADER, SUBSTITUTION_NOTE, substitutionCells } from "./substitution.ts"
 
 const NOT_CHOSEN = "not chosen"
 const TABLE_HEADER = [
@@ -258,6 +259,17 @@ function renderAllowances(lines: readonly BomLine[], bom: BoardBom): readonly st
   ]
 }
 
+/** The "Substitutions" section: lines bought under a part number other than the model's, with
+ * the reason (tools/bom/substitution.ts). Empty (no section) when none. */
+function renderSubstitutions(lines: readonly BomLine[], bom: BoardBom): readonly string[] {
+  const rows = substitutionCells(lines, bom).map((cells) => `| ${cells.map(escapeCell).join(" | ")} |`)
+  if (rows.length === 0) return []
+  return [
+    "", "## Substitutions", "", SUBSTITUTION_NOTE, "",
+    `| ${SUBSTITUTION_HEADER.join(" | ")} |`, `| ${SUBSTITUTION_HEADER.map(() => "---").join(" | ")} |`, ...rows,
+  ]
+}
+
 /** The "Bulk buys" note under the totals: which prototype `stock` parts are bought in
  * bulk, and which are not and why. Empty (no section) when no bulk buy was considered. */
 export function renderBulkNote(decisions: readonly BulkDecision[]): readonly string[] {
@@ -318,6 +330,7 @@ export function renderBomMarkdown(input: {
 
   output.push(...renderNotBoughtHere(lines, bom))
   output.push(...renderAllowances(lines, bom))
+  output.push(...renderSubstitutions(lines, bom))
   output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))

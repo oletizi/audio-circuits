@@ -36,6 +36,7 @@ import { railBoundResistorWatts } from "./rail-bound.ts"
 import { renderBomMarkdown } from "./render.ts"
 import type { BomLine, NothingToBuy } from "./types.ts"
 import { checkAllowances, compareBom, isComplete, reportText, type BomReport } from "./report.ts"
+import { checkSubstitutions } from "./substitution.ts"
 import { boardUploadGate, boardUploadItems, gatedUploadFiles, withheldOutput, type UploadGate } from "./upload.ts"
 import { boardCircuitFrom } from "../perfboard/board-circuit.ts"
 import { assertDesignators, assertPinNumbers } from "../perfboard/circuit-exports.ts"
@@ -183,6 +184,7 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
 
   const noPart = nothingToBuy(circuit)
   checkAllowances(lines, bom, bomFile)
+  checkSubstitutions(lines, bom, bomFile)
   const report = compareBom(lines, bom, catalog, today, STALE_PRICE_DAYS)
   const uploadGate = boardUploadGate(report)
   const items = boardUploadItems(boardName(declaration), buyItems(lines, bom, catalog))
