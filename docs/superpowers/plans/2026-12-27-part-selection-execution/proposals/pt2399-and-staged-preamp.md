@@ -42,9 +42,10 @@ reviewer's step.
   - `PT2399` (U1), a single-maker part with no SPICE model here.
   - `2N3904` (Q1 to Q3). The operator's decision is that the design must work with any 2N3904, unmatched (staged
     spec :37, :86).
-- **Panel pots.** RV5 to RV7 take tier 1 envelopes named `25K linear panel potentiometer` and
-  `1K linear panel potentiometer` (see the choices below). Each pot's 3-pin header becomes a footprint line that the
-  tool declares itself (`tools/bom/needs.ts`).
+- **Panel pots (revised after review, verdict at 4c7093cc).** RV5 to RV7 take tier 2 envelopes named
+  `25K linear panel potentiometer, 6.35 mm solid round shaft` and `1K linear panel potentiometer, 6.35 mm solid round
+  shaft` (see "Changes after review"). Each pot's 3-pin header becomes a footprint line that the tool declares itself
+  (`tools/bom/needs.ts`).
 - **Footprint positions** for the plain 2.54 mm pin headers: J1 on pt2399-core, and J1 to J3 on the staged board.
 
 ## The source read from outside the repository
@@ -68,19 +69,14 @@ and C14 by the pin table above. It stands for C1, C4 and C5.
 ## Choices the reviewer should look at first
 
 1. **C13 and C14 (`op1_feedback_cap`, `op2_feedback_cap`) are `audio-precision`, the strictest plausible role.**
-   The datasheet makes them the converter's integrator capacitors, so the delayed audio passes through them, and a
-   class-2 ceramic's voltage coefficient there is the distortion `audio-coupling` excludes. Nothing in the repository
-   says whether their value must also hold within 5 %. So this is an owner question (below) rather than a settled
-   `audio-precision`. `audio-coupling` is the looser choice that still excludes class-2 ceramics.
+   The datasheet makes them the converter's integrator capacitors, so the delayed audio passes through them. Class-2
+   ceramics are therefore excluded whichever role applies. Only their tolerance is unsettled: nothing in the
+   repository says whether their value must hold within 5 %. That is the owner question below.
 2. **The panel pots' envelope names no part number, because the model names none.** `PANEL_POT` in
-   `circuits/transistor-preamp/parts.ts` carries a header footprint and a symbol only. The line already fixes the
-   element and the taper, and I found nothing else in the circuit that the pot must meet: it carries no DC (staged
-   spec :64-66) and has no stated power. The current catalog entries
-   (`parts/potentiometer-25k-linear-panel-pot.json`, `-1k-`) state no `specs.type`. So a tier 1 match fails until
-   the researcher records a type equal to the envelope's name, just as it does for the h7 trimmers. **One dependency
-   is outside the circuit:** the knobs in `boards/transistor-preamp-staged/bom.json` extras are bored for a 6.35 mm
-   solid round shaft. A pot chosen on value and taper alone may not take them. The envelope vocabulary cannot state
-   that, so it is an owner question (below).
+   `circuits/transistor-preamp/parts.ts` carries a header footprint and a symbol only. The name states the element,
+   the taper and the shaft. The current catalog entries (`parts/potentiometer-25k-linear-panel-pot.json`, `-1k-`)
+   state no `specs.type` and no shaft parameters. So neither tier matches until the researcher records them, just
+   as tier 1 does not match yet for the h7 trimmers.
 3. **Stage 1's R1 to R3 are `audio-coupling` (5 %), not `audio-precision`.** The fixed-stage-one design states the
    bench resolution the values were chosen within as "5% resistors", and "the ratio of the two legs sets the bias".
    R3 does set stage 1's gain with Q1's transconductance, but that gain rests on the bias current and the 2N3904's
@@ -95,13 +91,37 @@ and C14 by the pin table above. It stands for C1, C4 and C5.
 
 ## Owner questions (plain words)
 
-1. **Delay board, C13 and C14.** These are the two 0.1 uF capacitors that sit across the delay chip's two internal
-   amplifiers (pins 9-10 and 11-12). The chip uses them to turn the audio into its stored form and back again. On the
-   board you built, did these go in as ordinary small ceramic capacitors, and did the delay sound right with them?
-   Until you answer, they are held to the strictest requirement: film or C0G, within 5 %.
-2. **Staged preamp, the three panel pots.** The circuit fixes only their value and that they are linear. The knobs
-   on the order are bored for a 6.35 mm (1/4 in) solid round shaft. Should the pots be held to that shaft? Until you
-   answer, any pot of the right value and track qualifies, and the knobs may not fit a cheaper pot.
+1. **Delay board, C13 and C14.** On the delay board you built, what tolerance were the two 0.1 uF capacitors at
+   pins 9-12, and did the delay sound right? These are the capacitors across the delay chip's two internal
+   amplifiers, which the chip uses to turn the audio into its stored form and back. Until you answer, they are held
+   to the strictest requirement: film or C0G, within 5 %.
+
+The panel-pot shaft question in the first draft is withdrawn: the repository answers it (see "Changes after review").
+
+## Changes after review (verdict at 4c7093cc)
+
+The reviewer approved pt2399-core. It failed RV5, RV6 and RV7 on the staged board: their envelopes covered only
+value and taper, but this board's own order buys set-screw knobs that need a 6.35 mm plain round shaft. The
+controller's ruling was applied as follows. Only the staged board's `bomRequirements` changed; pt2399-core.ts did not.
+
+- **Two parameters on each pot.** `shaft-diameter-mm` takes min and max both 6.35, because `equals` is a string
+  compare. `shaft-type` takes equals `solid round`. Both cite the same sources:
+  - the extras in `boards/transistor-preamp-staged/bom.json` (`knob-19mm-set-screw-6.35mm-shaft` x 3, "knobs for the
+    DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots");
+  - `parts/knob-19mm-set-screw-6.35mm-shaft.json` ("bored for a 6.35mm (0.25in) round solid potentiometer shaft";
+    its `why` adds that a set-screw round bore does not fit a knurled or D/split shaft);
+  - `docs/parts/sourcing-notes.md:36`, whose panel-pot default is a "solid shaft".
+- **The name carries the shaft.** Tier 1 matches on the name alone and skips the parameters
+  (`tools/bom/requirement-fit.ts:104`). I chose to name the device by its electrical value and taper plus its
+  shaft: `25K linear panel potentiometer, 6.35 mm solid round shaft`, and the same with `1K`. I did not name the
+  currently fitted RV16AF part. That would carry the current choice over as a pin, which Settled 2 rules out, and
+  any maker's pot with that element, taper and shaft is the same device as far as this board is concerned. A pot
+  with another shaft cannot carry this name honestly, and a different device must state both shaft parameters.
+- **`audioPath` stays true**, because all three pots carry the signal. The envelope admits by name the one type
+  equal to its `named`, and that type carries a `no-model` check: the shaft is mechanical and changes nothing in the
+  circuit, and the element and taper a simulation would see are the line's own, which every candidate already
+  meets. Any other type admitted under tier 2 needs its own check added beside it in the module. Until then the
+  tool refuses it by name (`requirement-fit.ts:113-123`), which is deliberate.
 
 ## The positions, board by board
 
@@ -172,6 +192,6 @@ Designators are each board's own (its `DESIGNATORS` export).
 | R10 | `q3_collector_resistor` | `audio-precision` | circuits/transistor-preamp/staged-board.ts:110: R10 5.6 kOhm, Q3's collector load: its gain is "R_C / (unbypassed emitter resistance + r_e)" (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:84-86) | none |
 | R11 | `q3_emitter_resistor` | `audio-precision` | circuits/transistor-preamp/staged-board.ts:111: R11 1.2 kOhm, Q3's emitter DC resistor, and part of the unbypassed emitter resistance that sets its gain beside the CHARACTER branch (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:84-86, :105-108) | none |
 | R12 | `character_floor` | `audio-precision` | circuits/transistor-preamp/staged-board.ts:117: R12 22 ohm, the CHARACTER floor that "caps Q3's gain at about 110" (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:105-108) | none |
-| RV5 | `drive_pot` | `envelope:25K linear panel potentiometer` | circuits/transistor-preamp/staged-board.ts:104: RV5, DRIVE, 25 kOhm; an off-board panel pot on a 3-pin header (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:39), linear as modelled (parts.ts panelPot) | tier 1, audioPath true |
-| RV6 | `character_pot` | `envelope:1K linear panel potentiometer` | circuits/transistor-preamp/staged-board.ts:118: RV6, CHARACTER, 1 kOhm as a rheostat; an off-board panel pot on a 3-pin header (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:39), linear as modelled (parts.ts panelPot) | tier 1, audioPath true |
-| RV7 | `transformer_drive_pot` | `envelope:25K linear panel potentiometer` | circuits/transistor-preamp/staged-board.ts:122: RV7, TRANSFORMER DRIVE, 25 kOhm; an off-board panel pot on a 3-pin header (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:39), linear as modelled (parts.ts panelPot) | tier 1, audioPath true |
+| RV5 | `drive_pot` | `envelope:25K linear panel potentiometer, 6.35 mm solid round shaft+alt` | circuits/transistor-preamp/staged-board.ts:104: RV5, DRIVE, 25 kOhm; an off-board panel pot on a 3-pin header (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:39), linear as modelled (parts.ts panelPot), with the shaft the ordered set-screw knobs fit | tier 2, audioPath true; shaft-diameter-mm 6.35..6.35 mm; shaft-type = solid round; check no-model for "25K linear panel potentiometer, 6.35 mm solid round shaft" (source: boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, "knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots"); parts/knob-19mm-set-screw-6.35mm-shaft.json ("bored for a 6.35mm (0.25in) round solid potentiometer shaft"; its why: a set-screw round bore does not fit a knurled or D/split shaft); docs/parts/sourcing-notes.md:36 (panel-pot default "solid shaft")) |
+| RV6 | `character_pot` | `envelope:1K linear panel potentiometer, 6.35 mm solid round shaft+alt` | circuits/transistor-preamp/staged-board.ts:118: RV6, CHARACTER, 1 kOhm as a rheostat; an off-board panel pot on a 3-pin header (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:39), linear as modelled (parts.ts panelPot), with the shaft the ordered set-screw knobs fit | tier 2, audioPath true; shaft-diameter-mm 6.35..6.35 mm; shaft-type = solid round; check no-model for "1K linear panel potentiometer, 6.35 mm solid round shaft" (source: boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, "knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots"); parts/knob-19mm-set-screw-6.35mm-shaft.json ("bored for a 6.35mm (0.25in) round solid potentiometer shaft"; its why: a set-screw round bore does not fit a knurled or D/split shaft); docs/parts/sourcing-notes.md:36 (panel-pot default "solid shaft")) |
+| RV7 | `transformer_drive_pot` | `envelope:25K linear panel potentiometer, 6.35 mm solid round shaft+alt` | circuits/transistor-preamp/staged-board.ts:122: RV7, TRANSFORMER DRIVE, 25 kOhm; an off-board panel pot on a 3-pin header (docs/superpowers/specs/2026-09-28-transistor-preamp-staged-design.md:39), linear as modelled (parts.ts panelPot), with the shaft the ordered set-screw knobs fit | tier 2, audioPath true; shaft-diameter-mm 6.35..6.35 mm; shaft-type = solid round; check no-model for "25K linear panel potentiometer, 6.35 mm solid round shaft" (source: boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, "knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots"); parts/knob-19mm-set-screw-6.35mm-shaft.json ("bored for a 6.35mm (0.25in) round solid potentiometer shaft"; its why: a set-screw round bore does not fit a knurled or D/split shaft); docs/parts/sourcing-notes.md:36 (panel-pot default "solid shaft")) |

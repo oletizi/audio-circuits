@@ -199,7 +199,20 @@ describe("circuit-module boards: the roles and envelopes the circuits call for",
       if (found.kind !== "envelope") throw new Error(`${id} is not an envelope position`)
       return found.envelope.named
     })
-    expect(named).toEqual(["25K linear panel potentiometer", "1K linear panel potentiometer", "25K linear panel potentiometer"])
+    const shaft = ", 6.35 mm solid round shaft"
+    expect(named).toEqual([
+      `25K linear panel potentiometer${shaft}`, `1K linear panel potentiometer${shaft}`, `25K linear panel potentiometer${shaft}`,
+    ])
+    // The knobs the board orders fit only a 6.35 mm solid round shaft, so a different device must state both.
+    for (const id of ["drive_pot", "character_pot", "transformer_drive_pot"]) {
+      const found = position(derived, id)
+      if (found.kind !== "envelope") throw new Error(`${id} is not an envelope position`)
+      expect(found.envelope.parameters.map((p) => [p.name, p.min, p.max, p.equals])).toEqual([
+        ["shaft-diameter-mm", 6.35, 6.35, undefined], ["shaft-type", undefined, undefined, "solid round"],
+      ])
+      expect(found.envelope.audioPath).toBe(true)
+      expect(found.envelope.checks[found.envelope.named]?.kind).toBe("no-model")
+    }
     // A panel pot's 3-pin header is a footprint line the tool declares, beside the pot's own envelope line.
     const headerLines = derived.lines.filter((line) => line.requirement.kind === "footprint" && line.componentIds.includes("drive_pot"))
     expect(headerLines.length).toBe(1)

@@ -48,7 +48,7 @@ import { runOperatingPoint } from "../../lib/sim/operating-point.ts"
 import type { PowerUpChecks, PowerUpChecksExport } from "../../tools/guide/power-up.ts"
 import type { GuideNotesExport } from "../../tools/guide/guide-notes.ts"
 import type { BomConditions, BomConditionsExport } from "../../tools/bom/conditions.ts"
-import type { BoardRequirements, BoardRequirementsExport, PositionRequirement } from "../../tools/bom/requirements.ts"
+import type { BoardRequirements, BoardRequirementsExport, EnvelopeParameter, PositionRequirement } from "../../tools/bom/requirements.ts"
 import type { Role } from "../../tools/bom/roles.ts"
 import { addFollower, followerNotes } from "./buffered-board.ts"
 import * as buffered from "./buffered-board.ts"
@@ -377,14 +377,44 @@ function any2N3904(why: string): PositionRequirement {
   }
 }
 
-/** An off-board panel pot. The model names no part for it (circuits/transistor-preamp/parts.ts PANEL_POT carries a
- * header footprint and a symbol only), so the envelope names the device by what the line already fixes - its element
- * and taper - and nothing more; its header is a footprint line the tool declares itself. */
+/** Why the panel pots need a 6.35 mm solid round shaft: this board's own order buys set-screw knobs for it. */
+const SHAFT_SOURCE =
+  "boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, \"knobs for the DRIVE, " +
+  "CHARACTER and TRANSFORMER DRIVE panel pots\"); parts/knob-19mm-set-screw-6.35mm-shaft.json (\"bored for a 6.35mm " +
+  "(0.25in) round solid potentiometer shaft\"; its why: a set-screw round bore does not fit a knurled or D/split " +
+  "shaft); docs/parts/sourcing-notes.md:36 (panel-pot default \"solid shaft\")"
+const SHAFT_PARAMETERS: readonly EnvelopeParameter[] = [
+  { name: "shaft-diameter-mm", unit: "mm", min: 6.35, max: 6.35, source: SHAFT_SOURCE },
+  { name: "shaft-type", unit: "", equals: "solid round", source: SHAFT_SOURCE },
+]
+
+/**
+ * An off-board panel pot. The model names no part for it (circuits/transistor-preamp/parts.ts PANEL_POT carries a
+ * header footprint and a symbol only), so the envelope names the device by its element, its taper AND its shaft: tier 1
+ * matches on the name alone and skips the parameters (tools/bom/requirement-fit.ts:104), so a name without the shaft
+ * would admit a knurled or flatted pot the ordered knobs do not fit. A different device must state both shaft
+ * parameters. It is on the audio path, so each admitted type carries a check: no model here sees a pot's shaft, and the
+ * element and taper the simulation does see are fixed by the line itself. Any other type admitted later needs its own
+ * check added beside it. Its header is a footprint line the tool declares itself.
+ */
 function panelPotEnvelope(value: string, why: string): PositionRequirement {
+  const named = `${value} linear panel potentiometer, 6.35 mm solid round shaft`
   return {
     kind: "envelope",
-    envelope: { named: `${value} linear panel potentiometer`, parameters: [], audioPath: true, checks: {} },
-    why: `${why}; an off-board panel pot on a 3-pin header (${SPEC}:39), linear as modelled (parts.ts panelPot)`,
+    envelope: {
+      named,
+      parameters: SHAFT_PARAMETERS,
+      audioPath: true,
+      checks: {
+        [named]: {
+          kind: "no-model",
+          why: "the shaft is mechanical and changes nothing in the circuit; element and taper are the line's own value " +
+            "and taper, which every candidate already meets",
+        },
+      },
+    },
+    why: `${why}; an off-board panel pot on a 3-pin header (${SPEC}:39), linear as modelled (parts.ts panelPot), ` +
+      "with the shaft the ordered set-screw knobs fit",
   }
 }
 
