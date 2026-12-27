@@ -149,23 +149,27 @@ function itemNeed(tally: Tally, sets: number, purchasing: Purchasing): { need: n
   return { need: withSpares * (1 + purchasing.shrinkage) + withoutSpares, spares: false }
 }
 
+/** One board's bought items, by the board's name. */
+export interface MemberItems {
+  readonly board: string
+  readonly items: readonly BuyItem[]
+}
+
 /**
- * Every member's bought items (tools/bom/bulk.ts `buyItems`: chosen lines with a known
- * catalog entry, and extras; excluded, unchosen and unknown ones are not bought) summed by
- * catalog id, times `sets`. Sorted by catalog id, which is also each part's overage
- * tie-break key.
+ * Bought items summed by catalog id, times `sets`. Sorted by catalog id, which is also each
+ * part's overage tie-break key. Shrinkage applies once, to the summed need (`itemNeed`).
  */
-export function sumSetParts(
-  members: readonly SetMember[], sets: number, purchasing: Purchasing,
+export function sumItems(
+  memberItems: readonly MemberItems[], sets: number, purchasing: Purchasing,
 ): readonly SetPart[] {
   const tallies = new Map<string, Tally>()
-  for (const member of members) {
-    for (const item of buyItems(member.lines, member.bom, member.catalog)) {
+  for (const member of memberItems) {
+    for (const item of member.items) {
       const tally = tallies.get(item.entry.id) ?? { entry: item.entry, withSpares: 0, withoutSpares: 0, covers: [] }
       tallies.set(item.entry.id, tally)
       if (item.spares) tally.withSpares += item.need
       else tally.withoutSpares += item.need
-      tally.covers.push({ board: member.name, count: item.need, label: item.label })
+      tally.covers.push({ board: member.board, count: item.need, label: item.label })
     }
   }
   return [...tallies.entries()]
@@ -180,4 +184,18 @@ export function sumSetParts(
         item: { id: setItemId(partId), key: partId, label, entry: tally.entry, need, spares },
       }
     })
+}
+
+/**
+ * Every member's bought items (tools/bom/bulk.ts `buyItems`: chosen lines with a known
+ * catalog entry, and extras; excluded, unchosen and unknown ones are not bought) summed by
+ * catalog id, times `sets`.
+ */
+export function sumSetParts(
+  members: readonly SetMember[], sets: number, purchasing: Purchasing,
+): readonly SetPart[] {
+  return sumItems(
+    members.map((member) => ({ board: member.name, items: buyItems(member.lines, member.bom, member.catalog) })),
+    sets, purchasing,
+  )
 }
