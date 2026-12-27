@@ -6018,3 +6018,26 @@ The owner's words, verbatim: *".6 watt parts is fine"*
 
 Read as: the three bounds take the datasheet's worst case (R35/R43 at 50 mA, no longer the 30 mA judgement; R127 as
 it stands), and those lines are filled with resistors rated at least 0.6 W that fit the boards' footprints.
+
+### G382 - OWNER DECISIONS, 2026-12-26: R127 a 5 % 1 W resistor; C10/C15 the KEMET 47 nF; U2 bought as LM2940CT-12
+
+Three parts-list choices on the h7 Seed stack, put to the owner together.
+
+1. R127 (io_r_rc, 10 ohm, io board). Its G381 bound needs 0.60031 W, so a 0.6 W part fails and a 1 W part was chosen,
+   Vishay Dale CPF110R000FKEE6 (1 %) at 1.32 USD each. The owner was told this, and that a 5 % 1 W Vishay PR01 part costs
+   about 0.12 USD and that 5 % is plenty for a resistor that only limits current, and was asked to keep the 1.32 USD
+   part or switch.
+2. C10 and C15 (audio-in, 47 nF). The model's TDK FG16C0G1H473JNT00 is unbuyable; offered KEMET C315C473J3G5TA, the same
+   C0G kind, value and 5 % tolerance, rated 25 V against the TDK's 50 V (the board's highest rail is 12.6 V), Mouser
+   only (none at Digi-Key), about 0.74 USD.
+3. U2 (power board regulator). The model's LM2940CT-12/NOPB has no stock at either supplier; offered LM2940CT-12, the
+   same TI datasheet, pins and specs, possibly a tin-lead finish, called not recommended for new designs by one third
+   party (unconfirmed with TI), Digi-Key only. Told that buying it needs a small tool addition: a per-line record in the
+   board's bom.json that this part stands in for the model's, carrying the owner's reason.
+
+The agent recommended yes on 2 and 3, twice. The owner's words, verbatim: *"switch to the 5% resistor. Your
+recommendations for the other two"*
+
+Read as: R127 is bought as the 5 % 1 W PR01 part; C10/C15 as KEMET C315C473J3G5TA; U2 as LM2940CT-12, standing in for
+the model's LM2940CT-12/NOPB, which the frozen model keeps naming. The reading of the second sentence as acceptance of
+the recommendations is the agent's, and was said back to the owner in the same exchange.
