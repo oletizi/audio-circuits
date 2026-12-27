@@ -5,8 +5,8 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 against `circuits/h7-seed-bench/blocks/seed.ts`, the stack's layout height model and the stack design's owner
 decisions.
 
-**Overall, re-review at `a00bd6dd`: CHANGES REQUIRED** (J1 and J2: `footprint` does not hold mating; see the
-re-review at the end). At `6a961676` the verdict was CHANGES REQUIRED for J1 and J2, and the proposed owner question
+**Overall, second re-review at `2b730988`: APPROVED.** At `a00bd6dd` the verdict was CHANGES REQUIRED: J1 and J2
+were `footprint` positions, which do not hold mating. Both re-reviews are at the end. At `6a961676` the verdict was CHANGES REQUIRED for J1 and J2, and the proposed owner question
 was not to go to the owner. The revision withdraws that question. The original review below is kept as written.
 
 ## Positions
@@ -78,4 +78,33 @@ decisions.md:207-208. The envelope may name 801-43-020-10-012000 as tier 1, with
 Height must not be a parameter, for the reasons above. The physical checks still apply to an envelope line, so pitch,
 rows and pins stay held.
 
-No review record is written for this board.
+No review record was written for this board at `a00bd6dd`.
+
+## Second re-review at `2b730988`: APPROVED
+
+The revision is `git diff a00bd6dd 2b730988`. It changes `circuits/h7-seed-stack/bom/seed.ts` and the proposal and
+nothing else. `git diff --quiet a00bd6dd 2b730988` over `conditions.ts` and the power, audio-in, audio-out, bypass and
+io modules exits 0. Their sha256 values are unchanged, so the five records already committed still hold.
+
+J1 and J2 (bom/seed.ts:46-47) are a tier-2 envelope named `801-43-020-10-012000`, with `audioPath` false and no height
+parameter. Each parameter against its source:
+
+| Parameter | Bound | Source checked |
+| --- | --- | --- |
+| `pitch-mm` | 2.54 to 2.54 | circuits/h7-seed-bench/parts.ts:101-102: `SEED_SOCKET` on `PinSocket_1x20_P2.54mm_Vertical`. Supported. |
+| `pins` | 20 to 20 | The same, and blocks/seed.ts:1-6 ("two 1 x 20 female sockets"). Supported. |
+| `rows` | 1 to 1 | The same. Supported. |
+| `accepts-square-lead-mm` | >= 0.64 | Cited to mechanical-and-controls.md:216 (the 801-43 "accepts ... 0.64 square pins") and decisions.md:207-208. Those give what the socket accepts. The Seed's pin is stated in the same file, at mechanical-and-controls.md:246 (FIG-SEED-IN-SOCKETS, from the Daisy Seed datasheet v1.2.0 p. 10): "its 0.635 square posts are inside the '0,64 square' the receptacle accepts". So the bound is supported. That line is the more direct citation, and adding it would be a source edit, not a change in what a part must meet. |
+
+**The mating failure is fixed.** A strip whose largest accepted square lead is under 0.64 mm now fails the envelope
+unless it is the named device. An unstated value is a misfit, not a pass (`tools/bom/requirement-fit.ts:81-97`). The
+footprint's physical checks on package, rows, pins and pitch still apply to the envelope line, so the three duplicate
+parameters are harmless. Height is no longer a requirement, matching the earlier finding, and the owner question is
+withdrawn.
+
+Note, not a failure: the bound is one-sided. It does not refuse a contact sized only for much larger leads, which
+would not grip a 0.635 mm post. I know of no 2.54 mm 1 x 20 strip like that. A minimum-accepted-lead bound would close
+it if one ever turns up.
+
+Review record: `boards/h7-seed-stack-seed/requirements-review.json`, sha256
+`e21cd43c942c69f76a4712b02603487681a7d402c38f7ef31fb0d337eebb0f28` of `canonicalRequirementsJson` at `2b730988`.

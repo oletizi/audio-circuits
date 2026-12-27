@@ -5,10 +5,14 @@
  * board's real circuit, highest rail and rail-bound dissipation. It refuses on any uncovered component, any position
  * naming no component, a role on an active part or an envelope on a passive, and a coupling that names no position.
  *
- * The review records (`checkRequirementsReview`) are added by the reviewer once it has written them, not here.
+ * Each board's requirements are also held to the review record an independent reviewer committed at
+ * `boards/<board>/requirements-review.json` (`checkRequirementsReview`, spec Settled 4). An edit to any board's
+ * requirements after review changes their sha256 and fails here until they are reviewed again.
  */
 import { describe, expect, test } from "bun:test"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { checkRequirementsReview, type RequirementsReviewFs } from "../../tools/bom/requirements-review.ts"
 import { declaredBomConditions, highestRailVolts } from "../../tools/bom/conditions.ts"
 import { noPartRuleFor } from "../../tools/bom/footprints.ts"
 import { footprintOf } from "../../tools/bom/line-input.ts"
@@ -79,6 +83,23 @@ describe("h7 Seed stack: every bought position carries a declared requirement", 
       expect(derived.requirements.operating).toEqual({
         ambientC: { min: 0, max: 40 }, statement: "low-voltage, low-power, indoor",
       })
+    })
+  }
+})
+
+/** The review record's paths are repo-relative (its `verdict` field included), so both are resolved from the root. */
+const REPO_FS: RequirementsReviewFs = {
+  exists: (repoPath: string) => existsSync(path.join(moduleRepoRoot(), repoPath)),
+  readText: (repoPath: string) => readFileSync(path.join(moduleRepoRoot(), repoPath), "utf8"),
+}
+
+describe("h7 Seed stack: each board's requirements match an independent review", () => {
+  for (const name of STACK_BOARDS) {
+    test(`h7-seed-stack-${name}`, async () => {
+      const derived = await derive(`h7-seed-stack-${name}`)
+      expect(() =>
+        checkRequirementsReview(derived.requirements, `boards/h7-seed-stack-${name}/requirements-review.json`, REPO_FS),
+      ).not.toThrow()
     })
   }
 })
