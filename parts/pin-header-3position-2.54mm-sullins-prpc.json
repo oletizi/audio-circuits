@@ -10,6 +10,9 @@
     "rows": 1,
     "pitchMm": 2.54
   },
+  "parameters": {
+    "body-height-mm": 8.74
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +38,11 @@
       "spec": "package",
       "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC003SAAN-RC/2775251",
       "note": "Digi-Key Product Information API, 2026-12-27: 'Connector Type: Header', 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/386/xRxCzzzSxxN-RC_ST_11635-B.pdf",
+      "note": "CORRECTED from the nominal 8.34 to the datasheet maximum. Sullins drawing 11635 rev B (fetched 2026-12-27): head dim 0.230 [5.84] (termination AA) on top of the insulator .098 [2.50]; 'UNLESS OTHERWISE SPECIFIED ... .XXX= +-.008 [.20]', so 2.50 + 0.20 + 5.84 + 0.20 = 8.74 mm at most. Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' + 'Contact Length - Mating: 5.84 mm'."
     }
   ],
   "why": "Sullins Connector Solutions PRPC003SAAN-RC: a native 3-position single-row 2.54 mm through-hole pin header, so the fit check's exact pin-count equality holds (docs/parts/sourcing-notes.md, 2026-09-30). Digi-Key lists it as 'Header, Breakaway', 3 positions, 1 row, 0.100 in (2.54mm) pitch, Contact Length - Post 0.120 in (3.05mm); Mouser has no listing for this order code, so it has a Digi-Key source only. The line is footprint-only (PinHeader_1x03_P2.54mm_Vertical: pins, rows, pitch).",

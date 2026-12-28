@@ -14,7 +14,7 @@
     "tolerancePercent": 20
   },
   "parameters": {
-    "body-height-mm": 11
+    "body-height-mm": 12.5
   },
   "evidence": [
     {
@@ -60,7 +60,7 @@
     {
       "spec": "param:body-height-mm",
       "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
-      "note": "KEMET ESH datasheet (A4005_ESH), ratings table case size 5 x 11 (D x L) for ESH106M035AC3; Dimensions table size code C3, L nominal 11.0 mm, tolerance +-1.5 mm, so up to 12.5 mm (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'). 11 is the nominal body length, the same basis as the 5x11 part it stands in for (Nichicon UPJ1V220MDD / Panasonic ECA-1VM100, both 5x11)."
+      "note": "CORRECTED from the nominal 11 to the datasheet maximum. KEMET ESH datasheet A4005_ESH, Dimensions table size code C3: L 11.0 nominal, tolerance +-1.5 mm, so 12.5 mm at most. Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492\" (12.50mm)' (checked for ESH106M035AC3AA)."
     }
   ],
   "why": "KEMET ESH106M035AC3AA: a 10 uF 35 V +-20% radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads, the CP_Radial_D5.0mm_P2.00mm footprint's size, a second source for the supply 10 uF line beside Panasonic ECA-1VM100 (>= 16 V, same 5x11 size). KEMET's ESH is a 105 C, 2000 h series; the AA code is bulk with straight leads. ",

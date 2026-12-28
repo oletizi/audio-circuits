@@ -13,6 +13,9 @@
     "polarised": false,
     "dielectric": "C0G"
   },
+  "parameters": {
+    "body-height-mm": 5.6
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -53,6 +56,11 @@
       "spec": "dielectric",
       "url": "https://www.vishay.com/docs/45171/kseries.pdf",
       "note": "Vishay BCcomponents K Series datasheet (document 45171, fetched 2026-12-27): 'Class 1: C0G', 'Class 2: X7R'; ordering-code field 9-10 is the T.C. code; the 'ORDERING CODES, DIELECTRIC C0G' table lists '220  ... K221#15C0GH5###' (size 15, H = 100 VDC) for K221J15C0GH5TL2, the order-code pattern this part's mpn follows."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), dimensions table SIZE CODE 15: H max 4.0 mm plus maximum seating height SH for L2 of 1.6 mm = 5.6 mm (K221J15C0GH5TL2: size 15, lead style L2). Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.220\" (5.60mm)'."
     }
   ],
   "why": "The model's order code, K221J15C0GH5TL2 (T = tape and reel in digit 13; sold as cut tape at both suppliers, so hobby quantities are available: Mouser 1+ and Digi-Key BC1058CT-ND, not the full-reel BC1058TR-ND). Same K Series size-15 body as the other Vishay entries, fitting C_Disc_D5.0mm_W2.5mm_P2.50mm; 4.0 mm body width, 2.5 mm spacing. Taped leads are cut-tape length rather than the 30 mm of bulk parts.",

@@ -15,7 +15,7 @@
     "dielectric": "electrolytic"
   },
   "parameters": {
-    "body-height-mm": 11.5
+    "body-height-mm": 13.5
   },
   "evidence": [
     {
@@ -66,7 +66,7 @@
     {
       "spec": "param:body-height-mm",
       "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
-      "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27: Table 1 case size 8x11.5 (D x L) for ESL107M050AGM; Dimensions table size code GM, L nominal 11.5 mm, tolerance +-2.0 mm, so up to 13.5 mm. Digi-Key, 2026-12-27: 'Height - Seated (Max): 0.531 in (13.50mm)'. 11.5 is the nominal body length; the stated maximum is 13.5."
+      "note": "CORRECTED from the nominal 11.5 to the datasheet maximum. KEMET ESL datasheet A4074_ESL (fetched 2026-12-27), Dimensions table, size code GM: L 11.5 nominal, tolerance +-2.0 mm, so 13.5 mm at most. Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.531 in (13.50mm)'."
     }
   ],
   "why": "A 100 uF electrolytic whose datasheet STATES ESR (0.120 ohm at 100 kHz, in an ESR column, not impedance), for c_va_out's window of 0.1 to 1 ohm on the u_va/c_va_out coupling. 8 mm diameter and 3.5 mm lead spacing are exactly the CP_Radial_D8.0mm_P3.50mm footprint; 50 V is over the 16 V the line needs. Body length is 11.5 mm (L tolerance +-2.0), the same nominal as the fitted UPJ (8x11.5); the fit check does not compare length, and no catalog field holds it. NOTE: the ESR is the datasheet's 100 kHz figure; the LM2940 datasheet does not say at what frequency its 0.1 to 1 ohm window applies, so the coupling check reads the number as stated. Siblings ESL107M035AE3 and ESL107M025AE3 are 6.3 mm bodies at 2.5 mm pitch and do not fit this footprint.",

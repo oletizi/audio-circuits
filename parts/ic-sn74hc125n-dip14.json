@@ -10,6 +10,9 @@
     "pitchMm": 2.54,
     "device": "74HC125"
   },
+  "parameters": {
+    "body-height-mm": 5.08
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +38,11 @@
       "spec": "device",
       "url": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf",
       "note": "TI SN74HC125 datasheet SCLS104F (revised April 2021, fetched 2026-12-27), title 'SNx4HC125 Quadruple Buffers with 3-State Outputs'; orderable table 'SN74HC125N  Active  Production  PDIP (N) | 14  25 | TUBE'. SN74HC125N is TI's 74HC125 in PDIP."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.ti.com/lit/ml/mpdi002/mpdi002.pdf",
+      "note": "TI mechanical drawing N (R-PDIP-T**), 4040049/E 12/2002 (fetched 2026-12-27; both parts are 'PDIP (N) | 14' in their datasheets' orderable tables): '0.200 (5,08) MAX' from the seating plane to the top of the body."
     }
   ],
   "why": "The model's own order code, sold by Mouser (595-SN74HC125N) and Digi-Key (296-1572-5-ND, tube from TI). Digi-Key also lists a Rochester Electronics Marketplace listing (2156-SN74HC125N-ND, 324+ minimum), which `parts source` refuses and which was not used. The TI datasheet's own N0014A drawing is not in its text layer; the PDIP dimensions come from TI's generic N (R-PDIP-T**) drawing.",

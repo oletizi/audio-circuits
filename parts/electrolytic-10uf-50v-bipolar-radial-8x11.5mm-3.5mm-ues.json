@@ -13,6 +13,9 @@
     "polarised": false,
     "dielectric": "bipolar-electrolytic"
   },
+  "parameters": {
+    "body-height-mm": 13
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -53,6 +56,11 @@
       "spec": "dielectric",
       "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf",
       "note": "Nichicon UES datasheet (fetched 2026-12-27), page 1 heading: 'ALUMINUM ELECTROLYTIC CAPACITORS / UES / Bi-Polarized, For Audio Equipment'; dimensions table row '10  8× 11.5  0.12  15  UES1H100MPM'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-ues.pdf",
+      "note": "Nichicon UES datasheet (fetched 2026-12-27), Radial Lead Type drawing: 'L +-1.5'; UES1H100MPM case size 8 x 11.5 (dimensions table), so 11.5 + 1.5 = 13.0 mm at most. Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.512\" (13.00mm)'."
     }
   ],
   "why": "The model's order code, UES1H100MPM: Nichicon MUSE bi-polarised audio electrolytic, 10uF/50V, 8 mm diameter and 3.5 mm leads, for the footprint C_Radial_D8.0mm_H11.5mm_P3.50mm (non-polarised radial). The datasheet case is 8x11.5 mm; Digi-Key lists the seated height as 13.0 mm max (11.5 mm body plus tolerance), and the fit check compares no height.",

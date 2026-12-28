@@ -13,6 +13,9 @@
     "dielectric": "electrolytic",
     "tolerancePercent": 20
   },
+  "parameters": {
+    "body-height-mm": 12
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -53,6 +56,11 @@
       "spec": "tolerancePercent",
       "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
       "note": "Panasonic M-A series datasheet (fetched 2026-12-27), Specifications table: 'Capacitance tolerance  ±20 % (120 Hz / +20°C)'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf",
+      "note": "Panasonic ECA-xxM Series Type A datasheet (Digi-Key copy, fetched 2026-12-27), Dimensions: note 'L < 16 : L+-1.0'; ECA-1VM100 is 5.0 x 11.0 mm (characteristics list), so 11.0 + 1.0 = 12.0 mm at most. Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472\" (12.00mm)'."
     }
   ],
   "why": "Panasonic's M-A (ECA) series is a current, widely stocked general-purpose radial electrolytic family that also covers this board's 100uF, 220uF and 470uF/35V lines in the same body-size table, so one family is used across those values (docs/parts/sourcing-notes.md Lessons, 2026-09-30). This is the straight-lead, unformed part - the one whose lead spacing in the datasheet's dimension table (2.0mm) matches the footprint exactly; taped variants of this value would carry a different formed-lead pitch.",

@@ -10,6 +10,9 @@
     "package": "RM-065",
     "device": "PT6KV-203A2020"
   },
+  "parameters": {
+    "body-height-mm": 4
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +38,11 @@
       "spec": "device",
       "url": "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf",
       "note": "Amphenol Piher PT6 datasheet (fetched 2026-12-27), How to order: 'PT-6 K V - 221 A 2020', 'V = Vertical adjust', 'A = Lin.'; resistance code table '20K ... 203'. PT6KV-203A2020 is the vertical-adjust 20K linear model, the device the envelope names."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.pk-components.de/fileadmin/Datenblaetter/PIHER/11-PT6v03.pdf",
+      "note": "Piher PT6 datasheet (fetched 2026-12-27), p. 3, 'V = horizontal mounting - vertical adjustment' side view: body 4 mm from the board face (the 5 beside it is the 2 x 2.5 terminal span; body diameter 6.3 is across the board). The drawing prints no tolerance on the 4, so this is the printed dimension, not a maximum with a tolerance added (the bench heights record circuits/h7-seed-bench/layout/heights.ts takes the same 4.0)."
     }
   ],
   "why": "The model's part is a Piher PT6KV-203A2020 and both suppliers sell exactly that order code (Mouser 531-PT6KV-20K, Digi-Key's 1993 series, bulk), so this is the model's own part, not a substitute. Same family and pin-pattern reasoning as trimmer-2k-linear-rm065 (the PT6 'V' style matches the RM-065 triangle; Bourns 3306 does not). Prices: Mouser 0.54-0.62 USD in ones.",

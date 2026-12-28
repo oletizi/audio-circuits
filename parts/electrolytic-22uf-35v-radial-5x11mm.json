@@ -13,6 +13,9 @@
     "dielectric": "electrolytic",
     "tolerancePercent": 20
   },
+  "parameters": {
+    "body-height-mm": 12
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -53,6 +56,11 @@
       "spec": "tolerancePercent",
       "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
       "note": "Nichicon UPJ series datasheet (CAT.8100M, fetched 2026-12-27), Specifications: 'Capacitance Tolerance  ± 20% at 120Hz, 20˚C' (series-wide); Mouser Search API description for UPJ1V220MDD: '20%'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/nichicon/UPJ1V220MDD/2599317",
+      "note": "Digi-Key Product Information API, 2026-12-27, Digi-Key 493-17058-ND: 'Height - Seated (Max): 0.472\" (12.00mm)' (Size / Dimension 5.00mm dia). Nichicon's UPJ datasheet (CAT.8100M) does not print the 5 x 11 size, so this rests on the supplier's stated maximum; it is the 5 x 11 case at L + 1.0."
     }
   ],
   "why": "This board's Panasonic M-A (ECA) family - used for the 10uF, 100uF, 220uF and 470uF/35V lines - does not offer 22uF at 35V in its printed dimension table (the 35V column jumps from 10uF to 47uF; Nichicon's UPJ series datasheet has the same gap at 35V, jumping from nothing below 100uF). Nichicon UPJ1V220MDD is Mouser-stocked (915 units, 2026-09-30) and its own listing states the exact case (5x11mm) and lead spacing (2mm) this line's footprint needs at exactly 35V, so no voltage margin beyond the line's minimum was spent.",

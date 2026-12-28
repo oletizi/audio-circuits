@@ -13,6 +13,9 @@
     "polarised": false,
     "dielectric": "C0G"
   },
+  "parameters": {
+    "body-height-mm": 4.66
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -53,6 +56,11 @@
       "spec": "dielectric",
       "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
       "note": "KEMET C1049 Goldmax datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), title: 'Goldmax, 300 Series, Conformally Coated, C0G Dielectric'; Ordering Information: dielectric field 'G = C0G', the ninth character of C315C101G1G5TA."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/kemet/C315C101G1G5TA/6562317",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.183\" (4.66mm)' for C315C101G1G5TA (Size 3.81mm x 2.54mm). KEMET C1049 datasheet, size 315: H maximum 0.120 (3.14) body; the supplier's seated maximum includes lead stand-off and is the value used (same basis as the other C315 entries)."
     }
   ],
   "why": "The model's order code, C315C101G1G5TA: KEMET Goldmax C0G 100pF 2% 100V. Its lead spacing is 2.54 mm nominal (+-0.78 mm) while the footprint P is 2.50 mm; this entry states 2.54 because that is what the datasheet and both suppliers state - the spacing is not altered to pass. tools/bom/fit.ts treats lead spacings within 0.05 mm as equal (2.54 and 2.50 are both the 0.1 inch pitch), so this part fits the footprint and the board needs no allowance for it. Lead length minimum 7.0 mm; no lead length for bulk is stated beyond that.",

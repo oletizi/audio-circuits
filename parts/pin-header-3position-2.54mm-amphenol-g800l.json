@@ -10,6 +10,9 @@
     "rows": 1,
     "pitchMm": 2.54
   },
+  "parameters": {
+    "body-height-mm": 10.62
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +38,11 @@
       "spec": "package",
       "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Commercial-Products/G800LR305018EU?qs=PzGy0jfpSMsZaVkTJmYyRA%3D%3D",
       "note": "Digi-Key Product Information API, 2026-12-27: 'Connector Type: Header', 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-icc-commercial-products/G800LR305018EU/",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 0.100\" (2.54mm)' plus 'Contact Length - Mating: 0.318\" (8.08mm)' = 10.62 mm above the board. Amphenol's datasheet (cdn.amphenol-cs.com ... bwb_agilbrick_2_54mm_btb_header_g800.pdf) answered HTTP 403, so this rests on the supplier's stated parameters and no tolerance is known."
     }
   ],
   "why": "Amphenol ICC (Commercial Products) G800LR305018EU: a native 3-position single-row 2.54 mm through-hole pin header, so the fit check's exact pin-count equality holds (docs/parts/sourcing-notes.md, 2026-09-30). Digi-Key lists it as 'Header', 3 positions, 1 row, 0.100 in (2.54mm) pitch, Contact Length - Post 0.125 in (3.18mm); Mouser describes it 'Pin Header 2.54mm Pitch STR DIP, 1x3Pin'. The line is footprint-only (PinHeader_1x03_P2.54mm_Vertical: pins, rows, pitch).",

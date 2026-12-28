@@ -13,6 +13,9 @@
     ],
     "device": "LP0701"
   },
+  "parameters": {
+    "body-height-mm": 5.33
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -33,6 +36,11 @@
       "spec": "device",
       "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
       "note": "Microchip LP0701 datasheet DS20005447A (fetched 2026-12-27), title 'LP0701 P-Channel Enhancement-Mode Lateral MOSFET'; product identification: 'a) LP0701N3-G: P-Channel Enhancement-Mode Lateral MOSFET, 3-lead TO-92, 1000/Bag'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
+      "note": "Microchip LP0701 datasheet DS20005447A (fetched 2026-12-27), p. 9, '3-Lead TO-92 Package Outline (L/LL/N3)' table, symbol A (body height above the seating plane): MAX .210 inch = 5.33 mm."
     }
   ],
   "why": "The model's own order code, a MOSFET modelled as an ic on a to92-by-type line, so the match is package plus type and the order code fixes the pinout. Sold by Mouser (689-LP0701N3-G) and Digi-Key (LP0701N3-G-ND, bag). Pinout recorded for the reader; the fit check does not compare it for this line.",

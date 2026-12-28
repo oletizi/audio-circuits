@@ -10,6 +10,9 @@
     "pitchMm": 2.54,
     "device": "MCP6002"
   },
+  "parameters": {
+    "body-height-mm": 5.33
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +38,11 @@
       "spec": "device",
       "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
       "note": "Microchip MCP6001/1R/1U/2/4 datasheet DS20001733L (fetched 2026-12-27), title 'MCP6001/1R/1U/2/4 1 MHz, Low-Power Op Amp'; product identification 'c) MCP6002-E/P: Extended Temperature, 8-Lead PDIP Package'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "note": "Microchip MCP6001/1R/1U/2/4 datasheet DS20001733L (fetched 2026-12-27), p. 30, 8-Lead PDIP (P) drawing C04-018-P: 'Top to Seating Plane A  MAX .210' inch = 5.33 mm."
     }
   ],
   "why": "Tier-1 second source for U_EXP (envelope MCP6002): the extended-temperature grade of the same MCP6002 in the same 8-pin 300 mil PDIP, which the envelope admits as the same device in another grade. Digi-Key only in practice: Mouser lists 579-MCP6002-E/P at stock 0. 0.36 at 100 at Digi-Key against 0.34 for the fitted -I/P.",

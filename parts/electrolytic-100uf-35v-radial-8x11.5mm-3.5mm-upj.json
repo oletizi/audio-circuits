@@ -57,7 +57,7 @@
     {
       "spec": "param:body-height-mm",
       "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upj.pdf",
-      "note": "Nichicon UPJ datasheet (CAT.8100M, fetched 2026-12-25), Dimensions table: UPJ1V101MPD case size phi D x L = 8 x 11.5 mm. The length tolerance was not read, so 11.5 is the nominal body length."
+      "note": "CORRECTED from the nominal 11.5 to the datasheet maximum. Nichicon UPJ datasheet CAT.8100M (fetched 2026-12-27), Radial Lead Type drawing: 'L +-1.5'; UPJ1V101MPD is 8 x 11.5 (dimensions table), so 13.0 mm at most. (Digi-Key states 'Height - Seated (Max): 0.453\" (11.50mm)', which is the nominal length and contradicts the datasheet tolerance; the datasheet figure is used.)"
     }
   ],
   "why": "The model's order code, UPJ1V101MPD: Nichicon UPJ 100uF/35V, 8x11.5 mm with 3.5 mm leads, exactly the CP_Radial_D8.0mm_P3.50mm footprint, 35V against the 16V this board needs (12.6 V rail x 1.2). The existing 100uF entry (electrolytic-100uf-35v-radial-6.3x11.2mm) is a different part with different pitch.",
@@ -141,6 +141,6 @@
     }
   ],
   "parameters": {
-    "body-height-mm": 11.5
+    "body-height-mm": 13
   }
 }

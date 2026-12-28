@@ -10,6 +10,9 @@
     "pitchMm": 2.54,
     "device": "MCP6002"
   },
+  "parameters": {
+    "body-height-mm": 5.33
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +38,11 @@
       "spec": "device",
       "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
       "note": "Microchip MCP6001/1R/1U/2/4 datasheet DS20001733L (fetched 2026-12-27), title 'MCP6001/1R/1U/2/4 1 MHz, Low-Power Op Amp'; product identification 'b) MCP6002-I/P: Industrial Temperature, 8LD PDIP package'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+      "note": "Microchip MCP6001/1R/1U/2/4 datasheet DS20001733L (fetched 2026-12-27), p. 30, 8-Lead PDIP (P) drawing C04-018-P: 'Top to Seating Plane A  MAX .210' inch = 5.33 mm."
     }
   ],
   "why": "The model's own order code, sold by Mouser (579-MCP6002-I/P) and Digi-Key (MCP6002-I/P-ND, tube). Cheap 3.3 V-capable dual op-amp (Digi-Key: supply 1.8 to 6 V).",

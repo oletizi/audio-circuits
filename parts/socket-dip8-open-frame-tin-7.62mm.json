@@ -9,6 +9,9 @@
     "pitchMm": 2.54,
     "rowSpacingMm": 7.62
   },
+  "parameters": {
+    "body-height-mm": 5.3
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -29,6 +32,11 @@
       "spec": "rowSpacingMm",
       "url": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2199298-2/5022039",
       "note": "Digi-Key Product Information API, 2026-12-25: 'Type: DIP, 0.3\" (7.62mm) Row Spacing'; 'Mounting Type: Through Hole'; 'Contact Finish - Mating: Tin'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=2199298&DocType=Customer%20Drawing&DocLang=English&DocFormat=pdf&PartCntxt=1-2199298-2",
+      "note": "TE customer drawing 2199298 rev A1 'DIP SOCKET, .300 CENTER LINE LADDER STYLE' (fetched 2026-12-27; one drawing for every position count), side view: body 5.10 high; the drawing's general tolerance block gives 2 PLC +-0.2 [.008], so 5.10 + 0.2 = 5.30 mm at most. te.com product page for 1-2199298-2: 'Profile Height from PCB : 5.1 mm'. The tolerance on the 5.10 is the general one, not a dimension-specific one."
     }
   ],
   "why": "For the six DIP-8 parts (power U3, io U17, audio-in U4/U5, audio-out U6/U7). TE's 1-2199298 ladder-frame DIP socket series (-1 is 6 position, -2 is 8, -3 is 14; tin contacts, 0.3 in rows) is the cheapest in-stock tin DIP socket found for these three sizes (about 0.26-0.28 USD each in ones at both suppliers, 12000+ in stock at Digi-Key) against about 1.2-2.2 USD for the TE 2485264 stamped series and 9 USD or more for Mill-Max machined 6-pin. No 6-position tin stamped socket was found from Amphenol FCI (DILB6P-223TLF is not listed at either supplier). Pins, pitch and row spacing are the supplier's own stated parameters; no TE drawing was read. A socket shares the IC's land pattern, so the footprint is unchanged. The model names it open-frame in the id; TE calls the construction a ladder (a frame with openings between contact pairs).",

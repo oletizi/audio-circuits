@@ -14,7 +14,7 @@
     "tolerancePercent": 20
   },
   "parameters": {
-    "body-height-mm": 11
+    "body-height-mm": 12
   },
   "evidence": [
     {
@@ -59,8 +59,8 @@
     },
     {
       "spec": "param:body-height-mm",
-      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
-      "note": "Panasonic M-A series datasheet (ABA0000C1218), characteristics list: case size 5.0 x 11.0 mm for the series' 5 mm cans (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472 in (12.00mm)'). 11 is the nominal body length; the length tolerance was not read. Same basis as the other 5x11 entries."
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf",
+      "note": "CORRECTED from the nominal 11 to the datasheet maximum. Panasonic ECA-xxM Series Type A datasheet (Digi-Key copy, fetched 2026-12-27), Dimensions: note 'L < 16 : L+-1.0'; case size 5.0 x 11.0 mm, so 12.0 mm at most. Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472\" (12.00mm)'."
     }
   ],
   "why": "Panasonic Industry ECA-1EM220: a 22 uF 25 V +-20% radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads, the CP_Radial_D5.0mm_P2.00mm footprint's size, a replacement for the Nichicon UPJ1V220MDD the audio-out C_DC line was written around (End of Life per Mouser's API, so its source no longer qualifies). Meets the line's >= 16 V and tolerance <= 20 % and is the same 5x11 size, so it needs no layout change. Panasonic's M-A is the 85 C, 2000 h family the other lines use. The datasheet's characteristics list has no row for this voltage and value, so its case and lead spacing come from the suppliers' stated parameters (see the evidence notes). ",

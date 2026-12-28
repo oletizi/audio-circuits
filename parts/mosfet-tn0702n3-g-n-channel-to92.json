@@ -8,6 +8,9 @@
     "package": "TO-92",
     "device": "TN0702"
   },
+  "parameters": {
+    "body-height-mm": 5.33
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -23,6 +26,11 @@
       "spec": "device",
       "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702%20C080813.pdf",
       "note": "Microchip (Supertex) TN0702 datasheet C080813 (fetched 2026-12-27), title 'TN0702 N-Channel Enhancement-Mode Vertical DMOS FET'; ordering table 'TN0702N3-G  TO-92  1000/Bag'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/TN0702%20C080813.pdf",
+      "note": "Microchip/Supertex TN0702 datasheet (fetched 2026-12-27), '3-Lead TO-92 Package Outline (N3)' table, symbol A (body height above the seating plane): MAX .210 inch = 5.33 mm."
     }
   ],
   "why": "The model's own order code, a MOSFET modelled as an ic on a to92-by-type line (package plus type). Sold by Mouser (689-TN0702N3-G) and Digi-Key (TN0702N3-G-ND, bag). The datasheet's pin configuration is an image labelled SOURCE, GATE, DRAIN; its pin numbering was not read from text, so no pinout is recorded (the fit check does not need one here).",

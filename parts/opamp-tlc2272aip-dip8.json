@@ -10,6 +10,9 @@
     "pitchMm": 2.54,
     "device": "TLC2272A"
   },
+  "parameters": {
+    "body-height-mm": 5.08
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +38,11 @@
       "spec": "device",
       "url": "https://www.ti.com/lit/ds/symlink/tlc2272a.pdf",
       "note": "TI TLC227x datasheet SLOS190H (fetched 2026-12-27), title 'TLC227x, TLC227xA: Advanced LinCMOS Rail-to-Rail Operational Amplifiers', devices 'TLC2272, TLC2272A'; orderable table 'TLC2272AIP  Active  Production  PDIP (P) | 8  50 | TUBE ... TLC2272AI' (the A grade; I-level parts are -40 to 125 C). The A suffix on the base TLC2272A is the device; the I in AIP is the temperature grade."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.ti.com/lit/ml/mpdi001/mpdi001.pdf",
+      "note": "TI mechanical drawing P (R-PDIP-T8), 4040082/E 04/2010 (fetched 2026-12-27; the P package named for the part in its datasheet): '0.200 (5,08) MAX' from the seating plane to the top of the body."
     }
   ],
   "why": "The industrial-temperature grade of the same TLC2272A device the board's TLC2272ACP is: TI's orderable table lists TLC2272AIP as Active, PDIP (P) 8, tube, the same A grade and P package as TLC2272ACP (the TLC2272A device; the C or I letter is the temperature range, C-level parts 0 to 70 C versus I-level -40 to 125 C: TI SLOS190H section 6.1/6.3 operating free-air temperature). Sold by Mouser (595-TLC2272AIP) and Digi-Key (296-7112-5-ND, tube) at the same price as the ACP. The TLC2272A grade is what the headroom figures use (VIO 1.5 mV, supplies.ts:77); the non-A TLC2272CP/IP is a different device and does not qualify. The TLC2272 datasheet carries only the surface-mount drawings, so the PDIP dimensions come from TI's generic P (R-PDIP-T8) drawing.",

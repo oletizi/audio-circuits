@@ -11,7 +11,7 @@
     "pitchMm": 2.54
   },
   "parameters": {
-    "body-height-mm": 8.34,
+    "body-height-mm": 8.74,
     "contact-length-post-mm": 3.05
   },
   "evidence": [
@@ -42,8 +42,8 @@
     },
     {
       "spec": "param:body-height-mm",
-      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC007SAAN-RC/2775247",
-      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.34 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/386/xRxCzzzSxxN-RC_ST_11635-B.pdf",
+      "note": "CORRECTED from the nominal 8.34 to the datasheet maximum. Sullins drawing 11635 rev B (fetched 2026-12-27): head dim 0.230 [5.84] (termination AA) on top of the insulator .098 [2.50]; 'UNLESS OTHERWISE SPECIFIED ... .XXX= +-.008 [.20]', so 2.50 + 0.20 + 5.84 + 0.20 = 8.74 mm at most. Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' + 'Contact Length - Mating: 5.84 mm'."
     },
     {
       "spec": "param:contact-length-post-mm",
