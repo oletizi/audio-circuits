@@ -1,4 +1,5 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -7,6 +8,8 @@ import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import {
   BOTH_KEY_FILES, MOUSER_CREDENTIALS_PATH, baseOpts, collect, fakeFetch, listing, neverFetch, partnumberBody, readFileFrom,
 } from "./parts-test-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 const FAKE_KEY = "FAKE-KEY-7c1e0d"
 

@@ -4,9 +4,8 @@
  * credentials, and timing with no spacing and no retry wait, so a test sends only what its
  * `send` answers and never waits. Nothing here touches the network.
  */
-import * as fs from "node:fs"
-import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { freshTempScratch } from "../../support/temp-scratch.ts"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import { digikeySite, mouserSite } from "../../../tools/suppliers/access/sites.ts"
 import type { AccessConfig, FetchLike, SiteDefinition, SupplierAccess } from "../../../tools/suppliers/access/types.ts"
@@ -24,15 +23,9 @@ const TTL_MS = 60_000
 export const TEST_MOUSER: MouserCredentials = { apiKey: "test-api-key" }
 export const TEST_DIGIKEY: DigikeyCredentials = { clientId: "FAKE-CLIENT-ID-71b2", clientSecret: "FAKE-SECRET-90d4e" }
 
-const dirs: string[] = []
-process.on("exit", () => {
-  for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true })
-})
-
-/** A cache file path in a fresh temporary directory, removed when the process exits. */
+/** A cache file path in a fresh temporary directory, removed by the cleanUpTempScratch hook a test file arms in afterAll. */
 export function freshCacheFile(): string {
-  const dir = fs.mkdtempSync(join(tmpdir(), "test-access-"))
-  dirs.push(dir)
+  const dir = freshTempScratch("test-access-")
   return join(dir, "cache.sqlite")
 }
 

@@ -1,19 +1,15 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import * as fs from "node:fs"
-import { tmpdir } from "node:os"
+import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../../support/temp-scratch.ts"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import type { AccessRequest, FetchLike, SiteDefinition } from "../../../tools/suppliers/access/types.ts"
 
-const dirs: string[] = []
 function tempFile(): string {
-  const dir = fs.mkdtempSync(join(tmpdir(), "access-engines-"))
-  dirs.push(dir)
+  const dir = freshTempScratch("access-engines-")
   return join(dir, "nested", "cache.sqlite")
 }
-afterAll(() => {
-  for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true })
-})
+afterAll(cleanUpTempScratch)
 
 function testSite(over: Partial<SiteDefinition> = {}): SiteDefinition {
   return {
@@ -150,10 +146,9 @@ describe("supplier access engines", () => {
   })
 
   test("refuses a store it cannot open", async () => {
-    const dir = fs.mkdtempSync(join(tmpdir(), "access-engines-"))
-    dirs.push(dir)
+    const dir = freshTempScratch("access-engines-")
     const blocker = join(dir, "regular-file")
-    fs.writeFileSync(blocker, "x")
+    writeFileSync(blocker, "x")
     const file = join(blocker, "cache.sqlite")
     const { send, starts } = scripted([ok])
     let message = ""
@@ -169,7 +164,7 @@ describe("supplier access engines", () => {
 
   test("two writers", async () => {
     const file = tempFile()
-    fs.mkdirSync(join(file, ".."), { recursive: true })
+    mkdirSync(join(file, ".."), { recursive: true })
     const spawn = (prefix: string) =>
       Bun.spawn(["bun", "tests/suppliers/access/second-process.ts", file, "write", prefix, "50"], {
         stdout: "pipe",
@@ -202,9 +197,9 @@ describe("supplier access engines", () => {
     const { send, starts } = scripted([ok])
     const access = await open(file, send, testSite())
     await access.request(get("/warm"))
-    fs.writeFileSync(file, Buffer.alloc(8192, 7))
-    fs.writeFileSync(file + "-wal", Buffer.alloc(8192, 7))
-    fs.writeFileSync(file + "-shm", Buffer.alloc(8192, 7))
+    writeFileSync(file, Buffer.alloc(8192, 7))
+    writeFileSync(file + "-wal", Buffer.alloc(8192, 7))
+    writeFileSync(file + "-shm", Buffer.alloc(8192, 7))
     const before = starts.length
     let message = ""
     try {

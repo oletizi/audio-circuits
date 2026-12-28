@@ -1,21 +1,17 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import * as fs from "node:fs"
-import { tmpdir } from "node:os"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { cleanUpTempScratch, freshTempScratch } from "../../support/temp-scratch.ts"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import { realSupplierAccess } from "../../../tools/suppliers/access/real.ts"
 import { digikeySite, mouserSite } from "../../../tools/suppliers/access/sites.ts"
 import type { FetchLike } from "../../../tools/suppliers/access/types.ts"
 
-const dirs: string[] = []
 function tempDir(): string {
-  const dir = fs.mkdtempSync(join(tmpdir(), "access-sites-"))
-  dirs.push(dir)
+  const dir = freshTempScratch("access-sites-")
   return dir
 }
-afterAll(() => {
-  for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true })
-})
+afterAll(cleanUpTempScratch)
 
 const MOUSER_KEY = "mouser-key-with space&amp"
 const DK = { clientId: "dk-client-id-9f3", clientSecret: "dk-client-secret-7c1" }
@@ -74,7 +70,7 @@ describe("supplier sites", () => {
     await access.close()
     expect(sent[0]?.url).toBe(`https://api.mouser.com/api/v1/search/partnumber?apiKey=${encodeURIComponent(MOUSER_KEY)}`)
     expect(sent[0]?.headers["Content-Type"]).toBe("application/json")
-    const stored = fs.readFileSync(file).toString("latin1")
+    const stored = readFileSync(file).toString("latin1")
     expect(stored).not.toContain(MOUSER_KEY)
     expect(stored).not.toContain(encodeURIComponent(MOUSER_KEY))
   })
@@ -97,7 +93,7 @@ describe("supplier sites", () => {
     await b.request(dkPost('{"k":3}'))
     await b.close()
     expect(second.sent.filter((s) => s.url.endsWith("oauth2/token")).length).toBe(1)
-    expect(fs.readFileSync(file).toString("latin1")).not.toContain("oauth2/token")
+    expect(readFileSync(file).toString("latin1")).not.toContain("oauth2/token")
   })
 
   test("stores no credential", async () => {
@@ -111,9 +107,9 @@ describe("supplier sites", () => {
     await da.request(dkPost('{"a":1}'))
     await da.request(dkPost('{"a":2}'))
     await da.close()
-    const files = [file, file + "-wal", file + "-shm"].filter((f) => fs.existsSync(f))
+    const files = [file, file + "-wal", file + "-shm"].filter((f) => existsSync(f))
     for (const f of files) {
-      const bytes = fs.readFileSync(f).toString("latin1")
+      const bytes = readFileSync(f).toString("latin1")
       for (const secret of [MOUSER_KEY, DK.clientId, DK.clientSecret, ISSUED]) expect(bytes).not.toContain(secret)
     }
   })
@@ -186,12 +182,12 @@ describe("supplier sites", () => {
   test("missing credentials", async () => {
     const home = tempDir()
     const { access, missing } = await realSupplierAccess({
-      home, readFile: (p) => fs.readFileSync(p, "utf8"), log: () => {},
+      home, readFile: (p) => readFileSync(p, "utf8"), log: () => {},
     })
     expect(Object.keys(missing).sort()).toEqual(["Digi-Key", "Mouser"])
     await expect(access.request(mouserGet("search/partnumber"))).rejects.toThrow("mouser-credentials.txt")
     await expect(access.request(dkPost("{}"))).rejects.toThrow("digikey-credentials.txt")
     await access.close()
-    expect(fs.existsSync(join(home, ".cache", "audio-circuits", "suppliers", "cache.sqlite"))).toBe(true)
+    expect(existsSync(join(home, ".cache", "audio-circuits", "suppliers", "cache.sqlite"))).toBe(true)
   })
 })

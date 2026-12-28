@@ -4,7 +4,8 @@
  * its listing stated. The captures' prices are live, not invented - they say so in their
  * own `comment` - and nothing here touches the network.
  */
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import fs from "node:fs"
 import path from "node:path"
 import { digikeyClient } from "../../tools/suppliers/digikey.ts"
@@ -15,6 +16,8 @@ import type { SupplierOffer } from "../../tools/suppliers/types.ts"
 import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import { isRecord } from "../../tools/perfboard/guards.ts"
 import { ok, recordingFetch } from "./digikey-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 const DIR = path.join(import.meta.dir, "fixtures/status")
 

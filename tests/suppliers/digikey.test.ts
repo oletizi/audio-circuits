@@ -1,4 +1,5 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import path from "node:path"
 import { freshCacheFile, testAccess } from "./access/test-access.ts"
 import type { FetchLike } from "../../tools/suppliers/access/types.ts"
@@ -8,6 +9,8 @@ import {
   CREDENTIALS, DETAILS_CT, DETAILS_NOT_FOUND, FAKE_TOKEN, KEYWORD_10UF, KEYWORD_2N3904, KEYWORD_RC0805,
   keywordBody, ok, product, recordingFetch, variation,
 } from "./digikey-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 const T0 = 1_760_000_000_000
 const MINUTE = 60_000

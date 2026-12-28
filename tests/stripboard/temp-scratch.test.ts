@@ -78,6 +78,12 @@ const REGISTERING: Readonly<Record<string, readonly string[]>> = {
   // export that makes registered scratch; the three test files that call it each
   // arm afterAll(cleanUpTempScratch) of their own.
   "pcb-update.ts": ["scratchCircuit"],
+  // The supplier access layer's test doubles. Each of these opens a layer on a fresh cache file
+  // in a registered scratch directory. Every test file that imports one arms
+  // afterAll(cleanUpTempScratch). The CLI tests reach `testClientDeps` through `baseOpts` in
+  // tests/cli/parts-test-helpers.ts, which registers nothing itself, so the table cannot name
+  // it; those three files arm the hook by hand and the directory-count measurement covers them.
+  "test-access.ts": ["freshCacheFile", "testAccess", "testClientDeps"],
 }
 
 /**

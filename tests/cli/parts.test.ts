@@ -1,4 +1,5 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -8,6 +9,8 @@ import { isRecord } from "../../tools/perfboard/guards.ts"
 import {
   MOUSER_CREDENTIALS_PATH, baseOpts, collect, fakeFetch, neverFetch, neverWrite, readFileFrom,
 } from "./parts-test-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 /** A keyword-search fake whose result size echoes the request's own `records` field, so a
  * test can tell the CLI's default limit from an explicit `--limit` apart - the recorded

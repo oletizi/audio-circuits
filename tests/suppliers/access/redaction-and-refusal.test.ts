@@ -4,13 +4,16 @@
  * observed; and an answer a site gives with a success status but means as a refusal is thrown
  * (and so retried when it is a rate refusal, and never cached).
  */
-import { describe, expect, test } from "bun:test"
+import { afterAll, describe, expect, test } from "bun:test"
+import { cleanUpTempScratch } from "../../support/temp-scratch.ts"
 import { existsSync, readFileSync } from "node:fs"
 import { digikeyClient } from "../../../tools/suppliers/digikey.ts"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import { digikeySite, mouserSite } from "../../../tools/suppliers/access/sites.ts"
 import type { AccessResponse, FetchLike } from "../../../tools/suppliers/access/types.ts"
 import { freshCacheFile } from "./test-access.ts"
+
+afterAll(cleanUpTempScratch)
 
 const FAST = { minIntervalMs: 0, retryMinTimeoutMs: 0 }
 const KEY = "mouser-key-5d2"

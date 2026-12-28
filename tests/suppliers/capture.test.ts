@@ -2,10 +2,13 @@
  * `capture`: one lookup's raw responses written to a file, redacted of every credential and
  * token. Every credential here is fake; nothing touches the network or the real key files.
  */
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import { captureLookup, dispatchCapture } from "../../tools/suppliers/capture.ts"
 import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import { testClientDeps } from "./access/test-access.ts"
+
+afterAll(cleanUpTempScratch)
 
 const HOME = "/home/fixture"
 const MOUSER_KEY = "FAKE-MOUSER-KEY-5e1d"

@@ -1,9 +1,12 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import fs from "node:fs"
 import path from "node:path"
 import { mouserClient } from "../../tools/suppliers/mouser.ts"
 import { testAccess } from "./access/test-access.ts"
 import type { FetchLike } from "../../tools/suppliers/access/types.ts"
+
+afterAll(cleanUpTempScratch)
 
 const FIXTURES_DIR = path.join(import.meta.dir, "../fixtures/suppliers")
 const PARTNUMBER_FIXTURE = fs.readFileSync(path.join(FIXTURES_DIR, "mouser-partnumber-mfr-25fbf52-100k.json"), "utf8")

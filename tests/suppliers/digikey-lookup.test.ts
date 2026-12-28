@@ -1,4 +1,5 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import { testAccess } from "./access/test-access.ts"
 import { digikeyClient, LOOKUP_MAX_PAGES, LOOKUP_PAGE_SIZE } from "../../tools/suppliers/digikey.ts"
 import { isRecord } from "../../tools/perfboard/guards.ts"
@@ -6,6 +7,8 @@ import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import {
   CREDENTIALS, DETAILS_CT, TOKEN_BODY, fixture, ok, product, recordingFetch, variation,
 } from "./digikey-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 
 async function digikey(fetch: FetchLike) {
