@@ -6148,3 +6148,16 @@ across simultaneous runs.
 The owner's words, verbatim: *"approved"*
 
 Read as: the design, its 3-day expiry and its stated limit bind the plan written from it.
+
+### G392 - OWNER DIRECTIVE, 2026-12-28: client code knows nothing about where supplier answers came from
+
+Shown the access-layer plan's note that a catalog refresh from cached answers would stamp today's `checked` date on
+prices up to 3 days old, the owner said, verbatim:
+*"Why does client code care about freshness of the catalog if I've already told you that cache policy is ONLY allowed
+in the api access layer? The client code should ALWAYS request from the access layer, the caching layer decides if the
+responses are fresh enough, the access layer imposes the rate limit. Client code knows NOTHING about where those
+answers came from."*
+
+Read as: no code outside the access layer records, compares or reports when a supplier answer was fetched, and none
+keeps its own copy of supplier answers to judge later. Where client code needs a price, stock or status, it asks the
+access layer.
