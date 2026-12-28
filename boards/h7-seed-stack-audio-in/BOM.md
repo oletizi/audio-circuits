@@ -100,6 +100,8 @@ No single line change and no consolidation lowers this order's cost. This is not
 
 no live check yet
 
+Mouser states no regularly-stocked flag: a Mouser part counts as regularly stocked when Mouser shows stock of it at the check, so this is inferred from current stock; Digi-Key's is its own normally-stocking flag.
+
 ## Flags
 
 No nrnd pick and no pin.
