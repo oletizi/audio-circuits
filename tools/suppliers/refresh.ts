@@ -226,7 +226,7 @@ async function prepareEntry(
       // Listed, but with no price break (a factory-order or discontinued listing): left
       // untouched, reported, and does not abort the run - stock plays no part in refresh.
       reports.push({ id, sourceIndex: index, supplier, sku: skuValue, outcome: { status: "no-price" } })
-      const newRawSource: Record<string, unknown> = { ...rawSource, status: offer.status }
+      const newRawSource: Record<string, unknown> = { ...rawSource, status: { ...offer.status, seen: today() } }
       if (JSON.stringify(newRawSource) !== JSON.stringify(rawSource)) changed = true
       newSources.push(newRawSource)
       continue
@@ -239,8 +239,8 @@ async function prepareEntry(
     const newRawSource: Record<string, unknown> = {
       ...rawSource,
       breaks: newBreaks,
-      checked: offer.fetched,
-      status: offer.status,
+      checked: today(),
+      status: { ...offer.status, seen: today() },
     }
 
     if (JSON.stringify(newRawSource) !== JSON.stringify(rawSource)) changed = true
@@ -264,7 +264,7 @@ export async function refreshCatalog(
   clients: SupplierClients,
   readFile: (filePath: string) => string,
   writeFile: (filePath: string, contents: string) => void,
-  /** YYYY-MM-DD: the date a not-listed source's unknown status is seen. */
+  /** YYYY-MM-DD: the date this refresh writes each entry, as its `checked` and status `seen` date. */
   today: () => string,
 ): Promise<RefreshResult> {
   const selectedIds = ids.length > 0 ? [...ids] : discoverIds(dir)

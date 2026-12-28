@@ -19,7 +19,7 @@ import { boardHere, reportLines } from "./perfboard-support.ts"
 import { holdsBomSet } from "../bom/run-set.ts"
 import { selectBoard, selectSet, type SelectDeps, type SelectResult } from "../bom/select.ts"
 import { fromMicros } from "../bom/quantity.ts"
-import { realClientDeps, safeErrorMessage, supplierClients } from "../suppliers/clients.ts"
+import { realClientDeps, safeErrorMessage, supplierClients, type ClientDeps } from "../suppliers/clients.ts"
 
 function summary(result: SelectResult): readonly string[] {
   const { plan } = result
@@ -56,10 +56,18 @@ export async function dispatchSelect(
     error(`unknown flag "${args[0]}" for "select". It takes none: run it from the board's or the set's directory.`)
     return 1
   }
-  const deps: SelectDeps = selectDeps ?? { repoRoot, clients: supplierClients(realClientDeps()) }
-  const withRoot: SelectDeps = { ...deps, repoRoot: deps.repoRoot ?? repoRoot }
   let file = cwd
+  // The real access layer is opened here, for this verb only, and closed when it finishes.
+  let real: ClientDeps | undefined
   try {
+    let deps: SelectDeps
+    if (selectDeps === undefined) {
+      real = await realClientDeps()
+      deps = { repoRoot, clients: supplierClients(real) }
+    } else {
+      deps = selectDeps
+    }
+    const withRoot: SelectDeps = { ...deps, repoRoot: deps.repoRoot ?? repoRoot }
     let result: SelectResult
     if (holdsBomSet(cwd, withRoot)) {
       if (fs.existsSync(path.join(cwd, "perfboard.json"))) {
@@ -83,5 +91,7 @@ export async function dispatchSelect(
     // safeErrorMessage: a refusal carrying a supplier's error text never prints a key or token.
     for (const line of reportLines(safeErrorMessage(caught))) error(line)
     return 1
+  } finally {
+    await real?.access.close()
   }
 }

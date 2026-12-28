@@ -11,6 +11,9 @@ import type { SourceStatus } from "../bom/status.ts"
 
 export type SupplierName = "Mouser" | "Digi-Key"
 
+/** A supplier's statement about a listing, without the date a catalog entry records it on. */
+export type OfferStatus = Omit<SourceStatus, "seen">
+
 export interface PriceBreak {
   readonly quantity: number
   readonly unitPrice: number
@@ -46,12 +49,11 @@ export interface SupplierOffer {
    * (a factory-order or discontinued part). */
   readonly breaks: readonly PriceBreak[]
   readonly parameters: Readonly<Record<string, string>>
-  /** The site's own lifecycle and stocking statement for this listing (tools/suppliers/status-map.ts),
-   * seen on `fetched`. Always present: a status the site does not state is `unknown`/`unknown`,
-   * with `text: ""`. */
-  readonly status: SourceStatus
-  /** YYYY-MM-DD. */
-  readonly fetched: string
+  /** The site's own lifecycle and stocking statement for this listing (tools/suppliers/status-map.ts).
+   * Always present: a status the site does not state is `unknown`/`unknown`, with `text: ""`.
+   * It carries no date: a client knows nothing of when the site said it, and the command that
+   * writes a catalog entry adds the date it wrote it. */
+  readonly status: OfferStatus
 }
 
 export interface SupplierClient {

@@ -42,7 +42,7 @@ test("updates a source's breaks and checked date, reporting the smallest break's
       { quantity: 1, unitPrice: 0.1 },
       { quantity: 100, unitPrice: 0.05 },
     ])
-    expect(written.sources[0].checked).toBe("2026-10-01")
+    expect(written.sources[0].checked).toBe("2026-12-27")
     expect(fs.readFileSync(path.join(dir, "r_100k.json"), "utf8").endsWith("\n")).toBe(true)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
@@ -75,7 +75,7 @@ test("reports unchanged when the offer's prices match, but still bumps checked",
     ])
     expect(result.writtenIds).toEqual(["r_100k"])
     const written = JSON.parse(fs.readFileSync(path.join(dir, "r_100k.json"), "utf8"))
-    expect(written.sources[0].checked).toBe("2026-10-01")
+    expect(written.sources[0].checked).toBe("2026-12-27")
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
@@ -172,7 +172,7 @@ test("reports not-listed, keeps breaks and checked, and sets the status to unkno
   }
 })
 
-const OBSOLETE = { lifecycle: "obsolete", stocking: "unknown", seen: "2026-12-27", text: "LifecycleStatus: Obsolete" } as const
+const OBSOLETE = { lifecycle: "obsolete", stocking: "unknown", text: "LifecycleStatus: Obsolete" } as const
 
 test("reports no-price, keeps breaks and checked, and rewrites the status from the offer", async () => {
   const dir = tmpCatalogDir()
@@ -204,7 +204,7 @@ test("reports no-price, keeps breaks and checked, and rewrites the status from t
     ])
     expect(result.writtenIds).toEqual(["r_100k"])
     const unchanged = JSON.parse(fs.readFileSync(path.join(dir, "r_100k.json"), "utf8"))
-    expect(unchanged.sources[0].status).toEqual(OBSOLETE)
+    expect(unchanged.sources[0].status).toEqual({ ...OBSOLETE, seen: "2026-12-27" })
     expect(unchanged.sources[0].breaks).toEqual([{ quantity: 1, unitPrice: 0.1 }])
     expect(unchanged.sources[0].checked).toBe("2026-08-01")
   } finally {
@@ -266,7 +266,7 @@ test("refuses naming the file when a named id does not exist in the directory", 
   }
 })
 
-test("writes the offer's status, with its seen date, into the source", async () => {
+test("writes the offer's status, with the date this refresh ran as its seen date, into the source", async () => {
   const dir = tmpCatalogDir()
   try {
     writeEntry(dir, "r_100k", {
@@ -287,19 +287,18 @@ test("writes the offer's status, with its seen date, into the source", async () 
     const newStatus = {
       lifecycle: "nrnd",
       stocking: "normally-stocked",
-      seen: "2026-12-27",
       text: "LifecycleStatus: NRND; Availability: 2533 In Stock",
     } as const
     await refreshCatalog(
       dir,
       ["r_100k"],
-      READY_CLIENT(async () => offer({ status: newStatus, fetched: "2026-12-27" })),
+      READY_CLIENT(async () => offer({ status: newStatus })),
       io.readFile,
       io.writeFile,
       REFRESH_TODAY,
     )
     const written = JSON.parse(fs.readFileSync(path.join(dir, "r_100k.json"), "utf8"))
-    expect(written.sources[0].status).toEqual(newStatus)
+    expect(written.sources[0].status).toEqual({ ...newStatus, seen: "2026-12-27" })
     expect(written.sources[0].checked).toBe("2026-12-27")
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
@@ -323,10 +322,10 @@ test("accepts an offer whose site states no status: unknown/unknown with empty t
       ],
     })
     const io = realIo()
-    const unstated = { lifecycle: "unknown", stocking: "unknown", seen: "2026-12-27", text: "" } as const
+    const unstated = { lifecycle: "unknown", stocking: "unknown", text: "" } as const
     await refreshCatalog(dir, ["r_100k"], READY_CLIENT(async () => offer({ status: unstated })), io.readFile, io.writeFile, REFRESH_TODAY)
     const written = JSON.parse(fs.readFileSync(path.join(dir, "r_100k.json"), "utf8"))
-    expect(written.sources[0].status).toEqual(unstated)
+    expect(written.sources[0].status).toEqual({ ...unstated, seen: "2026-12-27" })
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

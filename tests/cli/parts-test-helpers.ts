@@ -7,6 +7,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { isRecord } from "../../tools/perfboard/guards.ts"
 import type { FetchLike } from "../../tools/suppliers/access/types.ts"
+import { testClientDeps } from "../suppliers/access/test-access.ts"
 
 const FIXTURES_DIR = path.join(import.meta.dir, "../fixtures/suppliers")
 const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8")
@@ -100,17 +101,31 @@ export function neverWrite(): (filePath: string, contents: string) => void {
   }
 }
 
-export function baseOpts(overrides: Record<string, unknown> = {}) {
-  return {
+export interface BaseOverrides {
+  readonly fetch?: FetchLike
+  readonly readFile?: (filePath: string) => string
+  readonly writeFile?: (filePath: string, contents: string) => void
+  readonly today?: () => string
+  readonly repoRoot?: string
+  readonly home?: string
+}
+
+/** Options for `runCli`. `fetch` is the transport the access layer sends through; each verb opens
+ * its own layer with a fresh temporary cache (never ~/.cache), reading credentials from `readFile`. */
+export function baseOpts(overrides: BaseOverrides = {}) {
+  const { fetch: transport, ...rest } = overrides
+  const send =
+    transport ?? bothFetch(fakeFetch({ "search/partnumber": PARTNUMBER_FIXTURE, "search/keyword": KEYWORD_FIXTURE }))
+  const options = {
     home: HOME,
     readFile: readFileFrom(BOTH_KEY_FILES),
     writeFile: neverWrite(),
-    fetch: bothFetch(
-      fakeFetch({ "search/partnumber": PARTNUMBER_FIXTURE, "search/keyword": KEYWORD_FIXTURE }),
-    ),
     today: TODAY,
-    now: () => 1_760_000_000_000,
-    ...overrides,
+    ...rest,
+  }
+  return {
+    ...options,
+    openAccess: () => testClientDeps(send, options.readFile, options.home),
   }
 }
 

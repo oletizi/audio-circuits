@@ -25,12 +25,14 @@ import path from "node:path"
 import { isMain } from "./entrypoint.ts"
 import { formatOffer, formatReport } from "./parts-format.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
-import { buildSupplierClient, safeErrorMessage, supplierClients, SUPPORTED_SUPPLIERS } from "../suppliers/clients.ts"
+import {
+  buildSupplierClient, realClientDeps, safeErrorMessage, supplierClients, SUPPORTED_SUPPLIERS,
+  type ClientDeps, type OpenAccess,
+} from "../suppliers/clients.ts"
 import { dispatchCapture } from "../suppliers/capture.ts"
 import { offerToSource } from "../suppliers/source.ts"
 import { refreshCatalog } from "../suppliers/refresh.ts"
 import type { SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
-import type { FetchLike } from "../suppliers/access/types.ts"
 import { isSourceUse, SOURCE_USE_LIST, type SourceUse } from "../bom/catalog.ts"
 import { localDate } from "../bom/local-date.ts"
 
@@ -44,12 +46,10 @@ export interface PartsDeps {
   readonly home: string
   readonly readFile: (filePath: string) => string
   readonly writeFile: (filePath: string, contents: string) => void
-  readonly fetch: FetchLike
   readonly today: () => string
-  /** Milliseconds; drives the Digi-Key token's expiry. */
-  readonly now: () => number
-  readonly wait: (ms: number) => Promise<void>
-  readonly log: (line: string) => void
+  /** Opens the access layer, only for a verb that has validated its arguments and needs a
+   * supplier; that verb closes it when it finishes. */
+  readonly openAccess: OpenAccess
 }
 
 export interface PartsCliOptions {
@@ -59,10 +59,8 @@ export interface PartsCliOptions {
   readonly home?: string
   readonly readFile?: (filePath: string) => string
   readonly writeFile?: (filePath: string, contents: string) => void
-  readonly fetch?: FetchLike
   readonly today?: () => string
-  readonly now?: () => number
-  readonly wait?: (ms: number) => Promise<void>
+  readonly openAccess?: OpenAccess
 }
 
 const USAGE = [
@@ -110,12 +108,18 @@ function defaultDeps(opts: PartsCliOptions): PartsDeps {
     home: opts.home ?? os.homedir(),
     readFile: opts.readFile ?? ((filePath: string) => fs.readFileSync(filePath, "utf8")),
     writeFile: opts.writeFile ?? ((filePath: string, contents: string) => fs.writeFileSync(filePath, contents)),
-    fetch: opts.fetch ?? ((url: string, init) => fetch(url, init)),
     today: opts.today ?? (() => localDate(new Date())),
-    now: opts.now ?? (() => Date.now()),
-    wait: opts.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))),
-    // A pause or retry is stderr output, the same stream the verb's errors use.
-    log: opts.error ?? ((line: string) => console.error(line)),
+    openAccess: opts.openAccess ?? realClientDeps,
+  }
+}
+
+/** Opens the access layer for one verb and closes it when the verb finishes, on error too. */
+async function withClientDeps<T>(deps: PartsDeps, run: (clientDeps: ClientDeps) => Promise<T>): Promise<T> {
+  const clientDeps = await deps.openAccess()
+  try {
+    return await run(clientDeps)
+  } finally {
+    await clientDeps.access.close()
   }
 }
 
@@ -203,7 +207,7 @@ function resolveSuppliers(
 }
 
 /** Refuses (never throws) when a supplier's credentials cannot be read, naming the reason. */
-function buildClient(supplier: SupplierName, deps: PartsDeps, error: (line: string) => void): SupplierClient | null {
+function buildClient(supplier: SupplierName, deps: ClientDeps, error: (line: string) => void): SupplierClient | null {
   try {
     return buildSupplierClient(supplier, deps)
   } catch (caught) {
@@ -223,23 +227,25 @@ async function queryEach(
   error: (line: string) => void,
   run: (client: SupplierClient) => Promise<readonly SupplierOffer[]>,
 ): Promise<SupplierResults | null> {
-  const clients: SupplierClient[] = []
-  for (const supplier of suppliers) {
-    const client = buildClient(supplier, deps, error)
-    if (client === null) return null
-    clients.push(client)
-  }
-  const results: { supplier: SupplierName; offers: readonly SupplierOffer[] }[] = []
-  for (const client of clients) {
-    const supplier = client.name
-    try {
-      results.push({ supplier, offers: await run(client) })
-    } catch (caught) {
-      error(safeMessage(caught))
-      return null
+  return withClientDeps(deps, async (clientDeps) => {
+    const clients: SupplierClient[] = []
+    for (const supplier of suppliers) {
+      const client = buildClient(supplier, clientDeps, error)
+      if (client === null) return null
+      clients.push(client)
     }
-  }
-  return results
+    const results: { supplier: SupplierName; offers: readonly SupplierOffer[] }[] = []
+    for (const client of clients) {
+      const supplier = client.name
+      try {
+        results.push({ supplier, offers: await run(client) })
+      } catch (caught) {
+        error(safeMessage(caught))
+        return null
+      }
+    }
+    return results
+  })
 }
 
 function printOffers(results: SupplierResults, subject: string, json: boolean, log: (line: string) => void): void {
@@ -359,9 +365,11 @@ async function dispatchSource(
   }
   const suppliers = resolveSuppliers(parsed.supplier, error)
   if (suppliers === null) return 1
-  const client = buildClient(suppliers[0], deps, error)
-  if (client === null) return 1
-  return printSource(client, mpn, parsed.sku, use, log, error)
+  return withClientDeps(deps, async (clientDeps) => {
+    const client = buildClient(suppliers[0], clientDeps, error)
+    if (client === null) return 1
+    return printSource(client, mpn, parsed.sku, use, deps.today(), log, error)
+  })
 }
 
 async function printSource(
@@ -369,12 +377,13 @@ async function printSource(
   mpn: string,
   sku: string | undefined,
   use: SourceUse,
+  today: string,
   log: (line: string) => void,
   error: (line: string) => void,
 ): Promise<number> {
   try {
     const offer = await chooseOffer(client, mpn, sku)
-    log(JSON.stringify(offerToSource(offer, use), null, 2))
+    log(JSON.stringify(offerToSource(offer, use, today), null, 2))
     return 0
   } catch (caught) {
     for (const line of safeMessage(caught).split("\n")) error(line)
@@ -394,18 +403,19 @@ async function dispatchRefresh(
 
   // A missing key file refuses the run only when a selected entry has a source from that
   // supplier (tools/suppliers/refresh.ts), so both are resolved here and neither is required.
-  const clients = supplierClients(deps)
-
-  const dir = path.join(deps.repoRoot, "parts")
-  try {
-    const result = await refreshCatalog(dir, ids, clients, deps.readFile, deps.writeFile, deps.today)
-    for (const report of result.reports) log(formatReport(report))
-    log(result.writtenIds.length === 0 ? "no files changed." : `wrote: ${result.writtenIds.join(", ")}`)
-    return 0
-  } catch (caught) {
-    error(safeMessage(caught))
-    return 1
-  }
+  return withClientDeps(deps, async (clientDeps) => {
+    const clients = supplierClients(clientDeps)
+    const dir = path.join(deps.repoRoot, "parts")
+    try {
+      const result = await refreshCatalog(dir, ids, clients, deps.readFile, deps.writeFile, deps.today)
+      for (const report of result.reports) log(formatReport(report))
+      log(result.writtenIds.length === 0 ? "no files changed." : `wrote: ${result.writtenIds.join(", ")}`)
+      return 0
+    } catch (caught) {
+      error(safeMessage(caught))
+      return 1
+    }
+  })
 }
 
 async function dispatch(

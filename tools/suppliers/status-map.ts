@@ -1,6 +1,7 @@
 /**
  * Turning what Digi-Key and Mouser say about a listing's lifecycle and stocking into a
- * `SourceStatus` (tools/bom/status.ts). Built from live responses captured 2026-12-27 with
+ * `OfferStatus` (tools/suppliers/types.ts: a `SourceStatus` without its date). Built from live
+ * responses captured 2026-12-27 with
  * `bun run parts capture` (tests/suppliers/fixtures/status/) and keyword-search surveys the
  * same day, not from the spec's guesses. What they showed:
  *
@@ -43,7 +44,8 @@
  *
  * Design: docs/superpowers/specs/2026-12-27-part-selection-design.md section 4
  */
-import type { Lifecycle, SourceStatus, Stocking } from "../bom/status.ts"
+import type { Lifecycle, Stocking } from "../bom/status.ts"
+import type { OfferStatus } from "./types.ts"
 
 const DIGIKEY_LIFECYCLE: Readonly<Record<string, Lifecycle>> = {
   Active: "active",
@@ -85,8 +87,7 @@ function lookup<T>(table: Readonly<Record<string, T>>, key: string | undefined):
 export function mapDigikeyStatus(
   productStatus: string | undefined,
   normallyStocking: boolean | undefined,
-  seen: string,
-): SourceStatus {
+): OfferStatus {
   const stocking: Stocking =
     normallyStocking === undefined ? "unknown" : normallyStocking ? "normally-stocked" : "non-stocked"
   const words: string[] = []
@@ -95,12 +96,11 @@ export function mapDigikeyStatus(
   return {
     lifecycle: lookup(DIGIKEY_LIFECYCLE, productStatus) ?? "unknown",
     stocking,
-    seen,
     text: words.join("; "),
   }
 }
 
-export function mapMouserStatus(lifecycle: string | undefined, availability: string | undefined, seen: string): SourceStatus {
+export function mapMouserStatus(lifecycle: string | undefined, availability: string | undefined): OfferStatus {
   const inStock = hasStock(availability)
   const stocking: Stocking =
     lifecycle === MOUSER_FACTORY_ORDER
@@ -118,5 +118,5 @@ export function mapMouserStatus(lifecycle: string | undefined, availability: str
   const words: string[] = []
   if (lifecycle !== undefined) words.push(`LifecycleStatus: ${lifecycle}`)
   if (availability !== undefined) words.push(`Availability: ${availability}`)
-  return { lifecycle: mapped ?? "unknown", stocking, seen, text: words.join("; ") }
+  return { lifecycle: mapped ?? "unknown", stocking, text: words.join("; ") }
 }

@@ -3,6 +3,8 @@ import { offerToSource } from "../../tools/suppliers/source.ts"
 import { parseCatalogEntry } from "../../tools/bom/catalog.ts"
 import type { SupplierOffer } from "../../tools/suppliers/types.ts"
 
+const TODAY = "2026-12-28"
+
 const OFFER: SupplierOffer = {
   supplier: "Mouser",
   sku: "603-MFR-25FBF52-100K",
@@ -18,8 +20,7 @@ const OFFER: SupplierOffer = {
     { quantity: 10, unitPrice: 0.042 },
   ],
   parameters: { Packaging: "Bulk" },
-  status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-09-30", text: "Availability: 22598 In Stock" },
-  fetched: "2026-09-30",
+  status: { lifecycle: "active", stocking: "normally-stocked", text: "Availability: 22598 In Stock" },
 }
 
 const MINIMAL_ENTRY = (source: unknown): Record<string, unknown> => ({
@@ -34,7 +35,7 @@ const MINIMAL_ENTRY = (source: unknown): Record<string, unknown> => ({
 })
 
 test("offerToSource carries supplier, url, sku, currency, checked and use across", () => {
-  const source = offerToSource(OFFER, "standard")
+  const source = offerToSource(OFFER, "standard", TODAY)
   expect(source).toEqual({
     supplier: "Mouser",
     url: "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-100K",
@@ -44,29 +45,29 @@ test("offerToSource carries supplier, url, sku, currency, checked and use across
       { quantity: 1, unitPrice: 0.1 },
       { quantity: 10, unitPrice: 0.042 },
     ],
-    checked: "2026-09-30",
+    checked: TODAY,
     use: "standard",
-    status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-09-30", text: "Availability: 22598 In Stock" },
+    status: { lifecycle: "active", stocking: "normally-stocked", seen: TODAY, text: "Availability: 22598 In Stock" },
   })
 })
 
 test("offerToSource accepts an offer whose site states no status, and the result parses as a catalog source", () => {
-  const status = { lifecycle: "unknown", stocking: "unknown", seen: "2026-09-30", text: "" } as const
-  const source = offerToSource({ ...OFFER, status }, "standard")
-  expect(source.status).toEqual(status)
+  const status = { lifecycle: "unknown", stocking: "unknown", text: "" } as const
+  const source = offerToSource({ ...OFFER, status }, "standard", TODAY)
+  expect(source.status).toEqual({ ...status, seen: TODAY })
   const entry = parseCatalogEntry(MINIMAL_ENTRY(source), "parts/r_100k_test.json")
-  expect(entry.sources[0].status).toEqual(status)
+  expect(entry.sources[0].status).toEqual({ ...status, seen: TODAY })
 })
 
 test("offerToSource leaves pack unset on every break", () => {
-  const source = offerToSource(OFFER, "standard")
+  const source = offerToSource(OFFER, "standard", TODAY)
   for (const brk of source.breaks) {
     expect("pack" in brk).toBe(false)
   }
 })
 
 test("offerToSource's result passes parseCatalogEntry's source validation", () => {
-  const source = offerToSource(OFFER, "prototype-fast")
+  const source = offerToSource(OFFER, "prototype-fast", TODAY)
   const entry = parseCatalogEntry(MINIMAL_ENTRY(source), "parts/r_100k_test.json")
   expect(entry.sources).toHaveLength(1)
   expect(entry.sources[0].supplier).toBe("Mouser")
@@ -75,7 +76,7 @@ test("offerToSource's result passes parseCatalogEntry's source validation", () =
 
 test("offerToSource refuses an offer with no price breaks, naming the SKU and the supplier", () => {
   const unpriced: SupplierOffer = { ...OFFER, sku: "511-2N3904", breaks: [], currency: undefined }
-  expect(() => offerToSource(unpriced, "standard")).toThrow(/Mouser lists no price for 511-2N3904.*choose another/s)
+  expect(() => offerToSource(unpriced, "standard", TODAY)).toThrow(/Mouser lists no price for 511-2N3904.*choose another/s)
 })
 
 const DIGIKEY: SupplierOffer = { ...OFFER, supplier: "Digi-Key", sku: "311-100KCRCT-ND", packaging: "Cut Tape (CT)" }
@@ -88,23 +89,23 @@ test("offerToSource refuses a Digi-Reel listing, naming its fee and the cut-tape
     reelingFee: 7,
     cutTapeSku: "311-100KCRCT-ND",
   }
-  expect(() => offerToSource(reel, "standard")).toThrow(
+  expect(() => offerToSource(reel, "standard", TODAY)).toThrow(
     /Digi-Key 311-100KCRDKR-ND charges a \$7\.00 reeling fee per order.*--sku 311-100KCRCT-ND/s,
   )
 })
 
 test("offerToSource refuses a reeling-fee listing whose product has no cut tape, saying to choose another", () => {
   const reel: SupplierOffer = { ...DIGIKEY, sku: "X-DKR-ND", reelingFee: 7 }
-  expect(() => offerToSource(reel, "standard")).toThrow(/X-DKR-ND charges a \$7\.00 reeling fee.*choose another listing/s)
+  expect(() => offerToSource(reel, "standard", TODAY)).toThrow(/X-DKR-ND charges a \$7\.00 reeling fee.*choose another listing/s)
 })
 
 test("offerToSource refuses a Marketplace listing, naming the third-party seller", () => {
   const market: SupplierOffer = { ...DIGIKEY, sku: "6557-2N3904TR-ND", marketplaceSeller: "GOODWORK" }
-  expect(() => offerToSource(market, "standard")).toThrow(
+  expect(() => offerToSource(market, "standard", TODAY)).toThrow(
     /Digi-Key 6557-2N3904TR-ND is a Marketplace listing, sold by the third party "GOODWORK".*choose another listing/s,
   )
 })
 
 test("offerToSource accepts Digi-Key's own cut-tape listing", () => {
-  expect(offerToSource(DIGIKEY, "standard").sku).toBe("311-100KCRCT-ND")
+  expect(offerToSource(DIGIKEY, "standard", TODAY).sku).toBe("311-100KCRCT-ND")
 })

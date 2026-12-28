@@ -4,8 +4,7 @@
  * are attached here, at send time, and never reach a cache key, a stored value or an error
  * (the layer redacts `Authorised.secrets` wherever it quotes a body).
  *
- * `isPerMinuteRefusal` and the Digi-Key token code are copied from mouser.ts and digikey.ts;
- * the originals stay until the clients move onto the layer.
+ * `isPerMinuteRefusal` and the Digi-Key token code were moved here from mouser.ts and digikey.ts.
  */
 import type { DigikeyCredentials, MouserCredentials } from "../credentials.ts"
 import { parseToken } from "../digikey-parse.ts"
@@ -37,6 +36,19 @@ function isPerMinuteRefusal(error: unknown): boolean {
   return /\(HTTP (403|429)\)/.test(message) && message.includes("MaxCallPerMinute") && !message.includes("MaxCallPerDay")
 }
 
+/** A request with a body must say its content type: it is not defaulted, because a client that
+ * forgot would otherwise send a body the site may misread. */
+function contentTypeHeader(request: AccessRequest): Record<string, string> {
+  if (request.body === undefined) return {}
+  if (request.contentType === undefined) {
+    throw new Error(
+      `${request.site} ${request.endpointPath}: the request has a body but no contentType, so it was not sent. ` +
+        "The client that built it must set contentType (for example application/json); it is never defaulted.",
+    )
+  }
+  return { "Content-Type": request.contentType }
+}
+
 function isHttp429(error: unknown): boolean {
   return error instanceof Error && /\(HTTP 429\)/.test(error.message)
 }
@@ -49,7 +61,7 @@ export function mouserSite(credentials: MouserCredentials, timing: SiteTiming = 
     isRateRefusal: isPerMinuteRefusal,
     authorise: async (request): Promise<Authorised> => ({
       url: `${MOUSER_BASE}${request.endpointPath}?apiKey=${encodeURIComponent(credentials.apiKey)}`,
-      headers: request.body !== undefined ? { "Content-Type": request.contentType ?? "application/json" } : {},
+      headers: contentTypeHeader(request),
       secrets: [credentials.apiKey],
     }),
   }
@@ -117,6 +129,7 @@ export function digikeySite(
     retry: { retries: RATE_RETRIES, minTimeoutMs: timing.retryMinTimeoutMs },
     isRateRefusal: isHttp429,
     authorise: async (request, sendUncached): Promise<Authorised> => {
+      const contentHeaders = contentTypeHeader(request)
       const accessToken = await token(sendUncached)
       return {
         url: `${DIGIKEY_HOST}/${request.endpointPath}`,
@@ -126,7 +139,7 @@ export function digikeySite(
           "X-DIGIKEY-Locale-Site": "US",
           "X-DIGIKEY-Locale-Language": "en",
           "X-DIGIKEY-Locale-Currency": "USD",
-          ...(request.body !== undefined ? { "Content-Type": request.contentType ?? "application/json" } : {}),
+          ...contentHeaders,
         },
         secrets: secrets(),
       }

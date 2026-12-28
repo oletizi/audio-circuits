@@ -29,7 +29,7 @@ test("a Digi-Key source is refreshed through the Digi-Key client, by its own Dig
         kind: "ready",
         client: fakeClient("Digi-Key", async (sku) => {
           asked.push(sku)
-          return offer({ supplier: "Digi-Key", sku, breaks: [{ quantity: 1, unitPrice: 0.11 }], fetched: "2026-10-09" })
+          return offer({ supplier: "Digi-Key", sku, breaks: [{ quantity: 1, unitPrice: 0.11 }] })
         }),
       },
     }
@@ -48,7 +48,7 @@ test("a Digi-Key source is refreshed through the Digi-Key client, by its own Dig
     expect(result.writtenIds).toEqual(["d_part"])
     const written = JSON.parse(fs.readFileSync(path.join(dir, "d_part.json"), "utf8"))
     expect(written.sources[0].breaks).toEqual([{ quantity: 1, unitPrice: 0.11 }])
-    expect(written.sources[0].checked).toBe("2026-10-09")
+    expect(written.sources[0].checked).toBe("2026-12-27")
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

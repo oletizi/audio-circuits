@@ -47,8 +47,12 @@ const tokenOr = (other: Reply) => (s: Sent): Reply => (s.url.endsWith("/v1/oauth
 function cacheFile(): string {
   return join(tempDir(), "cache.sqlite")
 }
-const mouserGet = (path: string, body = "{}") => ({ site: "Mouser" as const, method: "POST" as const, endpointPath: path, body })
-const dkPost = (body: string) => ({ site: "Digi-Key" as const, method: "POST" as const, endpointPath: "products/v4/search/keyword", body })
+const mouserGet = (path: string, body = "{}") => ({
+  site: "Mouser" as const, method: "POST" as const, endpointPath: path, body, contentType: "application/json",
+})
+const dkPost = (body: string) => ({
+  site: "Digi-Key" as const, method: "POST" as const, endpointPath: "products/v4/search/keyword", body, contentType: "application/json",
+})
 
 async function mouserLayer(file: string, send: FetchLike) {
   return createSupplierAccess({
@@ -150,6 +154,24 @@ describe("supplier sites", () => {
     expect((await layer.request(dkPost("{}"))).status).toBe(200)
     await layer.close()
     expect(sent.filter((s) => s.url.endsWith("search/keyword")).length).toBe(3)
+  })
+
+  test("a request with a body and no contentType is refused, naming the endpoint, with nothing sent", async () => {
+    const mouserSend = recording(() => ({ status: 200, body: OK_BODY }))
+    const mouser = await mouserLayer(cacheFile(), mouserSend.send)
+    await expect(
+      mouser.request({ site: "Mouser", method: "POST", endpointPath: "search/partnumber", body: "{}" }),
+    ).rejects.toThrow(/Mouser search\/partnumber: the request has a body but no contentType/)
+    await mouser.close()
+    expect(mouserSend.sent).toEqual([])
+
+    const dkSend = recording(tokenOr({ status: 200, body: OK_BODY }))
+    const digikey = await dkLayer(cacheFile(), dkSend.send)
+    await expect(
+      digikey.request({ site: "Digi-Key", method: "POST", endpointPath: "products/v4/search/keyword", body: "{}" }),
+    ).rejects.toThrow(/Digi-Key products\/v4\/search\/keyword: the request has a body but no contentType/)
+    await digikey.close()
+    expect(dkSend.sent).toEqual([])
   })
 
   test("default timing", () => {

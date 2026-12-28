@@ -5,6 +5,7 @@
 import { test, expect } from "bun:test"
 import { captureLookup, dispatchCapture } from "../../tools/suppliers/capture.ts"
 import type { FetchLike } from "../../tools/suppliers/access/types.ts"
+import { testClientDeps } from "./access/test-access.ts"
 
 const HOME = "/home/fixture"
 const MOUSER_KEY = "FAKE-MOUSER-KEY-5e1d"
@@ -23,8 +24,8 @@ function readFile(filePath: string): string {
   return text
 }
 
-/** A Mouser answer that echoes the request URL (with its apiKey) and the key itself. */
-const mouserFetch: FetchLike = async (url) => ({
+/** A Mouser answer that echoes the key itself. */
+const mouserFetch: FetchLike = async () => ({
   status: 200,
   text: async () =>
     JSON.stringify({
@@ -36,7 +37,7 @@ const mouserFetch: FetchLike = async (url) => ({
             MouserPartNumber: "603-X",
             Manufacturer: "Acme",
             ManufacturerPartNumber: "X",
-            Description: `echo ${url} key ${MOUSER_KEY}`,
+            Description: `echo key ${MOUSER_KEY}`,
             ProductDetailUrl: "https://www.mouser.com/X",
             LifecycleStatus: null,
             Availability: "5 In Stock",
@@ -48,7 +49,7 @@ const mouserFetch: FetchLike = async (url) => ({
     }),
 })
 
-test("capture writes Mouser's response with the apiKey and the echoed URL redacted", async () => {
+test("capture writes Mouser's response with the apiKey redacted", async () => {
   const written: Record<string, string> = {}
   const result = await captureLookup("Mouser", "X", "/out/m.json", {
     home: HOME,
@@ -56,11 +57,8 @@ test("capture writes Mouser's response with the apiKey and the echoed URL redact
     writeFile: (filePath, contents) => {
       written[filePath] = contents
     },
-    fetch: mouserFetch,
     today: () => "2026-12-27",
-    now: () => 0,
-    wait: async () => {},
-    log: () => {},
+    openAccess: (observe) => testClientDeps(mouserFetch, readFile, HOME, observe),
   })
   expect(result.responses).toBe(1)
   const text = written["/out/m.json"]
@@ -86,12 +84,12 @@ const digikeyFetch: FetchLike = async (url) => {
         Products: [],
         ExactMatches: [],
         SearchLocaleUsed: { Site: "US", Language: "en", Currency: "USD" },
-        Echo: `${DK_ID} ${DK_SECRET} ${DK_TOKEN}`,
+        Echo: `${DK_ID} ${DK_SECRET}`,
       }),
   }
 }
 
-test("capture drops Digi-Key's token exchange and redacts the client id, secret and token", async () => {
+test("capture drops Digi-Key's token exchange and redacts the client id and secret", async () => {
   const written: Record<string, string> = {}
   const result = await captureLookup("Digi-Key", "X", "/out/d.json", {
     home: HOME,
@@ -99,15 +97,13 @@ test("capture drops Digi-Key's token exchange and redacts the client id, secret 
     writeFile: (filePath, contents) => {
       written[filePath] = contents
     },
-    fetch: digikeyFetch,
     today: () => "2026-12-27",
-    now: () => 0,
-    wait: async () => {},
-    log: () => {},
+    openAccess: (observe) => testClientDeps(digikeyFetch, readFile, HOME, observe),
   })
   expect(result.responses).toBe(1)
   const text = written["/out/d.json"]
   for (const secret of [DK_ID, DK_SECRET, DK_TOKEN]) expect(text.includes(secret)).toBe(false)
+  expect(JSON.parse(text)).toMatchObject({ responses: [{ method: "POST", path: "products/v4/search/keyword", status: 200 }] })
   expect(text.includes("oauth2/token")).toBe(false)
   expect(text).toContain("<redacted>")
 })
@@ -121,15 +117,32 @@ test("the capture verb refuses without --supplier and --out, writing nothing", a
     writeFile: (filePath) => {
       written.push(filePath)
     },
-    fetch: mouserFetch,
     today: () => "2026-12-27",
-    now: () => 0,
-    wait: async () => {},
-    log: () => {},
+    openAccess: (observe) => testClientDeps(mouserFetch, readFile, HOME, observe),
   }, () => {}, (line) => {
     errors.push(line)
   })
   expect(code).toBe(1)
   expect(errors.join("\n")).toContain("--supplier mouser|digikey --out <path>")
+  expect(written).toEqual([])
+})
+
+test("capture refuses and writes nothing when a response echoes a request URL carrying an apiKey", async () => {
+  const echoing: FetchLike = async (url) => ({
+    status: 200,
+    text: async () => JSON.stringify({ Errors: [], SearchResults: { NumberOfResult: 0, Parts: [] }, Echo: url }),
+  })
+  const written: string[] = []
+  await expect(
+    captureLookup("Mouser", "X", "/out/leak.json", {
+      home: HOME,
+      readFile,
+      writeFile: (filePath) => {
+        written.push(filePath)
+      },
+      today: () => "2026-12-27",
+      openAccess: (observe) => testClientDeps(echoing, readFile, HOME, observe),
+    }),
+  ).rejects.toThrow(/still carries a credential or an apiKey query string, so nothing was written/)
   expect(written).toEqual([])
 })

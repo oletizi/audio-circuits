@@ -4,14 +4,14 @@
  */
 import type { SupplierClient, SupplierName, SupplierOffer } from "../../tools/suppliers/types.ts"
 
-export const ACTIVE_OFFER_STATUS = { lifecycle: "active", stocking: "normally-stocked", seen: "2026-12-27", text: "Active" } as const
+export const ACTIVE_OFFER_STATUS = { lifecycle: "active", stocking: "normally-stocked", text: "Active" } as const
 
 /** An offer as `lookupSku` returns it: active, normally stocked, 1000 in stock unless overridden. */
 export function offer(overrides: Partial<SupplierOffer> = {}): SupplierOffer {
   return {
     supplier: "Mouser", sku: "603-R100K", manufacturer: "Maker", mpn: "MPN", description: "fixture",
     url: "https://mouser.example/x", stock: 1000, currency: "USD", breaks: [{ quantity: 1, unitPrice: 0.1 }],
-    parameters: {}, status: ACTIVE_OFFER_STATUS, fetched: "2026-12-27",
+    parameters: {}, status: ACTIVE_OFFER_STATUS,
     ...overrides,
   }
 }

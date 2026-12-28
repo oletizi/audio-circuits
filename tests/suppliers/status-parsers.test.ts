@@ -9,15 +9,14 @@ import fs from "node:fs"
 import path from "node:path"
 import { digikeyClient } from "../../tools/suppliers/digikey.ts"
 import { mouserClient } from "../../tools/suppliers/mouser.ts"
-import { fakePacing } from "./pacing-helpers.ts"
+import { testAccess } from "./access/test-access.ts"
 import type { Lifecycle, Stocking } from "../../tools/bom/status.ts"
 import type { SupplierOffer } from "../../tools/suppliers/types.ts"
 import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import { isRecord } from "../../tools/perfboard/guards.ts"
-import { CREDENTIALS, ok, recordingFetch } from "./digikey-helpers.ts"
+import { ok, recordingFetch } from "./digikey-helpers.ts"
 
 const DIR = path.join(import.meta.dir, "fixtures/status")
-const TODAY = () => "2026-12-27"
 
 /** The one recorded response body of a capture, as the text the site sent. */
 function capturedBody(name: string): string {
@@ -30,21 +29,28 @@ function capturedBody(name: string): string {
   return JSON.stringify(response["body"])
 }
 
+async function digikey(fetch: FetchLike) {
+  return digikeyClient(await testAccess(fetch))
+}
+
+async function mouser(fetch: FetchLike) {
+  return mouserClient(await testAccess(fetch))
+}
+
 async function digikeyOffers(name: string, mpn: string): Promise<readonly SupplierOffer[]> {
   const { fetch } = recordingFetch({ "search/keyword": ok(capturedBody(name)) })
-  return digikeyClient(CREDENTIALS, fetch, TODAY, () => 0, fakePacing().pacing).lookup(mpn)
+  return (await digikey(fetch)).lookup(mpn)
 }
 
 async function mouserOffers(name: string, mpn: string): Promise<readonly SupplierOffer[]> {
   const body = capturedBody(name)
   const fetch: FetchLike = async () => ({ status: 200, text: async () => body })
-  return mouserClient({ apiKey: "test-api-key" }, fetch, TODAY, fakePacing().pacing).lookup(mpn)
+  return (await mouser(fetch)).lookup(mpn)
 }
 
 function statusOf(offers: readonly SupplierOffer[], sku: string): { lifecycle: Lifecycle; stocking: Stocking; text: string } {
   const offer = offers.find((candidate) => candidate.sku === sku)
   if (offer === undefined) throw new Error(`no offer ${sku} among ${offers.map((o) => o.sku).join(", ")}`)
-  expect(offer.status.seen).toBe("2026-12-27")
   return { lifecycle: offer.status.lifecycle, stocking: offer.status.stocking, text: offer.status.text }
 }
 

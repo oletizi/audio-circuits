@@ -70,13 +70,13 @@ function supplierNamed(site: string): SupplierName | undefined {
 }
 
 /** Why the offer strikes the source, or undefined when it holds. */
-function strikeReason(chosen: Chosen, offer: SupplierOffer | undefined, today: string): string | undefined {
+function strikeReason(chosen: Chosen, offer: SupplierOffer | undefined): string | undefined {
   const { candidate, buy } = chosen
   const sku = candidate.entry.sources[candidate.sourceIndex]?.sku
   if (sku === undefined) {
     throw new Error(`liveCheck: ${chosen.key} reached a lookup with no sku; skus are checked before any lookup - a defect in live-check.ts.`)
   }
-  if (offer === undefined) return `${candidate.site} no longer lists ${sku} (checked ${today})`
+  if (offer === undefined) return `${candidate.site} no longer lists ${sku}`
   if (offer.stock === undefined) return `${candidate.site} states no stock for ${sku}, so the buy of ${buy} is not confirmed`
   if (offer.stock < buy) return `${candidate.site} stock ${offer.stock} is below the buy quantity ${buy} for ${sku}`
   const { lifecycle, stocking } = offer.status
@@ -121,7 +121,7 @@ export async function liveCheck(plan: SitePlan, clients: SupplierClients, today:
     } catch (error) {
       return { ...empty, failures: [`${item.candidate.site} refused the lookup of ${sku} (${item.key}): ${errorText(error)}`] }
     }
-    const reason = strikeReason(item, found, today)
+    const reason = strikeReason(item, found)
     if (reason !== undefined) {
       struck.add(item.key)
       reasons.set(item.key, reason)
