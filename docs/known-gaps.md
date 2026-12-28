@@ -6110,3 +6110,12 @@ optional. No client code should be able to call apis directly."*
 Read as: there is exactly one module that sends requests to a supplier API. Caching, expiry and pacing live inside
 it and cannot be bypassed; every other module (the site clients, refresh, select, the researcher, capture) reaches a
 supplier only through it, and a check that can fail enforces that nothing else calls a supplier API.
+
+### G389 - OWNER DIRECTIVE, 2026-12-28: the supplier cache persists on disk across invocations
+
+Reviewing the G387/G388 design, the owner said, verbatim:
+*"The cache must be persistent to survive for multiple days across all invocations. In-memory cache only is not
+acceptable"*
+
+Read as: a stored answer is on disk before the call that fetched it returns, and every later run (any command,
+any process) reads it from disk until it expires; nothing depends on a process staying alive or exiting cleanly.

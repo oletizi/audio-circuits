@@ -63,6 +63,15 @@ Design
 - Expiry: 3 days, declared as flat-cache's `ttl`.
 - Location: ~/.cache/audio-circuits/suppliers/, outside the repository, so nothing is committed. Deleting that folder
   clears it.
+- Persistence (G389): the cache is on disk, not in memory. At the start of every run the layer loads the file; each
+  stored response is written to disk before the request that fetched it returns (flat-cache's `save()` after every
+  store, not its timed `persistInterval`), so a run that is stopped or fails part-way keeps every answer it already
+  got. The expiry is stored with each entry, so it holds across runs. Tests prove it: one process stores an answer,
+  a separate process started afterwards gets it without a request; an entry past 3 days on an injected clock is
+  fetched again; a run killed after its first store leaves that store on disk.
+- Several runs at once (for example a researcher and a select) may share the file. Each write re-reads the file
+  and merges before saving, so one run never wipes another's entries; the builder confirms this with a test of two
+  writers.
 
 Enforcement
 
