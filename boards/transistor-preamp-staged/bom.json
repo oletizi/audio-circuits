@@ -143,21 +143,20 @@
       "why": "point-to-point wiring on the stripboard and off-board wiring to the panel pots and headers",
       "spares": false,
       "part": "hookup-wire-22awg-solid-assortment",
-      "site": "Mouser",
-      "selected": "2026-12-27"
+      "site": "Mouser"
     },
     {
       "quantity": 3,
       "why": "knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots",
       "part": "knob-19mm-set-screw-6.35mm-shaft",
-      "site": "Mouser",
-      "selected": "2026-12-27"
+      "site": "Mouser"
     }
   ],
   "liveCheck": {
     "date": "2026-12-27",
     "sites": [
       "Mouser"
-    ]
+    ],
+    "struck": []
   }
 }

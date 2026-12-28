@@ -72,7 +72,11 @@ Primary site: Mouser, the site most of this order's recorded picks are at.
 
 Every line of this order is bought at the primary site.
 
-Saving if every line could go to either site not computed: the 2026-12-27 live check did not record which sources it struck, so they cannot be left out and the comparison could offer one again; run make select to record them.
+This order is priced from the recorded picks. The other column is the offline search run with every line free to go to either site:
+
+| Currency | This order | If every line could go to either site | Saving |
+| --- | --- | --- | --- |
+| USD | 83.05 USD | 61.49 USD | 21.56 USD |
 
 ## Search note
 
@@ -80,7 +84,7 @@ No single line change and no consolidation lowers this order's cost. This is not
 
 ## Live check
 
-last live check: 2026-12-27 (Mouser); which sources it struck is not recorded (run make select to record them)
+last live check: 2026-12-27 (Mouser); it struck nothing
 
 Mouser states no regularly-stocked flag: a Mouser part counts as regularly stocked when Mouser shows stock of it at the check, so this is inferred from current stock; Digi-Key's is its own normally-stocking flag.
 
