@@ -14,11 +14,11 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import { boardHere, errorMessage, reportLines } from "./perfboard-support.ts"
+import { boardHere, reportLines } from "./perfboard-support.ts"
 import { holdsBomSet } from "../bom/run-set.ts"
 import { selectBoard, selectSet, type SelectDeps, type SelectResult } from "../bom/select.ts"
 import { fromMicros } from "../bom/quantity.ts"
-import { realClientDeps, supplierClients } from "../suppliers/clients.ts"
+import { realClientDeps, safeErrorMessage, supplierClients } from "../suppliers/clients.ts"
 
 function summary(result: SelectResult): readonly string[] {
   const { plan } = result
@@ -77,7 +77,8 @@ export async function dispatchSelect(
     return 0
   } catch (caught) {
     error(`FAIL ${file}`)
-    for (const line of reportLines(errorMessage(caught))) error(line)
+    // safeErrorMessage: a refusal carrying a supplier's error text never prints a key or token.
+    for (const line of reportLines(safeErrorMessage(caught))) error(line)
     return 1
   }
 }

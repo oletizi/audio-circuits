@@ -8,9 +8,11 @@
  * 3. Check every chosen source live (tools/bom/live-check.ts). A struck source is removed and the
  *    WHOLE plan recomputed - site, search, buy quantities, couplings - and checked again, until
  *    nothing new is struck.
- * 4. Write the picks into bom.json (`by: "rule"` with today's date; a pin stays a pin) with the
- *    `liveCheck`, then regenerate BOM.md and the upload files through `make bom`'s own path
- *    (tools/bom/run.ts), so what select wrote is exactly what `make check` re-derives.
+ * 4. Stage the picks for bom.json (`by: "rule"` with today's date; a pin stays a pin) with the
+ *    `liveCheck`, and regenerate BOM.md and the upload files from them through `make bom`'s own
+ *    path (tools/bom/run.ts), so what select writes is exactly what `make check` re-derives. All of
+ *    it is held in memory (tools/bom/staged-fs.ts) and reaches disk only once every rendering has
+ *    succeeded: a rendering that refuses leaves bom.json, bom-set.json and the upload files untouched.
  *
  * A set writes picks into every member's bom.json, its own `liveCheck` into bom-set.json, and drops
  * any `liveCheck` a member had: the member's picks are now the set's, checked at the set's buy
@@ -26,6 +28,7 @@ import path from "node:path"
 import { parseBoardBomForSelect, type BoardBomDraft, type LiveCheck, type Pick, type Purchasing } from "./board-bom.ts"
 import { loadBoardInputs, REAL_BOM_FS, type BoardInputs, type BomDeps, type BomFs } from "./board-inputs.ts"
 import { checkAllowance } from "./fit.ts"
+import { stagedFs } from "./staged-fs.ts"
 import { liveCheck } from "./live-check.ts"
 import { readJson, requireBomJson, runBom } from "./run.ts"
 import { bomSetPath, memberDeclaration, readBomSet, runBomSet } from "./run-set.ts"
@@ -133,8 +136,10 @@ async function chooseLive(
     }
     if (check.struck.size === 0) return { plan, struck, reasons, liveCheck: { date: today, sites: check.sites } }
     for (const key of check.struck) {
+      const why = check.reasons.get(key)
+      if (why === undefined) throw new Error(`select: the live check struck ${key} without a reason - a defect in live-check.ts.`)
       struck.add(key)
-      reasons.set(key, check.reasons.get(key) ?? "struck by the live check")
+      reasons.set(key, why)
     }
   }
 }
@@ -156,8 +161,10 @@ function pickedJson(one: Target, plan: SitePlan, today: string, live: LiveCheck 
   }
   const rawExtras = Array.isArray(one.raw["extras"]) ? one.raw["extras"] : []
   const extras = rawExtras.map((extra: unknown, index: number) => {
-    const record = isRecord(extra) ? extra : {}
-    const { part: _part, site: _site, selected: _selected, ...rest } = record
+    if (!isRecord(extra)) {
+      throw new Error(`${one.bomFile}: extras[${index}] is not an object, which the bom.json parser refuses - a defect in select.ts.`)
+    }
+    const { part: _part, site: _site, selected: _selected, ...rest } = extra
     return { ...rest, ...chosenAt(plan, extraSelectionId(one.inputs.name, index)), selected: today }
   })
   const { liveCheck: _previous, ...kept } = one.raw
@@ -173,32 +180,34 @@ function fsOf(deps: BomDeps): BomFs {
   return deps.fs ?? REAL_BOM_FS
 }
 
+/** `make bom`'s report without its "wrote" lines: select lists what it wrote once, after committing. */
+function reportOnly(output: string): string {
+  return output.split("\n").filter((line) => !line.startsWith("wrote ")).join("\n")
+}
+
 export async function selectBoard(declaration: PerfboardDeclaration, deps: SelectDeps): Promise<SelectResult> {
   const one = await target(declaration, deps)
   const chosen = await chooseLive([one], one.draft.purchasing, 1, deps.clients)
-  fsOf(deps).writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, chosen.liveCheck))
-  const run = await runBom(declaration, deps)
-  return { ...chosen, written: relative(deps, [one.bomFile, ...run.written]), output: run.output }
+  const staged = stagedFs(fsOf(deps))
+  staged.writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, chosen.liveCheck))
+  const run = await runBom(declaration, { ...deps, fs: staged })
+  return { ...chosen, written: relative(deps, staged.commit()), output: reportOnly(run.output) }
 }
 
 export async function selectSet(dir: string, deps: SelectDeps): Promise<SelectResult> {
-  const fs = fsOf(deps)
   const set = readBomSet(dir, deps)
   const setFile = bomSetPath(dir)
   const targets: Target[] = []
   for (const boardDir of set.boards) targets.push(await target(memberDeclaration(boardDir, setFile, deps), deps))
   const chosen = await chooseLive(targets, set.purchasing, set.sets, deps.clients)
-  const written: string[] = []
-  for (const one of targets) {
-    fs.writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, undefined))
-    written.push(one.bomFile)
-  }
-  const raw = readJson(setFile, fs)
+  const staged = stagedFs(fsOf(deps))
+  const stagedDeps = { ...deps, fs: staged }
+  for (const one of targets) staged.writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, undefined))
+  const raw = readJson(setFile, staged)
   if (!isRecord(raw)) throw new Error(`${setFile}: the set is a ${typeof raw}, not an object.`)
-  fs.writeText(setFile, `${JSON.stringify({ ...raw, liveCheck: chosen.liveCheck }, null, 2)}\n`)
-  written.push(setFile)
-  for (const one of targets) written.push(...(await runBom(one.declaration, deps)).written)
-  const run = await runBomSet(dir, deps)
-  return { ...chosen, written: relative(deps, [...written, ...run.written]), output: run.output }
+  staged.writeText(setFile, `${JSON.stringify({ ...raw, liveCheck: chosen.liveCheck }, null, 2)}\n`)
+  for (const one of targets) await runBom(one.declaration, stagedDeps)
+  const run = await runBomSet(dir, stagedDeps)
+  return { ...chosen, written: relative(deps, staged.commit()), output: reportOnly(run.output) }
 }
 

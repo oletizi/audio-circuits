@@ -86,7 +86,7 @@ function orderOf(lines: readonly RequiredLine[], board: BoardBom, catalog: Reado
 
 function compare(lines: readonly RequiredLine[], board: BoardBom, catalog: ReadonlyMap<string, CatalogEntry>): BomReport {
   return compareBom(lines, board, catalog, {
-    today: "2026-12-25", staleDays: 45, bulkDecisions: orderOf(lines, board, catalog).cost.plan.decisions, exists: () => false,
+    today: "2026-12-25", staleDays: 45, bulkDecisions: orderOf(lines, board, catalog).cost.plan.decisions, exists: () => false, heightMaxMm: undefined,
   })
 }
 

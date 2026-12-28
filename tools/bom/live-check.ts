@@ -63,7 +63,10 @@ function isSupplierName(site: string): site is SupplierName {
 /** Why the offer strikes the source, or undefined when it holds. */
 function strikeReason(chosen: Chosen, offer: SupplierOffer | undefined, today: string): string | undefined {
   const { candidate, buy } = chosen
-  const sku = candidate.entry.sources[candidate.sourceIndex]?.sku ?? ""
+  const sku = candidate.entry.sources[candidate.sourceIndex]?.sku
+  if (sku === undefined) {
+    throw new Error(`liveCheck: ${chosen.key} reached a lookup with no sku; skus are checked before any lookup - a defect in live-check.ts.`)
+  }
   if (offer === undefined) return `${candidate.site} no longer lists ${sku} (checked ${today})`
   if (offer.stock === undefined) return `${candidate.site} states no stock for ${sku}, so the buy of ${buy} is not confirmed`
   if (offer.stock < buy) return `${candidate.site} stock ${offer.stock} is below the buy quantity ${buy} for ${sku}`

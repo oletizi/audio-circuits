@@ -11,7 +11,7 @@
  * every such line.
  */
 import { excludedKeys, type Allowance, type BoardBom, type ExtraDraft, type PinPick } from "./board-bom.ts"
-import { candidatesFor, sourceKey, sourceStatusProblem, type Candidate } from "./candidates.ts"
+import { candidatesFor, disqualification, sourceKey, sourceStatusProblem, type Candidate } from "./candidates.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import type { CouplingCheck } from "./coupling.ts"
 import { extraCandidates, requirementMismatches } from "./extra-candidates.ts"
@@ -85,8 +85,7 @@ function pinCandidates(
   if (context.struck.has(sourceKey(pin.part, pin.site))) {
     return { candidates: [], why: `${pinned} was struck by the live check (short of stock, or no longer qualifying)` }
   }
-  const status = sourceStatusProblem(entry, pin.site) ?? "it is nrnd while an active part fits the line"
-  return { candidates: [], why: `${pinned} no longer qualifies: ${status}` }
+  return { candidates: [], why: `${pinned} no longer qualifies: ${disqualification(entry, pin.site, all)}` }
 }
 
 function lineCandidates(
@@ -104,17 +103,21 @@ function lineCandidates(
   return { candidates, why: `no qualifying part at ${catalogSites(context.catalog)}: no catalog entry fits the line and qualifies on status` }
 }
 
-function extraWhy(extra: ExtraDraft, context: LineContext): string {
-  const unstruck = extraCandidates(extra, context.catalog, new Set())
+function extraWhy(extra: ExtraDraft, context: LineContext, heightMaxMm: number | undefined): string {
+  const unstruck = extraCandidates(extra, context.catalog, new Set(), heightMaxMm)
   if (unstruck.length > 0) return `every qualifying source was struck by the live check (${struckNote(unstruck)})`
   if (extra.requirement === undefined) {
-    const entry = extra.part === undefined ? undefined : context.catalog.get(extra.part)
-    if (entry === undefined) return `its part "${extra.part ?? ""}" names no catalog entry in parts/`
-    return `${entry.id} qualifies at no site: ${entry.sources.map((source) => sourceStatusProblem(entry, source.supplier) ?? source.supplier).join("; ")}`
+    if (extra.part === undefined) {
+      throw new Error("extraWhy: an extra with neither a part nor a requirement - the bom.json parser refuses this, so this is a defect.")
+    }
+    const entry = context.catalog.get(extra.part)
+    if (entry === undefined) return `its part "${extra.part}" names no catalog entry in parts/`
+    // No source qualified, so every source has a status problem of its own (an nrnd source would have qualified).
+    return `${entry.id} qualifies at no site: ${entry.sources.map((source) => disqualification(entry, source.supplier, [])).join("; ")}`
   }
   const requirement = extra.requirement
   const close = [...context.catalog.values()].filter((entry) => entry.kind === requirement.kind)
-    .map((entry) => `${entry.id} (${requirementMismatches(requirement, entry).map((misfit) => misfit.field).join(", ") || "status"})`)
+    .map((entry) => `${entry.id} (${requirementMismatches(requirement, entry, heightMaxMm).map((misfit) => misfit.field).join(", ") || "status"})`)
   return `no qualifying part at ${catalogSites(context.catalog)} meets its requirement (${requirement.why})` +
     (close.length === 0 ? "" : `; entries of kind ${requirement.kind}: ${close.join(", ")}`)
 }
@@ -168,8 +171,9 @@ export function buildSelection(
     }
     input.extras.forEach((extra, index) => {
       const id = extraSelectionId(input.board, index)
-      const candidates = extraCandidates(extra, catalog, struck)
-      if (candidates.length === 0) empty.push({ lineId: id, why: extraWhy(extra, context) })
+      const heightMaxMm = input.requirements.bodyHeightMaxMm?.value
+      const candidates = extraCandidates(extra, catalog, struck, heightMaxMm)
+      if (candidates.length === 0) empty.push({ lineId: id, why: extraWhy(extra, context, heightMaxMm) })
       lines.push({ id, board: input.board, label: extra.why, need: extra.quantity, spares: extra.spares, candidates })
     })
     couplings.push(...boardCouplings(input, bought))

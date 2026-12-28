@@ -1,4 +1,4 @@
-import { test, expect } from "bun:test"
+import { test, expect, spyOn } from "bun:test"
 import { checkBoardBom, runBom, STALE_PRICE_DAYS } from "../../tools/bom/run.ts"
 import { localDate } from "../../tools/bom/local-date.ts"
 import type { CatalogEntry } from "../../tools/bom/catalog.ts"
@@ -54,7 +54,19 @@ test("make bom is offline and never writes bom.json: no supplier client is touch
     Mouser: { kind: "ready", client: { lookupSku: async (sku: string) => { touched.push(sku); throw new Error("network") } } },
   }
   const deps = { ...demoDeps(fs, catalogWith()), clients }
-  await runBom(declarationIn(DIR), deps)
+  // Any network call at all - through a client or straight to fetch - fails the run and the test.
+  const refuse = async (): Promise<Response> => {
+    throw new Error("make bom touched the network")
+  }
+  const network = spyOn(globalThis, "fetch").mockImplementation(Object.assign(refuse, { preconnect: globalThis.fetch.preconnect }))
+  let calls: number
+  try {
+    await runBom(declarationIn(DIR), deps)
+  } finally {
+    calls = network.mock.calls.length
+    network.mockRestore()
+  }
+  expect(calls).toBe(0)
   expect(fs.writes).not.toContain(BOM_JSON)
   expect(touched).toEqual([])
 })

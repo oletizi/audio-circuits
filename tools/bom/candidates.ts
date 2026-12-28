@@ -72,3 +72,24 @@ export function sourceStatusProblem(entry: CatalogEntry, site: SiteName): string
   }
   return undefined
 }
+
+/**
+ * Why `entry` at `site` is not among `candidates` although it fits: its own status there
+ * (`sourceStatusProblem`), or - the one other way out of the status rule - it is nrnd while active
+ * candidates qualify. Any other case means the caller asked about a source the rule would admit,
+ * which is a defect in the caller, and refuses rather than inventing a reason.
+ */
+export function disqualification(entry: CatalogEntry, site: SiteName, candidates: readonly Candidate[]): string {
+  const problem = sourceStatusProblem(entry, site)
+  if (problem !== undefined) return problem
+  const lifecycle = entry.sources.find((source) => source.supplier === site)?.status?.lifecycle
+  const active = candidates.filter((candidate) => !candidate.nrnd)
+  if (lifecycle === "nrnd" && active.length > 0) {
+    const fits = active.map((candidate) => sourceKey(candidate.entry.id, candidate.site)).join(", ")
+    return `${entry.id} at ${site} is nrnd, which qualifies only while no active part fits; active parts fit (${fits})`
+  }
+  throw new Error(
+    `disqualification: ${entry.id} at ${site} states a qualifying status and is not nrnd beside an active part, yet ` +
+      "is not among the candidates. The caller passed a source the status rule admits - a defect in the caller.",
+  )
+}

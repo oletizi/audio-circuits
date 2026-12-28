@@ -74,7 +74,7 @@ function bom(overrides: Partial<BoardBom> = {}): BoardBom {
 function compare(lines: readonly RequiredLine[], board: BoardBom, catalog: ReadonlyMap<string, CatalogEntry>): BomReport {
   const order = pickedOrder([{ board: "b", lines, bom: board, catalog }], board.purchasing, 1)
   return compareBom(lines, board, catalog, {
-    today: TODAY, staleDays: STALE_DAYS, bulkDecisions: order.cost.plan.decisions, exists: () => false,
+    today: TODAY, staleDays: STALE_DAYS, bulkDecisions: order.cost.plan.decisions, exists: () => false, heightMaxMm: undefined,
   })
 }
 

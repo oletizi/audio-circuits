@@ -101,6 +101,7 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
   const order = pickedOrder([{ board: name, lines, bom, catalog }], bom.purchasing, 1)
   const report = compareBom(lines, bom, catalog, {
     today: inputs.today, staleDays: STALE_PRICE_DAYS, bulkDecisions: order.cost.plan.decisions, exists: inputs.exists,
+    heightMaxMm: inputs.requirements.bodyHeightMaxMm?.value,
   })
   const uploadGate = boardUploadGate(report, bom.liveCheck)
   const uploads = gatedUploadFiles(order.cost.parts.map((part) => part.item), order.cost.plan, uploadGate)

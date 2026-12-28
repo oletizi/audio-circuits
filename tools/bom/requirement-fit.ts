@@ -138,10 +138,15 @@ export function requirementMisfits(
   return line.kind === "capacitor" ? capacitorMisfits(requirement, entry) : resistorMisfits(line, requirement, entry)
 }
 
-/** The board's height bound on an upright line (`RequiredLine.bodyHeightMaxMm`): the part's stated
- * `body-height-mm`, its datasheet maximum above the face it sits on, must be at or below it. */
+/** The board's height bound on an upright line (`RequiredLine.bodyHeightMaxMm`). */
 function heightMisfit(line: RequiredLine, entry: CatalogEntry): Misfit | undefined {
-  const bound = line.bodyHeightMaxMm
+  return heightBoundMisfit(line.bodyHeightMaxMm, entry)
+}
+
+/** A height bound on an upright body - a line's, or an upright extra's (tools/bom/extra-candidates.ts):
+ * the part's stated `body-height-mm`, its datasheet maximum above the face it sits on, must be at or
+ * below it; unstated is a misfit. No bound, no check. */
+export function heightBoundMisfit(bound: number | undefined, entry: CatalogEntry): Misfit | undefined {
   if (bound === undefined) return undefined
   const field = "param:body-height-mm"
   const needed = `<= ${bound} mm (board height bound)`

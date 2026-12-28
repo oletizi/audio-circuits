@@ -16,7 +16,7 @@ import { excludedKeys, type BoardBom, type Extra, type Pick } from "./board-bom.
 import type { CatalogEntry } from "./catalog.ts"
 import type { BulkDecision } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
-import { candidatesFor, qualifyingSources, sourceStatusProblem } from "./candidates.ts"
+import { candidatesFor, disqualification, qualifyingSources, type Candidate } from "./candidates.ts"
 import { requirementMismatches } from "./extra-candidates.ts"
 import { requiredMisfits } from "./requirement-fit.ts"
 
@@ -79,12 +79,13 @@ export function checkAllowances(lines: readonly BomLine[], bom: BoardBom, where:
   }
 }
 
-/** A status problem as a misfit, so the report states it like any other. */
-function statusMisfit(entry: CatalogEntry, site: string): Misfit {
+/** A status problem as a misfit, so the report states it like any other. `candidates` are what does
+ * qualify, which is how an nrnd pick beside an active part is told from a status of its own. */
+function statusMisfit(entry: CatalogEntry, site: string, candidates: readonly Candidate[]): Misfit {
   return {
     field: `status at ${site}`,
     needed: "active (or nrnd while no active part fits) and normally-stocked",
-    found: sourceStatusProblem(entry, site) ?? "nrnd while an active part fits the line",
+    found: disqualification(entry, site, candidates),
   }
 }
 
@@ -95,16 +96,17 @@ function pickMisfits(
   const allowance = bom.allowances[line.key]
   const found = requiredMisfits(line, entry, allowance, exists)
   if (found.length > 0) return found
-  const qualifies = candidatesFor(line, catalog, allowance, new Set(), exists)
-    .some((candidate) => candidate.entry.id === pick.part && candidate.site === pick.site)
-  return qualifies ? [] : [statusMisfit(entry, pick.site)]
+  const candidates = candidatesFor(line, catalog, allowance, new Set(), exists)
+  const qualifies = candidates.some((candidate) => candidate.entry.id === pick.part && candidate.site === pick.site)
+  return qualifies ? [] : [statusMisfit(entry, pick.site, candidates)]
 }
 
-function extraMisfits(extra: Extra, entry: CatalogEntry): readonly Misfit[] {
-  const found = extra.requirement === undefined ? [] : requirementMismatches(extra.requirement, entry)
+function extraMisfits(extra: Extra, entry: CatalogEntry, heightMaxMm: number | undefined): readonly Misfit[] {
+  const found = extra.requirement === undefined ? [] : requirementMismatches(extra.requirement, entry, heightMaxMm)
   if (found.length > 0) return found
-  const qualifies = qualifyingSources([entry], new Set()).some((candidate) => candidate.site === extra.site)
-  return qualifies ? [] : [statusMisfit(entry, extra.site)]
+  const candidates = qualifyingSources([entry], new Set())
+  const qualifies = candidates.some((candidate) => candidate.site === extra.site)
+  return qualifies ? [] : [statusMisfit(entry, extra.site, candidates)]
 }
 
 function stalePrices(
@@ -137,6 +139,8 @@ export function compareBom(
     readonly staleDays: number
     readonly bulkDecisions: readonly BulkDecision[]
     readonly exists: (repoPath: string) => boolean
+    /** The board's body-height bound, applied to upright requirement extras (tools/bom/extra-candidates.ts). */
+    readonly heightMaxMm: number | undefined
   },
 ): BomReport {
   const lineByKey = new Map(lines.map((line) => [line.key, line]))
@@ -171,7 +175,7 @@ export function compareBom(
       unknownPartIds.add(extra.part)
       return
     }
-    const found = extraMisfits(extra, entry)
+    const found = extraMisfits(extra, entry, options.heightMaxMm)
     if (found.length > 0) unmetExtras.push({ index, why: extra.why, part: extra.part, site: extra.site, misfits: found })
   })
 
