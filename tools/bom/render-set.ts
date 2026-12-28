@@ -18,6 +18,7 @@ import { needsText } from "./needs-text.ts"
 import { ALLOWANCE_HEADER, allowanceCells } from "./allowance-text.ts"
 import { sortLines } from "./ordering.ts"
 import type { PickedOrder } from "./picked.ts"
+import { selectionSections, type SelectionNotes } from "./render-selection.ts"
 import {
   addToTotal, escapeCell, joinPerSource, manufacturerCell, renderBulkNote, renderTotalsTable, sourceCells, type Total,
 } from "./render.ts"
@@ -107,7 +108,7 @@ function setSummary(set: BomSet, members: readonly RenderedMember[]): readonly s
 /** The set's BOM.md, from its members as each one's own `make bom` evaluated them, and the recorded order
  * their picks make at the set's purchasing. */
 export function renderSetMarkdown(
-  setName: string, set: BomSet, members: readonly RenderedMember[], order: PickedOrder, gate: UploadGate,
+  setName: string, set: BomSet, members: readonly RenderedMember[], order: PickedOrder, gate: UploadGate, selection: SelectionNotes,
 ): string {
   const parts = order.cost.parts
   const plan = order.cost.plan
@@ -121,6 +122,7 @@ export function renderSetMarkdown(
   output.push(...section("Body allowances", ["Board", ...ALLOWANCE_HEADER], allowanceRows(members)))
   output.push(...section("Nothing to buy", ["Board", "Designators", "What", "Footprint"], nothingToBuyRows(members)))
   output.push("", "## Totals", "", renderTotalsTable(totals), ...renderBulkNote(plan.decisions))
+  output.push(...selectionSections(selection))
   output.push(...renderUploadNote(parts.map((part) => part.item), plan, gate))
   return `${output.join("\n")}\n`
 }

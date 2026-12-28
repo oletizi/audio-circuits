@@ -194,7 +194,7 @@ test("bulkDropped: a bulk buy over the unit-price cap is reported as information
   expect(text).toContain("The parts list matches the circuit")
   expect(text).toContain("1 bulk buy(s) not taken (information only")
   expect(text).toContain(
-    "b: R2 (r_100k_0207@Mouser) at Mouser: not 250 - its unit price 0.271 USD is over the 0.15 USD bulk cap; buying 2",
+    "b: R2 (r_100k_0207) at Mouser: not 250 - its unit price 0.271 USD is over the 0.15 USD bulk cap; buying 2",
   )
 })
 

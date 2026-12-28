@@ -43,6 +43,6 @@ export function compareLines(a: BomLine, b: BomLine): number {
   return a.key.localeCompare(b.key)
 }
 
-export function sortLines(lines: readonly BomLine[]): readonly BomLine[] {
+export function sortLines<T extends BomLine>(lines: readonly T[]): readonly T[] {
   return [...lines].sort(compareLines)
 }

@@ -19,9 +19,10 @@
 import path from "node:path"
 import { boardName, loadDeclaration, type PerfboardDeclaration } from "../perfboard/declaration.ts"
 import { staleArtifacts, writeArtifacts } from "./artifacts.ts"
-import { cheaperNote, liveCheckNote } from "./order-notes.ts"
+import { cheaperNote, liveCheckNote, offlineSitePlan, type CheaperInput } from "./order-notes.ts"
 import { pickedOrder, type PickedOrder } from "./picked.ts"
 import { renderSetMarkdown, type RenderedMember } from "./render-set.ts"
+import { flagRows, orderSiteNotes } from "./render-selection.ts"
 import { isComplete, reportText } from "./report.ts"
 import { evaluate, readJson, REAL_BOM_FS, type BomDeps, type BomRun, type Evaluation } from "./run.ts"
 import { selectionInputFromBom } from "./selection.ts"
@@ -108,18 +109,21 @@ async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
   const uploadGate = setUploadGate(members.filter((member) => !member.complete).map((member) => member.name), set.liveCheck)
   const first = evaluated[0]?.evaluation
   if (first === undefined) throw new Error(`${file}: the set has no members - parseBomSet refuses this.`)
-  const notes = [
-    liveCheckNote(set.liveCheck),
-    ...cheaperNote({
-      inputs: evaluated.map(({ evaluation: { inputs, bom } }) =>
-        selectionInputFromBom(inputs.name, inputs.lines, inputs.requirements, bom, inputs.where)),
-      catalog: first.catalog, exists: first.inputs.exists, purchasing: set.purchasing, sets: set.sets,
-      recorded: order, complete,
-    }),
-  ]
+  const cheaper: CheaperInput = {
+    inputs: evaluated.map(({ evaluation: { inputs, bom } }) =>
+      selectionInputFromBom(inputs.name, inputs.lines, inputs.requirements, bom, inputs.where)),
+    catalog: first.catalog, exists: first.inputs.exists, purchasing: set.purchasing, sets: set.sets,
+    recorded: order, complete,
+  }
+  const offline = offlineSitePlan(cheaper)
+  const notes = [liveCheckNote(set.liveCheck), ...cheaperNote(cheaper, offline)]
   return {
     set, evaluated, members, order, notes,
-    markdown: renderSetMarkdown(path.basename(set.dir), set, members, order, uploadGate),
+    markdown: renderSetMarkdown(path.basename(set.dir), set, members, order, uploadGate, {
+      liveCheck: set.liveCheck, orderSite: orderSiteNotes(order, offline),
+      flags: flagRows(members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog })), true),
+      operating: evaluated.map(({ evaluation }) => ({ board: evaluation.inputs.name, operating: evaluation.inputs.requirements.operating })),
+    }),
     uploads: gatedUploadFiles(order.cost.parts.map((part) => part.item), order.cost.plan, uploadGate),
     uploadGate,
   }

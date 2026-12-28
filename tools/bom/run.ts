@@ -26,9 +26,10 @@ import { parseBoardBom, type BoardBom } from "./board-bom.ts"
 import { loadBoardInputs, REAL_BOM_FS, type BoardInputs, type BomDeps, type BomFs } from "./board-inputs.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import type { BomConditions } from "./conditions.ts"
-import { cheaperNote, liveCheckNote } from "./order-notes.ts"
+import { cheaperNote, liveCheckNote, offlineSitePlan, type CheaperInput, type OfflineSitePlan } from "./order-notes.ts"
 import { pickedOrder, type PickedOrder } from "./picked.ts"
 import { renderBomMarkdown } from "./render.ts"
+import { flagRows, orderSiteNotes } from "./render-selection.ts"
 import { checkAllowances, compareBom, isComplete, reportText, unmetText, type BomReport } from "./report.ts"
 import { selectionInputFromBom } from "./selection.ts"
 import type { NothingToBuy, RequiredLine } from "./types.ts"
@@ -63,6 +64,10 @@ export interface Evaluation {
   /** Supplier upload file name -> CSV text (tools/bom/upload.ts). */
   readonly uploads: ReadonlyMap<string, string>
   readonly uploadGate: UploadGate
+  /** The offline search select runs, with nothing struck (tools/bom/order-notes.ts). */
+  readonly offline: OfflineSitePlan
+  /** What the offline search was given, so the cheaper-parts note reads the same search. */
+  readonly cheaper: CheaperInput
 }
 
 export function readBoardBom(file: string, fs: BomFs): BoardBom {
@@ -103,6 +108,11 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
     today: inputs.today, staleDays: STALE_PRICE_DAYS, bulkDecisions: order.cost.plan.decisions, exists: inputs.exists,
     heightMaxMm: inputs.requirements.bodyHeightMaxMm?.value,
   })
+  const cheaper: CheaperInput = {
+    inputs: [selectionInputFromBom(name, lines, inputs.requirements, bom, inputs.where)],
+    catalog, exists: inputs.exists, purchasing: bom.purchasing, sets: 1, recorded: order, complete: isComplete(report),
+  }
+  const offline = offlineSitePlan(cheaper)
   const uploadGate = boardUploadGate(report, bom.liveCheck)
   const uploads = gatedUploadFiles(order.cost.parts.map((part) => part.item), order.cost.plan, uploadGate)
   return {
@@ -110,22 +120,20 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
     markdown: renderBomMarkdown({
       boardName: name, conditions: inputs.conditions.description, lines, bom, catalog,
       nothingToBuy: inputs.nothingToBuy, uploadGate, order,
+      boundDeclared: inputs.requirements.bodyHeightMaxMm !== undefined,
+      selection: {
+        liveCheck: bom.liveCheck, orderSite: orderSiteNotes(order, offline),
+        flags: flagRows([{ board: name, lines, bom, catalog }], false),
+        operating: [{ board: name, operating: inputs.requirements.operating }],
+      },
     }),
-    lines, bom, catalog, nothingToBuy: inputs.nothingToBuy, order, uploads, uploadGate,
+    lines, bom, catalog, nothingToBuy: inputs.nothingToBuy, order, uploads, uploadGate, offline, cheaper,
   }
 }
 
 /** The live-check and cheaper-parts lines for one board's evaluation (tools/bom/order-notes.ts). */
 function orderNotes(evaluation: Evaluation): readonly string[] {
-  const { inputs, bom } = evaluation
-  return [
-    liveCheckNote(bom.liveCheck),
-    ...cheaperNote({
-      inputs: [selectionInputFromBom(inputs.name, inputs.lines, inputs.requirements, bom, inputs.where)],
-      catalog: inputs.catalog, exists: inputs.exists, purchasing: bom.purchasing, sets: 1,
-      recorded: evaluation.order, complete: isComplete(evaluation.report),
-    }),
-  ]
+  return [liveCheckNote(evaluation.bom.liveCheck), ...cheaperNote(evaluation.cheaper, evaluation.offline)]
 }
 
 export interface BomRun {

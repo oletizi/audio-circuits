@@ -88,7 +88,7 @@ test("an item only at Mouser is absent from the Digi-Key file and named in BOM.m
   expect(uploadFiles(items, plan).get("digikey-upload.csv")).not.toContain("MPN-M")
   const note = renderUploadNote(items, plan, COMPLETE).join("\n")
   expect(note).toContain("## Upload files")
-  expect(note).toContain("| Digi-Key | digikey-upload.csv | 1 | 0.20 USD | board: R4 (mouser-part) |")
+  expect(note).toContain("| Digi-Key | digikey-upload.csv | 1 | 0.20 USD | board: R4 (mouser-part at Mouser) |")
   expect(note).toContain("| Mouser | mouser-upload.csv | 2 | 1.20 USD | - |")
   expect(note).toMatch(/check the column mapping on the upload screen/i)
 })

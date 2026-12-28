@@ -11,6 +11,7 @@ import { compareBom, isComplete, type BomReport } from "../../tools/bom/report.t
 import { pickedOrder } from "../../tools/bom/picked.ts"
 import { renderBomMarkdown } from "../../tools/bom/render.ts"
 import { renderSetMarkdown } from "../../tools/bom/render-set.ts"
+import { orderSiteNotes } from "../../tools/bom/render-selection.ts"
 import { COMPLETE } from "../../tools/bom/upload.ts"
 import type { RequiredLine } from "../../tools/bom/types.ts"
 import type { BoardBom } from "../../tools/bom/board-bom.ts"
@@ -90,17 +91,27 @@ function compare(lines: readonly RequiredLine[], board: BoardBom, catalog: Reado
   })
 }
 
-type RenderInput = Omit<Parameters<typeof renderBomMarkdown>[0], "order" | "lines"> & { readonly lines: readonly RequiredLine[] }
+type RenderInput = Omit<Parameters<typeof renderBomMarkdown>[0], "order" | "selection" | "boundDeclared">
 
 function render(input: RenderInput): string {
-  return renderBomMarkdown({ ...input, order: orderOf(input.lines, input.bom, input.catalog) })
+  const order = orderOf(input.lines, input.bom, input.catalog)
+  return renderBomMarkdown({
+    ...input, order, boundDeclared: false,
+    selection: {
+      liveCheck: undefined, orderSite: orderSiteNotes(order, { ok: false, reason: "invented fixture: not searched" }), flags: [],
+      operating: [{ board: input.boardName, operating: { ambientC: { min: 0, max: 40 }, statement: "invented fixture conditions" } }],
+    },
+  })
 }
 
 type Member = Parameters<typeof renderSetMarkdown>[2][number]
 
 function renderSet(name: string, set: BomSet, members: readonly Member[]): string {
   const order = pickedOrder(members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog })), set.purchasing, set.sets)
-  return renderSetMarkdown(name, set, members, order, COMPLETE)
+  return renderSetMarkdown(name, set, members, order, COMPLETE, {
+    liveCheck: undefined, orderSite: orderSiteNotes(order, { ok: false, reason: "invented fixture: not searched" }), flags: [],
+    operating: members.map((member) => ({ board: member.name, operating: { ambientC: { min: 0, max: 40 }, statement: "invented fixture conditions" } })),
+  })
 }
 
 // Ruling 1: lead spacing tolerance.

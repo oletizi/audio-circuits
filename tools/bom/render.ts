@@ -19,7 +19,7 @@
  *
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
-import type { BomLine, NothingToBuy } from "./types.ts"
+import type { NothingToBuy, RequiredLine } from "./types.ts"
 import { excludedKeys, type BoardBom, type Extra } from "./board-bom.ts"
 import type { CatalogEntry, Source } from "./catalog.ts"
 import type { BuySuggestion } from "./quantity.ts"
@@ -30,10 +30,11 @@ import { sortLines } from "./ordering.ts"
 import { needsText } from "./needs-text.ts"
 import { ALLOWANCE_HEADER, allowanceCells } from "./allowance-text.ts"
 import { pickedPart, type PickedOrder } from "./picked.ts"
+import { requirementCell, selectionSections, type SelectionNotes } from "./render-selection.ts"
 
 const NOT_CHOSEN = "not chosen"
 const TABLE_HEADER = [
-  "Designators", "Needs", "Qty", "Buy", "Description", "Manufacturer / MPN", "Links", "Unit price", "Line price",
+  "Designators", "Needs", "Requirement", "Qty", "Buy", "Description", "Manufacturer / MPN", "Links", "Unit price", "Line price",
 ] as const
 
 const MICROS_PER_CURRENCY_UNIT = 1_000_000
@@ -126,6 +127,8 @@ interface RenderedRow {
   readonly designators: string
   /** The line's requirement in plain words (`needsText`); "-" for an extra, which has no line. */
   readonly needs: string
+  /** The line's requirement label and height-bound status; "-" for an extra. */
+  readonly requirement: string
   readonly need: string
   readonly buy: string
   readonly description: string
@@ -135,27 +138,27 @@ interface RenderedRow {
   readonly linePrice: string
 }
 
-function rowForUnchosen(label: readonly string[], needs: string, need: number): RenderedRow {
+function rowForUnchosen(label: readonly string[], needs: string, requirement: string, need: number): RenderedRow {
   return {
-    designators: label.join(", "), needs, need: String(need),
+    designators: label.join(", "), needs, requirement, need: String(need),
     buy: NOT_CHOSEN, description: NOT_CHOSEN, manufacturer: NOT_CHOSEN, links: NOT_CHOSEN,
     unit: NOT_CHOSEN, linePrice: NOT_CHOSEN,
   }
 }
 
-function rowForUnknownPart(label: readonly string[], needs: string, need: number, partId: string): RenderedRow {
+function rowForUnknownPart(label: readonly string[], needs: string, requirement: string, need: number, partId: string): RenderedRow {
   const message = `unknown part "${partId}"`
   return {
-    designators: label.join(", "), needs, need: String(need),
+    designators: label.join(", "), needs, requirement, need: String(need),
     buy: message, description: message, manufacturer: message, links: message,
     unit: message, linePrice: message,
   }
 }
 
-function rowForNoSource(label: readonly string[], needs: string, need: number, entry: CatalogEntry, site: string): RenderedRow {
+function rowForNoSource(label: readonly string[], needs: string, requirement: string, need: number, entry: CatalogEntry, site: string): RenderedRow {
   const message = `no ${site} source in ${entry.id}`
   return {
-    designators: label.join(", "), needs, need: String(need),
+    designators: label.join(", "), needs, requirement, need: String(need),
     buy: message, description: entry.description, manufacturer: manufacturerCell(entry), links: message,
     unit: message, linePrice: message,
   }
@@ -164,20 +167,21 @@ function rowForNoSource(label: readonly string[], needs: string, need: number, e
 /** A picked part's row. Its first line carries the part's buy from the recorded order; a later line
  * sharing the part says which line bought it, so the part is counted once in the totals. */
 function rowForPicked(
-  label: readonly string[], needs: string, need: number, pick: { readonly part: string; readonly site: string },
+  label: readonly string[], needs: string, requirement: string, need: number, pick: { readonly part: string; readonly site: string },
   context: RenderContext,
 ): RenderedRow {
   const entry = context.catalog.get(pick.part)
-  if (entry === undefined) return rowForUnknownPart(label, needs, need, pick.part)
+  if (entry === undefined) return rowForUnknownPart(label, needs, requirement, need, pick.part)
   const part = pickedPart(context.order, pick)
   const source = part?.entry.sources[0]
-  if (part === undefined || source === undefined) return rowForNoSource(label, needs, need, entry, pick.site)
+  if (part === undefined || source === undefined) return rowForNoSource(label, needs, requirement, need, entry, pick.site)
   const base = {
-    designators: label.join(", "), needs, need: String(need), description: entry.description, manufacturer: manufacturerCell(entry),
+    designators: label.join(", "), needs, requirement, need: String(need), description: entry.description,
+    manufacturer: manufacturerCell(entry),
   }
   const firstLabel = context.shown.get(part.entry.id)
   if (firstLabel !== undefined) {
-    const shared = `bought with ${firstLabel}`
+    const shared = `bought with ${firstLabel} (this line needs ${need} of ${part.total})`
     return { ...base, buy: shared, links: shared, unit: shared, linePrice: shared }
   }
   context.shown.set(part.entry.id, label.join(", "))
@@ -191,7 +195,7 @@ function renderTable(rows: readonly RenderedRow[]): string {
   const separator = `| ${TABLE_HEADER.map(() => "---").join(" | ")} |`
   const body = rows.map((row) => {
     const cells = [
-      row.designators, row.needs, row.need, row.buy, row.description, row.manufacturer, row.links, row.unit, row.linePrice,
+      row.designators, row.needs, row.requirement, row.need, row.buy, row.description, row.manufacturer, row.links, row.unit, row.linePrice,
     ]
     return `| ${cells.map(escapeCell).join(" | ")} |`
   })
@@ -218,23 +222,26 @@ interface RenderContext {
   readonly bom: BoardBom
   readonly catalog: ReadonlyMap<string, CatalogEntry>
   readonly order: PickedOrder
+  /** Whether the board declares a body-height bound (BoardRequirements `bodyHeightMaxMm`). */
+  readonly boundDeclared: boolean
   readonly totals: Map<string, Total>
   /** Bought part id -> the label of the first row that carried its buy. */
   readonly shown: Map<string, string>
 }
 
-function rowForLine(line: BomLine, context: RenderContext): RenderedRow {
+function rowForLine(line: RequiredLine, context: RenderContext): RenderedRow {
   const needs = needsText(line)
   const pick = context.bom.lines[line.key]
-  if (pick === undefined) return rowForUnchosen(line.designators, needs, line.quantity)
-  return rowForPicked(line.designators, needs, line.quantity, pick, context)
+  const requirement = requirementCell(line, context.boundDeclared)
+  if (pick === undefined) return rowForUnchosen(line.designators, needs, requirement, line.quantity)
+  return rowForPicked(line.designators, needs, requirement, line.quantity, pick, context)
 }
 
 /** An extra is not derived from the circuit, so it has no requirement to state: "-". */
 const EXTRA_NEEDS = "-"
 
 function rowForExtra(extra: Extra, context: RenderContext): RenderedRow {
-  return rowForPicked([extra.why], EXTRA_NEEDS, extra.quantity, extra, context)
+  return rowForPicked([extra.why], EXTRA_NEEDS, EXTRA_NEEDS, extra.quantity, extra, context)
 }
 
 /** The "Nothing to buy" section: designators on the board whose footprint is the board's own
@@ -248,7 +255,7 @@ function renderNothingToBuy(groups: readonly NothingToBuy[]): readonly string[] 
 
 /** The "Not bought here" section: derived lines the board excludes, with the reason each is
  * sourced elsewhere. Empty (no section) when none. */
-function renderNotBoughtHere(lines: readonly BomLine[], bom: BoardBom): readonly string[] {
+function renderNotBoughtHere(lines: readonly RequiredLine[], bom: BoardBom): readonly string[] {
   const byKey = new Map(lines.map((line) => [line.key, line]))
   const rows = sortLines(
     bom.excluded.flatMap((exclusion) => byKey.get(exclusion.line) ?? []),
@@ -262,7 +269,7 @@ function renderNotBoughtHere(lines: readonly BomLine[], bom: BoardBom): readonly
 
 /** The "Body allowances" section: lines whose body may exceed the footprint's D, by the board's
  * measured allowance, with the reason. Empty (no section) when none. */
-function renderAllowances(lines: readonly BomLine[], bom: BoardBom): readonly string[] {
+function renderAllowances(lines: readonly RequiredLine[], bom: BoardBom): readonly string[] {
   const rows = allowanceCells(lines, bom).map((cells) => `| ${cells.map(escapeCell).join(" | ")} |`)
   if (rows.length === 0) return []
   return [
@@ -295,7 +302,7 @@ export function renderBulkNote(decisions: readonly BulkDecision[]): readonly str
 export function renderBomMarkdown(input: {
   readonly boardName: string
   readonly conditions: string
-  readonly lines: readonly BomLine[]
+  readonly lines: readonly RequiredLine[]
   /** Designators with nothing to buy (`nothingToBuy`, tools/bom/needs.ts). Required, not
    * defaulted: an omitted list would drop those parts from the sheet without a word. */
   readonly nothingToBuy: readonly NothingToBuy[]
@@ -305,10 +312,14 @@ export function renderBomMarkdown(input: {
   readonly catalog: ReadonlyMap<string, CatalogEntry>
   /** The recorded picks priced as one order (tools/bom/picked.ts). */
   readonly order: PickedOrder
+  /** What was chosen and why: the order site, flags, live check and operating conditions (tools/bom/render-selection.ts). */
+  readonly selection: SelectionNotes
+  /** Whether the board declares a body-height bound, so a line it is not applied to says why. */
+  readonly boundDeclared: boolean
 }): string {
   const { boardName, conditions, lines, bom, catalog, order } = input
   const plan = order.cost.plan
-  const context: RenderContext = { bom, catalog, order, totals: new Map<string, Total>(), shown: new Map() }
+  const context: RenderContext = { bom, catalog, order, boundDeclared: input.boundDeclared, totals: new Map<string, Total>(), shown: new Map() }
 
   const excluded = excludedKeys(bom)
   const bought = lines.filter((line) => !excluded.has(line.key))
@@ -335,6 +346,7 @@ export function renderBomMarkdown(input: {
   output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))
+  output.push(...selectionSections(input.selection))
   output.push(...renderUploadNote(order.cost.parts.map((part) => part.item), plan, input.uploadGate))
 
   return `${output.join("\n")}\n`

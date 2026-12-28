@@ -171,7 +171,7 @@ const UPRIGHT_KINDS: ReadonlySet<string> = new Set([
  * at the height its footprint fixes, as an axial part does, so it leaves the height check (controller
  * ruling; the owner laid those parts down, G357).
  */
-function isUpright(physical: Physical): boolean {
+export function isUpright(physical: Physical): boolean {
   if (physical.kind === "disc-capacitor" || physical.kind === "to220") return physical.mounting === "upright"
   return UPRIGHT_KINDS.has(physical.kind)
 }

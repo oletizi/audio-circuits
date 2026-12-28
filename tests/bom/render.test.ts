@@ -2,18 +2,45 @@ import { test, expect } from "bun:test"
 import { renderBomMarkdown } from "../../tools/bom/render.ts"
 import { pickedOrder } from "../../tools/bom/picked.ts"
 import { COMPLETE } from "../../tools/bom/upload.ts"
-import type { BomLine } from "../../tools/bom/types.ts"
+import type { BomLine, RequiredLine } from "../../tools/bom/types.ts"
+import type { PositionRequirement } from "../../tools/bom/requirements.ts"
+import type { OfflineSitePlan } from "../../tools/bom/order-notes.ts"
+import { flagRows, orderSiteNotes } from "../../tools/bom/render-selection.ts"
 import type { BoardBom, Extra, Pick } from "../../tools/bom/board-bom.ts"
 import type { CatalogEntry, Source } from "../../tools/bom/catalog.ts"
 
 // Every price in this file is invented for the tests.
 
-type RenderInput = Omit<Parameters<typeof renderBomMarkdown>[0], "order">
+/** Every price and every operating condition in this file is invented for the tests. */
+const OPERATING = { ambientC: { min: 0, max: 40 }, statement: "invented fixture conditions: bench, no airflow" } as const
+
+type RenderInput = Omit<Parameters<typeof renderBomMarkdown>[0], "order" | "lines" | "selection" | "boundDeclared"> & {
+  readonly lines: readonly (BomLine | RequiredLine)[]
+  readonly boundDeclared?: boolean
+  readonly offline?: OfflineSitePlan
+}
+
+/** A line with the audio-precision requirement, unless it already carries its own. */
+function required(line: BomLine | RequiredLine): RequiredLine {
+  if ("requirement" in line) return line
+  return { ...line, componentIds: line.designators.map((id) => id.toLowerCase()), requirement: ROLE }
+}
+
+const ROLE: PositionRequirement = { kind: "role", role: "audio-precision", constraints: [], why: "test fixture" }
 
 /** renderBomMarkdown with the recorded order its bom's picks make, as tools/bom/run.ts builds it. */
 function render(input: RenderInput): string {
-  const order = pickedOrder([{ board: input.boardName, lines: input.lines, bom: input.bom, catalog: input.catalog }], input.bom.purchasing, 1)
-  return renderBomMarkdown({ ...input, order })
+  const lines = input.lines.map(required)
+  const order = pickedOrder([{ board: input.boardName, lines, bom: input.bom, catalog: input.catalog }], input.bom.purchasing, 1)
+  const offline = input.offline ?? { ok: false, reason: "invented fixture: the offline search was not run" }
+  return renderBomMarkdown({
+    ...input, lines, order, boundDeclared: input.boundDeclared ?? false,
+    selection: {
+      liveCheck: input.bom.liveCheck, orderSite: orderSiteNotes(order, offline),
+      flags: flagRows([{ board: input.boardName, lines, bom: input.bom, catalog: input.catalog }], false),
+      operating: [{ board: input.boardName, operating: OPERATING }],
+    },
+  })
 }
 
 function resistorLine(overrides: Partial<BomLine> = {}): BomLine {
@@ -114,7 +141,7 @@ test("unchosen line renders a row saying \"not chosen\"", () => {
     boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom({ lines: {} }), catalog,
   })
   expect(text).toContain(
-    "| R2, R10 | 100K, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | not chosen | not chosen | not chosen " +
+    "| R2, R10 | 100K, 0207 axial, 10.16 mm leads, min 0.25 W | audio-precision | 2 | not chosen | not chosen | not chosen " +
       "| not chosen | not chosen | not chosen |",
   )
 })
@@ -124,15 +151,15 @@ test("every section table has a Needs column after Designators", () => {
   const text = render({ nothingToBuy: [], uploadGate: COMPLETE,
     boardName: "b", conditions: "x", lines: [resistorLine()], bom: bom(), catalog,
   })
-  expect(text).toContain("| Designators | Needs | Qty | Buy | Description |")
-  expect(text).toContain("| R2, R10 | 100K, 0207 axial, 10.16 mm leads, min 0.25 W | 2 |")
+  expect(text).toContain("| Designators | Needs | Requirement | Qty | Buy | Description |")
+  expect(text).toContain("| R2, R10 | 100K, 0207 axial, 10.16 mm leads, min 0.25 W | audio-precision | 2 |")
 })
 
 test("off-board panel pot rows state what they need", () => {
   const text = render({ nothingToBuy: [], uploadGate: COMPLETE,
     boardName: "b", conditions: "x", lines: [PANEL_POT_LINE], bom: bom({ lines: {} }), catalog: new Map(),
   })
-  expect(text).toContain("| RV5 | 25K, linear, panel pot | 1 | not chosen |")
+  expect(text).toContain("| RV5 | 25K, linear, panel pot | audio-precision | 1 | not chosen |")
 })
 
 test("a chosen id absent from the catalog renders \"unknown part\" instead of throwing", () => {
@@ -180,7 +207,7 @@ test("extras render under \"Extras\", using the reason as the identifying label"
     bom: bom({ lines: {}, extras: [{ part: "transistor_socket_to92", quantity: 6, why: "one per BJT, plus spares", spares: true }] }),
   })
   expect(text).toContain("## Extras")
-  expect(text).toContain("| one per BJT, plus spares | - | 6 |")
+  expect(text).toContain("| one per BJT, plus spares | - | - | 6 |")
   expect(text).toContain("TO-92 transistor socket")
 })
 
@@ -195,13 +222,13 @@ test("an extra with spares false buys its quantity without the shrinkage margin"
     boardName: "b", conditions: "x", lines: [], catalog,
     bom: bom({ lines: {}, extras: [{ ...extra, spares: false }] }),
   })
-  expect(without).toContain("| wiring | - | 1 | 1 |")
+  expect(without).toContain("| wiring | - | - | 1 | 1 |")
   expect(without).toContain("| Mouser | USD | 25.33 |")
   const withSpares = render({ nothingToBuy: [], uploadGate: COMPLETE,
     boardName: "b", conditions: "x", lines: [], catalog,
     bom: bom({ lines: {}, extras: [{ ...extra, spares: true }] }),
   })
-  expect(withSpares).toContain("| wiring | - | 1 | 2 |")
+  expect(withSpares).toContain("| wiring | - | - | 1 | 2 |")
 })
 
 test("unit prices under 0.10 show up to four decimals; line and total prices show two", () => {
@@ -302,9 +329,9 @@ test("a \"Bulk buys\" note under the totals says which lines are bought in bulk 
   })
   const note = text.slice(text.indexOf("## Totals"))
   expect(note).toContain("## Bulk buys")
-  expect(note).toContain("Bought in bulk:\n\n- b: R2, R10 (r_100k_0207@Mouser) at Mouser: 100 at 0.012 USD")
+  expect(note).toContain("Bought in bulk:\n\n- b: R2, R10 (r_100k_0207) at Mouser: 100 at 0.012 USD")
   expect(note).toContain(
-    "Not bought in bulk:\n\n- b: J1 (hdr@Mouser) at Mouser: not 250 - its unit price 0.271 USD is over the 0.15 USD bulk cap; buying 4",
+    "Not bought in bulk:\n\n- b: J1 (hdr) at Mouser: not 250 - its unit price 0.271 USD is over the 0.15 USD bulk cap; buying 4",
   )
   expect(text).toContain("| J1 |")
   expect(text).toContain("0.29 USD")

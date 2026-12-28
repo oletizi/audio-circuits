@@ -277,7 +277,13 @@ export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate:
     if (order.lines.length === 0) {
       return `| ${format.supplier} | none: no item is picked at ${format.supplier} | - | - | - |`
     }
-    const missing = order.notCarried.map((item) => `${item.label} (${item.entry.id})`)
+    // The entry's id is the plan's cost key `<id>@<site>` (tools/bom/plan-cost.ts); name the part by its catalog id and its site.
+    const missing = order.notCarried.map((item) => {
+      const site = item.entry.sources[0]?.supplier
+      const suffix = site === undefined ? undefined : `@${site}`
+      const id = suffix !== undefined && item.entry.id.endsWith(suffix) ? item.entry.id.slice(0, -suffix.length) : item.entry.id
+      return `${item.label} (${id}${site === undefined ? "" : ` at ${site}`})`
+    })
     const cells = [
       format.supplier, format.file, String(order.lines.length), orderTotal(order.lines),
       missing.length === 0 ? "-" : missing.join("\n"),
