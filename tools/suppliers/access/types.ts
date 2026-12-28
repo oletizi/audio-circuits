@@ -38,6 +38,10 @@ export interface SiteDefinition {
   readonly minIntervalMs: number
   readonly retry: { readonly retries: number; readonly minTimeoutMs: number }
   readonly isRateRefusal: (error: unknown) => boolean
+  /** Why the site refused a request it answered with a success status (Mouser's non-empty
+   * `Errors` array on an HTTP 200), or undefined when the answer stands. The layer throws on a
+   * refusal, so it is retried when it is a rate refusal and is never cached. */
+  readonly refusal: (response: AccessResponse) => string | undefined
   /** `sendUncached` is the site's queued sender with no cache - only a site's own auth exchange may use it. */
   readonly authorise: (
     request: AccessRequest,

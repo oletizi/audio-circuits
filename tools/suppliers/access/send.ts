@@ -91,9 +91,13 @@ export async function requestJson(fetch: FetchLike, supplier: SupplierName, requ
     throw new Error(`${supplier} ${endpointPath} request failed (HTTP ${response.status}): ${message}`)
   }
 
+  // Every body, a success and a pass status alike, is redacted before it is parsed, so the
+  // parsed value (which the layer stores and shows its observer) and anything a client quotes
+  // from it carry no credential.
+  const clean = redact(text, request)
   let json: unknown
   try {
-    json = JSON.parse(text)
+    json = JSON.parse(clean)
   } catch (error) {
     const detail = error instanceof Error ? redact(error.message, request) : "unknown parse error"
     const status = passed ? ` (HTTP ${response.status})` : ""

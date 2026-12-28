@@ -7,6 +7,7 @@
  * `isPerMinuteRefusal` and the Digi-Key token code were moved here from mouser.ts and digikey.ts.
  */
 import type { DigikeyCredentials, MouserCredentials } from "../credentials.ts"
+import { isRecord } from "../../perfboard/guards.ts"
 import { parseToken } from "../digikey-parse.ts"
 import type { AccessRequest, AccessResponse, Authorised, SiteDefinition } from "./types.ts"
 
@@ -28,12 +29,12 @@ const DIGIKEY_HOST = "https://api.digikey.com"
 const TOKEN_PATH = "oauth2/token"
 const TOKEN_MARGIN_SECONDS = 30
 
-/** Mouser's per-minute refusal: HTTP 403 (as recorded live) or 429 naming `MaxCallPerMinute`.
- * `MaxCallPerDay` never matches. */
+/** Mouser's per-minute refusal: HTTP 403 (as recorded live), 429, or a 200 carrying an `Errors`
+ * array (see `mouserRefusal`), naming `MaxCallPerMinute`. `MaxCallPerDay` never matches. */
 function isPerMinuteRefusal(error: unknown): boolean {
   if (!(error instanceof Error)) return false
   const { message } = error
-  return /\(HTTP (403|429)\)/.test(message) && message.includes("MaxCallPerMinute") && !message.includes("MaxCallPerDay")
+  return /\(HTTP (200|403|429)\)/.test(message) && message.includes("MaxCallPerMinute") && !message.includes("MaxCallPerDay")
 }
 
 /** A request with a body must say its content type: it is not defaulted, because a client that
@@ -49,6 +50,18 @@ function contentTypeHeader(request: AccessRequest): Record<string, string> {
   return { "Content-Type": request.contentType }
 }
 
+/** Mouser answers some refusals (a bad key, a rate limit) as HTTP 200 with a non-empty `Errors`
+ * array; every error's text is the refusal. Any other shape is left to the client's parser. */
+function mouserRefusal(response: AccessResponse): string | undefined {
+  const body = response.json
+  if (!isRecord(body)) return undefined
+  const errors = body["Errors"]
+  if (!Array.isArray(errors) || errors.length === 0) return undefined
+  return errors
+    .map((item) => (isRecord(item) && typeof item["Message"] === "string" ? item["Message"] : JSON.stringify(item)))
+    .join("; ")
+}
+
 function isHttp429(error: unknown): boolean {
   return error instanceof Error && /\(HTTP 429\)/.test(error.message)
 }
@@ -59,6 +72,7 @@ export function mouserSite(credentials: MouserCredentials, timing: SiteTiming = 
     minIntervalMs: timing.minIntervalMs,
     retry: { retries: RATE_RETRIES, minTimeoutMs: timing.retryMinTimeoutMs },
     isRateRefusal: isPerMinuteRefusal,
+    refusal: mouserRefusal,
     authorise: async (request): Promise<Authorised> => ({
       url: `${MOUSER_BASE}${request.endpointPath}?apiKey=${encodeURIComponent(credentials.apiKey)}`,
       headers: contentTypeHeader(request),
@@ -128,6 +142,7 @@ export function digikeySite(
     minIntervalMs: timing.minIntervalMs,
     retry: { retries: RATE_RETRIES, minTimeoutMs: timing.retryMinTimeoutMs },
     isRateRefusal: isHttp429,
+    refusal: () => undefined,
     authorise: async (request, sendUncached): Promise<Authorised> => {
       const contentHeaders = contentTypeHeader(request)
       const accessToken = await token(sendUncached)

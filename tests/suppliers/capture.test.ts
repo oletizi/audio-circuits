@@ -84,12 +84,12 @@ const digikeyFetch: FetchLike = async (url) => {
         Products: [],
         ExactMatches: [],
         SearchLocaleUsed: { Site: "US", Language: "en", Currency: "USD" },
-        Echo: `${DK_ID} ${DK_SECRET}`,
+        Echo: `${DK_ID} ${DK_SECRET} ${DK_TOKEN}`,
       }),
   }
 }
 
-test("capture drops Digi-Key's token exchange and redacts the client id and secret", async () => {
+test("capture drops Digi-Key's token exchange and redacts the client id, secret and token", async () => {
   const written: Record<string, string> = {}
   const result = await captureLookup("Digi-Key", "X", "/out/d.json", {
     home: HOME,
@@ -127,22 +127,23 @@ test("the capture verb refuses without --supplier and --out, writing nothing", a
   expect(written).toEqual([])
 })
 
-test("capture refuses and writes nothing when a response echoes a request URL carrying an apiKey", async () => {
+test("capture writes a response that echoes a request URL carrying an apiKey, with the layer having redacted it", async () => {
   const echoing: FetchLike = async (url) => ({
     status: 200,
     text: async () => JSON.stringify({ Errors: [], SearchResults: { NumberOfResult: 0, Parts: [] }, Echo: url }),
   })
-  const written: string[] = []
-  await expect(
-    captureLookup("Mouser", "X", "/out/leak.json", {
-      home: HOME,
-      readFile,
-      writeFile: (filePath) => {
-        written.push(filePath)
-      },
-      today: () => "2026-12-27",
-      openAccess: (observe) => testClientDeps(echoing, readFile, HOME, observe),
-    }),
-  ).rejects.toThrow(/still carries a credential or an apiKey query string, so nothing was written/)
-  expect(written).toEqual([])
+  const written: Record<string, string> = {}
+  await captureLookup("Mouser", "X", "/out/echo.json", {
+    home: HOME,
+    readFile,
+    writeFile: (filePath, contents) => {
+      written[filePath] = contents
+    },
+    today: () => "2026-12-27",
+    openAccess: (observe) => testClientDeps(echoing, readFile, HOME, observe),
+  })
+  const text = written["/out/echo.json"]
+  expect(text).toContain("search/partnumber")
+  expect(text.includes(MOUSER_KEY)).toBe(false)
+  expect(/apiKey=/i.test(text)).toBe(false)
 })

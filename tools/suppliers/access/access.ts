@@ -16,7 +16,7 @@ import KeyvSqlite from "@keyv/sqlite"
 import PQueue from "p-queue"
 import pRetry from "p-retry"
 import type { SupplierName } from "../types.ts"
-import { requestJson } from "./send.ts"
+import { redactSecrets, requestJson } from "./send.ts"
 import type { AccessConfig, AccessRequest, AccessResponse, Authorised, SiteDefinition, SupplierAccess } from "./types.ts"
 
 export const SUPPLIER_CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000
@@ -94,7 +94,14 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
       pRetry(
         () => {
           config.log(`${site.name} ${request.endpointPath}: sent`)
-          return sendRaw(full)
+          return sendRaw(full).then((response) => {
+            const why = site.refusal(response)
+            if (why !== undefined) {
+              const quoted = redactSecrets(why, full.secrets, full.url, request.endpointPath)
+              throw new Error(`${site.name} ${request.endpointPath} refused the request (HTTP ${response.status}): ${quoted}`)
+            }
+            return response
+          })
         },
         {
           retries: site.retry.retries,

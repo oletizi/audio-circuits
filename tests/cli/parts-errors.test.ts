@@ -102,7 +102,7 @@ test("lookup: Mouser's own Errors refusal exits 1 with a message, not an uncaugh
     error: out.error,
   })
   expect(code).toBe(1)
-  expect(out.errors.join("\n")).toBe("Mouser search/partnumber refused the request: The API key is invalid.")
+  expect(out.errors.join("\n")).toBe("Mouser search/partnumber refused the request (HTTP 200): The API key is invalid.")
 })
 
 test("a response body that fails to read, with the URL in its error, exits 1 and never prints the key", async () => {

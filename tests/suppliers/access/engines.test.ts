@@ -21,6 +21,7 @@ function testSite(over: Partial<SiteDefinition> = {}): SiteDefinition {
     minIntervalMs: 10,
     retry: { retries: 2, minTimeoutMs: 10 },
     isRateRefusal: () => false,
+    refusal: () => undefined,
     authorise: async (request) => ({ url: "https://test.example" + request.endpointPath, headers: {}, secrets: [] }),
     ...over,
   }

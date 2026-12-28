@@ -17,6 +17,7 @@ const site: SiteDefinition = {
   minIntervalMs: 1,
   retry: { retries: 0, minTimeoutMs: 1 },
   isRateRefusal: () => false,
+  refusal: () => undefined,
   authorise: async (request) => ({ url: "https://test.example" + request.endpointPath, headers: {}, secrets: [] }),
 }
 
