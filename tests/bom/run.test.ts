@@ -58,7 +58,7 @@ test("make bom is offline and never writes bom.json: no supplier client is touch
   const refuse = async (): Promise<Response> => {
     throw new Error("make bom touched the network")
   }
-  const network = spyOn(globalThis, "fetch").mockImplementation(Object.assign(refuse, { preconnect: globalThis.fetch.preconnect }))
+  const network = spyOn(globalThis, "fetch").mockImplementation(Object.assign(refuse, { preconnect: fetch.preconnect }))
   let calls: number
   try {
     await runBom(declarationIn(DIR), deps)

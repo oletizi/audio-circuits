@@ -4,7 +4,7 @@
  * credentials, and timing with no spacing and no retry wait, so a test sends only what its
  * `send` answers and never waits. Nothing here touches the network.
  */
-import { mkdtempSync, rmSync } from "node:fs"
+import * as fs from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
@@ -26,12 +26,12 @@ export const TEST_DIGIKEY: DigikeyCredentials = { clientId: "FAKE-CLIENT-ID-71b2
 
 const dirs: string[] = []
 process.on("exit", () => {
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true })
+  for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true })
 })
 
 /** A cache file path in a fresh temporary directory, removed when the process exits. */
 export function freshCacheFile(): string {
-  const dir = mkdtempSync(join(tmpdir(), "test-access-"))
+  const dir = fs.mkdtempSync(join(tmpdir(), "test-access-"))
   dirs.push(dir)
   return join(dir, "cache.sqlite")
 }

@@ -537,6 +537,15 @@ a plan's workspace is deleted when the plan ends, and one staged-preamp page was
 left with no way to remake it that way. The owner: *"we should keep the repair
 info committed. That's important work we shouldn't lose."*
 
+**Supplier APIs (Mouser, Digi-Key) are reached only through
+`tools/suppliers/access/` (G388).** No other code may call one, and
+`tests/suppliers/access/no-direct-calls.test.ts` fails on any bare `fetch(`, any
+supplier API host, or any import of the layer's internals from outside it. The
+layer's cache and rate limit are cache-manager, Keyv/SQLite, p-queue and p-retry,
+configured and never written (G390); do not hand-write expiry, storage or pacing.
+Answers are cached in `~/.cache/audio-circuits/suppliers/cache.sqlite`; deleting
+that file clears the cache.
+
 **Supersede means delete.** A pattern replaced by a better one is removed in the
 same change, not left as a stub for somebody to find and trust.
 

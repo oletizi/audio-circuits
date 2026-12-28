@@ -19,6 +19,9 @@ import type { SupplierName } from "../types.ts"
 import { redactSecrets, requestJson } from "./send.ts"
 import type { AccessConfig, AccessRequest, AccessResponse, Authorised, SiteDefinition, SupplierAccess } from "./types.ts"
 
+/** Re-exported so a recorder outside the layer redacts with the layer's own rule without importing send.ts. */
+export { redactSecrets }
+
 export const SUPPLIER_CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000
 const NAMESPACE = "suppliers-v1"
 const BUSY_TIMEOUT_MS = 10_000

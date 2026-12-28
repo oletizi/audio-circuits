@@ -6,7 +6,7 @@
  * The lookup goes through the real client (`mouserClient`, `digikeyClient`) on an access layer
  * opened with a recorder, which sees every response the layer returns (a cached answer
  * included). Nothing is written until every recorded body has been passed through
- * `redactSecrets` (tools/suppliers/access/send.ts) with every credential as a secret. Digi-Key's
+ * `redactSecrets` (tools/suppliers/access/access.ts) with every credential as a secret. Digi-Key's
  * token exchange is never shown to the recorder, so it is never written. A request is recorded
  * only by its endpoint path, never its URL (which for Mouser carries the apiKey). Before
  * writing, the whole file is checked once more for every secret and for any `apiKey=`; a hit
@@ -16,7 +16,7 @@
  */
 import path from "node:path"
 import { readDigikeyCredentials, readMouserCredentials } from "./credentials.ts"
-import { redactSecrets } from "./access/send.ts"
+import { redactSecrets } from "./access/access.ts"
 import { buildSupplierClient, type OpenAccess } from "./clients.ts"
 import type { SupplierName } from "./types.ts"
 

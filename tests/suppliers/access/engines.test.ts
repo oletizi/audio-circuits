@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import * as fs from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
@@ -7,12 +7,12 @@ import type { AccessRequest, FetchLike, SiteDefinition } from "../../../tools/su
 
 const dirs: string[] = []
 function tempFile(): string {
-  const dir = mkdtempSync(join(tmpdir(), "access-engines-"))
+  const dir = fs.mkdtempSync(join(tmpdir(), "access-engines-"))
   dirs.push(dir)
   return join(dir, "nested", "cache.sqlite")
 }
 afterAll(() => {
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true })
+  for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true })
 })
 
 function testSite(over: Partial<SiteDefinition> = {}): SiteDefinition {
@@ -150,10 +150,10 @@ describe("supplier access engines", () => {
   })
 
   test("refuses a store it cannot open", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "access-engines-"))
+    const dir = fs.mkdtempSync(join(tmpdir(), "access-engines-"))
     dirs.push(dir)
     const blocker = join(dir, "regular-file")
-    writeFileSync(blocker, "x")
+    fs.writeFileSync(blocker, "x")
     const file = join(blocker, "cache.sqlite")
     const { send, starts } = scripted([ok])
     let message = ""
@@ -169,7 +169,7 @@ describe("supplier access engines", () => {
 
   test("two writers", async () => {
     const file = tempFile()
-    mkdirSync(join(file, ".."), { recursive: true })
+    fs.mkdirSync(join(file, ".."), { recursive: true })
     const spawn = (prefix: string) =>
       Bun.spawn(["bun", "tests/suppliers/access/second-process.ts", file, "write", prefix, "50"], {
         stdout: "pipe",
@@ -202,9 +202,9 @@ describe("supplier access engines", () => {
     const { send, starts } = scripted([ok])
     const access = await open(file, send, testSite())
     await access.request(get("/warm"))
-    writeFileSync(file, Buffer.alloc(8192, 7))
-    writeFileSync(file + "-wal", Buffer.alloc(8192, 7))
-    writeFileSync(file + "-shm", Buffer.alloc(8192, 7))
+    fs.writeFileSync(file, Buffer.alloc(8192, 7))
+    fs.writeFileSync(file + "-wal", Buffer.alloc(8192, 7))
+    fs.writeFileSync(file + "-shm", Buffer.alloc(8192, 7))
     const before = starts.length
     let message = ""
     try {
