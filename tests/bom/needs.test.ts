@@ -323,7 +323,7 @@ test("diode, opamp, ic (TO-220, TO-92, relay, DC-DC), switch, inductor and photo
     "switch TC-6610-17-100G 1P1T SW_PUSH_6mm",
   ])
   const byKey = new Map(lines.map((line) => [line.key, line]))
-  expect(byKey.get("ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown")?.physical).toEqual({ kind: "to220", pins: 3 })
+  expect(byKey.get("ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown")?.physical).toEqual({ kind: "to220", pins: 3, mounting: "laid-down" })
   expect(byKey.get("ic TN0702N3-G TO-92_Inline")?.physical).toEqual({ kind: "to92-no-pinout" })
   expect(byKey.get("ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y")?.physical)
     .toEqual({ kind: "module", footprintName: "Relay_DPDT_Omron_G6K-2P-Y" })

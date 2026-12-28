@@ -270,7 +270,7 @@ test("polarity: a polarised part never fits a non-polarised line, nor the revers
   const radial: BomLine = {
     ...CAPACITOR_LINE, minVolts: 16, physical: { kind: "radial-capacitor", maxDiameterMm: 5, leadSpacingMm: 2 },
   }
-  const disc: BomLine = { ...radial, physical: { kind: "disc-capacitor", maxDiameterMm: 5, leadSpacingMm: 2 } }
+  const disc: BomLine = { ...radial, physical: { kind: "disc-capacitor", maxDiameterMm: 5, leadSpacingMm: 2, mounting: "upright" } }
   const electrolytic: BomLine = { ...CAPACITOR_LINE, minVolts: 16 }
   const polarisedPart = entry({ kind: "capacitor", specs: { ...dims, polarised: true } })
   const bipolarPart = entry({ kind: "capacitor", specs: { ...dims, polarised: false } })
@@ -287,7 +287,7 @@ test("polarity: a polarised part never fits a non-polarised line, nor the revers
 test("TO-220: package and pin count", () => {
   const line: BomLine = {
     key: "ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown", placement: "on-board", designators: ["U2"], quantity: 1,
-    kind: "ic", partType: "LM2940CT-12/NOPB", physical: { kind: "to220", pins: 3 },
+    kind: "ic", partType: "LM2940CT-12/NOPB", physical: { kind: "to220", pins: 3, mounting: "laid-down" },
   }
   const specs = { package: "TO-220", pins: 3 }
   expect(misfits(line, entry({ kind: "ic", specs }))).toEqual([])

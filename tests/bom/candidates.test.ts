@@ -25,7 +25,7 @@ function entry(id: string, sources: readonly Source[]): CatalogEntry {
 
 const LINE: RequiredLine = {
   key: "capacitor 110p", placement: "on-board", designators: ["C1"], quantity: 1, kind: "capacitor",
-  farads: 110e-12, physical: { kind: "disc-capacitor", maxDiameterMm: 5, leadSpacingMm: 2.5 },
+  farads: 110e-12, physical: { kind: "disc-capacitor", maxDiameterMm: 5, leadSpacingMm: 2.5, mounting: "upright" },
   componentIds: ["c1"], requirement: { kind: "footprint", why: "test" },
 }
 

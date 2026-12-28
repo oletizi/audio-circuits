@@ -3,6 +3,7 @@ import { net, type Component } from "../../lib/model/types.ts"
 import { boardCircuitFrom } from "../../tools/perfboard/board-circuit.ts"
 import { deriveRequiredNeeds } from "../../tools/bom/needs.ts"
 import type { BoardRequirements, PositionRequirement } from "../../tools/bom/requirements.ts"
+import type { RequiredLine } from "../../tools/bom/types.ts"
 
 const CAP_FOOTPRINT = "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 const TO92_FOOTPRINT = "Package_TO_SOT_THT:TO-92_Inline"
@@ -193,4 +194,37 @@ test("a declared body-height bound is carried onto upright lines only", () => {
   expect(lines.find((line) => line.kind === "resistor")?.bodyHeightMaxMm).toBeUndefined()
   const unbounded = deriveRequiredNeeds(circuit, 24, new Map([["r_x", 0.01]]), requirementsOf(requirements.positions), "m.ts")
   expect(unbounded.find((line) => line.kind === "capacitor")?.bodyHeightMaxMm).toBeUndefined()
+})
+
+/** The two laid-down footprints the h7 stack fits (circuits/h7-seed-stack/laid-down.ts, owner decision G357). */
+const POWER_U2_FOOTPRINT = "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown"
+const IO_C87_FOOTPRINT = "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown"
+
+function heightBoundLines(regulatorFootprint: string, capFootprint: string): readonly RequiredLine[] {
+  const regulator: Component = {
+    id: "u_reg", kind: "ic", parameters: {}, part: { mpn: "LM2940CT-12", footprint: regulatorFootprint }, pins: {},
+    units: [{ name: "MAIN", pins: { "1": net("IN"), "2": net("GND"), "3": net("OUT") } }],
+  }
+  const disc: Component = {
+    id: "c_hv", kind: "capacitor", parameters: { farads: 4.7e-9 }, part: { footprint: capFootprint }, pins: {},
+    units: [{ name: "MAIN", pins: { a: net("A"), b: net("B") } }],
+  }
+  const circuit = boardCircuitFrom({ blocks: [], components: [regulator, disc], ports: {} }, { u_reg: "U2", c_hv: "C87" }, {})
+  const requirements: BoardRequirements = {
+    ...requirementsOf({ u_reg: ENVELOPE("LM2940-12"), c_hv: ROLE("supply") }),
+    bodyHeightMaxMm: { value: 13.6, source: "layout/heights.ts heightLimit()" },
+  }
+  return deriveRequiredNeeds(circuit, 12, new Map(), requirements, "m.ts")
+}
+
+test("a laid-down footprint is not height-checked: the power board's U2 TO-220 and the io board's C87 disc", () => {
+  const lines = heightBoundLines(POWER_U2_FOOTPRINT, IO_C87_FOOTPRINT)
+  expect(lines).toHaveLength(2)
+  for (const line of lines) expect(line.bodyHeightMaxMm).toBeUndefined()
+})
+
+test("an upright TO-220 and an upright disc still are height-checked", () => {
+  const lines = heightBoundLines("Package_TO_SOT_THT:TO-220-3_Vertical", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm")
+  expect(lines).toHaveLength(2)
+  for (const line of lines) expect(line.bodyHeightMaxMm).toBe(13.6)
 })

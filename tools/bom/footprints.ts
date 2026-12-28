@@ -29,7 +29,7 @@
  */
 import type { Component } from "../../lib/model/types.ts"
 import type { PinNumbers } from "../../lib/kicad/from-network.ts"
-import type { Physical } from "./types.ts"
+import type { Mounting, Physical } from "./types.ts"
 
 const NUMBER = "([0-9]+(?:\\.[0-9]+)?)"
 
@@ -47,11 +47,11 @@ const RADIAL_CAPACITOR = new RegExp(`^C_Radial_D${NUMBER}mm_H${NUMBER}mm_P${NUMB
 // and tools/bom/catalog.ts has no Specs field to compare a thickness with, so there is
 // nothing to check and nothing is invented. tests/bom/footprints.test.ts records this.
 // Any suffix after the pitch (`_LaidDown`) is a mounting variant of the same body.
-const DISC_CAPACITOR = new RegExp(`^C_Disc_D${NUMBER}mm_W${NUMBER}mm_P${NUMBER}mm(?:_.+)?$`)
+const DISC_CAPACITOR = new RegExp(`^C_Disc_D${NUMBER}mm_W${NUMBER}mm_P${NUMBER}mm(?:_(.+))?$`)
 // Axial diode bodies, horizontal mount only: the JEDEC body and its SOD alias must agree.
 const AXIAL_DIODE = new RegExp(`^D_(DO-35)_SOD27_P${NUMBER}mm_Horizontal$|^D_(DO-41)_SOD81_P${NUMBER}mm_Horizontal$`)
 const TO92_INLINE = "TO-92_Inline"
-const TO220 = /^TO-220-([0-9]+)_(?:Vertical|Horizontal_TabDown|Horizontal_TabUp)$/
+const TO220 = /^TO-220-([0-9]+)_(Vertical|Horizontal_TabDown|Horizontal_TabUp)$/
 const TRIMMER_RM065 = "Potentiometer_Runtron_RM-065_Vertical"
 const PITCH_2_54_MM = 2.54
 const PIN_HEADER = /^PinHeader_([0-9]+)x([0-9]+)_P2\.54mm_Vertical$/
@@ -189,6 +189,7 @@ function parsedPhysical(name: string, footprint: string): Physical | undefined {
       kind: "disc-capacitor",
       maxDiameterMm: parseMm(disc[1], footprint, "body diameter"),
       leadSpacingMm: parseMm(disc[3], footprint, "lead spacing"),
+      mounting: discMounting(disc[4], footprint),
     }
   }
   const diode = AXIAL_DIODE.exec(name)
@@ -198,7 +199,9 @@ function parsedPhysical(name: string, footprint: string): Physical | undefined {
       : { kind: "axial-diode", body: "DO-41", leadSpacingMm: parseMm(diode[4], footprint, "lead spacing") }
   }
   const to220 = TO220.exec(name)
-  if (to220 !== null) return { kind: "to220", pins: Number(to220[1]) }
+  if (to220 !== null) {
+    return { kind: "to220", pins: Number(to220[1]), mounting: to220[2] === "Vertical" ? "upright" : "laid-down" }
+  }
   const header = PIN_HEADER.exec(name)
   if (header !== null) return { kind: "pin-header", ...rowsAndPins(header), pitchMm: PITCH_2_54_MM }
   const socket = PIN_SOCKET.exec(name)
@@ -220,6 +223,17 @@ function parsedPhysical(name: string, footprint: string): Physical | undefined {
  * does not recognise, naming it and the recognised set, and on a footprint with
  * nothing to buy (`NO_PART_FOOTPRINTS`), which has no physical facts to give.
  */
+/** A C_Disc variant's mounting: none is upright, `LaidDown` lies on the board. Any other variant
+ * refuses: whether it stands up decides whether a height bound applies, and is not guessed. */
+function discMounting(variant: string | undefined, footprint: string): Mounting {
+  if (variant === undefined) return "upright"
+  if (variant === "LaidDown") return "laid-down"
+  throw new Error(
+    `footprint "${footprint}" is a C_Disc body with the variant "_${variant}", which tools/bom/footprints.ts does ` +
+      'not know. Only no variant (upright) and "_LaidDown" are read; add the new one deliberately, with a test.',
+  )
+}
+
 export function physicalFor(footprint: string, component: Component, pinNumbers: PinNumbers): Physical {
   const name = footprintName(footprint)
   const noPart = noPartRuleFor(footprint)

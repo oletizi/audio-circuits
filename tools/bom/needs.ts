@@ -37,7 +37,7 @@ import {
 import { requiredCapacitorVolts } from "./ratings.ts"
 import { requirementIdentity, requirementLabel, type BoardRequirements, type PositionRequirement } from "./requirements.ts"
 import { ROLES, ROLE_LIST } from "./roles.ts"
-import type { BomLine, NothingToBuy, RequiredLine } from "./types.ts"
+import type { BomLine, NothingToBuy, Physical, RequiredLine } from "./types.ts"
 
 function isResistor(component: Component): component is ResistorComponent {
   return component.kind === "resistor"
@@ -164,6 +164,17 @@ const UPRIGHT_KINDS: ReadonlySet<string> = new Set([
   "radial-electrolytic", "radial-capacitor", "disc-capacitor", "socket-strip", "pin-header", "dip", "to92",
   "to92-no-pinout", "to220", "trimmer",
 ])
+
+/**
+ * Whether a line's body stands upright. A disc or TO-220 footprint says how it is mounted
+ * (tools/bom/footprints.ts reads `_LaidDown` and `_Horizontal_*`): a laid-down body lies on the board
+ * at the height its footprint fixes, as an axial part does, so it leaves the height check (controller
+ * ruling; the owner laid those parts down, G357).
+ */
+function isUpright(physical: Physical): boolean {
+  if (physical.kind === "disc-capacitor" || physical.kind === "to220") return physical.mounting === "upright"
+  return UPRIGHT_KINDS.has(physical.kind)
+}
 
 function takesRole(component: Component): boolean {
   return isResistor(component) || isCapacitor(component)
@@ -329,7 +340,7 @@ export function deriveRequiredNeeds(
     const requirement = requirementByKey.get(key)?.requirement
     if (requirement === undefined) throw new Error(`deriveRequiredNeeds: no requirement recorded for line "${key}". This is a defect in the walk.`)
     const line = lineFrom(key, group)
-    const bounded = height !== undefined && UPRIGHT_KINDS.has(line.physical.kind)
+    const bounded = height !== undefined && isUpright(line.physical)
     return { ...line, componentIds: [...group.componentIds].sort(), requirement, ...(bounded ? { bodyHeightMaxMm: height } : {}) }
   })
 }

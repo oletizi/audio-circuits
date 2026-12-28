@@ -41,7 +41,7 @@ test("a radial electrolytic footprint parses its body diameter and lead spacing"
  */
 test("a C_Disc capacitor footprint parses its body diameter and lead spacing", () => {
   const physical = physicalFor("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm", resistor("c1"), {})
-  expect(physical).toEqual({ kind: "disc-capacitor", maxDiameterMm: 5.0, leadSpacingMm: 2.5 })
+  expect(physical).toEqual({ kind: "disc-capacitor", maxDiameterMm: 5.0, leadSpacingMm: 2.5, mounting: "upright" })
 })
 
 test("a C_Disc footprint is not confused with the polarised CP_Radial family", () => {
@@ -146,10 +146,12 @@ test("a non-polarised radial capacitor footprint parses its diameter and lead sp
   expect(() => physicalFor(noHeight, part("capacitor", noHeight), {})).toThrow(/C_Radial_D8\.0mm_P3\.50mm/)
 })
 
-test("a C_Disc footprint with a suffix, in any library, is a disc capacitor", () => {
+test("a C_Disc footprint with the _LaidDown suffix, in any library, is a laid-down disc capacitor; an unknown variant refuses", () => {
   const laidDown = "h7_seed_stack:C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown"
   expect(physicalFor(laidDown, part("capacitor", laidDown), {}))
-    .toEqual({ kind: "disc-capacitor", maxDiameterMm: 12.0, leadSpacingMm: 7.5 })
+    .toEqual({ kind: "disc-capacitor", maxDiameterMm: 12.0, leadSpacingMm: 7.5, mounting: "laid-down" })
+  const tilted = "SYNTHETIC:C_Disc_D12.0mm_W4.5mm_P7.50mm_Tilted"
+  expect(() => physicalFor(tilted, part("capacitor", tilted), {})).toThrow(/variant "_Tilted"/)
   const noWidth = "SYNTHETIC:C_Disc_D12.0mm_P7.50mm_LaidDown"
   expect(() => physicalFor(noWidth, part("capacitor", noWidth), {})).toThrow(/C_Disc_D12\.0mm_P7\.50mm_LaidDown/)
 })
@@ -204,9 +206,9 @@ test("a bare-pad test point is not a part to buy, and physicalFor says so rather
 
 test("TO-220 footprints parse their pin count; an unknown mounting refuses", () => {
   const tabDown = "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown"
-  expect(physicalFor(tabDown, part("ic", tabDown, "LM2940CT-12/NOPB"), {})).toEqual({ kind: "to220", pins: 3 })
+  expect(physicalFor(tabDown, part("ic", tabDown, "LM2940CT-12/NOPB"), {})).toEqual({ kind: "to220", pins: 3, mounting: "laid-down" })
   const vertical = "Package_TO_SOT_THT:TO-220-3_Vertical"
-  expect(physicalFor(vertical, part("ic", vertical, "LM2940CT-12/NOPB"), {})).toEqual({ kind: "to220", pins: 3 })
+  expect(physicalFor(vertical, part("ic", vertical, "LM2940CT-12/NOPB"), {})).toEqual({ kind: "to220", pins: 3, mounting: "upright" })
   const sideways = "SYNTHETIC:TO-220-3_Horizontal_TabSideways"
   expect(() => physicalFor(sideways, part("ic", sideways), {})).toThrow(/TO-220-3_Horizontal_TabSideways/)
 })

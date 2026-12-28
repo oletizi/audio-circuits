@@ -33,7 +33,7 @@ const DISC_LINE: RequiredLine = {
   quantity: 1,
   kind: "capacitor",
   farads: 1e-10,
-  physical: { kind: "disc-capacitor", maxDiameterMm: 5.0, leadSpacingMm: 2.5 },
+  physical: { kind: "disc-capacitor", maxDiameterMm: 5.0, leadSpacingMm: 2.5, mounting: "upright" },
   minVolts: 16,
 }
 

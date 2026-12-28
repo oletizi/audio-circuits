@@ -6,6 +6,9 @@
 import type { ComponentKind } from "../../lib/model/types.ts"
 import type { PositionRequirement } from "./requirements.ts"
 
+/** Whether a body stands up off the board or lies on it, as the footprint's name says. */
+export type Mounting = "upright" | "laid-down"
+
 /** The physical facts a footprint implies, for matching a catalog part to a line. */
 export type Physical =
   | { readonly kind: "axial-resistor"; readonly body: "0207"; readonly leadSpacingMm: number }
@@ -20,9 +23,13 @@ export type Physical =
    * (`maxDiameterMm`, the footprint's `D`) and the pitch (`leadSpacingMm`, its `P`).
    * The footprint's `W` - the body's thickness - has NO `Specs` field to compare with
    * (tools/bom/catalog.ts), so it is deliberately absent here rather than carried as a
-   * number nothing checks.
+   * number nothing checks. `mounting` is "laid-down" for the `_LaidDown` variant (the body lies on
+   * the board, so a board's height bound does not apply: tools/bom/needs.ts), else "upright".
    */
-  | { readonly kind: "disc-capacitor"; readonly maxDiameterMm: number; readonly leadSpacingMm: number }
+  | {
+      readonly kind: "disc-capacitor"; readonly maxDiameterMm: number; readonly leadSpacingMm: number
+      readonly mounting: Mounting
+    }
   /**
    * A NON-POLARISED radial capacitor body - KiCad's `C_Radial` family, distinct from the
    * polarised `CP_Radial`. The footprint's `H` (body height) is deliberately absent: `Specs`
@@ -39,7 +46,8 @@ export type Physical =
    * by the device, which the position's envelope names (tools/bom/requirement-fit.ts), so no pinout
    * is compared here - the same principle as `module`. */
   | { readonly kind: "to92-no-pinout" }
-  | { readonly kind: "to220"; readonly pins: number }
+  /** `mounting`: "upright" for `_Vertical`, "laid-down" for `_Horizontal_TabDown` / `_Horizontal_TabUp`. */
+  | { readonly kind: "to220"; readonly pins: number; readonly mounting: Mounting }
   | { readonly kind: "trimmer"; readonly package: "RM-065" }
   /** `pins` is the TOTAL count (rows x pins per row), which is how a datasheet states it. */
   | { readonly kind: "pin-header"; readonly rows: number; readonly pins: number; readonly pitchMm: number }

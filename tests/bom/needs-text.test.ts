@@ -81,7 +81,7 @@ test("socket strip, axial diode, radial capacitor, TO-220, test loop and module"
     kind: "capacitor", farads: 1e-5, minVolts: 16,
     physical: { kind: "radial-capacitor", maxDiameterMm: 8, leadSpacingMm: 3.5 },
   }))).toBe("10uF, non-polarised radial, <= 8 mm dia, 3.5 mm leads, min 16 V")
-  expect(needsText(line({ kind: "ic", partType: "LM2940CT-12/NOPB", physical: { kind: "to220", pins: 3 } })))
+  expect(needsText(line({ kind: "ic", partType: "LM2940CT-12/NOPB", physical: { kind: "to220", pins: 3, mounting: "laid-down" } })))
     .toBe("LM2940CT-12/NOPB, TO-220-3")
   expect(needsText(line({ kind: "connector", partType: "5001", physical: { kind: "test-loop" } })))
     .toBe("5001, test loop")
