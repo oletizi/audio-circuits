@@ -66,7 +66,8 @@ function tableRows(markdown: string, heading: string, headers: readonly string[]
   const width = header.split("|").length - 2
   const rows: string[][] = []
   for (cursor += 2; cursor < lines.length && lines[cursor].startsWith("|"); cursor++) {
-    const cells = lines[cursor].slice(1, -1).split("|").map((cell) => cell.trim())
+    // A cell's own pipes are escaped as "\\|" (tools/bom/markdown-cell.ts), so only a bare pipe ends one.
+    const cells = lines[cursor].slice(1, -1).split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, "|"))
     if (cells.length !== width) {
       throw new Error(`${label}: row has ${cells.length} cells, expected ${width}: ${lines[cursor].slice(0, 120)}`)
     }

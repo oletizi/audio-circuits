@@ -169,3 +169,10 @@ test("parses its arguments: two positionals and any number of --highlight board:
   expect(() => parseArgs(["abc123", "boards/s", "--highlight"])).toThrow(/--highlight takes <board>:<designator>/)
   expect(() => parseArgs(["abc123", "boards/s", "--highlight", "C1"])).toThrow(/--highlight takes <board>:<designator>/)
 })
+
+test("a cell holding an escaped pipe, as a requirement label can, is one cell", () => {
+  const piped = CURRENT.replace("[supply tol<=10%]", "[audio-coupling dielectric=C0G\\|film]")
+  const order = parseOrder(piped, "current")
+  expect(order.lines[0].covers).toEqual(["board-a:C1"])
+  expect(order.lines[0].buys.map((buy) => buy.cost)).toEqual([0.4])
+})
