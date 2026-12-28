@@ -11,13 +11,15 @@
  * `bom-set.json` sits in its own directory beside the boards:
  *
  *     { "boards": ["../board-a", "../board-b"], "sets": 1, "purchasing": { ...as in bom.json },
- *       "liveCheck": { "date": "YYYY-MM-DD", "sites": [...] } }
+ *       "liveCheck": { "date": "YYYY-MM-DD", "sites": [...], "struck": [{ "entry", "site", "reason" }, ...] } }
  *
  * `boards` are directories, resolved against the file's own directory; each must hold a
  * perfboard.json (tools/bom/run-set.ts refuses otherwise). `sets` is how many of the whole
  * set to build. `purchasing` is the set's own: a member's bom.json purchasing is used only
  * for that member's own BOM.md. `liveCheck` is written only by `bom select` in the set's directory
- * (tools/bom/select.ts), which also writes every member's picks; without it the set has no upload files.
+ * (tools/bom/select.ts), which also writes every member's picks and stamps each member's bom.json with
+ * `chosenFor` (this set's directory); without it the set has no upload files. A board a set lists is
+ * not selected alone (tools/bom/membership.ts).
  *
  * SHRINKAGE APPLIES ONCE, to the set's summed need (controller ruling, Task 4) - not per
  * member and then again on the sum, which would buy spares of spares.

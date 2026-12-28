@@ -5,8 +5,10 @@
  * by `searchAssignment`, and plans are compared by lines away, then total cost, then site name.
  * `splitCost` is the search with no restriction, so the saving a split order would make is visible.
  *
- * A search that throws (an unmeetable coupling, a line with no candidate) propagates, with the
- * site named; no site is skipped silently.
+ * A site whose restricted search throws (a coupling its candidates cannot meet, say) is recorded
+ * with its reason and passed over: the plan is chosen among the sites whose search succeeded. Only
+ * when every site's search fails does this refuse, naming each site and its reason, so no site is
+ * skipped silently. A split search that fails propagates, saying it was the split search.
  */
 import type { Purchasing } from "./board-bom.ts"
 import type { SiteName } from "./candidates.ts"
@@ -25,6 +27,8 @@ export interface SitePlan {
   readonly assignment: Assignment
   readonly cost: PlanCost
   readonly splitCost: PlanCost
+  /** Sites whose restricted search failed, with why; the plan was chosen among the others. */
+  readonly failedSites: readonly { readonly site: SiteName; readonly reason: string }[]
 }
 
 interface Restricted {
@@ -44,13 +48,26 @@ function restrict(lines: readonly SelectionLine[], site: SiteName): Restricted {
   return { site, lines: restricted, away }
 }
 
-function inSite<T>(site: SiteName, run: () => T): T {
-  try {
-    return run()
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    throw new Error(`chooseSitePlan: the plan for site "${site}" failed: ${message}`, { cause: error })
-  }
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+interface SiteFailure {
+  readonly site: SiteName
+  readonly error: unknown
+}
+
+type Searched = Restricted & { readonly result: ReturnType<typeof searchAssignment> }
+
+function refuseEverySite(failures: readonly SiteFailure[]): never {
+  const errors = failures.map((failure) => failure.error)
+  throw new Error(
+    [
+      "chooseSitePlan: no site's plan succeeded, so there is no order to choose:",
+      ...failures.map((failure) => `  - the plan for site "${failure.site}" failed: ${errorText(failure.error)}`),
+    ].join("\n"),
+    { cause: errors.length === 1 ? errors[0] : new AggregateError(errors, "every site's plan failed") },
+  )
 }
 
 export function chooseSitePlan(
@@ -71,19 +88,32 @@ export function chooseSitePlan(
         "an empty order is not planned.",
     )
   }
-  let chosen: (Restricted & { readonly result: ReturnType<typeof searchAssignment> }) | undefined
+  let chosen: Searched | undefined
+  const failures: SiteFailure[] = []
   for (const site of sites) {
     const plan = restrict(lines, site)
-    const result = inSite(site, () => searchAssignment(plan.lines, couplings, purchasing, sets))
+    let result: ReturnType<typeof searchAssignment>
+    try {
+      result = searchAssignment(plan.lines, couplings, purchasing, sets)
+    } catch (error) {
+      failures.push({ site, error })
+      continue
+    }
     const better = chosen === undefined ||
       plan.away.length < chosen.away.length ||
       (plan.away.length === chosen.away.length && result.cost.totalMicros < chosen.result.cost.totalMicros)
     if (better) chosen = { ...plan, result }
   }
-  if (chosen === undefined) throw new Error("chooseSitePlan: no plan was chosen - a bug in site-plan.ts.")
-  const split = searchAssignment(lines, couplings, purchasing, sets)
+  if (chosen === undefined) return refuseEverySite(failures)
+  let split: ReturnType<typeof searchAssignment>
+  try {
+    split = searchAssignment(lines, couplings, purchasing, sets)
+  } catch (error) {
+    throw new Error(`chooseSitePlan: the split search (every line free to go to either site) failed: ${errorText(error)}`, { cause: error })
+  }
   return {
     primary: chosen.site, away: chosen.away, assignment: chosen.result.assignment,
     cost: chosen.result.cost, splitCost: split.cost,
+    failedSites: failures.map((failure) => ({ site: failure.site, reason: errorText(failure.error) })),
   }
 }

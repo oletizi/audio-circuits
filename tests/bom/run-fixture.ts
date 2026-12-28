@@ -128,6 +128,11 @@ export function memoryFs(initial: Readonly<Record<string, string>>): MemoryFs {
       removes.push(file)
       files.delete(file)
     },
+    listDir: (dir) => {
+      const prefix = dir.endsWith("/") ? dir : `${dir}/`
+      const names = [...files.keys()].filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length).split("/")[0])
+      return [...new Set(names)].sort()
+    },
   }
 }
 
@@ -171,4 +176,7 @@ export function bomJson(
   return JSON.stringify({ purchasing: PROTOTYPE_PURCHASING, lines, extras: [], ...more })
 }
 
-export const LIVE_CHECK = { date: TODAY, sites: ["Mouser"] } as const
+/** A live check as select writes it now, recording that it struck nothing. */
+export const LIVE_CHECK = { date: TODAY, sites: ["Mouser"], struck: [] } as const
+/** A live check written before select recorded what it struck (final review I3). */
+export const LEGACY_LIVE_CHECK = { date: TODAY, sites: ["Mouser"] } as const

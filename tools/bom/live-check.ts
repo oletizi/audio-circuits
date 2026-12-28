@@ -19,6 +19,7 @@
  */
 import { sourceKey, type Candidate } from "./candidates.ts"
 import type { SitePlan } from "./site-plan.ts"
+import { SUPPORTED_SUPPLIERS } from "../suppliers/clients.ts"
 import type { SupplierClients } from "../suppliers/refresh.ts"
 import type { SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
 
@@ -27,10 +28,17 @@ export interface LiveCheckResult {
   readonly struck: ReadonlySet<string>
   /** Why each struck source was struck, by `sourceKey`. */
   readonly reasons: ReadonlyMap<string, string>
+  /** Each struck source's catalog id and site, by `sourceKey`, so a record can name them apart. */
+  readonly struckSources: ReadonlyMap<string, StruckSource>
   /** Refused or impossible lookups; any one means nothing may be written. */
   readonly failures: readonly string[]
   /** The sites looked up, sorted. */
   readonly sites: readonly string[]
+}
+
+export interface StruckSource {
+  readonly entry: string
+  readonly site: string
 }
 
 interface Chosen {
@@ -56,8 +64,9 @@ function chosenSources(plan: SitePlan): readonly Chosen[] {
   })
 }
 
-function isSupplierName(site: string): site is SupplierName {
-  return site === "Mouser" || site === "Digi-Key"
+/** The supported supplier a site names, or undefined for a site no client exists for. */
+function supplierNamed(site: string): SupplierName | undefined {
+  return SUPPORTED_SUPPLIERS.find((supplier) => supplier === site)
 }
 
 /** Why the offer strikes the source, or undefined when it holds. */
@@ -84,7 +93,8 @@ export async function liveCheck(plan: SitePlan, clients: SupplierClients, today:
   const failures: string[] = []
   const ready = new Map<string, SupplierClient>()
   for (const site of sites) {
-    const result = isSupplierName(site) ? clients[site] : undefined
+    const supplier = supplierNamed(site)
+    const result = supplier === undefined ? undefined : clients[supplier]
     if (result === undefined) failures.push(`${site}: no supplier client, so its sources could not be checked.`)
     else if (result.kind === "missing-credentials") {
       failures.push(`${site}: no supplier client (${result.message}), so its sources could not be checked.`)
@@ -95,11 +105,12 @@ export async function liveCheck(plan: SitePlan, clients: SupplierClients, today:
       failures.push(`${item.key}: the catalog source has no sku, so ${item.candidate.site} cannot be asked for it.`)
     }
   }
-  const empty = { struck: new Set<string>(), reasons: new Map<string, string>(), sites }
+  const empty = { struck: new Set<string>(), reasons: new Map<string, string>(), struckSources: new Map<string, StruckSource>(), sites }
   if (failures.length > 0) return { ...empty, failures }
 
   const struck = new Set<string>()
   const reasons = new Map<string, string>()
+  const struckSources = new Map<string, StruckSource>()
   for (const item of chosen) {
     const client = ready.get(item.candidate.site)
     const sku = item.candidate.entry.sources[item.candidate.sourceIndex]?.sku
@@ -114,7 +125,8 @@ export async function liveCheck(plan: SitePlan, clients: SupplierClients, today:
     if (reason !== undefined) {
       struck.add(item.key)
       reasons.set(item.key, reason)
+      struckSources.set(item.key, { entry: item.candidate.entry.id, site: item.candidate.site })
     }
   }
-  return { struck, reasons, failures: [], sites }
+  return { struck, reasons, struckSources, failures: [], sites }
 }

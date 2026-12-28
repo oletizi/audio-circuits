@@ -33,6 +33,8 @@ export function stagedFs(base: BomFs): StagedFs {
     remove: (file) => {
       pending.set(file, { kind: "remove" })
     },
+    // Directories are listed as the base holds them: select writes files, never a new directory.
+    listDir: (dir) => base.listDir(dir),
     commit: () => {
       const written: string[] = []
       for (const [file, change] of pending) {

@@ -6,13 +6,16 @@
  * - `{ "part", "site", "by": "pin", "why" }` - chosen by a person, with the reason. A pin is honoured
  *   by select as the line's only candidate, and must still fit and qualify (Review Focus 3).
  *
- * An extra (a part the circuit does not know about) records the same `part`, `site` and `selected`.
- * With a `requirement` - a catalog kind and the `Specs` fields a part must equal, with a why - its
- * part is chosen by select like a line's; without one its part is the person's and select chooses
- * only the site.
+ * An extra (a part the circuit does not know about) records the same `part` and `site`. With a
+ * `requirement` - a catalog kind and the `Specs` fields a part must equal, with a why - its part is
+ * chosen by select like a line's, and it records the `selected` date; without one its part is the
+ * person's, select chooses only the site, and no `selected` date is required (none is written).
  *
- * `liveCheck` - `{ "date", "sites" }` - is written only by select, after the live stock check passed
- * (spec section 6). Without it no upload file is written.
+ * `liveCheck` - `{ "date", "sites", "struck" }` - is written only by select, after the live stock check
+ * passed (spec section 6). Without it no upload file is written. `struck` lists every source that
+ * check struck, `{ "entry", "site", "reason" }`, so the offline comparison `make bom` runs can leave
+ * them out until the next select (final review I3); a liveCheck written before select recorded them
+ * has no `struck`, which is not read as "nothing was struck".
  *
  * The old form, a line mapped to a bare catalog id, is refused: it says nothing of the site or of who
  * chose it, so it cannot be re-derived. `make select` rewrites it. `parseBoardBomForSelect` reads a
@@ -53,7 +56,8 @@ export interface ExtraRequirement {
 export interface Extra {
   readonly part: string
   readonly site: string
-  readonly selected: string
+  /** The date select chose the part; present when the extra has a requirement. */
+  readonly selected?: string
   readonly quantity: number
   readonly why: string
   /** Whether the board's shrinkage margin (and so at least one spare) applies. `"spares": false` turns
@@ -71,9 +75,18 @@ export interface ExtraDraft {
   readonly requirement?: ExtraRequirement
 }
 
+/** A source the live check struck: its catalog id, its site, and why. */
+export interface StruckRecord {
+  readonly entry: string
+  readonly site: string
+  readonly reason: string
+}
+
 export interface LiveCheck {
   readonly date: string
   readonly sites: readonly string[]
+  /** Absent in a record written before select recorded its strikes: unknown, not empty. */
+  readonly struck?: readonly StruckRecord[]
 }
 
 const MAKE_SELECT = "Run make select in the board's (or its set's) directory to choose and record the picks"
@@ -195,16 +208,18 @@ function extraCommon(value: unknown, index: number, where: string): ExtraCommon 
 
 function parseExtraItem(value: unknown, index: number, where: string): Extra {
   const { record, what, quantity, why, spares, requirement } = extraCommon(value, index, where)
-  if (record["site"] === undefined || record["selected"] === undefined || record["part"] === undefined) {
+  const chosenByRule = requirement !== undefined
+  if (record["site"] === undefined || record["part"] === undefined || (chosenByRule && record["selected"] === undefined)) {
     throw new Error(
-      `${where}: ${what} has no site, selected date or part recorded, so its order cannot be re-derived. ` +
-        `${MAKE_SELECT}.`,
+      `${where}: ${what} has no ${chosenByRule ? "site, part or selected date" : "site or part"} recorded, so its order ` +
+        `cannot be re-derived. ${MAKE_SELECT}.`,
     )
   }
+  const selected = record["selected"] === undefined ? undefined : requireDate(record["selected"], `${what}.selected`, where)
   return {
     part: requireNonEmptyString(record["part"], `${what}.part`, where),
     site: requireNonEmptyString(record["site"], `${what}.site`, where),
-    selected: requireDate(record["selected"], `${what}.selected`, where),
+    ...(selected === undefined ? {} : { selected }),
     quantity, why, spares, ...(requirement === undefined ? {} : { requirement }),
   }
 }
@@ -236,13 +251,33 @@ export function parseExtraDrafts(value: unknown, where: string): readonly ExtraD
 export function parseLiveCheck(value: unknown, where: string): LiveCheck | undefined {
   if (value === undefined) return undefined
   const record = requireRecord(value, "liveCheck", where)
-  refuseUnknownFields(record, new Set(["date", "sites"]), "liveCheck", where)
+  refuseUnknownFields(record, new Set(["date", "sites", "struck"]), "liveCheck", where)
   const sites = record["sites"]
   if (!Array.isArray(sites) || sites.length === 0) {
     throw new Error(`${where}: liveCheck.sites must be a non-empty array of the sites the live check looked up.`)
   }
+  const struck = record["struck"] === undefined ? undefined : parseStruck(record["struck"], where)
   return {
     date: requireDate(record["date"], "liveCheck.date", where),
     sites: sites.map((site, index) => requireNonEmptyString(site, `liveCheck.sites[${index}]`, where)),
+    ...(struck === undefined ? {} : { struck }),
   }
+}
+
+const STRUCK_FIELDS: ReadonlySet<string> = new Set(["entry", "site", "reason"])
+
+function parseStruck(value: unknown, where: string): readonly StruckRecord[] {
+  if (!Array.isArray(value)) {
+    throw new Error(`${where}: liveCheck.struck is a ${typeof value}, not an array of the sources the live check struck ([] for none).`)
+  }
+  return value.map((item, index) => {
+    const what = `liveCheck.struck[${index}]`
+    const record = requireRecord(item, what, where)
+    refuseUnknownFields(record, STRUCK_FIELDS, what, where)
+    return {
+      entry: requireNonEmptyString(record["entry"], `${what}.entry`, where),
+      site: requireNonEmptyString(record["site"], `${what}.site`, where),
+      reason: requireNonEmptyString(record["reason"], `${what}.reason`, where),
+    }
+  })
 }

@@ -16,7 +16,13 @@
  *
  * A set writes picks into every member's bom.json, its own `liveCheck` into bom-set.json, and drops
  * any `liveCheck` a member had: the member's picks are now the set's, checked at the set's buy
- * quantities, not its own.
+ * quantities, not its own. Each member's bom.json records the set that chose them (`chosenFor`), so
+ * the member's BOM.md says so. A board a set lists is never selected alone: its select refuses and
+ * names the set (tools/bom/membership.ts), since selecting it alone would replace the set's picks and
+ * leave the set's live check describing parts it never checked.
+ *
+ * An extra with a requirement has its part chosen by rule and records the date; an extra naming its
+ * own part has only its site chosen and records no `selected` date, since nobody selected its part.
  *
  * NOTHING IS WRITTEN UNLESS EVERY STEP SUCCEEDED. A line with no qualifying candidate (none at any
  * site, a pin that no longer fits or qualifies, every source struck) refuses, naming each such line
@@ -25,13 +31,16 @@
  * written, and the message says so.
  */
 import path from "node:path"
-import { parseBoardBomForSelect, type BoardBomDraft, type LiveCheck, type Pick, type Purchasing } from "./board-bom.ts"
+import {
+  parseBoardBomForSelect, type BoardBomDraft, type LiveCheck, type Pick, type Purchasing, type StruckRecord,
+} from "./board-bom.ts"
 import { loadBoardInputs, REAL_BOM_FS, type BoardInputs, type BomDeps, type BomFs } from "./board-inputs.ts"
 import { checkAllowance } from "./fit.ts"
 import { stagedFs } from "./staged-fs.ts"
 import { liveCheck } from "./live-check.ts"
 import { readJson, requireBomJson, runBom } from "./run.ts"
 import { bomSetPath, memberDeclaration, readBomSet, runBomSet } from "./run-set.ts"
+import { setDirName, setsListing } from "./membership.ts"
 import { buildSelection, extraSelectionId, lineSelectionId, type BoardSelectionInput } from "./selection.ts"
 import { chooseSitePlan, type SitePlan } from "./site-plan.ts"
 import { isRecord } from "../perfboard/guards.ts"
@@ -85,6 +94,23 @@ function refuseStaleKeys(inputs: BoardInputs, draft: BoardBomDraft, bomFile: str
   }
 }
 
+/** A board a set lists, or whose picks a set chose, is selected by that set: refuse it alone. */
+function refuseSetMember(one: Target, deps: BomDeps): void {
+  const stamped = one.raw["chosenFor"]
+  const sets = [
+    ...setsListing(one.declaration.dir, deps).map((dir) => setDirName(dir, deps)),
+    ...(typeof stamped === "string" ? [stamped] : []),
+  ]
+  const named = [...new Set(sets)]
+  if (named.length === 0) return
+  throw new Error(
+    `select refused: ${one.inputs.name} is a member of the set in ${named.join(" and ")}. A set's select chooses the ` +
+      "parts of all its members together, at the set's quantities, and records one live check for them; selecting " +
+      "this board alone would replace those picks and leave the set's live check describing parts it never checked. " +
+      `Run make select in ${named.join(" or ")}. ${NOTHING_WRITTEN}`,
+  )
+}
+
 async function target(declaration: PerfboardDeclaration, deps: BomDeps): Promise<Target> {
   const fs = deps.fs ?? REAL_BOM_FS
   const bomFile = requireBomJson(declaration, fs)
@@ -117,6 +143,7 @@ async function chooseLive(
   const { catalog, exists, today } = first.inputs
   const struck = new Set<string>()
   const reasons = new Map<string, string>()
+  const records: StruckRecord[] = []
   for (;;) {
     const selection = buildSelection(targets.map((one) => one.selection), catalog, struck, exists)
     if (selection.empty.length > 0) {
@@ -134,12 +161,20 @@ async function chooseLive(
     if (check.failures.length > 0) {
       throw new Error([`select refused: the live stock check could not complete:`, ...check.failures.map((line) => `  - ${line}`), NOTHING_WRITTEN].join("\n"))
     }
-    if (check.struck.size === 0) return { plan, struck, reasons, liveCheck: { date: today, sites: check.sites } }
+    if (check.struck.size === 0) {
+      // Every source struck on the way here, so `make bom`'s offline comparison leaves them out (I3).
+      const sorted = [...records].sort((a, b) => a.entry.localeCompare(b.entry) || a.site.localeCompare(b.site))
+      return { plan, struck, reasons, liveCheck: { date: today, sites: check.sites, struck: sorted } }
+    }
     for (const key of check.struck) {
       const why = check.reasons.get(key)
-      if (why === undefined) throw new Error(`select: the live check struck ${key} without a reason - a defect in live-check.ts.`)
+      const source = check.struckSources.get(key)
+      if (why === undefined || source === undefined) {
+        throw new Error(`select: the live check struck ${key} without a reason or a source - a defect in live-check.ts.`)
+      }
       struck.add(key)
       reasons.set(key, why)
+      records.push({ ...source, reason: why })
     }
   }
 }
@@ -150,8 +185,9 @@ function chosenAt(plan: SitePlan, id: string): { readonly part: string; readonly
   return { part: candidate.entry.id, site: candidate.site }
 }
 
-/** Step 4 for one board: its bom.json with the plan's picks (and `liveCheck`, for a board selected alone). */
-function pickedJson(one: Target, plan: SitePlan, today: string, live: LiveCheck | undefined): string {
+/** Step 4 for one board: its bom.json with the plan's picks, and either its own `liveCheck` (a board
+ * selected alone) or the set that chose them (`chosenFor`, a member). */
+function pickedJson(one: Target, plan: SitePlan, today: string, by: { readonly live: LiveCheck } | { readonly chosenFor: string }): string {
   const lines: Record<string, Pick> = {}
   const excluded = one.selection.excluded
   for (const line of one.inputs.lines) {
@@ -168,10 +204,12 @@ function pickedJson(one: Target, plan: SitePlan, today: string, live: LiveCheck 
       throw new Error(`${one.bomFile}: extras[${index}] is not an object, which the bom.json parser refuses - a defect in select.ts.`)
     }
     const { part: _part, site: _site, selected: _selected, ...rest } = extra
-    return { ...rest, ...chosenAt(plan, extraSelectionId(one.inputs.name, index)), selected: today }
+    const chosen = chosenAt(plan, extraSelectionId(one.inputs.name, index))
+    return extra["requirement"] === undefined ? { ...rest, ...chosen } : { ...rest, ...chosen, selected: today }
   })
-  const { liveCheck: _previous, ...kept } = one.raw
-  return `${JSON.stringify({ ...kept, lines, extras, ...(live === undefined ? {} : { liveCheck: live }) }, null, 2)}\n`
+  const { liveCheck: _previous, chosenFor: _set, ...kept } = one.raw
+  const record = "live" in by ? { liveCheck: by.live } : { chosenFor: by.chosenFor }
+  return `${JSON.stringify({ ...kept, lines, extras, ...record }, null, 2)}\n`
 }
 
 function relative(deps: BomDeps, files: readonly string[]): readonly string[] {
@@ -190,9 +228,10 @@ function reportOnly(output: string): string {
 
 export async function selectBoard(declaration: PerfboardDeclaration, deps: SelectDeps): Promise<SelectResult> {
   const one = await target(declaration, deps)
+  refuseSetMember(one, deps)
   const chosen = await chooseLive([one], one.draft.purchasing, 1, deps.clients)
   const staged = stagedFs(fsOf(deps))
-  staged.writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, chosen.liveCheck))
+  staged.writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, { live: chosen.liveCheck }))
   const run = await runBom(declaration, { ...deps, fs: staged })
   return { ...chosen, written: relative(deps, staged.commit()), output: reportOnly(run.output) }
 }
@@ -205,7 +244,8 @@ export async function selectSet(dir: string, deps: SelectDeps): Promise<SelectRe
   const chosen = await chooseLive(targets, set.purchasing, set.sets, deps.clients)
   const staged = stagedFs(fsOf(deps))
   const stagedDeps = { ...deps, fs: staged }
-  for (const one of targets) staged.writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, undefined))
+  const chosenFor = setDirName(set.dir, deps)
+  for (const one of targets) staged.writeText(one.bomFile, pickedJson(one, chosen.plan, one.inputs.today, { chosenFor }))
   const raw = readJson(setFile, staged)
   if (!isRecord(raw)) throw new Error(`${setFile}: the set is a ${typeof raw}, not an object.`)
   staged.writeText(setFile, `${JSON.stringify({ ...raw, liveCheck: chosen.liveCheck }, null, 2)}\n`)

@@ -50,7 +50,12 @@ test("a stock shortfall recomputes the whole plan: the upload file carries the n
   expect(lookups).toEqual(["603-CHEAP-100K", "603-MFR-25FBF52-100K"])
   const bom = bomOf(fs)
   expect(bom["lines"]).toEqual({ [DEMO_LINE_KEY]: { part: "resistor-100k-metal-film-0207", site: "Mouser", by: "rule", selected: TODAY } })
-  expect(bom["liveCheck"]).toEqual({ date: TODAY, sites: ["Mouser"] })
+  // The struck source is recorded with the check, so make bom's offline comparison leaves it out (I3).
+  expect(bom["liveCheck"]).toEqual({
+    date: TODAY, sites: ["Mouser"],
+    struck: [{ entry: "resistor-100k-cheap", site: "Mouser", reason: "Mouser stock 0 is below the buy quantity 2 for 603-CHEAP-100K" }],
+  })
+  expect(bom["chosenFor"]).toBeUndefined()
   // need 1, cover ceil(1 x 1.1) = 2, at 0.10.
   expect(fs.files.get(MOUSER_CSV)).toContain("603-MFR-25FBF52-100K,MFR-25FBF52-100K,2,demo: R1")
   expect(fs.files.get(BOM_MD)).toContain("| Mouser | USD | 0.20 |")
@@ -128,8 +133,9 @@ test("a set writes picks into every member's bom.json and its own liveCheck into
     const member = JSON.parse(fs.files.get(path.join(memberDir(name), "bom.json")) ?? "{}")
     expect(member.lines).toEqual({ [resistorKey()]: pick })
     expect(member.liveCheck).toBeUndefined()
+    expect(member.chosenFor).toBe("boards/demo-set")
   }
-  expect(JSON.parse(fs.files.get(path.join(setDir, "bom-set.json")) ?? "{}").liveCheck).toEqual({ date: "2026-09-30", sites: ["Mouser"] })
+  expect(JSON.parse(fs.files.get(path.join(setDir, "bom-set.json")) ?? "{}").liveCheck).toEqual({ date: "2026-09-30", sites: ["Mouser"], struck: [] })
   // need 3 across the set, cover ceil(3 x 1.1) = 4.
   expect(fs.files.get(path.join(setDir, "mouser-upload.csv"))).toContain('603-MFR-25FBF52-100K,MFR-25FBF52-100K,4,"board-a: R1, R2; board-b: R1"')
   expect(result.written).toContain("boards/demo-set/bom-set.json")

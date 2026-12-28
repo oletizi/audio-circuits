@@ -69,6 +69,9 @@ export interface OperatingEntry {
 /** The facts the selection sections are written from. */
 export interface SelectionNotes {
   readonly liveCheck: LiveCheck | undefined
+  /** The set whose select chose these picks (repo-relative): the order site, search note and live
+   * check are that set's, stated on its BOM.md, so this page states none of its own. */
+  readonly chosenFor?: string
   readonly orderSite: OrderSiteNotes
   readonly flags: readonly FlagRow[]
   readonly operating: readonly OperatingEntry[]
@@ -173,13 +176,12 @@ const ACTIVE_NOW = "an active part now qualifies (run make select)"
 /** An nrnd pick, and every pin with its why, across the boards of one order. */
 export function flagRows(boards: readonly PickedBoard[], withBoard: boolean, offline: OfflineSitePlan): readonly FlagRow[] {
   const rows: FlagRow[] = []
-  const activeNow = (id: string): boolean => {
-    if (!offline.ok) return false
+  const nrndWhy = (id: string): string => {
+    if (!offline.ok) return `${NRND_WHY}; whether an active part now qualifies was not checked: ${offline.reason}`
     const offlineLine = offline.selection.lines.find((line) => line.id === id)
     if (offlineLine === undefined) throw new Error(`flagRows: line "${id}" is not in the offline selection - a bug in selection.ts.`)
-    return offlineLine.candidates.some((candidate) => !candidate.nrnd)
+    return offlineLine.candidates.some((candidate) => !candidate.nrnd) ? `${NRND_WHY}; ${ACTIVE_NOW}` : NRND_WHY
   }
-  const nrndWhy = (id: string): string => (activeNow(id) ? `${NRND_WHY}; ${ACTIVE_NOW}` : NRND_WHY)
   for (const { board, lines, bom, catalog } of boards) {
     for (const line of lines) {
       const pick = bom.lines[line.key]
@@ -285,13 +287,41 @@ function operatingSection(entries: readonly OperatingEntry[]): readonly string[]
   )]
 }
 
+/** Mouser states no stocking flag (tools/suppliers/status-map.ts), which a reader of "regularly stocked" needs to know. */
+export const MOUSER_STOCKING =
+  "Mouser states no regularly-stocked flag: a Mouser part counts as regularly stocked when Mouser shows stock of it " +
+  "at the check, so this is inferred from current stock; Digi-Key's is its own normally-stocking flag."
+
+function liveCheckSection(liveCheck: LiveCheck | undefined): readonly string[] {
+  const out = ["", "## Live check", "", liveCheckNote(liveCheck)]
+  // An unrecorded `struck` is stated by liveCheckNote; only a recorded, non-empty one has rows.
+  const struck = liveCheck?.struck
+  if (struck !== undefined && struck.length > 0) {
+    out.push("", "Struck at that check, and left out of the cheaper-part comparison until the next make select:", "", ...table(
+      ["Part", "Site", "Why"], struck.map((record) => row([record.entry, record.site, record.reason])),
+    ))
+  }
+  return [...out, "", MOUSER_STOCKING]
+}
+
+/** A member's three order sections, which defer to the set that chose its picks (final review I2). */
+function chosenForSections(set: string): readonly string[] {
+  return [
+    "", "## Order site", "",
+    `This board's parts were chosen for the order in ${set}, at that set's quantities, not for this board alone. ` +
+      "That set's BOM.md says which site the order goes to, which lines are bought at the other site, and what a " +
+      "split order would save.",
+    "", "## Search note", "",
+    `The search ran on the order in ${set}; that set's BOM.md states what it guarantees.`,
+    "", "## Live check", "",
+    `The live check is recorded for the order in ${set}; that set's BOM.md states it.`,
+  ]
+}
+
 /** The five sections, in the order BOM.md shows them. */
 export function selectionSections(notes: SelectionNotes): readonly string[] {
-  return [
-    ...orderSiteSection(notes.orderSite),
-    "", "## Search note", "", SEARCH_GUARANTEE,
-    "", "## Live check", "", liveCheckNote(notes.liveCheck),
-    ...flagsSection(notes.flags),
-    ...operatingSection(notes.operating),
-  ]
+  const order = notes.chosenFor === undefined
+    ? [...orderSiteSection(notes.orderSite), "", "## Search note", "", SEARCH_GUARANTEE, ...liveCheckSection(notes.liveCheck)]
+    : chosenForSections(notes.chosenFor)
+  return [...order, ...flagsSection(notes.flags), ...operatingSection(notes.operating)]
 }

@@ -254,3 +254,16 @@ test("an allowance that cannot mean anything for its line refuses, naming the bo
     .rejects.toThrow(`${BOM_JSON}: allowances["${DEMO_LINE_KEY}"] is for a footprint of kind axial-resistor`)
   expect(fs.writes).toEqual([])
 })
+
+test("M8: a bom.json select has not written is refused, naming each line select would itself refuse and why", async () => {
+  const fs = boardFs(DIR, bomJson({ [DEMO_LINE_KEY]: "an-old-string-pick" }))
+  const run = runBom(declarationIn(DIR), demoDeps(fs, new Map()))
+  await expect(run).rejects.toThrow(/is the old string form[\s\S]*make select will refuse this board too, until each of these 1 line\(s\) has a qualifying part/)
+  await expect(runBom(declarationIn(DIR), demoDeps(fs, new Map()))).rejects.toThrow(/- demo\|resistor 100K .*: no qualifying part/)
+  // With a qualifying part in the catalog, select would not refuse, so the refusal says only "run make select".
+  const message = await runBom(declarationIn(DIR), demoDeps(fs, catalogOf(fittingResistor()))).then(
+    () => "no refusal", (error: unknown) => (error instanceof Error ? error.message : String(error)),
+  )
+  expect(message).toContain("is the old string form")
+  expect(message).not.toContain("make select will refuse this board too")
+})

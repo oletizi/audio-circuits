@@ -100,7 +100,11 @@ export const UPLOAD_FILE_NAMES: readonly string[] = UPLOAD_FORMATS.map((format) 
 /** Whether a list may have upload files: only when it is complete, else what it lacks. */
 export type UploadGate =
   | { readonly complete: true }
-  | { readonly complete: false; readonly until: string; readonly why: string }
+  | {
+      readonly complete: false; readonly until: string; readonly why: string
+      /** What BOM.md says after "Withheld until ..." in place of the general rule, when it does not apply. */
+      readonly instead?: string
+    }
 
 export const COMPLETE: UploadGate = { complete: true }
 
@@ -113,8 +117,18 @@ const NO_LIVE_CHECK: UploadGate = {
   why: "no live check is recorded, so stock and status were never confirmed for these buy quantities",
 }
 
-/** A board's gate: complete exactly when tools/bom/report.ts `isComplete` is and a live check is recorded. */
-export function boardUploadGate(report: BomReport, liveCheck: LiveCheck | undefined): UploadGate {
+/** A board's gate: complete exactly when tools/bom/report.ts `isComplete` is and a live check is recorded.
+ * A member whose picks a set's select chose (`chosenFor`) never has upload files of its own: the set's
+ * are the order, checked at the set's quantities. */
+export function boardUploadGate(report: BomReport, liveCheck: LiveCheck | undefined, chosenFor?: string): UploadGate {
+  if (chosenFor !== undefined) {
+    return {
+      complete: false, until: `the order is placed from ${chosenFor}`,
+      why: `this board's parts were chosen for the order in ${chosenFor}, whose upload files are that order`,
+      instead: "Order this board's parts from the set's upload files; a file for this board alone would be a second order " +
+        "that no live check covered.",
+    }
+  }
   const gaps = [
     ...counted(report.unchosen.length, "line(s) with no part picked"),
     ...counted(report.removed.length, "picked line(s) no longer in the circuit"),
@@ -262,6 +276,9 @@ function notCarriedSite(item: BuyItem): string {
   return source.supplier
 }
 
+const WITHHELD_RULE = "A partial or unchecked order is not written as an upload file; make bom writes the files " +
+  "once nothing is missing and make select has recorded its live check."
+
 /**
  * The "Upload files" section of BOM.md: per supplier, its file, how many items it holds,
  * its order total, and the items it does not carry - so the owner can order from one site
@@ -272,8 +289,7 @@ export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate:
   if (!gate.complete) {
     return [
       "", "## Upload files", "",
-      `Withheld until ${gate.until}: ${gate.why}. A partial or unchecked order is not written as an upload ` +
-        "file; make bom writes the files once nothing is missing and make select has recorded its live check.",
+      `Withheld until ${gate.until}: ${gate.why}. ${gate.instead === undefined ? WITHHELD_RULE : gate.instead}`,
     ]
   }
   const rows = UPLOAD_FORMATS.map((format) => {

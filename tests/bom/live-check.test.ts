@@ -69,3 +69,19 @@ test("Review Focus 4: a client that could not be built, or none at all, fails be
   const none = await liveCheck(planFor(1), {}, TODAY)
   expect(none.failures[0]).toContain("Mouser: no supplier client")
 })
+
+test("a site no supported supplier client exists for fails, naming it, before any lookup", async () => {
+  // Invented price, at a site the supplier clients do not cover.
+  const part = candidate("kit", { stock: false, site: "PedalPCB", breaks: [{ quantity: 1, unitPrice: 1 }], sku: "KIT-1" })
+  const lookups: string[] = []
+  const clients: SupplierClients = { Mouser: { kind: "ready", client: fakeClient("Mouser", lookups, () => offer({ stock: 10 })) } }
+  const result = await liveCheck(chooseSitePlan([line("b|kit", "b", 1, [part])], [], RUN, 1), clients, TODAY)
+  expect(result.failures).toEqual(["PedalPCB: no supplier client, so its sources could not be checked."])
+  expect(lookups).toEqual([])
+})
+
+test("a struck source is reported with its catalog id and site apart", async () => {
+  const clients: SupplierClients = { Mouser: { kind: "ready", client: fakeClient("Mouser", [], () => offer({ stock: 0 })) } }
+  const result = await liveCheck(planFor(1), clients, TODAY)
+  expect(result.struckSources.get("r-100k@Mouser")).toEqual({ entry: "r-100k", site: "Mouser" })
+})

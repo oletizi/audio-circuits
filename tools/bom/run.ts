@@ -13,6 +13,9 @@
  *
  * Each prints when select last ran its live check, and whether the same search, offline, now finds
  * cheaper qualifying parts in the catalog - without changing anything (tools/bom/order-notes.ts).
+ * A member of a set whose picks the set's select chose (`chosenFor`; tools/bom/membership.ts) prints
+ * neither, and its BOM.md states no search guarantee and no split figure of its own: those belong to
+ * the set's order, and its BOM.md and upload files are where they are stated (final review I2).
  *
  * Today's date matters only for which prices are reported stale, on the console;
  * `BOM.md` carries no date (tools/bom/render.ts), so `check` can compare it.
@@ -26,6 +29,9 @@ import { parseBoardBom, type BoardBom } from "./board-bom.ts"
 import { loadBoardInputs, REAL_BOM_FS, type BoardInputs, type BomDeps, type BomFs } from "./board-inputs.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import type { BomConditions } from "./conditions.ts"
+import { chosenForSet } from "./membership.ts"
+import { selectWouldRefuse } from "./select-preview.ts"
+import { isRecord } from "../perfboard/guards.ts"
 import { cheaperNote, liveCheckNote, offlineSitePlan, type CheaperInput, type OfflineSitePlan } from "./order-notes.ts"
 import { pickedOrder, type PickedOrder } from "./picked.ts"
 import { renderBomMarkdown } from "./render.ts"
@@ -68,6 +74,8 @@ export interface Evaluation {
   readonly offline: OfflineSitePlan
   /** What the offline search was given, so the cheaper-parts note reads the same search. */
   readonly cheaper: CheaperInput
+  /** The set whose select chose this board's picks (repo-relative), when one did. */
+  readonly chosenFor?: string
 }
 
 export function readBoardBom(file: string, fs: BomFs): BoardBom {
@@ -95,14 +103,35 @@ export function requireBomJson(declaration: PerfboardDeclaration, fs: BomFs): st
   return bomFile
 }
 
+/** Whether a bom.json still holds a line in the old string form, which only select rewrites. */
+function holdsOldForm(raw: unknown): boolean {
+  const lines = isRecord(raw) ? raw["lines"] : undefined
+  return isRecord(lines) && Object.values(lines).some((pick) => typeof pick === "string")
+}
+
+/** The board's bom.json; a file select has not yet written is refused, naming any line select itself
+ * would refuse for want of a candidate, so "run make select" does not send the reader the wrong way. */
+async function readOrExplain(declaration: PerfboardDeclaration, bomFile: string, deps: BomDeps): Promise<BoardBom> {
+  const raw = readJson(bomFile, deps.fs ?? REAL_BOM_FS)
+  try {
+    return parseBoardBom(raw, bomFile)
+  } catch (error) {
+    if (!holdsOldForm(raw)) throw error
+    const more = selectWouldRefuse(raw, await loadBoardInputs(declaration, deps), bomFile)
+    if (more.length === 0) throw error
+    throw new Error([error instanceof Error ? error.message : String(error), ...more].join("\n"), { cause: error })
+  }
+}
+
 export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promise<Evaluation> {
   const fs = deps.fs ?? REAL_BOM_FS
   const bomFile = requireBomJson(declaration, fs)
-  const bom = readBoardBom(bomFile, fs)
+  const bom = await readOrExplain(declaration, bomFile, deps)
   const inputs = await loadBoardInputs(declaration, deps)
   const { lines, catalog, name } = inputs
 
   checkAllowances(lines, bom, bomFile)
+  const chosenFor = chosenForSet(bom, declaration.dir, bomFile, deps)
   const order = pickedOrder([{ board: name, lines, bom, catalog }], bom.purchasing, 1)
   const report = compareBom(lines, bom, catalog, {
     today: inputs.today, staleDays: STALE_PRICE_DAYS, bulkDecisions: order.cost.plan.decisions, exists: inputs.exists,
@@ -111,9 +140,12 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
   const cheaper: CheaperInput = {
     inputs: [selectionInputFromBom(name, lines, inputs.requirements, bom, inputs.where)],
     catalog, exists: inputs.exists, purchasing: bom.purchasing, sets: 1, recorded: order, complete: isComplete(report),
+    liveCheck: bom.liveCheck,
   }
-  const offline = offlineSitePlan(cheaper)
-  const uploadGate = boardUploadGate(report, bom.liveCheck)
+  const offline: OfflineSitePlan = chosenFor === undefined
+    ? offlineSitePlan(cheaper)
+    : { ok: false, reason: `this board's parts were chosen for the order in ${chosenFor}, which is compared there` }
+  const uploadGate = boardUploadGate(report, bom.liveCheck, chosenFor)
   const uploads = gatedUploadFiles(order.cost.parts.map((part) => part.item), order.cost.plan, uploadGate)
   return {
     conditions: inputs.conditions, inputs, report,
@@ -122,17 +154,24 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
       nothingToBuy: inputs.nothingToBuy, uploadGate, order,
       boundDeclared: inputs.requirements.bodyHeightMaxMm !== undefined,
       selection: {
-        liveCheck: bom.liveCheck, orderSite: orderSiteNotes({ order, offline, boards: [{ board: name, lines, bom, catalog }], purchasing: bom.purchasing, sets: 1 }),
+        liveCheck: bom.liveCheck, chosenFor, orderSite: orderSiteNotes({ order, offline, boards: [{ board: name, lines, bom, catalog }], purchasing: bom.purchasing, sets: 1 }),
         flags: flagRows([{ board: name, lines, bom, catalog }], false, offline),
         operating: [{ board: name, operating: inputs.requirements.operating }],
       },
     }),
     lines, bom, catalog, nothingToBuy: inputs.nothingToBuy, order, uploads, uploadGate, offline, cheaper,
+    ...(chosenFor === undefined ? {} : { chosenFor }),
   }
 }
 
 /** The live-check and cheaper-parts lines for one board's evaluation (tools/bom/order-notes.ts). */
 function orderNotes(evaluation: Evaluation): readonly string[] {
+  if (evaluation.chosenFor !== undefined) {
+    return [
+      `parts chosen for the order in ${evaluation.chosenFor}: its live check, order site and cheaper-part comparison ` +
+        `are reported by make bom there, and make select runs there`,
+    ]
+  }
   return [liveCheckNote(evaluation.bom.liveCheck), ...cheaperNote(evaluation.cheaper, evaluation.offline)]
 }
 

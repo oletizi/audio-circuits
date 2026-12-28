@@ -1,8 +1,9 @@
 /**
  * A board's parts-list choices: which catalog part, at which site, fills each derived line
  * (`lines`, recorded picks: tools/bom/board-bom-picks.ts), the parts the circuit does not know
- * about (`extras`: sockets, stripboard, wire, knobs), how many to buy (`purchasing`), and the
- * last live stock check (`liveCheck`).
+ * about (`extras`: sockets, stripboard, wire, knobs), how many to buy (`purchasing`), the
+ * last live stock check (`liveCheck`), and - on a member of a set whose picks the set's select wrote -
+ * which set chose them (`chosenFor`, the set's directory relative to the repository root).
  *
  * `make bom` reports against this file and never writes it. Only `bom select` (`make select`)
  * writes it: the picks are chosen by rule and recorded, or pinned by a person with a why.
@@ -17,7 +18,7 @@ import {
   type Extra, type ExtraDraft, type LiveCheck, type Pick, type PinPick,
 } from "./board-bom-picks.ts"
 
-export type { Extra, ExtraDraft, ExtraRequirement, LiveCheck, Pick, PinPick, RulePick } from "./board-bom-picks.ts"
+export type { Extra, ExtraDraft, ExtraRequirement, LiveCheck, Pick, PinPick, RulePick, StruckRecord } from "./board-bom-picks.ts"
 
 export type Purchasing =
   | {
@@ -67,6 +68,9 @@ export interface BoardBom {
   readonly allowances: Readonly<Record<string, Allowance>>
   /** The last live stock check, written only by select; absent until select has run. */
   readonly liveCheck?: LiveCheck
+  /** The set whose select chose these picks (its directory, repo-relative), written only by that
+   * select; absent when the board's own select chose them. */
+  readonly chosenFor?: string
 }
 
 /** What select reads from a bom.json: everything but the rule picks, which it remakes. */
@@ -223,7 +227,7 @@ export function excludedKeys(bom: BoardBom): ReadonlySet<string> {
  * or extras yet must say so explicitly, with `{}` / `[]`. */
 /** Every top-level key a bom.json may hold; any other is refused, so a misspelt or retired key is never
  * silently ignored. */
-const BOM_FIELDS: ReadonlySet<string> = new Set(["purchasing", "lines", "extras", "excluded", "allowances", "liveCheck"])
+const BOM_FIELDS: ReadonlySet<string> = new Set(["purchasing", "lines", "extras", "excluded", "allowances", "liveCheck", "chosenFor"])
 
 export function parseBoardBom(json: unknown, file: string): BoardBom {
   const record = requireRecord(json, "the board bom", file)
@@ -234,7 +238,12 @@ export function parseBoardBom(json: unknown, file: string): BoardBom {
   const allowances = parseAllowances(record["allowances"], file)
   refuseUnknownFields(record, BOM_FIELDS, "the board bom", file)
   const liveCheck = parseLiveCheck(record["liveCheck"], file)
-  return { purchasing, lines, extras, excluded, allowances, ...(liveCheck === undefined ? {} : { liveCheck }) }
+  const chosenFor = record["chosenFor"] === undefined
+    ? undefined : requireNonEmptyString(record["chosenFor"], "chosenFor (the set directory whose select chose these picks)", file)
+  return {
+    purchasing, lines, extras, excluded, allowances,
+    ...(liveCheck === undefined ? {} : { liveCheck }), ...(chosenFor === undefined ? {} : { chosenFor }),
+  }
 }
 
 /** A bom.json as select reads it (`parseBoardBomForSelect`, tools/bom/board-bom-picks.ts): the same

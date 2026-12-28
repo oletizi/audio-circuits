@@ -161,7 +161,7 @@ test("parseBoardBom throws naming the field when an extra is missing part or why
       },
       FILE,
     ),
-  ).toThrow(/extras\[0\] has no site, selected date or part/)
+  ).toThrow(/extras\[0\] has no site or part recorded/)
   expect(() =>
     parseBoardBom(
       {

@@ -6,7 +6,8 @@
  *
  * A directory holding `bom-set.json` and no perfboard.json selects the SET as one order; a directory
  * holding both refuses, as `bom` does. Like every other single-board verb, the directory you are
- * standing in (or -C) is the board.
+ * standing in (or -C) is the board - unless a set lists it, when the board's select refuses and names
+ * the set to run it in (tools/bom/select.ts, tools/bom/membership.ts).
  *
  * Supplier clients are built through tools/suppliers/clients.ts, which alone reads the key files. A
  * refusal - a line with nothing to buy, a pin that no longer fits, a supplier that refused a lookup -
@@ -27,8 +28,10 @@ function summary(result: SelectResult): readonly string[] {
     : plan.away.map((line) => `${line.lineId} goes to the other site: ${line.why}`)
   const perSite = [...plan.cost.perSite].map(([site, micros]) => `${site} ${fromMicros(micros).toFixed(2)}`)
   const struck = [...result.reasons].map(([key, why]) => `  struck ${key}: ${why}`)
+  const failed = plan.failedSites.map((failure) => `  site ${failure.site} passed over, its plan failed: ${failure.reason}`)
   return [
     `primary site: ${plan.primary}; ${away.join("; ")}`,
+    ...failed,
     `order cost, in each site's currency: ${perSite.join(", ")}`,
     `live check: ${liveText(result)}`,
     ...struck,

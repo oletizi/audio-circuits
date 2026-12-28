@@ -111,7 +111,7 @@ async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
     inputs: evaluated.map(({ evaluation: { inputs, bom } }) =>
       selectionInputFromBom(inputs.name, inputs.lines, inputs.requirements, bom, inputs.where)),
     catalog: first.catalog, exists: first.inputs.exists, purchasing: set.purchasing, sets: set.sets,
-    recorded: order, complete,
+    recorded: order, complete, liveCheck: set.liveCheck,
   }
   const offline = offlineSitePlan(cheaper)
   const notes = [liveCheckNote(set.liveCheck), ...cheaperNote(cheaper, offline)]

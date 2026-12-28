@@ -77,3 +77,41 @@ test("a search error at one site propagates with the site named and the original
   expect(thrown.message).toContain("u_reg")
   expect(thrown.cause).toBeInstanceOf(Error)
 })
+
+function stabilityFixture(capAtS2: { readonly esr: number }) {
+  // Invented prices. The S1 capacitor cannot meet the regulator's ESR window, so S1's restricted
+  // search refuses; the S2 capacitor's ESR is set by the test.
+  const window = { "cout-min-farads": 22e-6, "cout-esr-min-ohms": 0.1, "cout-esr-max-ohms": 1 }
+  const reg = (site: string) => candidate(`reg-${site}`, {
+    stock: false, kind: "ic", site, breaks: [{ quantity: 1, unitPrice: 0.5 }], parameters: window,
+  })
+  const cap = (site: string, esr: number) => candidate(`cap-${site}`, {
+    stock: false, kind: "capacitor", site, specs: { farads: 100e-6, esrMaxOhms: esr, esrTypOhms: esr },
+    breaks: [{ quantity: 1, unitPrice: 0.1 }],
+  })
+  const lines = [
+    line("p|u_reg", "p", 1, [reg("S1"), reg("S2")]),
+    line("p|c_out", "p", 1, [cap("S1", 0.05), cap("S2", capAtS2.esr)]),
+  ]
+  const couplings = [{
+    board: "p",
+    coupling: { kind: "output-capacitor-stability" as const, regulator: "u_reg", capacitor: "c_out", source: "test fixture" },
+    regulatorLine: "p|u_reg", capacitorLine: "p|c_out",
+  }]
+  return { lines, couplings }
+}
+
+test("a site whose plan fails is passed over when another site's plan succeeds", () => {
+  const { lines, couplings } = stabilityFixture({ esr: 0.3 })
+  const plan = chooseSitePlan(lines, couplings, RUN, 1)
+  expect(plan.primary).toBe("S2")
+  expect(plan.assignment.get("p|c_out")?.entry.id).toBe("cap-S2")
+  expect(plan.failedSites.map((failed) => failed.site)).toEqual(["S1"])
+  expect(plan.failedSites[0]?.reason).toContain("cap-S1")
+})
+
+test("when every site's plan fails, the refusal names each site and its reason", () => {
+  const { lines, couplings } = stabilityFixture({ esr: 5 })
+  expect(() => chooseSitePlan(lines, couplings, RUN, 1)).toThrow(/no site's plan succeeded/)
+  expect(() => chooseSitePlan(lines, couplings, RUN, 1)).toThrow(/the plan for site "S1" failed: [\s\S]*cap-S1[\s\S]*the plan for site "S2" failed: [\s\S]*cap-S2/)
+})
