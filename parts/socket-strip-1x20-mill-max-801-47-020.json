@@ -1,0 +1,128 @@
+{
+  "id": "socket-strip-1x20-mill-max-801-47-020",
+  "kind": "connector",
+  "description": "20-position single-row female socket strip, 2.54 mm pitch, through hole, Mill-Max 801-47-020-10-012000 (low profile, long insulator, gold-flash clip)",
+  "manufacturer": "Mill-Max",
+  "mpn": "801-47-020-10-012000",
+  "specs": {
+    "package": "socket-strip",
+    "pins": 20,
+    "rows": 1,
+    "pitchMm": 2.54,
+    "device": "801-47-020-10-012000"
+  },
+  "parameters": {
+    "pitch-mm": 2.54,
+    "pins": 20,
+    "rows": 1,
+    "accepts-square-lead-mm": 0.64,
+    "body-height-mm": 4.191
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max data sheet 'PRODUCT NUMBER: 801-47-020-10-012000' (fetched 2026-12-27). Mouser 575-8014702010012000 and Digi-Key ED11223-ND list the same order code (Parts tool, 2026-12-27)."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/801-47-020-10-012000/7364098",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Connector Type: Receptacle', 'Contact Type: Female Socket', 'Mounting Type: Through Hole'. Mill-Max data sheet: 'Type: Machined Pin Socket'."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max data sheet (fetched 2026-12-27), General Information: 'Number of Pins: 20'."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max data sheet (fetched 2026-12-27), Product Attributes: 'Rows: Single Row'."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max data sheet (fetched 2026-12-27), General Information: 'Pitch: .100\" (2,540mm)'."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max data sheet 'PRODUCT NUMBER: 801-47-020-10-012000', 'Description: Standard Solder Tail Socket'; the device is the order code. It is not the envelope's named 801-43-020-10-012000 (plating code 47, gold-flash clip, against 43's 30 microinch gold), so it is admitted at tier 2 on the parameters."
+    },
+    {
+      "spec": "param:pitch-mm",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max 801-47-020-10-012000 data sheet (fetched 2026-12-27), General Information: 'Pitch: .100\" (2,540mm)'."
+    },
+    {
+      "spec": "param:pins",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max 801-47-020-10-012000 data sheet (fetched 2026-12-27), General Information: 'Number of Pins: 20'."
+    },
+    {
+      "spec": "param:rows",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max 801-47-020-10-012000 data sheet (fetched 2026-12-27), Product Attributes: 'Rows: Single Row'."
+    },
+    {
+      "spec": "param:accepts-square-lead-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7161/Mill%20Max%20catalog.pdf",
+      "note": "Mill-Max catalogue (Digi-Key copy of the Mill Max catalog.pdf, PDF page 98, 'Low Profile Sockets' page), under 'Series 801...012 Low Profile Socket (long insulator), FIG. 4, 801-XX-0__-10-012000' (XX = plating code, 47 here): 'Series 801 and 803 receptacles use Hi-Rel, 6-finger BeCu #16 contact rated at 4.5 amps. Receptacles accept 0,76 diameter and 0,64 square pins.' The part's own data sheet (fetched 2026-12-27) states 'Accepting Lead Range: .025\"-.037\" (0,635-0,940mm)' and 'Contact Number: 47 - Standard 6 Finger Contact'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.mill-max.com/products/datasheet/801-47-020-10-012000",
+      "note": "Mill-Max 801-47-020-10-012000 data sheet (fetched 2026-12-27), Key Dimensions: 'Above Board Height: .165\" (4,191mm)', 'Insulator Height: .165\" (4,191mm)'; the fitted 801-43-020-10-012000 states the same 4,191 mm."
+    }
+  ],
+  "why": "Same machined body as the fitted 801-43-020-10-012000 (Mill-Max 801 low-profile long-insulator socket: above-board height 4.191 mm, tail 0.559 mm diameter x 3.175 mm, mounting hole 0.762 mm, same 6-finger contact) with a gold-flash clip (plating code 47) instead of 30 microinch gold. Meets the Seed socket envelope on its four parameters: 2.54 mm pitch, 20 pins, 1 row, accepts 0.64 mm square pins (catalogue FIG. 4 page, quoted above). About 2.88 (Mouser) and 2.76 (Digi-Key) USD each at 100, against 5.54 for the 801-43 at Mouser. The height equals the fitted part's.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Mill-Max/801-47-020-10-012000?qs=5aG0NVq1C4woV9if2SJmlQ%3D%3D",
+      "sku": "575-8014702010012000",
+      "currency": "USD",
+      "breaks": [
+        { "quantity": 1, "unitPrice": 3.76 },
+        { "quantity": 10, "unitPrice": 3.24 },
+        { "quantity": 30, "unitPrice": 3.23 },
+        { "quantity": 100, "unitPrice": 2.88 },
+        { "quantity": 250, "unitPrice": 2.63 },
+        { "quantity": 500, "unitPrice": 2.46 },
+        { "quantity": 1000, "unitPrice": 2.26 },
+        { "quantity": 2500, "unitPrice": 2.12 },
+        { "quantity": 5000, "unitPrice": 1.98 }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 455 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/801-47-020-10-012000/7364098",
+      "sku": "ED11223-ND",
+      "currency": "USD",
+      "breaks": [
+        { "quantity": 1, "unitPrice": 3.82 },
+        { "quantity": 10, "unitPrice": 3.249 },
+        { "quantity": 100, "unitPrice": 2.7615 },
+        { "quantity": 500, "unitPrice": 2.465 },
+        { "quantity": 1000, "unitPrice": 2.34741 }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

@@ -14,7 +14,9 @@
   "parameters": {
     "pitch-mm": 2.54,
     "pins": 20,
-    "rows": 1
+    "rows": 1,
+    "accepts-square-lead-mm": 0.64,
+    "body-height-mm": 4.191
   },
   "evidence": [
     {
@@ -61,6 +63,16 @@
       "spec": "param:rows",
       "url": "https://www.mill-max.com/products/datasheet/801-43-020-10-012000",
       "note": "Mill-Max 801-43-020-10-012000 data sheet (fetched 2026-12-27), Product Attributes: 'Rows: Single Row'."
+    },
+    {
+      "spec": "param:accepts-square-lead-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7161/Mill%20Max%20catalog.pdf",
+      "note": "Mill-Max catalogue (Digi-Key copy of Mill Max catalog.pdf, PDF page 98), 'Series 801...012 Low Profile Socket (long insulator), FIG. 4, 801-XX-0__-10-012000': 'Receptacles accept 0,76 diameter and 0,64 square pins.' The part's own data sheet (fetched 2026-12-27): 'Accepting Lead Range: .025\"-.037\" (0,635-0,940mm)'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.mill-max.com/products/datasheet/801-43-020-10-012000",
+      "note": "Mill-Max 801-43-020-10-012000 data sheet (fetched 2026-12-27), Key Dimensions: 'Above Board Height: .165\" (4,191mm)', 'Insulator Height: .165\" (4,191mm)'."
     }
   ],
   "why": "The model's own part number (the socket a Seed module plugs into). Only Mouser lists a price and stock for it (35 in stock at 7.19 USD in ones, 5.54 at 100); Digi-Key lists it as ED6536-20-ND at 0 stock with no price, which the tool refuses as a source, so this entry is Mouser-only. Specs are the supplier's own stated parameters; no Mill-Max datasheet was read for the 20-position part (the Digi-Key link is the generic 801-43-012 sheet).",
