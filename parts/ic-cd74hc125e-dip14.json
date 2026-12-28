@@ -1,0 +1,154 @@
+{
+  "id": "ic-cd74hc125e-dip14",
+  "kind": "ic",
+  "description": "CD74HC125E quad non-inverting 3-state bus buffer, 14-pin PDIP (300 mil), TI",
+  "manufacturer": "Texas Instruments",
+  "mpn": "CD74HC125E",
+  "specs": {
+    "type": "CD74HC125E",
+    "pins": 14,
+    "rowSpacingMm": 7.62,
+    "pitchMm": 2.54,
+    "device": "74HC125"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/CD74HC125E?qs=LfG3tU9ud8AvYC%252Ba8rjY3w%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for CD74HC125E (Texas Instruments), Mouser 595-CD74HC125E, Digi-Key 296-12781-5-ND (tube from TI)."
+    },
+    {
+      "spec": "type",
+      "url": "https://www.ti.com/lit/ds/symlink/cd74hc125.pdf",
+      "note": "TI CD74HC125 / CD54HC125 datasheet SCHS143D (revised April 2021, fetched 2026-12-27), Device Information table: 'CD74HC125E  PDIP (14)  19.30 mm x 6.40 mm'; orderable addendum: 'CD74HC125E  Active  Production  PDIP (N) | 14  25 | TUBE  Pb-free Yes  -55 to 125  CD74HC125E'."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.ti.com/lit/ds/symlink/cd74hc125.pdf",
+      "note": "TI SCHS143D (fetched 2026-12-27), orderable addendum: 'CD74HC125E ... PDIP (N) | 14'; Figure 5-1 pinout for the 14-pin N package, pins 1OE to 14 VCC."
+    },
+    {
+      "spec": "rowSpacingMm",
+      "url": "https://www.ti.com/lit/ml/mpdi002/mpdi002.pdf",
+      "note": "TI mechanical drawing N (R-PDIP-T**), plastic dual-in-line package, 14-pin column (4040049/E 12/2002; the N package the CD74HC125 datasheet's addendum names for CD74HC125E): lead span 0.300 (7.62) min to 0.325 (8.26) max. Digi-Key Product Information API, 2026-12-27: 'Package / Case: 14-DIP (0.300 in, 7.62mm)'."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.ti.com/lit/ml/mpdi002/mpdi002.pdf",
+      "note": "TI mechanical drawing N (R-PDIP-T**) (4040049/E 12/2002): lead pitch 0.100 (2.54)."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.ti.com/lit/ds/symlink/cd74hc125.pdf",
+      "note": "TI CD74HC125 datasheet SCHS143D (fetched 2026-12-27), title 'CDx4HC125 Quadruple Buffers with 3-State Outputs': 'This device contains four independent buffers with 3-state outputs. Each gate performs the Boolean function Y = A in positive logic.' CD74HC125E is the HC125 in PDIP (the same function as the SN74HC125N, whose datasheet is the same-numbered 'SNx4HC125')."
+    }
+  ],
+  "why": "Tier-1 second source for U_MIDIDRV (envelope 74HC125): TI's CD74HC125E, the same quad 3-state buffer in the same 14-pin 300 mil PDIP, cheaper than the fitted SN74HC125N at 100 (0.713 Mouser, 0.737 Digi-Key against 0.897 and 1.133). Digi-Key also lists a Harris/Rochester Electronics Marketplace offer, which `parts source` refuses and which was not used. The datasheet's own N0014A drawing is not in its text layer; the PDIP dimensions come from TI's generic N (R-PDIP-T**) drawing.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/CD74HC125E?qs=LfG3tU9ud8AvYC%252Ba8rjY3w%3D%3D",
+      "sku": "595-CD74HC125E",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.24
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.893
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.807
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.713
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.668
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.641
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.592
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.575
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.563
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 1121 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/CD74HC125E/475901",
+      "sku": "296-12781-5-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.27
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.921
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.8336
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.737
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.69096
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.6632
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.64034
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.6162
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.60166
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

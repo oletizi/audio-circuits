@@ -1,0 +1,150 @@
+{
+  "id": "resistor-10r-metal-film-1w-0207-fmp100-jr52",
+  "kind": "resistor",
+  "description": "10 ohm, 5%, 1 W flameproof metal-film axial resistor, 0207-size body, Yageo FMP100JR-52-10R",
+  "manufacturer": "Yageo",
+  "mpn": "FMP100JR-52-10R",
+  "specs": {
+    "ohms": 10,
+    "tolerancePercent": 5,
+    "watts": 1,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/FMP100JR-52-10R?qs=wcZjbqjoJei%252Bu422T%252BHeJQ%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for FMP100JR-52-10R (Yageo)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/FMP100JR-52-10R/2058571",
+      "note": "Digi-Key Product Information API, 2026-12-27: resistance 10 ohm; the order code's value field is the datasheet's RKM coding (Yageo FMP series datasheet, ordering information (7): 100R = 100 ohm, 10K = 10,000 ohm, 1M = 1,000,000 ohm). Mouser Search API lists the same part."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-FMP_DATASHEET.pdf",
+      "note": "Yageo FMP series datasheet (V.9, 13 Jan 2026, fetched 2026-12-27), Ordering Information: (3) TOLERANCE J = +-5%, the J after FMP100. Digi-Key API 2026-12-27: Tolerance +-5%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-FMP_DATASHEET.pdf",
+      "note": "Yageo FMP series datasheet (V.9, 13 Jan 2026, fetched 2026-12-27), Ordering Information: (2) POWER RATING 100 = 1W, and the ELECTRICAL CHARACTERISTICS table's 'Power Rating at 70 C' row gives FMP100 1W. Digi-Key API 2026-12-27: Power 1W."
+    },
+    {
+      "spec": "package",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-FMP_DATASHEET.pdf",
+      "note": "Yageo FMP series datasheet (V.9, 13 Jan 2026, fetched 2026-12-27), DIMENSIONS table row FMP100: L 6.3 +-0.5 mm, psiD 2.4 +-0.2 mm - the DIN 0207 body size. Digi-Key API 2026-12-27: Size / Dimension 2.40mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-FMP_DATASHEET.pdf",
+      "note": "Yageo FMP series datasheet (V.9, 13 Jan 2026, fetched 2026-12-27), DIMENSIONS table row FMP100: L 6.3 +-0.5 mm, psiD 2.4 +-0.2 mm; recorded at the nominal 2.4 mm as the other Yageo entries do."
+    }
+  ],
+  "why": "Yageo FMP100JR-52-10R: 10 ohm, 5%, 1 W (at 70 C) flameproof metal-film axial resistor in the FMP100 0207-size body (L 6.3, D 2.4 mm per its datasheet), for R127 (RC, the MIDI OUT pin 5 resistor the owner ruled a 5% 1 W part, docs/known-gaps.md G381, G382). The 1 W rating is the line's rated watts, not an assumption; the FMP series is Yageo's 1 W 0207-size part at about half the Vishay PR01's price at 100. Order code decoded from the Yageo FMP datasheet's Ordering Information: power 100 (1W), tolerance J (5%), packing R (reel pack; Mouser sells it as MouseReel and Digi-Key as cut tape), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/FMP100JR-52-10R?qs=wcZjbqjoJei%252Bu422T%252BHeJQ%3D%3D",
+      "sku": "603-FMP100JR-52-10R",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.107
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.079
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.072
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.055
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.047
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.032
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.028
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 3012 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/FMP100JR-52-10R/2058571",
+      "sku": "10WCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.14
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.089
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0744
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0656
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0579
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.04948
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0442
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.03971
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

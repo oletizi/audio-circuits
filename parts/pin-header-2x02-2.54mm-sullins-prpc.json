@@ -1,0 +1,102 @@
+{
+  "id": "pin-header-2x02-2.54mm-sullins-prpc",
+  "kind": "connector",
+  "description": "4-position, double-row, 2.54 mm male pin header, through hole, Sullins Connector Solutions PRPC002DAAN-RC",
+  "manufacturer": "Sullins Connector Solutions",
+  "mpn": "PRPC002DAAN-RC",
+  "specs": {
+    "package": "pin-header",
+    "pins": 4,
+    "rows": 2,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 8.34,
+    "contact-length-post-mm": 3.05
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for PRPC002DAAN-RC (Sullins Connector Solutions)."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 4', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 2'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.34 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:contact-length-post-mm",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Length - Post: 3.05 mm' (the tail below the insulator; the fitted Samtec TSW-1xx-07 is 2.54 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    }
+  ],
+  "why": "Sullins Connector Solutions PRPC002DAAN-RC: a native 4-position 2 x 2 2.54 mm through-hole male pin header (Sullins PRPC breakaway family), so the fit check's exact pin-count and row equality holds. The line is footprint-only (PinHeader_2x02_P2.54mm_Vertical: pins, rows, pitch). About 0.064 USD each at 100 at Digi-Key against 0.272 for the Samtec TSW-102-07-G-D; Mouser has no listing for this order code (Digi-Key source only). Height above the board 8.34 mm, not above the fitted Samtec's 8.38 mm; the tail is 3.05 mm against the Samtec's 2.54 mm (reported, since the height rule covers only the body above the board).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC002DAAN-RC/2775292",
+      "sku": "35-PRPC002DAAN-RC-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.075
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0638
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0569
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.05418
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.04836
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.04605
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

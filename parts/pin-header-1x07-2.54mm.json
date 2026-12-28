@@ -10,6 +10,10 @@
     "rows": 1,
     "pitchMm": 2.54
   },
+  "parameters": {
+    "body-height-mm": 8.38,
+    "contact-length-post-mm": 2.54
+  },
   "evidence": [
     {
       "spec": "mpn",
@@ -35,6 +39,16 @@
       "spec": "pitchMm",
       "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-107-07-G-S/1101320",
       "note": "Digi-Key Product Information API, 2026-12-25: 'Pitch - Mating: 0.100\" (2.54mm)'; 'Mounting Type: Through Hole'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-107-07-G-S/1101320",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 0.100 in (2.54mm)' plus 'Contact Length - Mating: 0.230 in (5.84mm)' = 8.38 mm of the TSW-107-07-G-S above the board. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:contact-length-post-mm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-107-07-G-S/1101320",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Length - Post: 0.100 in (2.54mm)'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
     }
   ],
   "why": "The model's own part: Samtec TSW-107-07-G-S, a native 7-position single-row header, so the pin count is the as-sold count. About 0.63 USD each in ones at Mouser and 0.76 at Digi-Key; stocked at both.",

@@ -1,0 +1,150 @@
+{
+  "id": "pin-header-1x07-2.54mm-amphenol-77311",
+  "kind": "connector",
+  "description": "7-position, single-row, 2.54 mm male pin header, through hole, Amphenol ICC (FCI) 77311-118-07LF",
+  "manufacturer": "Amphenol ICC (FCI)",
+  "mpn": "77311-118-07LF",
+  "specs": {
+    "package": "pin-header",
+    "pins": 7,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 8.38,
+    "contact-length-post-mm": 3.05
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for 77311-118-07LF (Amphenol ICC (FCI))."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 7', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.54 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.38 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:contact-length-post-mm",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Length - Post: 3.05 mm' (the tail below the insulator; the fitted Samtec TSW-1xx-07 is 2.54 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    }
+  ],
+  "why": "Amphenol ICC (FCI) 77311-118-07LF: a native 7-position 1 x 7 2.54 mm through-hole male pin header (Amphenol FCI Dubox 77311 family), so the fit check's exact pin-count and row equality holds. The line is footprint-only (PinHeader_1x07_P2.54mm_Vertical: pins, rows, pitch). About 0.39 USD each at 100 at both sites against 0.548 for the Samtec. Height above the board 8.38 mm, not above the fitted Samtec's 8.38 mm; the tail is 3.05 mm against the Samtec's 2.54 mm (reported, since the height rule covers only the body above the board).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-FCI/77311-118-07LF?qs=5xI8GKdkXll7Gz9QHJfLUg%3D%3D",
+      "sku": "649-77311-118-07LF",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.53
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.46
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.431
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.388
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.355
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.313
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.294
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.275
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 1421 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/77311-118-07LF/1524126",
+      "sku": "609-6400-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.55
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.467
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.397
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.35428
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.33735
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.30113
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.28676
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}
