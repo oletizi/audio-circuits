@@ -50,7 +50,7 @@ export function qualifyingSources(fitting: Iterable<CatalogEntry>, struck: Reado
     })
   }
   const chosen = active.length > 0 ? active : nrnd
-  return [...chosen].sort((a, b) => compareText(a.entry.id, b.entry.id) || compareText(a.site, b.site))
+  return [...chosen].sort((a, b) => compareText(a.entry.id, b.entry.id) || compareText(a.site, b.site) || a.sourceIndex - b.sourceIndex)
 }
 
 export function candidatesFor(

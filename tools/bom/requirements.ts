@@ -12,7 +12,7 @@
  * Design: docs/superpowers/specs/2026-12-27-part-selection-design.md sections 1, 2, 2b, 2c.
  */
 import { isRecord } from "../perfboard/guards.ts"
-import { DIELECTRIC_LIST } from "./catalog.ts"
+import { DIELECTRIC_LIST, isDielectric } from "./catalog.ts"
 import type { Dielectric } from "./catalog.ts"
 import { ROLE_LIST } from "./roles.ts"
 import type { Role } from "./roles.ts"
@@ -107,10 +107,6 @@ function requireArray(value: unknown, what: string, where: string): readonly unk
   return value
 }
 
-function isDielectric(value: unknown): value is Dielectric {
-  return DIELECTRIC_LIST.some((item) => item === value)
-}
-
 function isRole(value: unknown): value is Role {
   return ROLE_LIST.some((item) => item === value)
 }
@@ -125,8 +121,13 @@ function validateConstraint(value: unknown, what: string, where: string): Constr
   const record = requireRecord(value, what, where)
   const source = requireSource(record, what, where)
   switch (record["kind"]) {
-    case "tolerance":
-      return { kind: "tolerance", maxPercent: requireNumber(record["maxPercent"], `${what}.maxPercent`, where), source }
+    case "tolerance": {
+      const maxPercent = requireNumber(record["maxPercent"], `${what}.maxPercent`, where)
+      if (maxPercent <= 0) {
+        throw new Error(`${where}: ${what}.maxPercent is ${maxPercent}; a tolerance bound must be positive, since no part has zero or negative tolerance.`)
+      }
+      return { kind: "tolerance", maxPercent, source }
+    }
     case "dielectric": {
       const allowed = requireArray(record["allowed"], `${what}.allowed`, where).map((item): Dielectric => {
         if (!isDielectric(item)) {
@@ -145,15 +146,24 @@ function validateConstraint(value: unknown, what: string, where: string): Constr
       if (!hasMin && !hasMax) {
         throw new Error(`${where}: ${what} states neither minOhms nor maxOhms, so it bounds nothing.`)
       }
+      const minOhms = hasMin ? requireNumber(record["minOhms"], `${what}.minOhms`, where) : undefined
+      const maxOhms = hasMax ? requireNumber(record["maxOhms"], `${what}.maxOhms`, where) : undefined
+      if (minOhms !== undefined && maxOhms !== undefined && minOhms > maxOhms) {
+        throw new Error(`${where}: ${what} has minOhms ${minOhms} above maxOhms ${maxOhms}, which no part can meet.`)
+      }
       return {
         kind: "esr",
-        ...(hasMin ? { minOhms: requireNumber(record["minOhms"], `${what}.minOhms`, where) } : {}),
-        ...(hasMax ? { maxOhms: requireNumber(record["maxOhms"], `${what}.maxOhms`, where) } : {}),
+        ...(minOhms === undefined ? {} : { minOhms }),
+        ...(maxOhms === undefined ? {} : { maxOhms }),
         source,
       }
     }
     case "volts":
-      return { kind: "volts", min: requireNumber(record["min"], `${what}.min`, where), source }
+    {
+      const min = requireNumber(record["min"], `${what}.min`, where)
+      if (min < 0) throw new Error(`${where}: ${what}.min is ${min}; a voltage rating bound cannot be negative.`)
+      return { kind: "volts", min, source }
+    }
     default:
       throw new Error(
         `${where}: ${what}.kind is "${String(record["kind"])}"; the constraint vocabulary is ` +
@@ -180,11 +190,16 @@ function validateParameter(value: unknown, what: string, where: string): Envelop
         "State exactly one of equals, or at least one of min and max.",
     )
   }
+  const min = hasMin ? requireNumber(record["min"], `${what}.min`, where) : undefined
+  const max = hasMax ? requireNumber(record["max"], `${what}.max`, where) : undefined
+  if (min !== undefined && max !== undefined && min > max) {
+    throw new Error(`${where}: ${what} ("${name}") has min ${min} above max ${max}, which no part can meet.`)
+  }
   return {
     name,
     unit,
-    ...(hasMin ? { min: requireNumber(record["min"], `${what}.min`, where) } : {}),
-    ...(hasMax ? { max: requireNumber(record["max"], `${what}.max`, where) } : {}),
+    ...(min === undefined ? {} : { min }),
+    ...(max === undefined ? {} : { max }),
     ...(hasEquals ? { equals: requireString(record["equals"], `${what}.equals`, where) } : {}),
     source,
   }

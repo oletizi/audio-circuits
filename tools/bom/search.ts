@@ -139,7 +139,10 @@ const LISTED_COMBINATIONS = 20
 function describeCombination(groupLines: readonly SelectionLine[], combination: Assignment): string {
   return groupLines.map((line) => {
     const chosen = combination.get(line.id)
-    return `${line.id}=${chosen === undefined ? "?" : `${chosen.entry.id}@${chosen.site}`}`
+    if (chosen === undefined) {
+      throw new Error(`describeCombination: line "${line.id}" has no candidate in the combination - a defect in search.ts, whose combinations assign every line of the group.`)
+    }
+    return `${line.id}=${chosen.entry.id}@${chosen.site}`
   }).join(", ")
 }
 

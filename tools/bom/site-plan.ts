@@ -49,7 +49,7 @@ function inSite<T>(site: SiteName, run: () => T): T {
     return run()
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    throw new Error(`chooseSitePlan: the plan for site "${site}" failed: ${message}`)
+    throw new Error(`chooseSitePlan: the plan for site "${site}" failed: ${message}`, { cause: error })
   }
 }
 

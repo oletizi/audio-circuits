@@ -2,7 +2,7 @@ import { test, expect } from "bun:test"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { loadCatalog, parseCatalogEntry } from "../../tools/bom/catalog.ts"
+import { isDielectric, loadCatalog, parseCatalogEntry } from "../../tools/bom/catalog.ts"
 import type { CatalogEntry } from "../../tools/bom/catalog.ts"
 
 const FILE = "parts/r_100k_0207.json"
@@ -299,4 +299,21 @@ test("parses a source status and leaves an absent one absent", () => {
   expect(entry.sources[0].status?.seen).toBe("2026-12-27")
   expect(entry.sources[0].status?.text).toBe("Active")
   expect(parseCatalogEntry(valid(), FILE).sources[0].status).toBeUndefined()
+})
+
+test("parseCatalogEntry refuses a param: evidence entry with no matching parameter, naming both", () => {
+  const entry = valid({
+    evidence: [...VALID_EVIDENCE, { spec: "param:gbw-hz", url: "https://example.com/datasheet.pdf", note: "table 3" }],
+  })
+  expect(() => parseCatalogEntry(entry, FILE)).toThrow(/evidence entry "param:gbw-hz".*parameters\.gbw-hz is not present/)
+})
+
+test("isDielectric accepts a listed dielectric and refuses any other value", () => {
+  expect(isDielectric("C0G")).toBe(true)
+  expect(isDielectric("NP0")).toBe(false)
+  expect(isDielectric(5)).toBe(false)
+})
+
+test("every real catalog entry loads under the param evidence rule", () => {
+  expect(loadCatalog(path.join(import.meta.dir, "../../parts")).size).toBeGreaterThan(0)
 })

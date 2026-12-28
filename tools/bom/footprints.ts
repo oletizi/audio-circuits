@@ -218,11 +218,6 @@ function parsedPhysical(name: string, footprint: string): Physical | undefined {
   return undefined
 }
 
-/**
- * The physical facts a footprint implies. Throws on any footprint this table
- * does not recognise, naming it and the recognised set, and on a footprint with
- * nothing to buy (`NO_PART_FOOTPRINTS`), which has no physical facts to give.
- */
 /** A C_Disc variant's mounting: none is upright, `LaidDown` lies on the board. Any other variant
  * refuses: whether it stands up decides whether a height bound applies, and is not guessed. */
 function discMounting(variant: string | undefined, footprint: string): Mounting {
@@ -234,6 +229,11 @@ function discMounting(variant: string | undefined, footprint: string): Mounting 
   )
 }
 
+/**
+ * The physical facts a footprint implies. Throws on any footprint this table
+ * does not recognise, naming it and the recognised set, and on a footprint with
+ * nothing to buy (`NO_PART_FOOTPRINTS`), which has no physical facts to give.
+ */
 export function physicalFor(footprint: string, component: Component, pinNumbers: PinNumbers): Physical {
   const name = footprintName(footprint)
   const noPart = noPartRuleFor(footprint)

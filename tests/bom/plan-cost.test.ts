@@ -63,11 +63,13 @@ test("the same part at two sites is summed separately and totalled per site", ()
 })
 
 test("a line missing from the assignment throws, naming the line", () => {
+  // Invented prices.
   const s = candidate("s", false, [{ quantity: 1, unitPrice: 0.06 }])
   expect(() => assignmentCost([line("p|r1", "p", 1, [s])], new Map(), PURCHASING, 1)).toThrow("p|r1")
 })
 
 test("a candidate not among the line's candidates throws, naming the line", () => {
+  // Invented prices.
   const s = candidate("s", false, [{ quantity: 1, unitPrice: 0.06 }])
   const other = candidate("other", false, [{ quantity: 1, unitPrice: 0.06 }])
   expect(() => assignmentCost([line("p|r1", "p", 1, [s])], new Map([["p|r1", other]]), PURCHASING, 1)).toThrow("p|r1")

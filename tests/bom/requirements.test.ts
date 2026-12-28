@@ -238,3 +238,33 @@ describe("canonicalRequirementsJson", () => {
     expect(canonicalRequirementsJson(await make([t, v]))).not.toBe(canonicalRequirementsJson(await make([v, t])))
   })
 })
+
+describe("unsatisfiable bounds are refused", () => {
+  const withConstraint = (constraint: Record<string, unknown>) =>
+    board({ c1: { kind: "role", role: "supply", constraints: [{ ...constraint, source: "s" }], why: "x" } })
+  const withParameter = (parameter: Record<string, unknown>) =>
+    board({
+      q1: {
+        kind: "envelope",
+        envelope: { named: "2N3904", parameters: [{ unit: "A", source: "s", ...parameter }], audioPath: true, checks: {} },
+        why: "x",
+      },
+    })
+
+  test("an esr whose minOhms is above its maxOhms", async () => {
+    await expect(declare(withConstraint({ kind: "esr", minOhms: 2, maxOhms: 1 }))).rejects.toThrow(/minOhms 2 above maxOhms 1/)
+  })
+
+  test("an envelope parameter whose min is above its max", async () => {
+    await expect(declare(withParameter({ name: "ic", min: 5, max: 1 }))).rejects.toThrow(/min 5 above max 1/)
+  })
+
+  test("a tolerance maxPercent that is zero or negative", async () => {
+    await expect(declare(withConstraint({ kind: "tolerance", maxPercent: 0 }))).rejects.toThrow(/maxPercent is 0/)
+    await expect(declare(withConstraint({ kind: "tolerance", maxPercent: -1 }))).rejects.toThrow(/maxPercent is -1/)
+  })
+
+  test("a negative volts min", async () => {
+    await expect(declare(withConstraint({ kind: "volts", min: -5 }))).rejects.toThrow(/min is -5/)
+  })
+})

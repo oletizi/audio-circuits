@@ -53,7 +53,7 @@ export const DIELECTRIC_LIST = [
 /** The class 2 ceramics, whose capacitance moves with bias and temperature. */
 export const CLASS_2: ReadonlySet<Dielectric> = new Set<Dielectric>(["X7R", "X5R", "Y5V", "Z5U"])
 
-function isDielectric(value: string): value is Dielectric {
+export function isDielectric(value: unknown): value is Dielectric {
   return DIELECTRIC_LIST.some((item) => item === value)
 }
 
@@ -285,8 +285,7 @@ function optionalDielectric(value: unknown, what: string, where: string): Dielec
 }
 
 function parseParameters(value: unknown, evidence: readonly Evidence[], where: string): Readonly<Record<string, number | string>> {
-  if (value === undefined) return {}
-  const record = requireRecord(value, "parameters", where)
+  const record = value === undefined ? {} : requireRecord(value, "parameters", where)
   const out: Record<string, number | string> = {}
   for (const [name, item] of Object.entries(record)) {
     if (typeof item === "number") {
@@ -301,6 +300,16 @@ function parseParameters(value: unknown, evidence: readonly Evidence[], where: s
       )
     }
     out[name] = item
+  }
+  for (const entry of evidence) {
+    if (!entry.spec.startsWith("param:")) continue
+    const name = entry.spec.slice("param:".length)
+    if (!Object.hasOwn(out, name)) {
+      throw new Error(
+        `${where}: evidence entry "${entry.spec}" names a parameter, but parameters.${name} is not present. ` +
+          `Add parameters.${name} with the value the evidence supports, or remove the entry; evidence for nothing is not kept.`,
+      )
+    }
   }
   return out
 }

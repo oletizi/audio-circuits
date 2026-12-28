@@ -18,9 +18,10 @@ import { needsText } from "./needs-text.ts"
 import { ALLOWANCE_HEADER, allowanceCells } from "./allowance-text.ts"
 import { sortLines } from "./ordering.ts"
 import type { PickedOrder } from "./picked.ts"
+import { escapeCell } from "./markdown-cell.ts"
 import { selectionSections, type SelectionNotes } from "./render-selection.ts"
 import {
-  addToTotal, escapeCell, joinPerSource, manufacturerCell, renderBulkNote, renderTotalsTable, sourceCells, type Total,
+  addToTotal, joinPerSource, manufacturerCell, renderBulkNote, renderTotalsTable, sourceCells, type Total,
 } from "./render.ts"
 import type { BomSet, SetMember, SetPart } from "./set.ts"
 import type { NothingToBuy } from "./types.ts"

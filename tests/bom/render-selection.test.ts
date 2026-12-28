@@ -293,3 +293,9 @@ test("a set's BOM.md carries the same sections, with each member's operating con
   expect(text).toContain("| second-board | -10 to 45 C | invented fixture: a closed pedal enclosure, no airflow |")
   expect(text).toContain("| pin | staged-board: R1 | r_1k_mouser | Mouser |")
 })
+
+test("an nrnd pick whose line is missing from the offline selection throws instead of reading as no active part", () => {
+  const boards = [{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }]
+  const partial = offlineOf([{ key: "resistor 1k", candidates: [R1_MOUSER] }])
+  expect(() => flagRows(boards, false, partial)).toThrow(/line ".*disc laid" is not in the offline selection/)
+})

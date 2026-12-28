@@ -69,3 +69,15 @@ test("a misfit entry is excluded, and the result is sorted by entry id then site
   const got = candidatesFor(LINE, cat, undefined, new Set(), NEVER)
   expect(got.map((c) => `${c.entry.id}@${c.site}`)).toEqual(["b@Digi-Key", "b@Mouser", "z@Mouser"])
 })
+
+for (const lifecycle of ["last-time-buy", "obsolete", "unknown"] as const) {
+  test(`a ${lifecycle} source never qualifies, even normally stocked and with no active part`, () => {
+    const cat = catalogOf(entry("a", [source("Mouser", status(lifecycle, "normally-stocked"))]))
+    expect(candidatesFor(LINE, cat, undefined, new Set(), NEVER)).toEqual([])
+  })
+}
+
+test("two sources of one part at one site sort by source index", () => {
+  const cat = catalogOf(entry("a", [source("Mouser", GOOD), source("Mouser", GOOD)]))
+  expect(candidatesFor(LINE, cat, undefined, new Set(), NEVER).map((c) => c.sourceIndex)).toEqual([0, 1])
+})

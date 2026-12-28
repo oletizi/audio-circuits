@@ -17,7 +17,7 @@ import type { PickedBoard, PickedOrder } from "./picked.ts"
 import { assignmentCost, type PlanCost, type SelectionLine } from "./plan-cost.ts"
 import { fromMicros, toMicros } from "./quantity.ts"
 import { requirementLabel, type BoardRequirements } from "./requirements.ts"
-import { escapeCell } from "./render.ts"
+import { escapeCell } from "./markdown-cell.ts"
 import { extraSelectionId, lineSelectionId } from "./selection.ts"
 import type { RequiredLine } from "./types.ts"
 
@@ -82,8 +82,8 @@ function costByCurrency(cost: PlanCost): ReadonlyMap<string, number> {
     if (source === undefined) throw new Error(`costByCurrency: ${part.entry.id} lost its source - a bug in plan-cost.ts.`)
     const buy = cost.plan.buy(part.item.id, 0)
     const micros = buy.quantity * toMicros(buy.unitPrice)
-    const so_far = totals.get(source.currency)
-    totals.set(source.currency, so_far === undefined ? micros : so_far + micros)
+    const soFar = totals.get(source.currency)
+    totals.set(source.currency, soFar === undefined ? micros : soFar + micros)
   }
   return totals
 }
@@ -139,6 +139,8 @@ function awayWhy(input: OrderSiteInput, line: SelectionLine, pins: ReadonlyMap<s
   const offlineLine = offline.selection.lines.find((candidate) => candidate.id === line.id)
   if (offlineLine === undefined) throw new Error(`orderSiteNotes: line "${line.id}" is not in the offline selection - a bug in selection.ts.`)
   if (!offlineLine.candidates.some((candidate) => candidate.site === primary)) return `no qualifying part at ${primary}`
+  // Evaluated only for a single-currency order (primaryCostsMore returns false otherwise): costs in two
+  // currencies cannot be compared, so a mixed-currency order falls through to the generic wording below.
   if (primaryCostsMore(input, line, primary, offlineLine)) return `${picked} was cheaper for this order`
   return `a qualifying part at ${primary} is in the catalog; make select would reconsider it`
 }
@@ -171,8 +173,12 @@ const ACTIVE_NOW = "an active part now qualifies (run make select)"
 /** An nrnd pick, and every pin with its why, across the boards of one order. */
 export function flagRows(boards: readonly PickedBoard[], withBoard: boolean, offline: OfflineSitePlan): readonly FlagRow[] {
   const rows: FlagRow[] = []
-  const activeNow = (id: string): boolean =>
-    offline.ok && (offline.selection.lines.find((line) => line.id === id)?.candidates.some((candidate) => !candidate.nrnd) ?? false)
+  const activeNow = (id: string): boolean => {
+    if (!offline.ok) return false
+    const offlineLine = offline.selection.lines.find((line) => line.id === id)
+    if (offlineLine === undefined) throw new Error(`flagRows: line "${id}" is not in the offline selection - a bug in selection.ts.`)
+    return offlineLine.candidates.some((candidate) => !candidate.nrnd)
+  }
   const nrndWhy = (id: string): string => (activeNow(id) ? `${NRND_WHY}; ${ACTIVE_NOW}` : NRND_WHY)
   for (const { board, lines, bom, catalog } of boards) {
     for (const line of lines) {

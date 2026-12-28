@@ -25,6 +25,7 @@ import type { CatalogEntry, Source } from "./catalog.ts"
 import type { BuySuggestion } from "./quantity.ts"
 import type { BulkDecision } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
+import { escapeCell } from "./markdown-cell.ts"
 import { renderUploadNote, type UploadGate } from "./upload.ts"
 import { sortLines } from "./ordering.ts"
 import { needsText } from "./needs-text.ts"
@@ -38,10 +39,6 @@ const TABLE_HEADER = [
 ] as const
 
 const MICROS_PER_CURRENCY_UNIT = 1_000_000
-
-export function escapeCell(text: string): string {
-  return text.replace(/\|/g, "\\|").replace(/\n/g, "<br>")
-}
 
 /** Several per-source values in one cell, one per line, in the same order the
  * sources are listed in - so a viewer can match a "Links" line to the "Buy" /

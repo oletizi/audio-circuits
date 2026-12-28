@@ -49,3 +49,31 @@ test("equal plans fall to the site name", () => {
 test("a line with no candidates is refused", () => {
   expect(() => chooseSitePlan([line("p|l1", "p", 1, [])], [], RUN, 1)).toThrow(/no candidate/)
 })
+
+test("a search error at one site propagates with the site named and the original kept as the cause", () => {
+  // Invented prices. The only regulator and the only capacitor cannot meet the coupling, so the search at S1 refuses.
+  const regulator = candidate("reg", {
+    stock: false, kind: "ic", site: "S1", breaks: [{ quantity: 1, unitPrice: 0.5 }],
+    parameters: { "cout-min-farads": 22e-6, "cout-esr-min-ohms": 0.1, "cout-esr-max-ohms": 1 },
+  })
+  const cap = candidate("cap", {
+    stock: false, kind: "capacitor", site: "S1", specs: { farads: 100e-6, esrOhms: 0.05 }, breaks: [{ quantity: 1, unitPrice: 0.1 }],
+  })
+  const lines = [line("p|u_reg", "p", 1, [regulator]), line("p|c_out", "p", 1, [cap])]
+  const couplings = [{
+    board: "p",
+    coupling: { kind: "output-capacitor-stability" as const, regulator: "u_reg", capacitor: "c_out", source: "test fixture" },
+    regulatorLine: "p|u_reg", capacitorLine: "p|c_out",
+  }]
+  let thrown: unknown
+  try {
+    chooseSitePlan(lines, couplings, RUN, 1)
+  } catch (error) {
+    thrown = error
+  }
+  expect(thrown).toBeInstanceOf(Error)
+  if (!(thrown instanceof Error)) return
+  expect(thrown.message).toContain('the plan for site "S1" failed')
+  expect(thrown.message).toContain("u_reg")
+  expect(thrown.cause).toBeInstanceOf(Error)
+})
