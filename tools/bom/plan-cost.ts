@@ -17,6 +17,9 @@ export interface SelectionLine {
   /** `<board>|<line key>` or `<board>|extra:<n>`. */
   readonly id: string
   readonly board: string
+  /** How a reader names the line: its designators, or an extra's reason. It becomes the bought part's
+   * cover label and so its upload file's customer reference. */
+  readonly label: string
   readonly need: number
   readonly spares: boolean
   readonly candidates: readonly Candidate[]
@@ -58,7 +61,7 @@ function itemFor(line: SelectionLine, assignment: Assignment): BuyItem {
     )
   }
   const entry = { ...chosen.entry, id: `${chosen.entry.id}@${chosen.site}`, sources: [source] }
-  return { id: line.id, key: line.id, label: line.id, entry, need: line.need, spares: line.spares }
+  return { id: line.id, key: line.id, label: line.label, entry, need: line.need, spares: line.spares }
 }
 
 export function assignmentCost(

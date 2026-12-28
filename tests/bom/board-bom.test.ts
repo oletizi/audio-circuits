@@ -6,16 +6,18 @@ const FILE = "boards/staged-board/bom.json"
 const VALID_PROTOTYPE = {
   purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
   lines: {
-    "resistor 100k 0207": "r_100k_0207",
+    "resistor 100k 0207": { part: "r_100k_0207", site: "Mouser", by: "rule", selected: "2026-12-27" },
   },
-  extras: [{ part: "transistor_socket_to92", quantity: 6, why: "one per BJT, plus spares" }],
-}
+  extras: [{ part: "transistor_socket_to92", site: "Mouser", selected: "2026-12-27", quantity: 6, why: "one per BJT, plus spares" }],
+} as const
 
 test("parseBoardBom accepts a well-formed prototype file", () => {
   const bom = parseBoardBom(VALID_PROTOTYPE, FILE)
   expect(bom.purchasing).toEqual({ mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 })
-  expect(bom.lines).toEqual({ "resistor 100k 0207": "r_100k_0207" })
-  expect(bom.extras).toEqual([{ part: "transistor_socket_to92", quantity: 6, why: "one per BJT, plus spares", spares: true }])
+  expect(bom.lines).toEqual({ "resistor 100k 0207": { part: "r_100k_0207", site: "Mouser", by: "rule", selected: "2026-12-27" } })
+  expect(bom.extras).toEqual([{
+    part: "transistor_socket_to92", site: "Mouser", selected: "2026-12-27", quantity: 6, why: "one per BJT, plus spares", spares: true,
+  }])
 })
 
 test("parseBoardBom accepts a well-formed run file with no lines or extras chosen yet", () => {
@@ -143,7 +145,7 @@ test("parseBoardBom throws when an extra's quantity is not positive", () => {
   const withExtra = (quantity: number): unknown => ({
     purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
     lines: {},
-    extras: [{ part: "wire", quantity, why: "hookup wire" }],
+    extras: [{ part: "wire", site: "Mouser", selected: "2026-12-27", quantity, why: "hookup wire" }],
   })
   expect(() => parseBoardBom(withExtra(0), FILE)).toThrow(/extras\[0\].quantity \(0\) must be a positive number/)
   expect(() => parseBoardBom(withExtra(-1), FILE)).toThrow(/extras\[0\].quantity/)
@@ -155,17 +157,17 @@ test("parseBoardBom throws naming the field when an extra is missing part or why
       {
         purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
         lines: {},
-        extras: [{ quantity: 1, why: "x" }],
+        extras: [{ site: "Mouser", selected: "2026-12-27", quantity: 1, why: "x" }],
       },
       FILE,
     ),
-  ).toThrow(/extras\[0\].part/)
+  ).toThrow(/extras\[0\] has no site, selected date or part/)
   expect(() =>
     parseBoardBom(
       {
         purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
         lines: {},
-        extras: [{ part: "wire", quantity: 1 }],
+        extras: [{ part: "wire", site: "Mouser", selected: "2026-12-27", quantity: 1 }],
       },
       FILE,
     ),
@@ -178,8 +180,8 @@ test("parseBoardBom reads an extra's spares: absent is true, false is kept", () 
       purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
       lines: {},
       extras: [
-        { part: "socket", quantity: 3, why: "sockets" },
-        { part: "wire_kit", quantity: 1, why: "wire", spares: false },
+        { part: "socket", site: "Mouser", selected: "2026-12-27", quantity: 3, why: "sockets" },
+        { part: "wire_kit", site: "Mouser", selected: "2026-12-27", quantity: 1, why: "wire", spares: false },
       ],
     },
     FILE,
@@ -193,14 +195,14 @@ test("parseBoardBom throws naming the extra and the fix when spares is not a boo
       {
         purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 },
         lines: {},
-        extras: [{ part: "wire_kit", quantity: 1, why: "wire", spares: "no" }],
+        extras: [{ part: "wire_kit", site: "Mouser", selected: "2026-12-27", quantity: 1, why: "wire", spares: "no" }],
       },
       FILE,
     ),
   ).toThrow(/bom\.json: extras\[0\]\.spares is a string, not a boolean.*Write false/s)
 })
 
-test("parseBoardBom throws when lines is not an object of strings", () => {
+test("parseBoardBom throws when lines is not an object of picks", () => {
   expect(() =>
     parseBoardBom(
       { purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 }, lines: "nope", extras: [] },
@@ -237,7 +239,7 @@ test("a line in both lines and excluded refuses", () => {
   expect(() =>
     parseBoardBom(
       {
-        purchasing: PROTOTYPE_PURCHASING, lines: { "connector hdr": "hdr" }, extras: [],
+        purchasing: PROTOTYPE_PURCHASING, lines: { "connector hdr": { part: "hdr", site: "Mouser", by: "rule", selected: "2026-12-27" } }, extras: [],
         excluded: [{ line: "connector hdr", why: "owner buys the headers" }],
       },
       FILE,
@@ -292,4 +294,9 @@ test("allowances refuses a non-object, a non-positive or missing diameter, and a
     .toThrow(/allowances\["c"\]\.diameterMm \(0\) must be a positive number/)
   expect(() => parseBoardBom({ ...base, allowances: { c: { diameterMm: 5.6, why: "w", heightMm: 9 } } }, FILE))
     .toThrow(/allowances\["c"\]\.heightMm.*not a field/s)
+})
+
+test("a top-level key bom.json does not hold is refused, so a retired or misspelt key is never ignored", () => {
+  expect(() => parseBoardBom({ purchasing: PROTOTYPE_PURCHASING, lines: {}, extras: [], substitutions: {} }, FILE))
+    .toThrow(/the board bom\.substitutions is not a field/)
 })

@@ -1,5 +1,11 @@
 {
-  "purchasing": { "mode": "prototype", "shrinkage": 0.1, "stockQuantity": 100, "maxStockUnitPrice": 0.15, "maxStockOverage": 0.5 },
+  "purchasing": {
+    "mode": "prototype",
+    "shrinkage": 0.1,
+    "stockQuantity": 100,
+    "maxStockUnitPrice": 0.15,
+    "maxStockOverage": 0.5
+  },
   "lines": {
     "resistor 22R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-22r-metal-film-0207",
     "resistor 1.2K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1k2-metal-film-0207",
@@ -25,7 +31,15 @@
     {
       "part": "socket-to92-3position-machined-2.54mm",
       "quantity": 3,
-      "why": "sockets so the transistors can be swapped"
+      "why": "sockets so the transistors can be swapped",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 3,
+          "pitchMm": 2.54
+        },
+        "why": "a 3-position socket at 2.54 mm pitch, to hold a TO-92 transistor"
+      }
     },
     {
       "part": "hookup-wire-22awg-solid-assortment",

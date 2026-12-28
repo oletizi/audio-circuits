@@ -118,6 +118,11 @@ function everySpecKey<T extends readonly (keyof Specs)[]>(
 
 const SPEC_KEYS: readonly (keyof Specs)[] = everySpecKey(SPEC_KEY_LIST)
 const SPEC_KEY_SET: ReadonlySet<string> = new Set<string>(SPEC_KEY_LIST)
+
+/** Whether `value` names a `Specs` field. */
+export function isSpecKey(value: string): value is keyof Specs {
+  return SPEC_KEY_SET.has(value)
+}
 const EVIDENCE_SPEC_SET: ReadonlySet<string> = new Set<string>([...SPEC_KEY_LIST, "mpn"])
 
 export interface Evidence {
@@ -134,7 +139,7 @@ function isEvidenceSpecKey(value: string): value is keyof Specs | "mpn" | `param
  * circuit model. */
 export type CatalogKind = ComponentKind | "accessory"
 
-function isCatalogKind(value: string): value is CatalogKind {
+export function isCatalogKind(value: string): value is CatalogKind {
   return isKnownKind(value) || value === "accessory"
 }
 

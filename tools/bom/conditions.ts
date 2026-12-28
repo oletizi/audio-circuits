@@ -13,7 +13,7 @@
  *
  * **THERE ARE TWO ARMS, AND A BOARD DECLARES EXACTLY ONE.** Both say what the rail is
  * and where every control sits; they differ only in where the per-resistor dissipation
- * figure `deriveNeeds` requires comes FROM.
+ * figure `deriveRequiredNeeds` requires comes FROM.
  *
  *   - `environment` - the board is SIMULATED. A full operating-point environment, with
  *     a source and a load, and `resistorDissipation` solves for the voltage actually
@@ -231,7 +231,7 @@ function validateBomConditions(value: unknown, where: string): BomConditions {
   if (hasEnvironment && hasRailBound) {
     throw new Error(
       `${where}: bomConditions() declares BOTH "environment" and "railBound". Those are two ` +
-        "different bases for one figure - the per-resistor dissipation deriveNeeds requires - and " +
+        "different bases for one figure - the per-resistor dissipation deriveRequiredNeeds requires - and " +
         "nothing here decides which binds. Declare exactly one: \"environment\" to solve for it, " +
         "\"railBound\" to bound it by the rail (tools/bom/rail-bound.ts).",
     )
@@ -242,7 +242,7 @@ function validateBomConditions(value: unknown, where: string): BomConditions {
   if (!hasEnvironment) {
     throw new Error(
       `${where}: bomConditions() declares neither "environment" nor "railBound", so there is no ` +
-        "basis for the per-resistor dissipation deriveNeeds requires. Declare \"environment\" (an " +
+        "basis for the per-resistor dissipation deriveRequiredNeeds requires. Declare \"environment\" (an " +
         "OperatingPointEnvironment, solved by tools/bom/dissipation.ts) or \"railBound\" (a rail " +
         "and a claimed rating, checked by tools/bom/rail-bound.ts).",
     )

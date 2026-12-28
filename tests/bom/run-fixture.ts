@@ -1,14 +1,20 @@
 /**
- * Fakes for tests/bom/run.test.ts and the CLI's `bom` verb test: a one-resistor
- * circuit module, a catalog entry that fits its line, and an in-memory filesystem
- * that records every write.
+ * Fakes for tests/bom/run.test.ts, tests/bom/select.test.ts and the CLI's `bom` and `select` verb
+ * tests: a one-resistor circuit module with its declared requirements and their review record, a
+ * catalog entry that fits its line and qualifies on status, and an in-memory filesystem that records
+ * every write. Every price here is invented for the tests.
  */
+import { createHash } from "node:crypto"
 import { net, type Network } from "../../lib/model/types.ts"
 import type { BomDeps, BomFs } from "../../tools/bom/run.ts"
-import type { CatalogEntry } from "../../tools/bom/catalog.ts"
+import type { CatalogEntry, Source } from "../../tools/bom/catalog.ts"
+import { canonicalRequirementsJson, type BoardRequirements } from "../../tools/bom/requirements.ts"
 import type { PerfboardBoardDeclaration } from "../../tools/perfboard/declaration.ts"
 
 export const RESISTOR_FOOTPRINT = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+export const REPO = "/repo"
+export const TODAY = "2026-09-30"
+export const ACTIVE = { lifecycle: "active", stocking: "normally-stocked", seen: "2026-09-01", text: "Active" } as const
 
 export function demoNetwork(): Network {
   return {
@@ -33,12 +39,42 @@ export const DEMO_CONDITIONS = {
   controlState: { potPositions: {}, switchPositions: {} },
 }
 
-export function demoModule(): Readonly<Record<string, unknown>> {
+export const DEMO_REQUIREMENTS: BoardRequirements = {
+  positions: { bias_resistor: { kind: "role", role: "control", constraints: [], why: "biases the input" } },
+  couplings: [],
+  operating: { ambientC: { min: 0, max: 40 }, statement: "test fixture" },
+}
+
+/** The line key the demo resistor derives under DEMO_REQUIREMENTS. */
+export const DEMO_LINE_KEY = "resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]"
+
+export function demoModule(requirements: BoardRequirements = DEMO_REQUIREMENTS): Readonly<Record<string, unknown>> {
   return {
     demo: demoNetwork,
     DESIGNATORS: { bias_resistor: "R1" },
     PIN_NUMBERS: {},
     bomConditions: () => DEMO_CONDITIONS,
+    bomRequirements: () => requirements,
+  }
+}
+
+/** A requirements review record for a board in `dir` (absolute, under REPO), and its verdict file. */
+export function reviewFiles(dir: string, requirements: BoardRequirements = DEMO_REQUIREMENTS): Record<string, string> {
+  const sha256 = createHash("sha256").update(canonicalRequirementsJson(requirements)).digest("hex")
+  return {
+    [`${dir}/requirements-review.json`]: JSON.stringify({
+      sha256, reviewer: "test reviewer", commit: "0000000", verdict: "docs/verdict.md",
+    }),
+    [`${REPO}/docs/verdict.md`]: "APPROVED\n",
+  }
+}
+
+/** A Mouser source, status active and normally stocked unless `overrides` says otherwise. The price is invented. */
+export function mouser(overrides: Partial<Source> = {}): Source {
+  return {
+    supplier: "Mouser", url: "https://mouser.com/x", sku: "603-MFR-25FBF52-100K", currency: "USD",
+    breaks: [{ quantity: 1, unitPrice: 0.1 }], checked: "2026-09-01", use: "standard", status: ACTIVE,
+    ...overrides,
   }
 }
 
@@ -49,14 +85,11 @@ export function fittingResistor(checked: string = "2026-09-01"): CatalogEntry {
     description: "100k 1/4W metal film resistor, 0207 body",
     manufacturer: "Yageo",
     mpn: "MFR-25FBF52-100K",
-    specs: { ohms: 100_000, watts: 0.25, package: "0207", leadSpacingMm: 10.16 },
+    specs: { ohms: 100_000, watts: 0.25, package: "0207", leadSpacingMm: 10.16, tolerancePercent: 1 },
     parameters: {}, evidence: [],
     why: "test fixture",
     stock: false,
-    sources: [{
-      supplier: "Mouser", url: "https://mouser.com/x", sku: "603-MFR-25FBF52-100K", currency: "USD",
-      breaks: [{ quantity: 1, unitPrice: 0.1 }], checked, use: "standard",
-    }],
+    sources: [mouser({ checked })],
   }
 }
 
@@ -98,7 +131,12 @@ export function memoryFs(initial: Readonly<Record<string, string>>): MemoryFs {
   }
 }
 
-/** Deps for a board at `dir`, choosing nothing unless `lines` says otherwise. */
+/** A memory filesystem holding a board's bom.json (text) and its requirements review. */
+export function boardFs(dir: string, bomText: string, extra: Readonly<Record<string, string>> = {}): MemoryFs {
+  return memoryFs({ [`${dir}/bom.json`]: bomText, ...reviewFiles(dir), ...extra })
+}
+
+/** Deps for a board at `dir`, picking nothing unless `lines` says otherwise. */
 export function demoDeps(
   fs: MemoryFs,
   catalog: ReadonlyMap<string, CatalogEntry> = new Map(),
@@ -113,11 +151,24 @@ export function demoDeps(
       catalogDirs.push(dir)
       return catalog
     },
-    today: () => "2026-09-30",
-    repoRoot: "/repo",
+    today: () => TODAY,
+    repoRoot: REPO,
   }
 }
 
-export function bomJson(lines: Readonly<Record<string, string>> = {}): string {
-  return JSON.stringify({ purchasing: { mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10 }, lines, extras: [] })
+export const PROTOTYPE_PURCHASING = {
+  mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 1, maxStockOverage: 10,
+} as const
+
+/** A rule pick of `part` at `site`, selected on TODAY. */
+export function rulePick(part: string, site = "Mouser"): Record<string, string> {
+  return { part, site, by: "rule", selected: TODAY }
 }
+
+export function bomJson(
+  lines: Readonly<Record<string, unknown>> = {}, more: Readonly<Record<string, unknown>> = {},
+): string {
+  return JSON.stringify({ purchasing: PROTOTYPE_PURCHASING, lines, extras: [], ...more })
+}
+
+export const LIVE_CHECK = { date: TODAY, sites: ["Mouser"] } as const

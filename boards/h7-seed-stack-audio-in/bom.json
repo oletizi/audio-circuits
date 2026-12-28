@@ -29,25 +29,34 @@
     {
       "part": "socket-dip8-open-frame-tin-7.62mm",
       "quantity": 2,
-      "why": "DIP-8 socket (7.62 mm rows) under U4 and U5 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)"
+      "why": "DIP-8 socket (7.62 mm rows) under U4 and U5 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 8,
+          "rowSpacingMm": 7.62,
+          "pitchMm": 2.54
+        },
+        "why": "a DIP-8 socket at 7.62 mm row spacing, to hold the DIP-8 part on its footprint"
+      }
     }
   ],
   "excluded": [
     {
-      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical",
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     },
     {
-      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical",
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
   ],
   "allowances": {
-    "capacitor 110pF C320C111F3G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": {
+    "capacitor 110pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]": {
       "diameterMm": 5.08,
       "why": "KEMET C1049 C320 body 5.08 mm long (lead axis) x 3.18 mm thick, as a rectangle centred between the pads along the footprint's axis, on drafted/h7-seed-stack/h7-seed-stack-audio-in/runs/8/final/h7-seed-stack-audio-in.kicad_pcb: smallest gap to any other footprint's courtyard 0.219 mm (C16 to TP17); C11's least is 1.666 mm (to C16); C11 and C16 bodies 1.796 mm apart. Measured by docs/superpowers/plans/2026-12-25-bom-every-board-execution/allowances/measure-body-clearance.py."
     },
-    "capacitor 160pF C326C161FAG5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": {
+    "capacitor 160pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]": {
       "diameterMm": 5.08,
       "why": "KEMET C1049 C326 body 5.08 mm long (lead axis) x 3.18 mm thick, as a rectangle centred between the pads along the footprint's axis, on drafted/h7-seed-stack/h7-seed-stack-audio-in/runs/8/final/h7-seed-stack-audio-in.kicad_pcb: smallest gap to any other footprint's courtyard 1.315 mm (C17 to R12); C12's least is 1.715 mm (to C17); C12 and C17 bodies 1.620 mm apart. Measured by docs/superpowers/plans/2026-12-25-bom-every-board-execution/allowances/measure-body-clearance.py."
     }

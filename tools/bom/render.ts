@@ -9,10 +9,13 @@
  * .superpowers/sdd/2026-09-30-bom/task-4-brief.md).
  *
  * Every line's row states what it needs ("Needs", tools/bom/needs-text.ts),
- * chosen or not. Rendering never dies on a part that cannot (yet) be bought:
- * an unchosen line renders its part columns as "not chosen", a chosen id absent from the catalog as
- * "unknown part" - the report (tools/bom/report.ts), not this file, is where
- * those states are flagged as problems.
+ * picked or not. Its part columns are the recorded pick at its site, priced from the recorded order
+ * (tools/bom/picked.ts) - the plan the upload files are written from, so the totals here are the sum
+ * of the buys written. A part several lines share is bought once: its first line carries the buy and
+ * the others say which line bought it. Rendering never dies on a part that cannot (yet) be bought:
+ * an unpicked line renders its part columns as "not chosen", a picked id absent from the catalog as
+ * "unknown part", and a pick at a site its entry has no source for says so - the report
+ * (tools/bom/report.ts), not this file, is where those states are flagged as problems.
  *
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
@@ -20,13 +23,13 @@ import type { BomLine, NothingToBuy } from "./types.ts"
 import { excludedKeys, type BoardBom, type Extra } from "./board-bom.ts"
 import type { CatalogEntry, Source } from "./catalog.ts"
 import type { BuySuggestion } from "./quantity.ts"
-import { buyItems, extraItemId, lineItemId, planBuys, type BulkDecision, type BuyPlan } from "./bulk.ts"
+import type { BulkDecision } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
-import { boardUploadItems, renderUploadNote, type UploadGate } from "./upload.ts"
+import { renderUploadNote, type UploadGate } from "./upload.ts"
 import { sortLines } from "./ordering.ts"
 import { needsText } from "./needs-text.ts"
 import { ALLOWANCE_HEADER, allowanceCells } from "./allowance-text.ts"
-import { SUBSTITUTION_HEADER, SUBSTITUTION_NOTE, substitutionCells } from "./substitution.ts"
+import { pickedPart, type PickedOrder } from "./picked.ts"
 
 const NOT_CHOSEN = "not chosen"
 const TABLE_HEADER = [
@@ -149,26 +152,38 @@ function rowForUnknownPart(label: readonly string[], needs: string, need: number
   }
 }
 
-function rowForChosen(
-  label: readonly string[], needs: string, need: number, entry: CatalogEntry, itemId: string,
-  plan: BuyPlan, totals: Map<string, Total>,
-): RenderedRow {
-  const cells = entry.sources.map((source, sourceIndex) => {
-    const result = sourceCells(source, plan.buy(itemId, sourceIndex))
-    addToTotal(totals, source.supplier, source.currency, result.linePrice)
-    return result
-  })
+function rowForNoSource(label: readonly string[], needs: string, need: number, entry: CatalogEntry, site: string): RenderedRow {
+  const message = `no ${site} source in ${entry.id}`
   return {
-    designators: label.join(", "),
-    needs,
-    need: String(need),
-    buy: joinPerSource(cells.map((c) => c.buy)),
-    description: entry.description,
-    manufacturer: manufacturerCell(entry),
-    links: joinPerSource(cells.map((c) => c.link)),
-    unit: joinPerSource(cells.map((c) => c.unit)),
-    linePrice: joinPerSource(cells.map((c) => c.line)),
+    designators: label.join(", "), needs, need: String(need),
+    buy: message, description: entry.description, manufacturer: manufacturerCell(entry), links: message,
+    unit: message, linePrice: message,
   }
+}
+
+/** A picked part's row. Its first line carries the part's buy from the recorded order; a later line
+ * sharing the part says which line bought it, so the part is counted once in the totals. */
+function rowForPicked(
+  label: readonly string[], needs: string, need: number, pick: { readonly part: string; readonly site: string },
+  context: RenderContext,
+): RenderedRow {
+  const entry = context.catalog.get(pick.part)
+  if (entry === undefined) return rowForUnknownPart(label, needs, need, pick.part)
+  const part = pickedPart(context.order, pick)
+  const source = part?.entry.sources[0]
+  if (part === undefined || source === undefined) return rowForNoSource(label, needs, need, entry, pick.site)
+  const base = {
+    designators: label.join(", "), needs, need: String(need), description: entry.description, manufacturer: manufacturerCell(entry),
+  }
+  const firstLabel = context.shown.get(part.entry.id)
+  if (firstLabel !== undefined) {
+    const shared = `bought with ${firstLabel}`
+    return { ...base, buy: shared, links: shared, unit: shared, linePrice: shared }
+  }
+  context.shown.set(part.entry.id, label.join(", "))
+  const cells = sourceCells(source, context.order.cost.plan.buy(part.item.id, 0))
+  addToTotal(context.totals, source.supplier, source.currency, cells.linePrice)
+  return { ...base, buy: cells.buy, links: cells.link, unit: cells.unit, linePrice: cells.line }
 }
 
 function renderTable(rows: readonly RenderedRow[]): string {
@@ -194,35 +209,32 @@ export function renderTotalsTable(totals: ReadonlyMap<string, Total>): string {
   return [header, separator, ...body].join("\n")
 }
 
-/** Extras sorted by catalog id, each kept with its position in bom.json (its plan identity). */
-function sortExtras(extras: readonly Extra[]): readonly { readonly extra: Extra; readonly index: number }[] {
-  return extras.map((extra, index) => ({ extra, index })).sort((a, b) => a.extra.part.localeCompare(b.extra.part))
+/** Extras sorted by catalog id. */
+function sortExtras(extras: readonly Extra[]): readonly Extra[] {
+  return [...extras].sort((a, b) => a.part.localeCompare(b.part))
 }
 
 interface RenderContext {
   readonly bom: BoardBom
   readonly catalog: ReadonlyMap<string, CatalogEntry>
-  readonly plan: BuyPlan
+  readonly order: PickedOrder
   readonly totals: Map<string, Total>
+  /** Bought part id -> the label of the first row that carried its buy. */
+  readonly shown: Map<string, string>
 }
 
 function rowForLine(line: BomLine, context: RenderContext): RenderedRow {
-  const { bom, catalog, plan, totals } = context
   const needs = needsText(line)
-  const partId = bom.lines[line.key]
-  if (partId === undefined) return rowForUnchosen(line.designators, needs, line.quantity)
-  const entry = catalog.get(partId)
-  if (entry === undefined) return rowForUnknownPart(line.designators, needs, line.quantity, partId)
-  return rowForChosen(line.designators, needs, line.quantity, entry, lineItemId(line.key), plan, totals)
+  const pick = context.bom.lines[line.key]
+  if (pick === undefined) return rowForUnchosen(line.designators, needs, line.quantity)
+  return rowForPicked(line.designators, needs, line.quantity, pick, context)
 }
 
 /** An extra is not derived from the circuit, so it has no requirement to state: "-". */
 const EXTRA_NEEDS = "-"
 
-function rowForExtra(extra: Extra, index: number, context: RenderContext): RenderedRow {
-  const entry = context.catalog.get(extra.part)
-  if (entry === undefined) return rowForUnknownPart([extra.why], EXTRA_NEEDS, extra.quantity, extra.part)
-  return rowForChosen([extra.why], EXTRA_NEEDS, extra.quantity, entry, extraItemId(index), context.plan, context.totals)
+function rowForExtra(extra: Extra, context: RenderContext): RenderedRow {
+  return rowForPicked([extra.why], EXTRA_NEEDS, extra.quantity, extra, context)
 }
 
 /** The "Nothing to buy" section: designators on the board whose footprint is the board's own
@@ -259,17 +271,6 @@ function renderAllowances(lines: readonly BomLine[], bom: BoardBom): readonly st
   ]
 }
 
-/** The "Substitutions" section: lines bought under a part number other than the model's, with
- * the reason (tools/bom/substitution.ts). Empty (no section) when none. */
-function renderSubstitutions(lines: readonly BomLine[], bom: BoardBom): readonly string[] {
-  const rows = substitutionCells(lines, bom).map((cells) => `| ${cells.map(escapeCell).join(" | ")} |`)
-  if (rows.length === 0) return []
-  return [
-    "", "## Substitutions", "", SUBSTITUTION_NOTE, "",
-    `| ${SUBSTITUTION_HEADER.join(" | ")} |`, `| ${SUBSTITUTION_HEADER.map(() => "---").join(" | ")} |`, ...rows,
-  ]
-}
-
 /** The "Bulk buys" note under the totals: which prototype `stock` parts are bought in
  * bulk, and which are not and why. Empty (no section) when no bulk buy was considered. */
 export function renderBulkNote(decisions: readonly BulkDecision[]): readonly string[] {
@@ -298,15 +299,16 @@ export function renderBomMarkdown(input: {
   /** Designators with nothing to buy (`nothingToBuy`, tools/bom/needs.ts). Required, not
    * defaulted: an omitted list would drop those parts from the sheet without a word. */
   readonly nothingToBuy: readonly NothingToBuy[]
-  /** Whether the list is complete enough to have upload files (tools/bom/upload.ts). */
+  /** Whether the list is complete and live-checked enough to have upload files (tools/bom/upload.ts). */
   readonly uploadGate: UploadGate
   readonly bom: BoardBom
   readonly catalog: ReadonlyMap<string, CatalogEntry>
+  /** The recorded picks priced as one order (tools/bom/picked.ts). */
+  readonly order: PickedOrder
 }): string {
-  const { boardName, conditions, lines, bom, catalog } = input
-  const items = buyItems(lines, bom, catalog)
-  const plan = planBuys(items, bom.purchasing)
-  const context: RenderContext = { bom, catalog, plan, totals: new Map<string, Total>() }
+  const { boardName, conditions, lines, bom, catalog, order } = input
+  const plan = order.cost.plan
+  const context: RenderContext = { bom, catalog, order, totals: new Map<string, Total>(), shown: new Map() }
 
   const excluded = excludedKeys(bom)
   const bought = lines.filter((line) => !excluded.has(line.key))
@@ -314,7 +316,7 @@ export function renderBomMarkdown(input: {
     .map((line) => rowForLine(line, context))
   const offBoardRows = sortLines(bought.filter((line) => line.placement === "off-board"))
     .map((line) => rowForLine(line, context))
-  const extraRows = sortExtras(bom.extras).map(({ extra, index }) => rowForExtra(extra, index, context))
+  const extraRows = sortExtras(bom.extras).map((extra) => rowForExtra(extra, context))
 
   const output: string[] = [`# ${boardName} bill of materials`, "", conditions]
 
@@ -330,11 +332,10 @@ export function renderBomMarkdown(input: {
 
   output.push(...renderNotBoughtHere(lines, bom))
   output.push(...renderAllowances(lines, bom))
-  output.push(...renderSubstitutions(lines, bom))
   output.push(...renderNothingToBuy(input.nothingToBuy))
 
   output.push("", "## Totals", "", renderTotalsTable(context.totals), ...renderBulkNote(plan.decisions))
-  output.push(...renderUploadNote(boardUploadItems(boardName, items), plan, input.uploadGate))
+  output.push(...renderUploadNote(order.cost.parts.map((part) => part.item), plan, input.uploadGate))
 
   return `${output.join("\n")}\n`
 }

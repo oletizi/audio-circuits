@@ -1,5 +1,6 @@
 import { test, expect } from "bun:test"
-import { buyItems, lineItemId, planBuys, type BuyItem } from "../../tools/bom/bulk.ts"
+import { planBuys, type BuyItem } from "../../tools/bom/bulk.ts"
+import { pickedOrder } from "../../tools/bom/picked.ts"
 import type { Purchasing } from "../../tools/bom/board-bom.ts"
 import type { CatalogEntry, Source } from "../../tools/bom/catalog.ts"
 import type { BomLine } from "../../tools/bom/types.ts"
@@ -16,9 +17,11 @@ function entry(id: string, stock: boolean, sources: readonly Source[]): CatalogE
   return { id, kind: "resistor", description: id, specs: {}, parameters: {}, evidence: [], why: "test", stock, sources }
 }
 
+// Every price in this file is invented for the tests.
+
 /** need 1 -> cover ceil(1 * 1.1) = 2 in every case below. */
 function item(key: string, part: CatalogEntry): BuyItem {
-  return { id: lineItemId(key), key, label: key.toUpperCase(), entry: part, need: 1, spares: true }
+  return { id: `line:${key}`, key, label: key.toUpperCase(), entry: part, need: 1, spares: true }
 }
 
 const CHEAP = [{ quantity: 1, unitPrice: 0.1 }, { quantity: 100, unitPrice: 0.03 }]
@@ -108,26 +111,28 @@ test("run mode considers no bulk buys", () => {
   expect(plan.buy(a.id, 0)).toEqual({ quantity: 2, unitPrice: 0.1, linePrice: 0.2 })
 })
 
-test("buyItems keys a line by its key and an extra by its catalog id, skipping unchosen and unknown", () => {
+test("the recorded order prices each pick at its site, skipping unpicked lines and unknown parts", () => {
   const line: BomLine = {
     key: "resistor 1K x", placement: "on-board", designators: ["R1", "R2"], quantity: 2, kind: "resistor",
     physical: { kind: "axial-resistor", body: "0207", leadSpacingMm: 10.16 },
   }
   const unchosen: BomLine = { ...line, key: "resistor 2K x" }
   const catalog = new Map([["r1k", entry("r1k", true, [source(CHEAP)])], ["kit", entry("kit", false, [source(CHEAP)])]])
-  const items = buyItems([line, unchosen], {
-    purchasing: prototype(0.15, 0.5),
-    lines: { "resistor 1K x": "r1k" },
-    extras: [
-      { part: "kit", quantity: 1, why: "wiring", spares: false },
-      { part: "missing", quantity: 1, why: "nothing", spares: true },
-    ],
-    excluded: [],
-    allowances: {},
-    substitutions: {},
-  }, catalog)
-  expect(items.map((i) => [i.id, i.key, i.label, i.need, i.spares])).toEqual([
-    ["line:resistor 1K x", "resistor 1K x", "R1, R2", 2, true],
-    ["extra:0", "kit", "wiring", 1, false],
+  const order = pickedOrder([{
+    board: "b", lines: [line, unchosen], catalog,
+    bom: {
+      purchasing: prototype(0.15, 0.5),
+      lines: { "resistor 1K x": { part: "r1k", site: "Mouser", by: "rule", selected: "2026-09-01" } },
+      extras: [
+        { part: "kit", site: "Mouser", selected: "2026-09-01", quantity: 1, why: "wiring", spares: false },
+        { part: "missing", site: "Mouser", selected: "2026-09-01", quantity: 1, why: "nothing", spares: true },
+      ],
+      excluded: [],
+      allowances: {},
+    },
+  }], prototype(0.15, 0.5), 1)
+  expect(order.cost.parts.map((part) => [part.entry.id, part.item.label, part.item.need, part.item.spares])).toEqual([
+    ["kit@Mouser", "b: wiring", 1, false],
+    ["r1k@Mouser", "b: R1, R2", 2, true],
   ])
 })

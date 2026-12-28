@@ -3,13 +3,15 @@
  * or a set's `BOM.md` (`digikey-upload.csv`, `mouser-upload.csv`), and the "Upload files"
  * section of `BOM.md` that says what each holds and what that supplier does not carry.
  *
- * WHAT EACH FILE IS: the WHOLE order at that supplier - every bought item with a source
- * there, at the quantity the buy plan (tools/bom/bulk.ts) suggests for that source, with
+ * WHAT EACH FILE IS: the WHOLE order at that supplier - every bought item whose recorded pick is
+ * at that site (tools/bom/picked.ts), at the quantity the buy plan (tools/bom/bulk.ts) sets, with
  * the source's supplier part number (`sku`), the entry's manufacturer part number, and a
  * customer reference naming the board(s) and designators (the item's label). A file is
  * written only when at least one item has a source at that supplier.
  *
- * ONLY A COMPLETE LIST GETS UPLOAD FILES (controller ruling, Task 5 fix round 1). A person
+ * ONLY A COMPLETE, LIVE-CHECKED LIST GETS UPLOAD FILES. Without a `liveCheck` recorded by `bom select`
+ * (spec section 6) no file is written: stock and status were not confirmed for the buy quantities.
+ * And only a complete list (controller ruling, Task 5 fix round 1): a person
  * uploads a file without reading BOM.md, so a partial order must not exist as one: while a
  * board has an unchosen, removed, unmet or unknown line - or a set has an incomplete
  * member - no upload file is written, `make bom` removes any left from before, BOM.md and
@@ -67,6 +69,7 @@
  * its quotes doubled), LF line ends, a trailing newline. Deterministic for the same
  * inputs, so `check` can compare a committed file with a fresh rendering.
  */
+import type { LiveCheck } from "./board-bom.ts"
 import type { BuyItem, BuyPlan } from "./bulk.ts"
 import type { BomReport } from "./report.ts"
 import type { Source } from "./catalog.ts"
@@ -104,20 +107,27 @@ function counted(count: number, what: string): readonly string[] {
   return count === 0 ? [] : [`${count} ${what}`]
 }
 
-/** A board's gate, from its report: complete exactly when tools/bom/report.ts `isComplete` is. */
-export function boardUploadGate(report: BomReport): UploadGate {
-  const gaps = [
-    ...counted(report.unchosen.length, "line(s) with no part chosen"),
-    ...counted(report.removed.length, "chosen line(s) no longer in the circuit"),
-    ...counted(report.unmet.length, "chosen part(s) that no longer meet their line"),
-    ...counted(report.unknownParts.length, "catalog id(s) not in parts/"),
-  ]
-  return gaps.length === 0 ? COMPLETE : { complete: false, until: "the list is complete", why: gaps.join("; ") }
+const NO_LIVE_CHECK: UploadGate = {
+  complete: false, until: "make select has run its live stock check",
+  why: "no live check is recorded, so stock and status were never confirmed for these buy quantities",
 }
 
-/** A set's gate: complete only when every member is. */
-export function setUploadGate(incompleteMembers: readonly string[]): UploadGate {
-  if (incompleteMembers.length === 0) return COMPLETE
+/** A board's gate: complete exactly when tools/bom/report.ts `isComplete` is and a live check is recorded. */
+export function boardUploadGate(report: BomReport, liveCheck: LiveCheck | undefined): UploadGate {
+  const gaps = [
+    ...counted(report.unchosen.length, "line(s) with no part picked"),
+    ...counted(report.removed.length, "picked line(s) no longer in the circuit"),
+    ...counted(report.unmet.length, "picked part(s) that no longer fit or qualify"),
+    ...counted(report.unmetExtras.length, "extra(s) whose part no longer meets its requirement or qualifies"),
+    ...counted(report.unknownParts.length, "catalog id(s) not in parts/"),
+  ]
+  if (gaps.length > 0) return { complete: false, until: "the list is complete", why: gaps.join("; ") }
+  return liveCheck === undefined ? NO_LIVE_CHECK : COMPLETE
+}
+
+/** A set's gate: complete only when every member is and the set records a live check. */
+export function setUploadGate(incompleteMembers: readonly string[], liveCheck: LiveCheck | undefined): UploadGate {
+  if (incompleteMembers.length === 0) return liveCheck === undefined ? NO_LIVE_CHECK : COMPLETE
   const verb = incompleteMembers.length === 1 ? "is" : "are"
   return { complete: false, until: "every member is complete", why: `${incompleteMembers.join(", ")} ${verb} incomplete` }
 }
@@ -258,14 +268,14 @@ export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate:
   if (!gate.complete) {
     return [
       "", "## Upload files", "",
-      `Withheld until ${gate.until}: ${gate.why}. A partial order is not written as an upload file; make bom ` +
-        "writes the Digi-Key and Mouser files once nothing is missing.",
+      `Withheld until ${gate.until}: ${gate.why}. A partial or unchecked order is not written as an upload ` +
+        "file; make bom writes the files once nothing is missing and make select has recorded its live check.",
     ]
   }
   const rows = UPLOAD_FORMATS.map((format) => {
     const order = orderAt(format, items, plan)
     if (order.lines.length === 0) {
-      return `| ${format.supplier} | none: no item has a ${format.supplier} source | - | - | - |`
+      return `| ${format.supplier} | none: no item is picked at ${format.supplier} | - | - | - |`
     }
     const missing = order.notCarried.map((item) => `${item.label} (${item.entry.id})`)
     const cells = [
@@ -281,7 +291,7 @@ export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate:
       `than ${CUSTOMER_REFERENCE_LIMIT} characters is cut and ends "${CUT_MARK.trim()}": the full designator ` +
       "list for every line is in this file.",
     "",
-    "| Supplier | File | Items | Order total | Not carried there |",
+    "| Supplier | File | Items | Order total | Picked at the other site |",
     "| --- | --- | --- | --- | --- |",
     ...rows,
   ]

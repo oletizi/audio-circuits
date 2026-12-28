@@ -1,28 +1,31 @@
 /**
  * The `bom` command in a set's directory: evaluate every member board exactly as its own
- * `make bom` does (its bom.json's choices, extras and exclusions; tools/bom/run.ts
- * `evaluate`), sum the bought parts by catalog id (tools/bom/set.ts), and write the set's
- * `BOM.md` (tools/bom/render-set.ts) and its supplier upload files (tools/bom/upload.ts).
+ * `make bom` does (its bom.json's picks, extras and exclusions; tools/bom/run.ts
+ * `evaluate`), price every member's picks as one order at the set's purchasing
+ * (tools/bom/picked.ts), and write the set's `BOM.md` (tools/bom/render-set.ts) and its supplier
+ * upload files (tools/bom/upload.ts) - the latter only once bom-set.json records a live check.
  * `checkBomSet` is the set's `check`: it compares fresh renderings of both with the
  * committed files, the same rule a board's check applies, and writes nothing.
  *
  * WHAT IT WRITES: the set's BOM.md and upload files (removing a known upload file the
  * order no longer needs), and nothing else - not a member's BOM.md (that is the
  * member's own `make bom`, under the member's own purchasing), never a bom.json or the
- * catalog. A refusal (no bom-set.json, a member with no perfboard.json or no bom.json)
- * writes nothing.
+ * catalog, and never touches the network. A refusal (no bom-set.json, a member with no
+ * perfboard.json or no bom.json) writes nothing.
  *
  * The set is complete only when every member is: the exit code is 1 while any member's
  * own list is incomplete, and each incomplete member is named with its own report.
  */
 import path from "node:path"
-import { boardName, loadDeclaration } from "../perfboard/declaration.ts"
+import { boardName, loadDeclaration, type PerfboardDeclaration } from "../perfboard/declaration.ts"
 import { staleArtifacts, writeArtifacts } from "./artifacts.ts"
-import { planBuys } from "./bulk.ts"
+import { cheaperNote, liveCheckNote } from "./order-notes.ts"
+import { pickedOrder, type PickedOrder } from "./picked.ts"
 import { renderSetMarkdown, type RenderedMember } from "./render-set.ts"
 import { isComplete, reportText } from "./report.ts"
-import { evaluate, REAL_BOM_FS, type BomDeps, type BomRun } from "./run.ts"
-import { BOM_SET_FILE, parseBomSet, sumSetParts, type BomSet } from "./set.ts"
+import { evaluate, readJson, REAL_BOM_FS, type BomDeps, type BomRun, type Evaluation } from "./run.ts"
+import { selectionInputFromBom } from "./selection.ts"
+import { BOM_SET_FILE, parseBomSet, type BomSet } from "./set.ts"
 import { gatedUploadFiles, setUploadGate, withheldOutput, type UploadGate } from "./upload.ts"
 
 export function bomSetPath(dir: string): string {
@@ -34,7 +37,7 @@ export function holdsBomSet(dir: string, deps: BomDeps = {}): boolean {
   return (deps.fs ?? REAL_BOM_FS).exists(bomSetPath(dir))
 }
 
-function readBomSet(dir: string, deps: BomDeps): BomSet {
+export function readBomSet(dir: string, deps: BomDeps): BomSet {
   const fs = deps.fs ?? REAL_BOM_FS
   const file = bomSetPath(dir)
   if (!fs.exists(file)) {
@@ -43,20 +46,11 @@ function readBomSet(dir: string, deps: BomDeps): BomSet {
         'boards: { "boards": ["../<board>", ...], "sets": 1, "purchasing": { ...as in a board\'s bom.json } }',
     )
   }
-  let json: unknown
-  try {
-    json = JSON.parse(fs.readText(file))
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`${file}: could not parse as JSON: ${detail}`)
-  }
-  return parseBomSet(json, file)
+  return parseBomSet(readJson(file, fs), file)
 }
 
-async function evaluateMember(boardDir: string, setFile: string, deps: BomDeps): Promise<{
-  readonly member: RenderedMember
-  readonly report: string
-}> {
+/** A member's declaration, refusing a listed directory that is not a board. */
+export function memberDeclaration(boardDir: string, setFile: string, deps: BomDeps): PerfboardDeclaration {
   const fs = deps.fs ?? REAL_BOM_FS
   const declarationFile = path.join(boardDir, "perfboard.json")
   if (!fs.exists(declarationFile)) {
@@ -65,7 +59,15 @@ async function evaluateMember(boardDir: string, setFile: string, deps: BomDeps):
         "Fix the path in bom-set.json, or remove the entry.",
     )
   }
-  const declaration = (deps.loadDeclaration ?? loadDeclaration)(declarationFile)
+  return (deps.loadDeclaration ?? loadDeclaration)(declarationFile)
+}
+
+async function evaluateMember(boardDir: string, setFile: string, deps: BomDeps): Promise<{
+  readonly member: RenderedMember
+  readonly report: string
+  readonly evaluation: Evaluation
+}> {
+  const declaration = memberDeclaration(boardDir, setFile, deps)
   const evaluation = await evaluate(declaration, deps)
   return {
     member: {
@@ -73,6 +75,7 @@ async function evaluateMember(boardDir: string, setFile: string, deps: BomDeps):
       nothingToBuy: evaluation.nothingToBuy, complete: isComplete(evaluation.report),
     },
     report: reportText(evaluation.report),
+    evaluation,
   }
 }
 
@@ -84,6 +87,8 @@ interface SetEvaluation {
   readonly set: BomSet
   readonly evaluated: readonly Awaited<ReturnType<typeof evaluateMember>>[]
   readonly members: readonly RenderedMember[]
+  readonly order: PickedOrder
+  readonly notes: readonly string[]
   readonly markdown: string
   readonly uploads: ReadonlyMap<string, string>
   readonly uploadGate: UploadGate
@@ -95,12 +100,27 @@ async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
   const evaluated = []
   for (const boardDir of set.boards) evaluated.push(await evaluateMember(boardDir, file, deps))
   const members = evaluated.map((entry) => entry.member)
-  const items = sumSetParts(members, set.sets, set.purchasing).map((part) => part.item)
-  const uploadGate = setUploadGate(members.filter((member) => !member.complete).map((member) => member.name))
+  const order = pickedOrder(
+    members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog })),
+    set.purchasing, set.sets,
+  )
+  const complete = members.every((member) => member.complete)
+  const uploadGate = setUploadGate(members.filter((member) => !member.complete).map((member) => member.name), set.liveCheck)
+  const first = evaluated[0]?.evaluation
+  if (first === undefined) throw new Error(`${file}: the set has no members - parseBomSet refuses this.`)
+  const notes = [
+    liveCheckNote(set.liveCheck),
+    ...cheaperNote({
+      inputs: evaluated.map(({ evaluation: { inputs, bom } }) =>
+        selectionInputFromBom(inputs.name, inputs.lines, inputs.requirements, bom, inputs.where)),
+      catalog: first.catalog, exists: first.inputs.exists, purchasing: set.purchasing, sets: set.sets,
+      recorded: order, complete,
+    }),
+  ]
   return {
-    set, evaluated, members,
-    markdown: renderSetMarkdown(path.basename(set.dir), set, members),
-    uploads: gatedUploadFiles(items, planBuys(items, set.purchasing), uploadGate),
+    set, evaluated, members, order, notes,
+    markdown: renderSetMarkdown(path.basename(set.dir), set, members, order, uploadGate),
+    uploads: gatedUploadFiles(order.cost.parts.map((part) => part.item), order.cost.plan, uploadGate),
     uploadGate,
   }
 }
@@ -112,7 +132,7 @@ async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
  * any left from before are removed otherwise.
  */
 export async function runBomSet(dir: string, deps: BomDeps = {}): Promise<BomRun> {
-  const { set, evaluated, members, markdown, uploads, uploadGate } = await evaluateSet(dir, deps)
+  const { set, evaluated, members, markdown, uploads, uploadGate, notes } = await evaluateSet(dir, deps)
   const written = writeArtifacts(set.dir, markdown, uploads, deps.fs ?? REAL_BOM_FS)
 
   const output: string[] = [`Set: ${members.map((member) => member.name).join(", ")} (sets: ${set.sets})`, ""]
@@ -122,13 +142,14 @@ export async function runBomSet(dir: string, deps: BomDeps = {}): Promise<BomRun
   }
   const complete = members.every((member) => member.complete)
   output.push("", complete ? "Every member is complete." : "The set is incomplete until every member is.")
-  output.push("", ...withheldOutput(uploadGate), ...written.map((target) => `wrote ${target}`))
+  output.push("", ...notes, ...withheldOutput(uploadGate), ...written.map((target) => `wrote ${target}`))
   return { exitCode: complete ? 0 : 1, output: output.join("\n") }
 }
 
 export interface BomSetCheck {
   readonly ok: boolean
   readonly report: string
+  readonly notes: readonly string[]
 }
 
 /**
@@ -138,7 +159,7 @@ export interface BomSetCheck {
  * Writes nothing.
  */
 export async function checkBomSet(dir: string, deps: BomDeps = {}): Promise<BomSetCheck> {
-  const { set, markdown, uploads } = await evaluateSet(dir, deps)
+  const { set, markdown, uploads, notes } = await evaluateSet(dir, deps)
   const problems = staleArtifacts(set.dir, markdown, uploads, deps.fs ?? REAL_BOM_FS)
-  return { ok: problems.length === 0, report: problems.join("\n") }
+  return { ok: problems.length === 0, report: problems.join("\n"), notes }
 }

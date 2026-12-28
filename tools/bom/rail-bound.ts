@@ -3,7 +3,7 @@
  * operating point - the narrower claim a board on a single low-voltage rail can make,
  * and the check that holds it to being true.
  *
- * **WHY THIS EXISTS, WHICH IS A QUESTION ABOUT WHAT THE GATE IS FOR.** `deriveNeeds`
+ * **WHY THIS EXISTS, WHICH IS A QUESTION ABOUT WHAT THE GATE IS FOR.** `deriveRequiredNeeds`
  * requires a dissipation figure for every resistor and refuses by name without one.
  * `resistorDissipation` supplies that figure by solving a DC operating point, which
  * needs a SPICE model for every active device and a source and a load for the board.
@@ -38,7 +38,7 @@
  * against that rating instead of the board's, by the same doubling rule, so it still
  * refuses when the figure needs more than even that. It never lowers the claim: a
  * part rating not above the board's is refused as meaning nothing or contradicting it.
- * The line's own minimum rating is unchanged by it - `deriveNeeds` still asks for the
+ * The line's own minimum rating is unchanged by it - `deriveRequiredNeeds` still asks for the
  * doubled figure - so the part chosen is held to the arithmetic, not to the claim.
  *
  * **A POTENTIOMETER IS ACCEPTED ONLY WITH A BOUND.** It runs no simulation and resolves
@@ -195,7 +195,7 @@ function assertPartRatingsRaiseTheClaim(railBound: RailBoundPower, where: string
 }
 
 /** The bounded figure must fit the claimed rating - the part's own where it claims one,
- * else the board's - under the same rule `deriveNeeds` applies (`requiredResistorWatts`
+ * else the board's - under the same rule `deriveRequiredNeeds` applies (`requiredResistorWatts`
  * doubles it), or the declaration contradicts itself. */
 function assertBoundedFigureFits(
   what: string, watts: number, bound: PartBound, railBound: RailBoundPower, where: string,
@@ -323,7 +323,7 @@ function boundedPotWatts(
 /**
  * Component id -> the WORST-CASE dissipation the declaration allows, for every
  * resistor the circuit carries and every potentiometer it bounds - the map
- * `deriveNeeds` requires, filled from arithmetic rather than from a simulation.
+ * `deriveRequiredNeeds` requires, filled from arithmetic rather than from a simulation.
  * An unbounded resistor is rated `railVolts^2 / R`; a bounded part from its bound.
  *
  * **IT REFUSES BEFORE IT RETURNS, and that refusal is the whole value of the

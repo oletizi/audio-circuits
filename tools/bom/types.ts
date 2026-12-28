@@ -97,6 +97,9 @@ export type RequiredLine = BomLine & {
   /** Component ids of the designators, sorted. */
   readonly componentIds: readonly string[]
   readonly requirement: PositionRequirement
+  /** The board's body-height bound (BoardRequirements `bodyHeightMaxMm`), on a line whose body stands
+   * upright; absent where the board declares none or the body lies flat. */
+  readonly bodyHeightMaxMm?: number
 }
 
 /**

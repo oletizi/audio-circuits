@@ -1,15 +1,17 @@
 /**
- * Fakes for tests/bom/run-set.test.ts and the CLI's `bom` verb test of a set: member
- * boards built from N identical 100k resistors (and, optionally, bare test pads), each
- * with its own bom.json, under a set directory holding `bom-set.json`. Everything is in
- * memory (tests/bom/run-fixture.ts's `memoryFs`); nothing is read from disk.
+ * Fakes for tests/bom/run-set.test.ts, tests/bom/select.test.ts and the CLI's `bom` and `select`
+ * verb tests of a set: member boards built from N identical 100k resistors (and, optionally, bare
+ * test pads), each with its own bom.json and its requirements' review record, under a set directory
+ * holding `bom-set.json`. Everything is in memory (tests/bom/run-fixture.ts's `memoryFs`); nothing
+ * is read from disk. Every price is invented for the tests.
  */
 import path from "node:path"
 import { net, type Component, type Network } from "../../lib/model/types.ts"
 import type { BomDeps } from "../../tools/bom/run.ts"
-import { deriveNeeds } from "../../tools/bom/needs.ts"
-import { boardCircuitFrom } from "../../tools/perfboard/board-circuit.ts"
-import { DEMO_CONDITIONS, declarationIn, fittingResistor, RESISTOR_FOOTPRINT, type MemoryFs } from "./run-fixture.ts"
+import type { BoardRequirements } from "../../tools/bom/requirements.ts"
+import {
+  DEMO_CONDITIONS, declarationIn, fittingResistor, LIVE_CHECK, RESISTOR_FOOTPRINT, reviewFiles, rulePick, type MemoryFs,
+} from "./run-fixture.ts"
 
 export const SET_ROOT = "/repo/boards"
 
@@ -54,21 +56,28 @@ function designatorsOf(shape: MemberShape): Record<string, string> {
   ])
 }
 
+function requirementsOf(shape: MemberShape): BoardRequirements {
+  return {
+    positions: Object.fromEntries(range(shape.resistors).map((index) =>
+      [`r${index}`, { kind: "role", role: "control", constraints: [], why: "test fixture" }])),
+    couplings: [],
+    operating: { ambientC: { min: 0, max: 40 }, statement: "test fixture" },
+  }
+}
+
 function moduleOf(shape: MemberShape): Readonly<Record<string, unknown>> {
   return {
     demo: () => networkOf(shape),
     DESIGNATORS: designatorsOf(shape),
     PIN_NUMBERS: {},
     bomConditions: () => DEMO_CONDITIONS,
+    bomRequirements: () => requirementsOf(shape),
   }
 }
 
-/** The line key every fixture resistor derives (they are all the same 100k part). */
+/** The line key every fixture resistor derives (they are all the same 100k part, role control). */
 export function resistorKey(): string {
-  const shape = { resistors: 1 }
-  const [line] = deriveNeeds(boardCircuitFrom(networkOf(shape), designatorsOf(shape), {}), 9, new Map([["r1", 0.001]]))
-  if (line === undefined) throw new Error("set fixture derived no line")
-  return line.key
+  return `resistor 100K ${RESISTOR_FOOTPRINT.split(":")[1] ?? ""} [control]`
 }
 
 export function memberDir(name: string): string {
@@ -77,15 +86,29 @@ export function memberDir(name: string): string {
 
 export const CATALOG = new Map([[fittingResistor().id, fittingResistor()]])
 
-/** Deps for a set whose members are `shapes`, keyed by board name. */
+/**
+ * Deps for a set whose members are `shapes`, keyed by board name. A member's requirements depend on
+ * its shape, so its review record is computed here: `fs` is read through, with each member's
+ * requirements-review.json and the verdict file it names supplied when `fs` does not hold them.
+ * Writes go to `fs` itself, so a test still sees every one.
+ */
 export function setDeps(fs: MemoryFs, shapes: Readonly<Record<string, MemberShape>>): BomDeps {
   const shapeAt = (dir: string): MemberShape => {
     const shape = shapes[path.basename(dir)]
     if (shape === undefined) throw new Error(`set fixture: no shape for ${dir}`)
     return shape
   }
+  const reviews = new Map<string, string>()
+  for (const [name, shape] of Object.entries(shapes)) {
+    for (const [file, text] of Object.entries(reviewFiles(memberDir(name), requirementsOf(shape)))) reviews.set(file, text)
+  }
+  const reviewed = {
+    ...fs,
+    exists: (file: string) => fs.exists(file) || reviews.has(file),
+    readText: (file: string) => (fs.exists(file) ? fs.readText(file) : reviews.get(file) ?? fs.readText(file)),
+  }
   return {
-    fs,
+    fs: reviewed,
     loadDeclaration: (file) => declarationIn(path.dirname(file)),
     importModule: async (declaration) => moduleOf(shapeAt(declaration.dir)),
     dissipation: async (network) => new Map(network.components.map((component) => [component.id, 0.001])),
@@ -99,15 +122,18 @@ export const PURCHASING = {
   mode: "prototype", shrinkage: 0.1, stockQuantity: 100, maxStockUnitPrice: 0.15, maxStockOverage: 0.5,
 } as const
 
-export function setJson(boards: readonly string[], sets = 1): string {
-  return JSON.stringify({ boards: boards.map((name) => `../${name}`), sets, purchasing: PURCHASING })
+/** A bom-set.json naming `boards`; with `live`, it records a live check, as select writes it. */
+export function setJson(boards: readonly string[], sets = 1, live = true): string {
+  return JSON.stringify({
+    boards: boards.map((name) => `../${name}`), sets, purchasing: PURCHASING, ...(live ? { liveCheck: LIVE_CHECK } : {}),
+  })
 }
 
 /** A member's files: its perfboard.json (contents unread - `loadDeclaration` is injected)
  * and its bom.json choosing the resistor line unless `bom` says otherwise. */
 export function memberFiles(name: string, bom?: Record<string, unknown>): Record<string, string> {
   const dir = memberDir(name)
-  const json = bom ?? { lines: { [resistorKey()]: fittingResistor().id } }
+  const json = bom ?? { lines: { [resistorKey()]: rulePick(fittingResistor().id) } }
   return {
     [path.join(dir, "perfboard.json")]: "{}",
     [path.join(dir, "bom.json")]: JSON.stringify({ purchasing: PURCHASING, extras: [], ...json }),

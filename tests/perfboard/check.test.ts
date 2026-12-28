@@ -230,7 +230,7 @@ test("a failing BOM hook fails a clean layout and its report is appended", async
     const result = await checkPerfboard(declaration(vrtPath), {
       exportNetlist: netlist,
       runCheck: () => ({ status: 0, output: "all nets complete\n" }),
-      checkBom: async () => ({ applies: true, ok: false, report: "BOM.md is out of date - run make bom" }),
+      checkBom: async () => ({ applies: true, ok: false, report: "BOM.md is out of date - run make bom", notes: [] }),
       buildabilityInput: healthyBuildability,
     })
     expect(result.ok).toBe(false)
@@ -244,7 +244,7 @@ test("a passing BOM hook leaves a failing layout failing", async () => {
     const result = await checkPerfboard(declaration(vrtPath), {
       exportNetlist: netlist,
       runCheck: () => ({ status: 1, output: "Schematic delta\n" }),
-      checkBom: async () => ({ applies: true, ok: true, report: "" }),
+      checkBom: async () => ({ applies: true, ok: true, report: "", notes: [] }),
       buildabilityInput: healthyBuildability,
     })
     expect(result.ok).toBe(false)

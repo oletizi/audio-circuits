@@ -24,9 +24,9 @@ test("the same part on two boards is one line with the summed need", async () =>
   expect(text).toContain("# demo-set bill of materials")
   // need 3, cover ceil(3 x 1.1) = 4, not stock: 4 @ 0.10.
   expect(text).toContain(
-    "| resistor-100k-metal-film-0207 | board-a (2): R1, R2<br>board-b (1): R1 | 3 | 4 | 100k 1/4W metal film",
+    "| resistor-100k-metal-film-0207@Mouser | board-a (2): R1, R2<br>board-b (1): R1 | 3 | 4 | 100k 1/4W metal film",
   )
-  expect(text.match(/resistor-100k-metal-film-0207 \|/g)?.length).toBe(1)
+  expect(text.match(/resistor-100k-metal-film-0207@Mouser \|/g)?.length).toBe(1)
   expect(text).toContain("| Mouser | USD | 0.40 |")
   expect(result.output).toContain(`wrote ${SET_MD}`)
 })
@@ -47,7 +47,7 @@ test("an incomplete member makes the set incomplete and is named", async () => {
   const result = await runBomSet(SET_DIR, setDeps(fs, { "board-a": { resistors: 2 }, "board-b": { resistors: 1 } }))
   expect(result.exitCode).toBe(1)
   expect(result.output).toContain("board-b is incomplete")
-  expect(result.output).toContain("1 line(s) with no part chosen")
+  expect(result.output).toContain("1 line(s) with no part picked")
   expect(result.output).not.toContain("board-a is incomplete")
   const text = fs.files.get(SET_MD) ?? ""
   expect(text).toContain("Incomplete: board-b")

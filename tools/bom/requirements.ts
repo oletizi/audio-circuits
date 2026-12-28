@@ -71,6 +71,14 @@ export interface BoardRequirements {
     readonly ambientC: { readonly min: number; readonly max: number }
     readonly statement: string
   }
+  /**
+   * The tallest body, in mm above the face it sits on, that the board has room for - where its
+   * neighbours in a stack bound it. When declared, every line with an upright body requires a part
+   * stating `parameters["body-height-mm"]` (its datasheet MAXIMUM height above the face it sits on, as
+   * circuits/h7-seed-stack/layout/heights.ts `above` measures it) at or below `value`
+   * (tools/bom/requirement-fit.ts). Absent, no height is checked. `source` cites the census.
+   */
+  readonly bodyHeightMaxMm?: { readonly value: number; readonly source: string }
 }
 
 export type BoardRequirementsExport = () => Promise<BoardRequirements> | BoardRequirements
@@ -266,18 +274,29 @@ function validateOperating(value: unknown, where: string): BoardRequirements["op
   return { ambientC: { min, max }, statement: requireString(record["statement"], "operating.statement", where) }
 }
 
+function validateHeight(value: unknown, where: string): BoardRequirements["bodyHeightMaxMm"] {
+  if (value === undefined) return undefined
+  const record = requireRecord(value, "bodyHeightMaxMm", where)
+  const height = requireNumber(record["value"], "bodyHeightMaxMm.value", where)
+  if (!(height > 0)) throw new Error(`${where}: bodyHeightMaxMm.value (${height}) must be a positive number of mm.`)
+  return { value: height, source: requireSource(record, "bodyHeightMaxMm", where) }
+}
+
 function validateRequirements(value: unknown, where: string): BoardRequirements {
   const record = requireRecord(value, "bomRequirements() result", where)
   const positions: Record<string, PositionRequirement> = {}
   for (const [id, position] of Object.entries(requireRecord(record["positions"], "positions", where))) {
     positions[id] = validatePosition(position, id, where)
   }
+  const bodyHeightMaxMm = validateHeight(record["bodyHeightMaxMm"], where)
   return {
     positions,
     couplings: requireArray(record["couplings"], "couplings", where).map((item, index) =>
       validateCoupling(item, index, where),
     ),
     operating: validateOperating(record["operating"], where),
+    // Only when declared, so a board without one hashes exactly as it was reviewed.
+    ...(bodyHeightMaxMm === undefined ? {} : { bodyHeightMaxMm }),
   }
 }
 

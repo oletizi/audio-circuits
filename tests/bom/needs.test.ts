@@ -1,9 +1,30 @@
 import { test, expect } from "bun:test"
 import { net, type Component } from "../../lib/model/types.ts"
-import { boardCircuitFrom } from "../../tools/perfboard/board-circuit.ts"
-import { deriveNeeds, nothingToBuy } from "../../tools/bom/needs.ts"
-import { misfits } from "../../tools/bom/fit.ts"
-import type { CatalogEntry } from "../../tools/bom/catalog.ts"
+import { boardCircuitFrom, type BoardCircuit } from "../../tools/perfboard/board-circuit.ts"
+import { deriveRequiredNeeds, nothingToBuy } from "../../tools/bom/needs.ts"
+import type { BoardRequirements, PositionRequirement } from "../../tools/bom/requirements.ts"
+import type { RequiredLine } from "../../tools/bom/types.ts"
+
+/**
+ * The grouping, physical and rating rules every line follows, through `deriveRequiredNeeds` with a
+ * permissive requirement per component: a resistor or capacitor takes role `supply`, anything else an
+ * envelope naming its part number (or its id). Each key's requirement suffix (` [supply]`,
+ * ` [envelope:...]`) is dropped, so these tests read the kind, value, part and footprint the line
+ * groups on; tests/bom/required-needs.test.ts covers the requirement half of the key.
+ */
+function derive(circuit: BoardCircuit, highestRailVolts: number, dissipation: ReadonlyMap<string, number>): readonly RequiredLine[] {
+  const positions: Record<string, PositionRequirement> = {}
+  for (const component of circuit.byRef.values()) {
+    positions[component.id] = component.kind === "resistor" || component.kind === "capacitor"
+      ? { kind: "role", role: "supply", constraints: [], why: "test" }
+      : { kind: "envelope", why: "test", envelope: { named: component.part?.mpn ?? component.id, parameters: [], audioPath: false, checks: {} } }
+  }
+  const requirements: BoardRequirements = {
+    positions, couplings: [], operating: { ambientC: { min: 0, max: 40 }, statement: "test" },
+  }
+  return deriveRequiredNeeds(circuit, highestRailVolts, dissipation, requirements, "test.ts")
+    .map((line) => ({ ...line, key: line.key.replace(/ \[[^\]]*\]$/, "") }))
+}
 
 const RESISTOR_FOOTPRINT = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 const CAP_FOOTPRINT = "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
@@ -100,7 +121,7 @@ test("groups identical requirements, sorts designators naturally and computes ra
     ["small_resistor", 0.05],
   ])
 
-  const lines = deriveNeeds(circuit, 24, dissipation)
+  const lines = derive(circuit, 24, dissipation)
   const byKey = new Map(lines.map((line) => [line.key, line]))
 
   expect(lines).toHaveLength(8)
@@ -158,15 +179,15 @@ test("groups identical requirements, sorts designators naturally and computes ra
 test("an unknown footprint refuses naming the footprint and the known list", () => {
   const components: readonly Component[] = [diode("clip_diode")]
   const circuit = boardCircuitFrom({ blocks: [], components, ports: {} }, { clip_diode: "D1" }, {})
-  expect(() => deriveNeeds(circuit, 24, new Map())).toThrow(/"clip_diode"/)
-  expect(() => deriveNeeds(circuit, 24, new Map())).toThrow(/SYNTHETIC:D_5mm/)
-  expect(() => deriveNeeds(circuit, 24, new Map())).toThrow(/D_DO-35_SOD27_P<p>mm_Horizontal/)
+  expect(() => derive(circuit, 24, new Map())).toThrow(/"clip_diode"/)
+  expect(() => derive(circuit, 24, new Map())).toThrow(/SYNTHETIC:D_5mm/)
+  expect(() => derive(circuit, 24, new Map())).toThrow(/D_DO-35_SOD27_P<p>mm_Horizontal/)
 })
 
 test("a component with no footprint throws", () => {
   const components: readonly Component[] = [bareResistor("bare_resistor", 100)]
   const circuit = boardCircuitFrom({ blocks: [], components, ports: {} }, { bare_resistor: "R1" }, {})
-  expect(() => deriveNeeds(circuit, 24, new Map([["bare_resistor", 0.01]]))).toThrow(
+  expect(() => derive(circuit, 24, new Map([["bare_resistor", 0.01]]))).toThrow(
     /"bare_resistor"/,
   )
 })
@@ -174,7 +195,7 @@ test("a component with no footprint throws", () => {
 test("a resistor missing from the dissipation map throws", () => {
   const components: readonly Component[] = [resistor("undissipated_resistor", 100)]
   const circuit = boardCircuitFrom({ blocks: [], components, ports: {} }, { undissipated_resistor: "R1" }, {})
-  expect(() => deriveNeeds(circuit, 24, new Map())).toThrow(/"undissipated_resistor"/)
+  expect(() => derive(circuit, 24, new Map())).toThrow(/"undissipated_resistor"/)
 })
 
 function dipIc(id: string, mpn: string, footprint: string): Component {
@@ -187,7 +208,7 @@ function dipIc(id: string, mpn: string, footprint: string): Component {
 test("an ic derives one line carrying its DIP physical, designator and part type", () => {
   const footprint = "Package_DIP:DIP-16_W7.62mm"
   const circuit = boardCircuitFrom({ blocks: [], components: [dipIc("delay_ic", "PT2399", footprint)], ports: {} }, { delay_ic: "U1" }, {})
-  const lines = deriveNeeds(circuit, 24, new Map())
+  const lines = derive(circuit, 24, new Map())
   expect(lines).toHaveLength(1)
   expect(lines[0]).toMatchObject({
     key: "ic PT2399 DIP-16_W7.62mm", kind: "ic", designators: ["U1"], quantity: 1,
@@ -199,7 +220,7 @@ test("an ic derives one line carrying its DIP physical, designator and part type
 test("an ic with no footprint is refused naming it", () => {
   const bare: Component = { ...dipIc("delay_ic", "PT2399", "x"), part: { mpn: "PT2399" } }
   const circuit = boardCircuitFrom({ blocks: [], components: [bare], ports: {} }, { delay_ic: "U1" }, {})
-  expect(() => deriveNeeds(circuit, 24, new Map())).toThrow(/"delay_ic"/)
+  expect(() => derive(circuit, 24, new Map())).toThrow(/"delay_ic"/)
 })
 
 test("two ics of one part type and footprint share one line", () => {
@@ -207,7 +228,7 @@ test("two ics of one part type and footprint share one line", () => {
   const circuit = boardCircuitFrom(
     { blocks: [], components: [dipIc("a_ic", "PT2399", footprint), dipIc("b_ic", "PT2399", footprint)], ports: {} },
     { a_ic: "U1", b_ic: "U2" }, {})
-  const lines = deriveNeeds(circuit, 24, new Map())
+  const lines = derive(circuit, 24, new Map())
   expect(lines).toHaveLength(1)
   expect(lines[0]?.designators).toEqual(["U1", "U2"])
 })
@@ -289,7 +310,7 @@ test("diode, opamp, ic (TO-220, TO-92, relay, DC-DC), switch, inductor and photo
     photoresistor("gain_cell", "NSL-19M51"),
   ])
 
-  const lines = deriveNeeds(circuit, 12, new Map())
+  const lines = derive(circuit, 12, new Map())
   expect(lines.map((line) => line.key).sort()).toEqual([
     "diode 1N4148-TAP D_DO-35_SOD27_P7.62mm_Horizontal",
     "ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y",
@@ -313,7 +334,7 @@ test("diode, opamp, ic (TO-220, TO-92, relay, DC-DC), switch, inductor and photo
 })
 
 test("a diode line carries its part type, an axial-diode physical and the rail as its reverse voltage, unrounded", () => {
-  const lines = deriveNeeds(boardOf([axialDiode("clamp_a", "BAT43-TAP"), axialDiode("clamp_b", "BAT43-TAP")]), 13.5, new Map())
+  const lines = derive(boardOf([axialDiode("clamp_a", "BAT43-TAP"), axialDiode("clamp_b", "BAT43-TAP")]), 13.5, new Map())
   expect(lines).toHaveLength(1)
   expect(lines[0]).toMatchObject({
     kind: "diode", partType: "BAT43-TAP", designators: ["X1", "X2"], quantity: 2,
@@ -324,28 +345,20 @@ test("a diode line carries its part type, an axial-diode physical and the rail a
 })
 
 test("a diode the circuit names no part type for refuses, naming part.mpn", () => {
-  expect(() => deriveNeeds(boardOf([axialDiode("clamp_diode", undefined)]), 12, new Map()))
+  expect(() => derive(boardOf([axialDiode("clamp_diode", undefined)]), 12, new Map()))
     .toThrow(/"clamp_diode"[\s\S]*part\.mpn/)
 })
 
-test("an opamp's line is matched on specs.type", () => {
-  const [line] = deriveNeeds(boardOf([dualOpamp("buffer_amp", "TLC2272ACP")]), 12, new Map())
-  expect(line).toBeDefined()
-  if (line === undefined) return
-  const specs = { pins: 8, rowSpacingMm: 7.62, pitchMm: 2.54 }
-  const opampEntry = (type: string): CatalogEntry => ({
-    id: "opamp", kind: "opamp", description: "dual op-amp", specs: { ...specs, type }, parameters: {}, evidence: [], why: "test",
-    stock: false, sources: [],
-  })
-  expect(misfits(line, opampEntry("TLC2272ACP"))).toEqual([])
-  expect(misfits(line, opampEntry("TL072"))).toEqual([{ field: "type", needed: "TLC2272ACP", found: "TL072" }])
+test("an opamp's line carries its part type and its envelope", () => {
+  const [line] = derive(boardOf([dualOpamp("buffer_amp", "TLC2272ACP")]), 12, new Map())
+  expect(line).toMatchObject({ kind: "opamp", partType: "TLC2272ACP", requirement: { kind: "envelope" } })
 })
 
 test("a bare-pad test point yields no line and is reported as nothing to buy", () => {
   const pad = (id: string): Component => packaged(id, "connector", "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm", undefined, ["1"])
   const loop = packaged("gnd_loop", "connector", "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm", "5001", ["1"])
   const circuit = boardOf([pad("tp_a"), pad("tp_b"), loop])
-  const lines = deriveNeeds(circuit, 12, new Map())
+  const lines = derive(circuit, 12, new Map())
   expect(lines.map((line) => line.key)).toEqual(["connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm"])
   expect(lines[0]?.physical).toEqual({ kind: "test-loop" })
   expect(nothingToBuy(circuit)).toEqual([{
@@ -354,7 +367,7 @@ test("a bare-pad test point yields no line and is reported as nothing to buy", (
 })
 
 test("an inductor carries its inductance in the key and on the line, and no current rating", () => {
-  const [line] = deriveNeeds(boardOf([inductor("filter_inductor", 0.0047)]), 12, new Map())
+  const [line] = derive(boardOf([inductor("filter_inductor", 0.0047)]), 12, new Map())
   expect(line).toMatchObject({ kind: "inductor", henries: 0.0047, partType: "IM02BH472K" })
   expect(line?.minVolts).toBeUndefined()
   expect(line?.minWatts).toBeUndefined()
@@ -365,7 +378,7 @@ test("a ferrite bead refuses: it is rated by impedance, and no rule compares one
     ...inductor("supply_bead", 2.6e-7),
     part: { footprint: INDUCTOR_FOOTPRINT, mpn: "BLM21PG221SN1D", beadImpedance: { ohms: 220, hertz: 100e6 } },
   }
-  expect(() => deriveNeeds(boardOf([bead]), 12, new Map())).toThrow(/"supply_bead"[\s\S]*impedance/)
+  expect(() => derive(boardOf([bead]), 12, new Map())).toThrow(/"supply_bead"[\s\S]*impedance/)
 })
 
 test("a switch's poles and throws come from the model's positions and contacts", () => {
@@ -375,7 +388,7 @@ test("a switch's poles and throws come from the model's positions and contacts",
   const centreOff = switchPart("boost_cut", ["boost", "off", "cut"], {
     boost: [["common", "boost"]], off: [], cut: [["common", "cut"]],
   })
-  const lines = deriveNeeds(boardOf([dpdt, centreOff]), 12, new Map())
+  const lines = derive(boardOf([dpdt, centreOff]), 12, new Map())
   const byId = new Map(lines.map((line) => [line.designators[0], line]))
   expect(byId.get("X1")).toMatchObject({ poles: 2, throws: 2 })
   expect(byId.get("X2")).toMatchObject({ poles: 1, throws: 2 })
@@ -385,49 +398,42 @@ test("a switch whose contacts are one pole bridging two terminals counts one pol
   const bridging = switchPart("shorting_switch", ["open", "shorted"], {
     open: [], shorted: [["common", "t1"], ["common", "t2"]],
   })
-  const [line] = deriveNeeds(boardOf([bridging]), 12, new Map())
+  const [line] = derive(boardOf([bridging]), 12, new Map())
   expect(line).toMatchObject({ poles: 1, throws: 1 })
 })
 
 test("a switch closing no contact in any position refuses: its poles and throws cannot be derived", () => {
   const inert = switchPart("unused_switch", ["no plug", "plug in"], { "no plug": [], "plug in": [] })
-  expect(() => deriveNeeds(boardOf([inert]), 12, new Map())).toThrow(/"unused_switch"[\s\S]*poles/)
+  expect(() => derive(boardOf([inert]), 12, new Map())).toThrow(/"unused_switch"[\s\S]*poles/)
 })
 
 test("a switch position with no contacts entry refuses rather than reading it as open", () => {
   const missing = switchPart("half_switch", ["released", "pressed"], { pressed: [["1", "2"]] })
-  expect(() => deriveNeeds(boardOf([missing]), 12, new Map())).toThrow(/"half_switch"[\s\S]*"released"/)
+  expect(() => derive(boardOf([missing]), 12, new Map())).toThrow(/"half_switch"[\s\S]*"released"/)
 })
 
 test("a photoresistor is bought by part type: no ohms on the line, and no part type refuses", () => {
-  const [line] = deriveNeeds(boardOf([photoresistor("gain_cell", "NSL-19M51")]), 12, new Map())
+  const [line] = derive(boardOf([photoresistor("gain_cell", "NSL-19M51")]), 12, new Map())
   expect(line).toMatchObject({ kind: "photoresistor", partType: "NSL-19M51" })
   expect(line?.ohms).toBeUndefined()
-  expect(() => deriveNeeds(boardOf([photoresistor("gain_cell", undefined)]), 12, new Map()))
+  expect(() => derive(boardOf([photoresistor("gain_cell", undefined)]), 12, new Map()))
     .toThrow(/"gain_cell"[\s\S]*part\.mpn/)
 })
 
-test("a TO-92 ic with no PIN_NUMBERS derives a line matched on type, with no pinout compared", () => {
-  const [line] = deriveNeeds(boardOf([packaged("bypass_fet", "ic", "Package_TO_SOT_THT:TO-92_Inline", "TN0702N3-G")]), 12, new Map())
-  expect(line).toMatchObject({ kind: "ic", partType: "TN0702N3-G", physical: { kind: "to92-by-type" } })
-  if (line === undefined) return
-  const fet = (specs: CatalogEntry["specs"]): CatalogEntry => ({
-    id: "fet", kind: "ic", description: "N-MOSFET", specs, parameters: {}, evidence: [], why: "test", stock: false, sources: [],
-  })
-  expect(misfits(line, fet({ type: "TN0702N3-G", package: "TO-92" }))).toEqual([])
-  expect(misfits(line, fet({ type: "LP0701N3-G", package: "TO-92" })))
-    .toEqual([{ field: "type", needed: "TN0702N3-G", found: "LP0701N3-G" }])
+test("a TO-92 ic with no PIN_NUMBERS derives a TO-92 line with no pinout to compare; its envelope names the device", () => {
+  const [line] = derive(boardOf([packaged("bypass_fet", "ic", "Package_TO_SOT_THT:TO-92_Inline", "TN0702N3-G")]), 12, new Map())
+  expect(line).toMatchObject({ kind: "ic", partType: "TN0702N3-G", physical: { kind: "to92-by-type" }, requirement: { kind: "envelope" } })
 })
 
 test("an ic the circuit names no part type for refuses, naming part.mpn: a TO-220 ic and a DIP ic", () => {
   const regulator = packaged("rail_regulator", "ic", "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown", undefined)
-  expect(() => deriveNeeds(boardOf([regulator]), 12, new Map())).toThrow(/"rail_regulator"[\s\S]*part\.mpn/)
+  expect(() => derive(boardOf([regulator]), 12, new Map())).toThrow(/"rail_regulator"[\s\S]*part\.mpn/)
   const delay = { ...dipIc("delay_ic", "PT2399", "Package_DIP:DIP-16_W7.62mm"), part: { footprint: "Package_DIP:DIP-16_W7.62mm" } }
-  expect(() => deriveNeeds(boardOf([delay]), 12, new Map())).toThrow(/"delay_ic"[\s\S]*part\.mpn/)
+  expect(() => derive(boardOf([delay]), 12, new Map())).toThrow(/"delay_ic"[\s\S]*part\.mpn/)
 })
 
 test("a bjt with no PIN_NUMBERS[\"bjt\"] still refuses", () => {
-  expect(() => deriveNeeds(boardOf([bjt("gain_transistor")]), 12, new Map())).toThrow(/PIN_NUMBERS\["bjt"\]/)
+  expect(() => derive(boardOf([bjt("gain_transistor")]), 12, new Map())).toThrow(/PIN_NUMBERS\["bjt"\]/)
 })
 
 function zener(id: string, symbol: string | undefined): Component {
@@ -437,7 +443,7 @@ function zener(id: string, symbol: string | undefined): Component {
 
 test("a zener (a D_Zener symbol, in any library) has no rail reverse-voltage requirement", () => {
   for (const symbol of ["Device:D_Zener", "SomeLib:D_Zener_Small"]) {
-    const [line] = deriveNeeds(boardOf([zener("bias_zener", symbol)]), 12, new Map())
+    const [line] = derive(boardOf([zener("bias_zener", symbol)]), 12, new Map())
     expect(line).toMatchObject({ kind: "diode", partType: "1N5242B" })
     expect(line?.minVolts).toBeUndefined()
   }
@@ -445,7 +451,7 @@ test("a zener (a D_Zener symbol, in any library) has no rail reverse-voltage req
 
 test("every other diode keeps the rail rule, including one with no symbol", () => {
   for (const symbol of ["Diode:1N4148", undefined]) {
-    const [line] = deriveNeeds(boardOf([zener("clamp", symbol)]), 12, new Map())
+    const [line] = derive(boardOf([zener("clamp", symbol)]), 12, new Map())
     expect(line?.minVolts).toBe(12)
   }
 })
@@ -455,7 +461,7 @@ test("two test loops with different net labels, the same footprint and part, are
     const base = packaged(id, "connector", "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm", "5001", ["1"])
     return { ...base, part: { ...base.part, value: label } }
   }
-  const lines = deriveNeeds(boardOf([loop("tp_gnd", "GND"), loop("tp_va", "VA")]), 12, new Map())
+  const lines = derive(boardOf([loop("tp_gnd", "GND"), loop("tp_va", "VA")]), 12, new Map())
   expect(lines).toHaveLength(1)
   expect(lines[0]).toMatchObject({
     key: "connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm", quantity: 2, designators: ["X1", "X2"],

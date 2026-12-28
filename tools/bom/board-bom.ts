@@ -1,14 +1,23 @@
 /**
- * A board's parts-list choices: which catalog id fills each derived line
- * (`lines`), the parts the circuit does not know about (`extras`: sockets,
- * stripboard, wire, knobs), and how many to buy (`purchasing`).
+ * A board's parts-list choices: which catalog part, at which site, fills each derived line
+ * (`lines`, recorded picks: tools/bom/board-bom-picks.ts), the parts the circuit does not know
+ * about (`extras`: sockets, stripboard, wire, knobs), how many to buy (`purchasing`), and the
+ * last live stock check (`liveCheck`).
  *
- * `make bom` reports against this file and never writes it - a board's
- * choices are made by a person or by the researcher agent, never inferred.
+ * `make bom` reports against this file and never writes it. Only `bom select` (`make select`)
+ * writes it: the picks are chosen by rule and recorded, or pinned by a person with a why.
  *
- * Design: docs/superpowers/specs/2026-09-30-bom-design.md
+ * Design: docs/superpowers/specs/2026-09-30-bom-design.md; docs/superpowers/specs/2026-12-27-part-selection-design.md
+ * (Settled 1).
  */
 import { isRecord } from "../perfboard/guards.ts"
+import { refuseUnknownFields, requireFiniteNumber, requireNonEmptyString, requireRecord } from "./bom-json-fields.ts"
+import {
+  parseExtraDrafts, parseExtras, parseLiveCheck, parsePicks, parsePins,
+  type Extra, type ExtraDraft, type LiveCheck, type Pick, type PinPick,
+} from "./board-bom-picks.ts"
+
+export type { Extra, ExtraDraft, ExtraRequirement, LiveCheck, Pick, PinPick, RulePick } from "./board-bom-picks.ts"
 
 export type Purchasing =
   | {
@@ -23,17 +32,6 @@ export type Purchasing =
       readonly maxStockOverage: number
     }
   | { readonly mode: "run"; readonly boards: number; readonly shrinkage: number }
-
-export interface Extra {
-  readonly part: string
-  readonly quantity: number
-  readonly why: string
-  /** Whether the board's shrinkage margin (and so at least one spare) applies to this
-   * extra. `"spares": false` in bom.json turns it off - for an extra where a spare is not
-   * worth buying, such as a multi-spool wire kit. Absent means true: the spec's documented
-   * default, the same rule every line follows. */
-  readonly spares: boolean
-}
 
 /** A derived line this board does not buy, with the reason (a part the owner sources
  * elsewhere). It is not unchosen and not bought; `BOM.md` lists it as not bought here. */
@@ -56,24 +54,10 @@ export interface Allowance {
   readonly why: string
 }
 
-/**
- * A stand-in for one line's part number: the part type bought in place of the one the model
- * names, where the model's part cannot be bought and the model is not to change. Only a line
- * whose part type is its match (an active device, or a footprint that fixes no part:
- * tools/bom/fit.ts `typeBinds`) can carry one. Fit then compares the catalog part's type with
- * `standIn` instead of the model's; every other check is unchanged. `why` is the person's
- * reason - a stand-in without one is a silent swap - and `BOM.md` shows it. Whether the line
- * exists and can take a stand-in is checked in tools/bom/substitution.ts.
- */
-export interface Substitution {
-  readonly standIn: string
-  readonly why: string
-}
-
 export interface BoardBom {
   readonly purchasing: Purchasing
-  /** Line key (as `deriveNeeds` builds it) -> catalog id. */
-  readonly lines: Readonly<Record<string, string>>
+  /** Line key -> the recorded pick: part, site, and by rule (with its date) or pin (with its why). */
+  readonly lines: Readonly<Record<string, Pick>>
   readonly extras: readonly Extra[]
   /** Derived lines this board does not buy, each with its reason. `"excluded"` in bom.json,
    * optional; an absent key is an empty list. */
@@ -81,30 +65,17 @@ export interface BoardBom {
   /** Line key -> measured body allowance. `"allowances"` in bom.json, optional; an absent
    * key is an empty record, so a body over the footprint's D is refused as before. */
   readonly allowances: Readonly<Record<string, Allowance>>
-  /** Line key -> the part type bought in place of the model's. `"substitutions"` in bom.json,
-   * optional; an absent key is an empty record, so every line matches the model's own part. */
-  readonly substitutions: Readonly<Record<string, Substitution>>
+  /** The last live stock check, written only by select; absent until select has run. */
+  readonly liveCheck?: LiveCheck
 }
 
-function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
-  if (!isRecord(value)) {
-    throw new Error(`${where}: ${what} is a ${typeof value}, not an object.`)
-  }
-  return value
-}
-
-function requireNonEmptyString(value: unknown, what: string, where: string): string {
-  if (typeof value !== "string" || value.trim() === "") {
-    throw new Error(`${where}: ${what} is missing or not a non-empty string.`)
-  }
-  return value
-}
-
-function requireFiniteNumber(value: unknown, what: string, where: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error(`${where}: ${what} is missing or not a finite number.`)
-  }
-  return value
+/** What select reads from a bom.json: everything but the rule picks, which it remakes. */
+export interface BoardBomDraft {
+  readonly purchasing: Purchasing
+  readonly pins: Readonly<Record<string, PinPick>>
+  readonly extras: readonly ExtraDraft[]
+  readonly excluded: readonly Exclusion[]
+  readonly allowances: Readonly<Record<string, Allowance>>
 }
 
 /** The purchasing fields only prototype mode reads; run mode refuses each by name. */
@@ -170,58 +141,6 @@ export function parsePurchasing(value: unknown, where: string): Purchasing {
   return { mode, boards, shrinkage }
 }
 
-function parseLines(value: unknown, where: string): Readonly<Record<string, string>> {
-  if (value === undefined) {
-    throw new Error(
-      `${where}: missing "lines". Declare it explicitly - {} if the board has no line chosen yet.`,
-    )
-  }
-  const record = requireRecord(value, "lines", where)
-  const lines: Record<string, string> = {}
-  for (const [key, entry] of Object.entries(record)) {
-    lines[key] = requireNonEmptyString(entry, `lines["${key}"]`, where)
-  }
-  return lines
-}
-
-function parseExtra(value: unknown, index: number, where: string): Extra {
-  const what = `extras[${index}]`
-  const record = requireRecord(value, what, where)
-  const part = requireNonEmptyString(record["part"], `${what}.part`, where)
-  const quantity = requireFiniteNumber(record["quantity"], `${what}.quantity`, where)
-  if (!(quantity > 0)) {
-    throw new Error(`${where}: ${what}.quantity (${quantity}) must be a positive number.`)
-  }
-  const why = requireNonEmptyString(record["why"], `${what}.why`, where)
-  return { part, quantity, why, spares: parseSpares(record["spares"], what, where) }
-}
-
-/** `spares` is optional: absent means true (the documented default in the BOM spec's
- * bom.json section - the shrinkage margin applies, as for every line). Present, it must
- * be a boolean. */
-function parseSpares(value: unknown, what: string, where: string): boolean {
-  if (value === undefined) return true
-  if (typeof value !== "boolean") {
-    throw new Error(
-      `${where}: ${what}.spares is a ${typeof value}, not a boolean. Write false to buy this ` +
-        "extra without the shrinkage margin, or leave it out to apply the margin.",
-    )
-  }
-  return value
-}
-
-function parseExtras(value: unknown, where: string): readonly Extra[] {
-  if (value === undefined) {
-    throw new Error(
-      `${where}: missing "extras". Declare it explicitly - [] if the board needs none yet.`,
-    )
-  }
-  if (!Array.isArray(value)) {
-    throw new Error(`${where}: extras is a ${typeof value}, not an array.`)
-  }
-  return value.map((item, index) => parseExtra(item, index, where))
-}
-
 function parseExclusion(value: unknown, index: number, where: string): Exclusion {
   const what = `excluded[${index}]`
   const record = requireRecord(value, what, where)
@@ -234,7 +153,7 @@ function parseExclusion(value: unknown, index: number, where: string): Exclusion
  * exclusion needs its reason - a part left off the order without one is a part forgotten - and
  * a line cannot be both chosen and excluded: it would be both bought and not bought. */
 function parseExcluded(
-  value: unknown, lines: Readonly<Record<string, string>>, where: string,
+  value: unknown, lines: Readonly<Record<string, unknown>>, where: string,
 ): readonly Exclusion[] {
   if (value === undefined) return []
   if (!Array.isArray(value)) {
@@ -293,58 +212,41 @@ function parseAllowances(value: unknown, where: string): Readonly<Record<string,
   return allowances
 }
 
-const SUBSTITUTION_FIELDS: ReadonlySet<string> = new Set(["standIn", "why"])
-
-function parseSubstitution(value: unknown, key: string, where: string): Substitution {
-  const what = `substitutions["${key}"]`
-  if (!isRecord(value)) {
-    throw new Error(`${where}: ${what} is a ${typeof value}, not an object { "standIn": "<part>", "why": "..." }.`)
-  }
-  for (const field of Object.keys(value)) {
-    if (!SUBSTITUTION_FIELDS.has(field)) {
-      throw new Error(
-        `${where}: ${what}.${field} is not a field of a substitution. A substitution has only "standIn" ` +
-          '(the part number bought in place of the model\'s) and "why" (the person\'s reason for the swap).',
-      )
-    }
-  }
-  const standIn = requireNonEmptyString(value["standIn"], `${what}.standIn`, where)
-  const why = requireNonEmptyString(
-    value["why"], `${what}.why (the reason this part stands in for the model's - a swap without one is silent)`, where,
-  )
-  return { standIn, why }
-}
-
-/** `substitutions` is optional (absent means none), so existing files are unchanged. Whether
- * each key is a line that can take a stand-in is checked against the derived lines in
- * tools/bom/substitution.ts, since only they know the model's part number. */
-function parseSubstitutions(value: unknown, where: string): Readonly<Record<string, Substitution>> {
-  if (value === undefined) return {}
-  if (Array.isArray(value)) {
-    throw new Error(`${where}: substitutions is an array, not an object keyed by line.`)
-  }
-  const record = requireRecord(value, "substitutions", where)
-  const substitutions: Record<string, Substitution> = {}
-  for (const [key, entry] of Object.entries(record)) substitutions[key] = parseSubstitution(entry, key, where)
-  return substitutions
-}
-
 /** The line keys a board excludes. */
 export function excludedKeys(bom: BoardBom): ReadonlySet<string> {
   return new Set(bom.excluded.map((exclusion) => exclusion.line))
 }
 
 /** Validate one board's `bom.json`. `file` names it in every refusal. `purchasing`, `lines`
- * and `extras` are all required (`excluded`, `allowances` and `substitutions` are optional) - a fallback default for a missing key would silently accept
+ * and `extras` are all required (`excluded`, `allowances` and `liveCheck` are optional) - a fallback default for a missing key would silently accept
  * a typo (e.g. "line" for "lines") as "no lines chosen yet". A board with genuinely no lines
  * or extras yet must say so explicitly, with `{}` / `[]`. */
+/** Every top-level key a bom.json may hold; any other is refused, so a misspelt or retired key is never
+ * silently ignored. */
+const BOM_FIELDS: ReadonlySet<string> = new Set(["purchasing", "lines", "extras", "excluded", "allowances", "liveCheck"])
+
 export function parseBoardBom(json: unknown, file: string): BoardBom {
   const record = requireRecord(json, "the board bom", file)
   const purchasing = parsePurchasing(record["purchasing"], file)
-  const lines = parseLines(record["lines"], file)
+  const lines = parsePicks(record["lines"], file)
   const extras = parseExtras(record["extras"], file)
   const excluded = parseExcluded(record["excluded"], lines, file)
   const allowances = parseAllowances(record["allowances"], file)
-  const substitutions = parseSubstitutions(record["substitutions"], file)
-  return { purchasing, lines, extras, excluded, allowances, substitutions }
+  refuseUnknownFields(record, BOM_FIELDS, "the board bom", file)
+  const liveCheck = parseLiveCheck(record["liveCheck"], file)
+  return { purchasing, lines, extras, excluded, allowances, ...(liveCheck === undefined ? {} : { liveCheck }) }
+}
+
+/** A bom.json as select reads it (`parseBoardBomForSelect`, tools/bom/board-bom-picks.ts): the same
+ * refusals as `parseBoardBom`, except that old-form lines, rule picks and an extra's unrecorded pick are
+ * what select is about to write, so they are not refused here. */
+export function parseBoardBomForSelect(json: unknown, file: string): BoardBomDraft {
+  const record = requireRecord(json, "the board bom", file)
+  refuseUnknownFields(record, BOM_FIELDS, "the board bom", file)
+  const purchasing = parsePurchasing(record["purchasing"], file)
+  const pins = parsePins(record["lines"], file)
+  const extras = parseExtraDrafts(record["extras"], file)
+  const excluded = parseExcluded(record["excluded"], pins, file)
+  const allowances = parseAllowances(record["allowances"], file)
+  return { purchasing, pins, extras, excluded, allowances }
 }

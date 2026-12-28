@@ -34,5 +34,5 @@ export function candidate(id: string, fixture: CandidateFixture): Candidate {
 }
 
 export function line(id: string, board: string, need: number, candidates: readonly Candidate[]): SelectionLine {
-  return { id, board, need, spares: false, candidates }
+  return { id, board, label: id, need, spares: false, candidates }
 }

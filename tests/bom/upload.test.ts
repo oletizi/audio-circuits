@@ -1,7 +1,8 @@
 /**
  * Tests for tools/bom/upload.ts: the Digi-Key and Mouser upload files a board or a set
  * writes beside its BOM.md, the "Upload files" section of BOM.md, and the `check` hooks
- * that fail on a stale upload file (Task 5 of the plan "Parts lists for every board").
+ * that fail on a stale upload file (Task 5 of the plan "Parts lists for every board"). Every price
+ * here is invented for the tests.
  */
 import { test, expect } from "bun:test"
 import path from "node:path"
@@ -13,9 +14,9 @@ import { checkBomSet, runBomSet } from "../../tools/bom/run-set.ts"
 import {
   COMPLETE, CUSTOMER_REFERENCE_LIMIT, csvField, customerReference, renderUploadNote, uploadFiles,
 } from "../../tools/bom/upload.ts"
-import { deriveNeeds } from "../../tools/bom/needs.ts"
-import { boardCircuitFrom } from "../../tools/perfboard/board-circuit.ts"
-import { bomJson, declarationIn, demoDeps, demoNetwork, fittingResistor, memoryFs } from "./run-fixture.ts"
+import {
+  bomJson, boardFs, declarationIn, DEMO_LINE_KEY, demoDeps, fittingResistor, LIVE_CHECK, rulePick,
+} from "./run-fixture.ts"
 import { memberFiles, SET_ROOT, setDeps, setJson } from "./set-fixture.ts"
 
 const PURCHASING: BoardBom["purchasing"] = {
@@ -96,12 +97,12 @@ test("a supplier with no source writes no file, and BOM.md says so", () => {
   const items = [item("b", "board: R4", MOUSER_ONLY, 1)]
   const plan = planBuys(items, PURCHASING)
   expect([...uploadFiles(items, plan).keys()]).toEqual(["mouser-upload.csv"])
-  expect(renderUploadNote(items, plan, COMPLETE).join("\n")).toContain("| Digi-Key | none: no item has a Digi-Key source |")
+  expect(renderUploadNote(items, plan, COMPLETE).join("\n")).toContain("| Digi-Key | none: no item is picked at Digi-Key |")
 
   const elsewhere = [item("c", "board: R9", entry("shop-part", "X", [source("PedalPCB", "PP-1")]), 1)]
   const nowhere = planBuys(elsewhere, PURCHASING)
   expect(uploadFiles(elsewhere, nowhere).size).toBe(0)
-  expect(renderUploadNote(elsewhere, nowhere, COMPLETE).join("\n")).toContain("| Mouser | none: no item has a Mouser source |")
+  expect(renderUploadNote(elsewhere, nowhere, COMPLETE).join("\n")).toContain("| Mouser | none: no item is picked at Mouser |")
 })
 
 test("a source with no sku refuses", () => {
@@ -159,14 +160,11 @@ function catalog(): ReadonlyMap<string, CatalogEntry> {
 }
 
 function chosenBomJson(): string {
-  const circuit = boardCircuitFrom(demoNetwork(), { bias_resistor: "R1" }, {})
-  const [line] = deriveNeeds(circuit, 9, new Map([["bias_resistor", 0.001]]))
-  if (line === undefined) throw new Error("fixture derived no line")
-  return bomJson({ [line.key]: fittingResistor().id })
+  return bomJson({ [DEMO_LINE_KEY]: rulePick(fittingResistor().id) }, { liveCheck: LIVE_CHECK })
 }
 
 test("a customer reference names the boards and designators", async () => {
-  const fs = memoryFs({ [path.join(DIR, "bom.json")]: chosenBomJson() })
+  const fs = boardFs(DIR, chosenBomJson())
   await runBom(declarationIn(DIR), demoDeps(fs, catalog()))
   const mouser = path.join(DIR, "mouser-upload.csv")
   expect(fs.writes).toEqual([path.join(DIR, "BOM.md"), mouser])
@@ -174,7 +172,7 @@ test("a customer reference names the boards and designators", async () => {
   expect(fs.files.get(path.join(DIR, "BOM.md"))).toContain("| Mouser | mouser-upload.csv | 1 | 0.20 USD | - |")
 
   const setDir = path.join(SET_ROOT, "demo-set")
-  const setFs = memoryFs({
+  const setFs = boardFs(DIR, chosenBomJson(), {
     [path.join(setDir, "bom-set.json")]: setJson(["board-a", "board-b"]),
     ...memberFiles("board-a"), ...memberFiles("board-b"),
   })
@@ -184,10 +182,10 @@ test("a customer reference names the boards and designators", async () => {
 })
 
 test("check reports a stale upload file", async () => {
-  const fs = memoryFs({ [path.join(DIR, "bom.json")]: chosenBomJson() })
+  const fs = boardFs(DIR, chosenBomJson())
   const deps = demoDeps(fs, catalog())
   await runBom(declarationIn(DIR), deps)
-  expect(await checkBoardBom(declarationIn(DIR), deps)).toEqual({ applies: true, ok: true, report: "" })
+  expect(await checkBoardBom(declarationIn(DIR), deps)).toMatchObject({ applies: true, ok: true, report: "" })
 
   const mouser = path.join(DIR, "mouser-upload.csv")
   fs.files.set(mouser, "stale\n")
@@ -207,12 +205,12 @@ test("check reports a stale upload file", async () => {
 
 test("the set check reports a stale BOM.md or upload file and passes a fresh one", async () => {
   const setDir = path.join(SET_ROOT, "demo-set")
-  const fs = memoryFs({
+  const fs = boardFs(DIR, chosenBomJson(), {
     [path.join(setDir, "bom-set.json")]: setJson(["board-a"]), ...memberFiles("board-a"),
   })
   const deps = setDeps(fs, { "board-a": { resistors: 2 } })
   await runBomSet(setDir, deps)
-  expect(await checkBomSet(setDir, deps)).toEqual({ ok: true, report: "" })
+  expect(await checkBomSet(setDir, deps)).toMatchObject({ ok: true, report: "" })
 
   fs.files.set(path.join(setDir, "mouser-upload.csv"), "stale\n")
   fs.files.set(path.join(setDir, "BOM.md"), "stale\n")
@@ -225,12 +223,12 @@ test("the set check reports a stale BOM.md or upload file and passes a fresh one
 test("an incomplete board writes no upload file, removes old ones, and says why; a complete one writes them", async () => {
   const digikey = path.join(DIR, "digikey-upload.csv")
   const mouser = path.join(DIR, "mouser-upload.csv")
-  const fs = memoryFs({ [path.join(DIR, "bom.json")]: bomJson(), [mouser]: "an old order\n" })
+  const fs = boardFs(DIR, bomJson(), { [mouser]: "an old order\n" })
   const deps = demoDeps(fs, catalog())
   const result = await runBom(declarationIn(DIR), deps)
   expect(fs.writes).toEqual([path.join(DIR, "BOM.md")])
   expect(fs.removes).toEqual([mouser])
-  const why = "1 line(s) with no part chosen"
+  const why = "1 line(s) with no part picked"
   expect(result.output).toContain(`Upload files withheld until the list is complete: ${why}.`)
   const markdown = fs.files.get(path.join(DIR, "BOM.md")) ?? ""
   expect(markdown).toContain("## Upload files")
@@ -249,7 +247,7 @@ test("an incomplete board writes no upload file, removes old ones, and says why;
 
 test("a set with an incomplete member writes no upload file and names the member", async () => {
   const setDir = path.join(SET_ROOT, "demo-set")
-  const fs = memoryFs({
+  const fs = boardFs(DIR, chosenBomJson(), {
     [path.join(setDir, "bom-set.json")]: setJson(["board-a", "board-b"]),
     ...memberFiles("board-a"), ...memberFiles("board-b", { lines: {} }),
   })

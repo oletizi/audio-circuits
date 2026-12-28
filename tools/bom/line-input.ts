@@ -117,7 +117,7 @@ export function resistorInput(component: ResistorComponent, dissipation: Readonl
     throw new Error(
       `resistor "${component.id}" has no entry in the dissipation map, so its required power ` +
         "cannot be computed. Add its operating-point dissipation (in watts) to the map passed to " +
-        "deriveNeeds.",
+        "deriveRequiredNeeds.",
     )
   }
   const partType = component.part?.mpn

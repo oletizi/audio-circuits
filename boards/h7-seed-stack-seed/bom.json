@@ -12,11 +12,11 @@
   "extras": [],
   "excluded": [
     {
-      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical",
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     },
     {
-      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical",
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
   ]

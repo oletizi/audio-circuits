@@ -7,7 +7,7 @@ import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import { runCli } from "../../tools/cli/perfboard.ts"
-import { bomJson, demoDeps, memoryFs } from "../bom/run-fixture.ts"
+import { bomJson, boardFs, demoDeps, memoryFs } from "../bom/run-fixture.ts"
 import { memberFiles, SET_ROOT, setDeps, setJson } from "../bom/set-fixture.ts"
 import { boardDir, tree } from "./perfboard-test-helpers.ts"
 
@@ -22,7 +22,7 @@ async function inTree(run: (root: string, dir: string) => Promise<void>): Promis
 
 test("bom reports unchosen lines, writes BOM.md and exits 1", async () => {
   await inTree(async (_root, dir) => {
-    const files = memoryFs({ [path.join(dir, "bom.json")]: bomJson() })
+    const files = boardFs(dir, bomJson())
     const lines: string[] = []
     const errors: string[] = []
     const code = await runCli(["bom"], {
@@ -30,7 +30,7 @@ test("bom reports unchosen lines, writes BOM.md and exits 1", async () => {
     })
     expect(code).toBe(1)
     expect(errors).toEqual([])
-    expect(lines.join("\n")).toContain("line(s) with no part chosen")
+    expect(lines.join("\n")).toContain("line(s) with no part picked")
     expect(files.writes).toEqual([path.join(dir, "BOM.md")])
   })
 })
@@ -110,7 +110,7 @@ test("bom --check in a set directory passes a fresh set, fails a stale upload fi
 
 test("bom --check on a board passes a fresh BOM.md, fails a stale one, and writes nothing", async () => {
   await inTree(async (_root, dir) => {
-    const files = memoryFs({ [path.join(dir, "bom.json")]: bomJson() })
+    const files = boardFs(dir, bomJson())
     const bomDeps = demoDeps(files)
     await runCli(["bom"], { cwd: dir, log: () => {}, error: () => {}, bomDeps })
     const written = files.writes.length

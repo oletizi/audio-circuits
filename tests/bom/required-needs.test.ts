@@ -169,3 +169,28 @@ test("a dielectric constraint with no overlap with the role is refused", () => {
   expect(() => deriveRequiredNeeds(circuit, 24, new Map(), requirementsOf({ c_x: position }), "m.ts"))
     .toThrow(/no dielectric satisfies role audio-precision and constraint X7R/)
 })
+
+test("a tolerance constraint on a 0 ohm link is refused at derivation, naming the position", () => {
+  const link: Component = { ...resistor("r_link"), parameters: { ohms: 0 } }
+  const circuit = boardCircuitFrom({ blocks: [], components: [link], ports: {} }, { r_link: "R1" }, {})
+  const position: PositionRequirement = {
+    kind: "role", role: "supply", why: "x", constraints: [{ kind: "tolerance", maxPercent: 5, source: "s" }],
+  }
+  expect(() => deriveRequiredNeeds(circuit, 24, new Map([["r_link", 0]]), requirementsOf({ r_link: position }), "m.ts"))
+    .toThrow(/m\.ts: "r_link" is a 0 ohm link[\s\S]*tolerance/)
+})
+
+test("a declared body-height bound is carried onto upright lines only", () => {
+  const circuit = boardCircuitFrom(
+    { blocks: [], components: [capacitor("c_x", 1e-7), resistor("r_x")], ports: {} }, { c_x: "C1", r_x: "R1" }, {},
+  )
+  const requirements: BoardRequirements = {
+    ...requirementsOf({ c_x: ROLE("supply"), r_x: ROLE("supply") }),
+    bodyHeightMaxMm: { value: 11, source: "layout/heights.ts heightLimit()" },
+  }
+  const lines = deriveRequiredNeeds(circuit, 24, new Map([["r_x", 0.01]]), requirements, "m.ts")
+  expect(lines.find((line) => line.kind === "capacitor")?.bodyHeightMaxMm).toBe(11)
+  expect(lines.find((line) => line.kind === "resistor")?.bodyHeightMaxMm).toBeUndefined()
+  const unbounded = deriveRequiredNeeds(circuit, 24, new Map([["r_x", 0.01]]), requirementsOf(requirements.positions), "m.ts")
+  expect(unbounded.find((line) => line.kind === "capacitor")?.bodyHeightMaxMm).toBeUndefined()
+})

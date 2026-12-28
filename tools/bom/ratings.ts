@@ -63,7 +63,7 @@ export function requiredResistorWatts(dissipationWatts: number): number {
  * dissipation is bounded by `railVolts^2 / R` with no operating point needed. This
  * function is the INVERSE of `requiredResistorWatts` at that bound: the resistance at
  * which `requiredResistorWatts(railVolts^2 / R)` is exactly `ratedWatts`. Below it,
- * `deriveNeeds` would ask for a bigger part than the board claims to need, which is a
+ * `deriveRequiredNeeds` would ask for a bigger part than the board claims to need, which is a
  * declaration contradicting itself rather than a part being marginal.
  *
  * **IT IS NOT `railVolts^2 / ratedWatts`, AND THE FACTOR OF 2 IS THIS REPOSITORY'S OWN
@@ -71,7 +71,7 @@ export function requiredResistorWatts(dissipationWatts: number): number {
  * 1/4 W at 100 ohms on a 5 V rail. `requiredResistorWatts` doubles every dissipation
  * figure before it becomes a rating to order (its Decision in
  * docs/superpowers/specs/2026-09-30-bom-design.md), so a 150-ohm resistor on a 5 V
- * rail would have `deriveNeeds` ask for 0.333 W while the declaration said 1/4 W was
+ * rail would have `deriveRequiredNeeds` ask for 0.333 W while the declaration said 1/4 W was
  * enough. Taking the stricter threshold is what keeps the declared rating and the
  * derived line from disagreeing silently. `tests/bom/rail-bound.test.ts` proves the
  * inversion is exact rather than restating this formula.

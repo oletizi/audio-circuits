@@ -155,29 +155,9 @@ test("to92: package and pinout must both match", () => {
 
 const E_B_C = ["emitter", "base", "collector"]
 
-test("type: a 2N3904BU order code whose specs.type is 2N3904 fits a 2N3904 line", () => {
-  const found = misfits(TO92_LINE, entry({
-    kind: "bjt", mpn: "2N3904BU", specs: { type: "2N3904", package: "TO-92", pinout: E_B_C },
-  }))
-  expect(found).toEqual([])
-})
-
-test("type: a wrong specs.type is a misfit, whatever the mpn says", () => {
-  const found = misfits(TO92_LINE, entry({
-    kind: "bjt", mpn: "2N3904", specs: { type: "2N5088", package: "TO-92", pinout: E_B_C },
-  }))
-  expect(found).toEqual([{ field: "type", needed: "2N3904", found: "2N5088" }])
-})
-
-test("type: a missing specs.type is \"not stated\", even when the mpn equals the line's part type", () => {
-  const found = misfits(TO92_LINE, entry({ kind: "bjt", mpn: "2N3904", specs: { package: "TO-92", pinout: E_B_C } }))
-  expect(found).toEqual([{ field: "type", needed: "2N3904", found: "not stated" }])
-})
-
-test("type: not checked when the line names no part type", () => {
-  const noTypeNeeded: BomLine = { ...TO92_LINE, partType: undefined }
-  const found = misfits(noTypeNeeded, entry({ kind: "bjt", specs: { package: "TO-92", pinout: E_B_C } }))
-  expect(found).toEqual([])
+test("fit compares no part type: which device a position takes is its envelope's (tools/bom/requirement-fit.ts)", () => {
+  const anyDevice = misfits(TO92_LINE, entry({ kind: "bjt", mpn: "2N5088", specs: { package: "TO-92", pinout: E_B_C } }))
+  expect(anyDevice).toEqual([])
 })
 
 const TRIMMER_LINE: BomLine = {
@@ -315,25 +295,22 @@ test("TO-220: package and pin count", () => {
     .toEqual([{ field: "pins", needed: "3", found: "5" }])
 })
 
-test("module and test loop: matched on type, whatever the line's kind", () => {
+test("module and test loop: nothing physical is checked; the position's envelope names the part", () => {
   const loop: BomLine = {
     key: "connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm", placement: "on-board", designators: ["TP10"],
     quantity: 1, kind: "connector", partType: "5001", physical: { kind: "test-loop" },
   }
-  expect(misfits(loop, entry({ kind: "connector", specs: { type: "5001" } }))).toEqual([])
-  expect(misfits(loop, entry({ kind: "connector", specs: {} })))
-    .toEqual([{ field: "type", needed: "5001", found: "not stated" }])
+  expect(misfits(loop, entry({ kind: "connector", specs: {} }))).toEqual([])
 
   const relay: BomLine = {
     key: "ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y", placement: "on-board", designators: ["K1"], quantity: 1,
     kind: "ic", partType: "G6K-2P-Y-DC3", physical: { kind: "module", footprintName: "Relay_DPDT_Omron_G6K-2P-Y" },
   }
-  // One type misfit, not two: the kind rule and the module rule are the same check.
-  expect(misfits(relay, entry({ kind: "ic", specs: { type: "G6K-2P-Y-DC5" } })))
-    .toEqual([{ field: "type", needed: "G6K-2P-Y-DC3", found: "G6K-2P-Y-DC5" }])
+  expect(misfits(relay, entry({ kind: "ic", specs: {} }))).toEqual([])
+  expect(misfits(relay, entry({ kind: "connector", specs: {} }))).toEqual([{ field: "kind", needed: "ic", found: "connector" }])
 })
 
-test("switch: poles and throws must equal; inductor: henries must equal; photoresistor: type", () => {
+test("switch: poles and throws must equal; inductor: henries must equal; photoresistor: nothing beyond its kind", () => {
   const module = { kind: "module" as const, footprintName: "SW_PUSH_6mm" }
   const sw: BomLine = {
     key: "switch X 1P1T SW_PUSH_6mm", placement: "on-board", designators: ["S1"], quantity: 1, kind: "switch",
@@ -355,8 +332,7 @@ test("switch: poles and throws must equal; inductor: henries must equal; photore
     key: "photoresistor Z R_LDR", placement: "on-board", designators: ["R1"], quantity: 1, kind: "photoresistor",
     partType: "Z", physical: { ...module, footprintName: "R_LDR" },
   }
-  expect(misfits(ldr, entry({ kind: "photoresistor", specs: { type: "W" } })))
-    .toEqual([{ field: "type", needed: "Z", found: "W" }])
+  expect(misfits(ldr, entry({ kind: "photoresistor", specs: {} }))).toEqual([])
 })
 
 const PANEL_POT_LINE: BomLine = {

@@ -124,7 +124,7 @@ test("a potentiometer is refused: a wiper that can reach 0 ohms has no rail boun
 
 test("railBoundMinimumOhms inverts requiredResistorWatts exactly at the threshold", () => {
   // Not a restatement of the formula: the threshold is the resistance at which the rule
-  // deriveNeeds actually applies asks for exactly the rating claimed, and one ohm below
+  // deriveRequiredNeeds actually applies asks for exactly the rating claimed, and one ohm below
   // it asks for more. If requiredResistorWatts changes, this is what catches the drift.
   for (const [volts, rated] of [[5, 0.25], [12, 0.5], [24, 1]] as const) {
     const threshold = railBoundMinimumOhms(volts, rated)

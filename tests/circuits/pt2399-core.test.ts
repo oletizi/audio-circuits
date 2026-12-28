@@ -375,7 +375,7 @@ test("the rail bound covers every resistor on this board, with the margin comput
   if (conditions.railBound === undefined) throw new Error("pt2399-core declares no railBound")
   const watts = railBoundResistorWatts(pt2399Core(), conditions.railBound, "pt2399-core")
 
-  // All eight resistors, which is the count deriveNeeds requires a figure for.
+  // All eight resistors, which is the count deriveRequiredNeeds requires a figure for.
   expect(watts.size).toBe(8)
 
   const threshold = railBoundMinimumOhms(BOM_RAIL.volts, conditions.railBound.ratedWatts)

@@ -4,7 +4,9 @@
  *
  * Components with identical requirements share one line: the same kind,
  * value, qualifiers (taper; a switch's poles and throws), part type and
- * footprint. A resistor line's required power is the MAXIMUM over every
+ * footprint, and the same declared requirement (`deriveRequiredNeeds`; a
+ * resistor or capacitor drops its part type, which its role replaces). A
+ * resistor line's required power is the MAXIMUM over every
  * designator it covers, so the one part chosen for the line meets every
  * instance's operating point, not just the first one seen.
  *
@@ -132,30 +134,6 @@ function inputsFor(
   }
 }
 
-/**
- * What a board needs, one line per shared requirement.
- *
- * `highestRailVolts` and `dissipation` come from the board's `bomConditions()`;
- * here they are taken as given. `dissipation` is keyed by component id and is
- * required for every resistor - a resistor this map does not cover is refused,
- * naming it, rather than assumed safe. A component with nothing to buy is
- * skipped here and reported by `nothingToBuy`.
- */
-export function deriveNeeds(
-  circuit: BoardCircuit,
-  highestRailVolts: number,
-  dissipation: ReadonlyMap<string, number>,
-): readonly BomLine[] {
-  const groups = new Map<string, Accumulator>()
-  for (const [ref, component] of sortedComponents(circuit)) {
-    if (noPartRuleFor(footprintOf(component)) !== undefined) continue
-    for (const input of inputsFor(component, circuit, highestRailVolts, dissipation)) {
-      addToGroup(groups, input.key, ref, component.id, input)
-    }
-  }
-  return [...groups.entries()].map(([key, group]) => lineFrom(key, group))
-}
-
 function lineFrom(key: string, group: Accumulator): BomLine {
   const { first } = group
   return {
@@ -176,6 +154,16 @@ function lineFrom(key: string, group: Accumulator): BomLine {
     ...(group.minWatts !== undefined ? { minWatts: group.minWatts } : {}),
   }
 }
+
+/**
+ * The physical kinds whose body stands upright off the board, so a board's body-height bound applies
+ * to them (BoardRequirements `bodyHeightMaxMm`). `to92-by-type` is a TO-92 body like `to92`. An axial
+ * part lies flat, and a panel pot, module, test loop or flat-bodied part is not bounded here.
+ */
+const UPRIGHT_KINDS: ReadonlySet<string> = new Set([
+  "radial-electrolytic", "radial-capacitor", "disc-capacitor", "socket-strip", "pin-header", "dip", "to92",
+  "to92-by-type", "to220", "trimmer",
+])
 
 function takesRole(component: Component): boolean {
   return isResistor(component) || isCapacitor(component)
@@ -231,6 +219,13 @@ function checkRoleConstraints(
   component: Component, position: Extract<PositionRequirement, { kind: "role" }>, where: string,
 ): void {
   if (component.kind === "resistor") {
+    const tolerance = position.constraints.find((constraint) => constraint.kind === "tolerance")
+    if (isResistor(component) && component.parameters.ohms === 0 && tolerance !== undefined) {
+      throw new Error(
+        `${where}: "${component.id}" is a 0 ohm link and carries a tolerance constraint in bomRequirements(), but a ` +
+          "link has no resistance for a tolerance to bound, so the constraint binds nothing. Remove it.",
+      )
+    }
     const bad = position.constraints.find(
       (constraint) => constraint.kind === "dielectric" || constraint.kind === "esr" || constraint.kind === "volts",
     )
@@ -278,10 +273,15 @@ function checkCouplings(circuit: BoardCircuit, requirements: BoardRequirements, 
 }
 
 /**
- * What a board needs, one line per shared requirement: `deriveNeeds`' grouping with each
- * position's requirement in the key. A resistor or capacitor key drops the circuit's part number
- * (the role replaces it); every key ends `[<requirementLabel>]`. `where` names the module that
- * declared `bomRequirements`, for refusals.
+ * What a board needs, one line per shared requirement, with each position's requirement in the
+ * key. A resistor or capacitor key drops the circuit's part number (the role replaces it); every
+ * key ends `[<requirementLabel>]`. `where` names the module that declared `bomRequirements`, for
+ * refusals.
+ *
+ * `highestRailVolts` and `dissipation` come from the board's `bomConditions()`; here they are
+ * taken as given. `dissipation` is keyed by component id and is required for every resistor - a
+ * resistor this map does not cover is refused, naming it, rather than assumed safe. A component
+ * with nothing to buy is skipped here and reported by `nothingToBuy`.
  */
 export function deriveRequiredNeeds(
   circuit: BoardCircuit,
@@ -324,16 +324,19 @@ export function deriveRequiredNeeds(
       if (earlier === undefined) requirementByKey.set(key, { requirement, id: component.id })
     }
   }
+  const height = requirements.bodyHeightMaxMm?.value
   return [...groups.entries()].map(([key, group]) => {
     const requirement = requirementByKey.get(key)?.requirement
     if (requirement === undefined) throw new Error(`deriveRequiredNeeds: no requirement recorded for line "${key}". This is a defect in the walk.`)
-    return { ...lineFrom(key, group), componentIds: [...group.componentIds].sort(), requirement }
+    const line = lineFrom(key, group)
+    const bounded = height !== undefined && UPRIGHT_KINDS.has(line.physical.kind)
+    return { ...line, componentIds: [...group.componentIds].sort(), requirement, ...(bounded ? { bodyHeightMaxMm: height } : {}) }
   })
 }
 
 /**
  * The board's designators whose footprint has nothing to buy, grouped by footprint, in the
- * order their first designator sorts. The same test `deriveNeeds` skips on, so the two
+ * order their first designator sorts. The same test `deriveRequiredNeeds` skips on, so the two
  * between them account for every component on the board.
  */
 export function nothingToBuy(circuit: BoardCircuit): readonly NothingToBuy[] {

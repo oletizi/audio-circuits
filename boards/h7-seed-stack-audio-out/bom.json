@@ -27,16 +27,25 @@
     {
       "part": "socket-dip8-open-frame-tin-7.62mm",
       "quantity": 2,
-      "why": "DIP-8 socket (7.62 mm rows) under U6 and U7 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)"
+      "why": "DIP-8 socket (7.62 mm rows) under U6 and U7 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 8,
+          "rowSpacingMm": 7.62,
+          "pitchMm": 2.54
+        },
+        "why": "a DIP-8 socket at 7.62 mm row spacing, to hold the DIP-8 part on its footprint"
+      }
     }
   ],
   "excluded": [
     {
-      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical",
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     },
     {
-      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical",
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
   ]

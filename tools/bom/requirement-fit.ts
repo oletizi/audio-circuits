@@ -13,7 +13,7 @@
  */
 import type { Allowance } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
-import { misfits, misfitsExceptType, type Misfit } from "./fit.ts"
+import { misfits, type Misfit } from "./fit.ts"
 import type { Envelope, EnvelopeParameter } from "./requirements.ts"
 import { ROLES } from "./roles.ts"
 import type { RequiredLine } from "./types.ts"
@@ -65,7 +65,10 @@ function capacitorMisfits(requirement: RoleRequirementOf, entry: CatalogEntry): 
   return out
 }
 
-function resistorMisfits(requirement: RoleRequirementOf, entry: CatalogEntry): readonly Misfit[] {
+function resistorMisfits(line: RequiredLine, requirement: RoleRequirementOf, entry: CatalogEntry): readonly Misfit[] {
+  // A 0 ohm link has no resistance for a tolerance to bound; a tolerance constraint on one is refused
+  // at derivation (tools/bom/needs.ts), so the role's floor is the only bound skipped here.
+  if (line.ohms === 0) return []
   const bounds = [
     ...(ROLES[requirement.role].resistorMaxTolerancePercent === undefined
       ? [] : [ROLES[requirement.role].resistorMaxTolerancePercent ?? 0]),
@@ -132,18 +135,29 @@ export function requirementMisfits(
   const requirement = line.requirement
   if (requirement.kind === "footprint") return []
   if (requirement.kind === "envelope") return envelopeMisfits(requirement.envelope, entry, exists)
-  return line.kind === "capacitor" ? capacitorMisfits(requirement, entry) : resistorMisfits(requirement, entry)
+  return line.kind === "capacitor" ? capacitorMisfits(requirement, entry) : resistorMisfits(line, requirement, entry)
 }
 
-/** Every misfit for a required line. An enveloped line's part-type check is the envelope check. */
+/** The board's height bound on an upright line (`RequiredLine.bodyHeightMaxMm`): the part's stated
+ * `body-height-mm`, its datasheet maximum above the face it sits on, must be at or below it. */
+function heightMisfit(line: RequiredLine, entry: CatalogEntry): Misfit | undefined {
+  const bound = line.bodyHeightMaxMm
+  if (bound === undefined) return undefined
+  const field = "param:body-height-mm"
+  const needed = `<= ${bound} mm (board height bound)`
+  const found = entry.parameters["body-height-mm"]
+  if (found === undefined) return { field, needed, found: UNSTATED }
+  if (typeof found !== "number") return { field, needed, found: `${found} (not a number)` }
+  return found <= bound ? undefined : { field, needed, found: String(found) }
+}
+
+/** Every misfit for a required line: value, ratings and footprint (tools/bom/fit.ts), the position's
+ * role or envelope, and the board's height bound on an upright body. */
 export function requiredMisfits(
   line: RequiredLine, entry: CatalogEntry, allowance: Allowance | undefined,
   exists: (repoPath: string) => boolean,
 ): readonly Misfit[] {
-  if (line.requirement.kind === "role") {
-    const base = misfits(line, entry, allowance)
-    return base[0]?.field === "kind" ? base : [...base, ...requirementMisfits(line, entry, exists)]
-  }
   if (entry.kind !== line.kind) return [{ field: "kind", needed: line.kind, found: entry.kind }]
-  return [...misfitsExceptType(line, entry, allowance), ...requirementMisfits(line, entry, exists)]
+  const height = heightMisfit(line, entry)
+  return [...misfits(line, entry, allowance), ...requirementMisfits(line, entry, exists), ...(height === undefined ? [] : [height])]
 }

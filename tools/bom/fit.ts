@@ -17,7 +17,7 @@
  */
 import type { BomLine } from "./types.ts"
 import type { CatalogEntry, Specs } from "./catalog.ts"
-import type { Allowance, Substitution } from "./board-bom.ts"
+import type { Allowance } from "./board-bom.ts"
 
 export interface Misfit {
   readonly field: string
@@ -159,7 +159,8 @@ function physicalMisfits(line: BomLine, specs: Specs, allowance: Allowance | und
     push(checkEqual("package", "TO-92", specs.package))
     push(checkPinout(physical.pinOrder, specs.pinout))
   } else if (physical.kind === "to92-by-type") {
-    // The package, and the type (TYPE_BINDING_PHYSICALS below); the order code fixes the pinout.
+    // The package; which device it is, and so its pinout, is the position's envelope
+    // (tools/bom/requirement-fit.ts).
     push(checkEqual("package", "TO-92", specs.package))
   } else if (physical.kind === "to220") {
     push(checkEqual("package", "TO-220", specs.package))
@@ -179,71 +180,27 @@ function physicalMisfits(line: BomLine, specs: Specs, allowance: Allowance | und
     push(checkEqual("pitchMm", physical.pitchMm, specs.pitchMm))
   }
   // physical.kind === "panel-pot": value and taper only, checked below regardless of
-  // physical kind - nothing further to check here. "test-loop" and "module": the part's
-  // type is the whole match (TYPE_BINDING_PHYSICALS below), so nothing physical to check.
+  // physical kind - nothing further to check here. "test-loop" and "module": the footprint
+  // fixes no part, so which part it is belongs to the position's envelope
+  // (tools/bom/requirement-fit.ts), and nothing physical is checked here.
 
   return misfits
 }
 
 /**
- * Every way a catalog entry fails to fit a derived line. A wrong kind yields exactly
- * one misfit (see the module comment); otherwise every applicable field is checked,
- * so a caller sees every mismatch at once rather than one per run.
- */
-const TYPE_BINDING_KINDS: ReadonlySet<string> = new Set(["bjt", "diode", "opamp", "ic", "photoresistor"])
-/** Footprints that fix no part by themselves: whatever the line's kind, its type is the match. */
-const TYPE_BINDING_PHYSICALS: ReadonlySet<string> = new Set(["module", "test-loop", "to92-by-type"])
-
-/** Whether a line's part type is its match (see the comment in `misfits`): the only lines a
- * bom.json substitution can apply to (tools/bom/substitution.ts). */
-export function typeBinds(line: BomLine): boolean {
-  return TYPE_BINDING_KINDS.has(line.kind) || TYPE_BINDING_PHYSICALS.has(line.physical.kind)
-}
-
-/** The type check: against the model's part type, or against the board's stand-in for it when
- * bom.json has one for this line - and then the misfit says so, so a reader never takes the
- * stand-in for the model's part. */
-function checkType(line: BomLine, found: string | undefined, substitution: Substitution | undefined): Misfit | undefined {
-  if (substitution === undefined) return checkEqual("type", line.partType, found)
-  if (line.partType === undefined) {
-    throw new Error(
-      `misfits: "${line.key}" has a substitution but states no part type to stand in for. Call ` +
-        "checkSubstitutions (tools/bom/substitution.ts) first, as tools/bom/report.ts does: it refuses this.",
-    )
-  }
-  if (found === substitution.standIn) return undefined
-  return {
-    field: "type",
-    needed: `${substitution.standIn} (bom.json substitution for ${line.partType})`,
-    found: foundText(found),
-  }
-}
-
-/** `allowance`: the board's measured body allowance for this line, if bom.json has one - it is
+ * Every way a catalog entry fails to fit a derived line's value, ratings and footprint. A wrong
+ * kind yields exactly one misfit (see the module comment); otherwise every applicable field is
+ * checked, so a caller sees every mismatch at once rather than one per run. Which part a
+ * position may take - its role or envelope - is checked on top of this by
+ * tools/bom/requirement-fit.ts `requiredMisfits`.
+ *
+ * `allowance`: the board's measured body allowance for this line, if bom.json has one - it is
  * validated against the line by `checkAllowance` (tools/bom/report.ts calls it for every one).
- * `substitution`: the board's stand-in for the line's part type, if bom.json has one - validated
- * by `checkSubstitutions` (tools/bom/substitution.ts) before any comparison. */
-export function misfits(
-  line: BomLine, entry: CatalogEntry, allowance?: Allowance, substitution?: Substitution,
-): readonly Misfit[] {
+ */
+export function misfits(line: BomLine, entry: CatalogEntry, allowance?: Allowance): readonly Misfit[] {
   if (entry.kind !== line.kind) {
     return [{ field: "kind", needed: line.kind, found: entry.kind }]
   }
-  return collectMisfits(line, entry, allowance, typeBinds(line) ? () => checkType(line, entry.specs.type, substitution) : undefined)
-}
-
-/**
- * `misfits` for a line whose part-type match is replaced by something else (an envelope,
- * tools/bom/requirement-fit.ts): every check except the type check. The caller checks the kind.
- */
-export function misfitsExceptType(line: BomLine, entry: CatalogEntry, allowance: Allowance | undefined): readonly Misfit[] {
-  return collectMisfits(line, entry, allowance, undefined)
-}
-
-function collectMisfits(
-  line: BomLine, entry: CatalogEntry, allowance: Allowance | undefined,
-  typeCheck: (() => Misfit | undefined) | undefined,
-): readonly Misfit[] {
   const specs = entry.specs
   const result: Misfit[] = []
   const push = (misfit: Misfit | undefined): void => {
@@ -256,15 +213,6 @@ function collectMisfits(
   push(checkEqual("taper", line.taper, specs.taper))
   push(checkEqual("poles", line.poles, specs.poles))
   push(checkEqual("throws", line.throws, specs.throws))
-  // The circuit's part type is binding only where it IS the part's identity - an active
-  // device, whose type fixes its behaviour. It is compared with the entry's `specs.type`
-  // (datasheet-evidenced), never with `entry.mpn`: the mpn is the real order code, which
-  // carries packing and grade suffixes (2N3904BU, TL072CP) the type does not. On a passive
-  // (resistor, capacitor, trimmer) the part type names the footprint family the layout was
-  // drawn for, which the value, rating and physical checks already cover. A module or test
-  // loop footprint fixes no part at all, so there the type binds whatever the kind (checked
-  // once, not twice, when both hold - a relay modelled as an ic).
-  if (typeCheck !== undefined) push(typeCheck())
   push(checkAtLeast("volts", line.minVolts, specs.volts))
   push(checkAtLeast("watts", line.minWatts, specs.watts))
   result.push(...physicalMisfits(line, specs, allowance))

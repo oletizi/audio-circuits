@@ -54,10 +54,11 @@ async function reported(
 
 async function setCheck(cwd: string, deps: BomDeps, error: (line: string) => void): Promise<BomRun> {
   const result = await checkBomSet(cwd, deps)
-  if (result.ok) return { exitCode: 0, output: `${bomSetPath(cwd)}: BOM.md and upload files are current.` }
+  const notes = result.notes.join("\n")
+  if (result.ok) return { exitCode: 0, output: `${bomSetPath(cwd)}: BOM.md and upload files are current.\n${notes}` }
   error(`FAIL ${bomSetPath(cwd)}`)
   for (const line of result.report.split("\n")) error(`  ${line}`)
-  return { exitCode: 1, output: "" }
+  return { exitCode: 1, output: notes }
 }
 
 async function boardCheck(
@@ -67,10 +68,11 @@ async function boardCheck(
   if (!result.applies) {
     return { exitCode: 0, output: `${declaration.dir}: no bom.json, so there is no parts list to check.` }
   }
-  if (result.ok) return { exitCode: 0, output: `${declaration.file}: BOM.md and upload files are current.` }
+  const notes = result.notes.join("\n")
+  if (result.ok) return { exitCode: 0, output: `${declaration.file}: BOM.md and upload files are current.\n${notes}` }
   error(`FAIL ${declaration.file}: parts list (bom.json)`)
   for (const line of result.report.split("\n")) error(`  ${line}`)
-  return { exitCode: 1, output: "" }
+  return { exitCode: 1, output: notes }
 }
 
 function setPaths(cwd: string, log: (line: string) => void, error: (line: string) => void): number {

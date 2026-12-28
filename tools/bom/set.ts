@@ -10,12 +10,14 @@
  *
  * `bom-set.json` sits in its own directory beside the boards:
  *
- *     { "boards": ["../board-a", "../board-b"], "sets": 1, "purchasing": { ...as in bom.json } }
+ *     { "boards": ["../board-a", "../board-b"], "sets": 1, "purchasing": { ...as in bom.json },
+ *       "liveCheck": { "date": "YYYY-MM-DD", "sites": [...] } }
  *
  * `boards` are directories, resolved against the file's own directory; each must hold a
  * perfboard.json (tools/bom/run-set.ts refuses otherwise). `sets` is how many of the whole
  * set to build. `purchasing` is the set's own: a member's bom.json purchasing is used only
- * for that member's own BOM.md.
+ * for that member's own BOM.md. `liveCheck` is written only by `bom select` in the set's directory
+ * (tools/bom/select.ts), which also writes every member's picks; without it the set has no upload files.
  *
  * SHRINKAGE APPLIES ONCE, to the set's summed need (controller ruling, Task 4) - not per
  * member and then again on the sum, which would buy spares of spares.
@@ -25,8 +27,9 @@
  */
 import path from "node:path"
 import { isRecord } from "../perfboard/guards.ts"
-import { parsePurchasing, type BoardBom, type Purchasing } from "./board-bom.ts"
-import { buyItems, type BuyItem } from "./bulk.ts"
+import { parsePurchasing, type BoardBom, type LiveCheck, type Purchasing } from "./board-bom.ts"
+import { parseLiveCheck } from "./board-bom-picks.ts"
+import type { BuyItem } from "./bulk.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import type { BomLine } from "./types.ts"
 
@@ -39,6 +42,7 @@ export interface BomSet {
   readonly boards: readonly string[]
   readonly sets: number
   readonly purchasing: Purchasing
+  readonly liveCheck?: LiveCheck
 }
 
 function parseBoards(value: unknown, dir: string, file: string): readonly string[] {
@@ -92,7 +96,8 @@ export function parseBomSet(json: unknown, file: string): BomSet {
         'set\'s need. State how many to build once, in "sets", and write purchasing.boards as 1.',
     )
   }
-  return { dir, boards, sets, purchasing }
+  const liveCheck = parseLiveCheck(json["liveCheck"], file)
+  return { dir, boards, sets, purchasing, ...(liveCheck === undefined ? {} : { liveCheck }) }
 }
 
 /** One member board, as its own `make bom` evaluated it. */
@@ -184,18 +189,4 @@ export function sumItems(
         item: { id: setItemId(partId), key: partId, label, entry: tally.entry, need, spares },
       }
     })
-}
-
-/**
- * Every member's bought items (tools/bom/bulk.ts `buyItems`: chosen lines with a known
- * catalog entry, and extras; excluded, unchosen and unknown ones are not bought) summed by
- * catalog id, times `sets`.
- */
-export function sumSetParts(
-  members: readonly SetMember[], sets: number, purchasing: Purchasing,
-): readonly SetPart[] {
-  return sumItems(
-    members.map((member) => ({ board: member.name, items: buyItems(member.lines, member.bom, member.catalog) })),
-    sets, purchasing,
-  )
 }

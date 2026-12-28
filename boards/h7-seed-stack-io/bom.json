@@ -39,26 +39,53 @@
     {
       "part": "socket-dip8-open-frame-tin-7.62mm",
       "quantity": 1,
-      "why": "DIP-8 socket (7.62 mm rows) under U17 (MCP6002-I/P, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)"
+      "why": "DIP-8 socket (7.62 mm rows) under U17 (MCP6002-I/P, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 8,
+          "rowSpacingMm": 7.62,
+          "pitchMm": 2.54
+        },
+        "why": "a DIP-8 socket at 7.62 mm row spacing, to hold the DIP-8 part on its footprint"
+      }
     },
     {
       "part": "socket-dip14-open-frame-tin-7.62mm",
       "quantity": 1,
-      "why": "DIP-14 socket (7.62 mm rows) under U18 (SN74HC125N, DIP-14_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)"
+      "why": "DIP-14 socket (7.62 mm rows) under U18 (SN74HC125N, DIP-14_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 14,
+          "rowSpacingMm": 7.62,
+          "pitchMm": 2.54
+        },
+        "why": "a DIP-14 socket at 7.62 mm row spacing, to hold the DIP-14 part on its footprint"
+      }
     },
     {
       "part": "socket-dip6-open-frame-tin-7.62mm",
       "quantity": 1,
-      "why": "DIP-6 socket (7.62 mm rows) under U19 (H11L1M, DIP-6_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)"
+      "why": "DIP-6 socket (7.62 mm rows) under U19 (H11L1M, DIP-6_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 6,
+          "rowSpacingMm": 7.62,
+          "pitchMm": 2.54
+        },
+        "why": "a DIP-6 socket at 7.62 mm row spacing, to hold the DIP-6 part on its footprint"
+      }
     }
   ],
   "excluded": [
     {
-      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical",
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     },
     {
-      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical",
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
   ]

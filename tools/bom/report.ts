@@ -1,31 +1,52 @@
 /**
- * Comparing a board's derived needs against its `bom.json` and the shared
- * catalog: what `make bom` reports (Decisions, docs/superpowers/specs/
- * 2026-09-30-bom-design.md - "The command"). Never writes anything; a
- * choice is made by a person or by the researcher, never inferred here.
+ * Comparing a board's derived needs against its `bom.json`'s recorded picks and the shared catalog:
+ * what `make bom` reports. Never writes anything.
  *
- * Design: docs/superpowers/specs/2026-09-30-bom-design.md
+ * A pick is met when its part still fits the line's full requirement (tools/bom/requirement-fit.ts)
+ * and its source at the recorded site still qualifies on status (tools/bom/candidates.ts) - the same
+ * test select chose it by. A pin that no longer meets its line is reported with its why (Review
+ * Focus 3), and nothing here replaces it.
+ *
+ * Design: docs/superpowers/specs/2026-09-30-bom-design.md; docs/superpowers/specs/2026-12-27-part-selection-design.md
  */
-import { checkAllowance, misfits, type Misfit } from "./fit.ts"
+import { checkAllowance, type Misfit } from "./fit.ts"
 import { compareLines, sortLines } from "./ordering.ts"
-import type { BomLine } from "./types.ts"
-import { excludedKeys, type BoardBom } from "./board-bom.ts"
+import type { BomLine, RequiredLine } from "./types.ts"
+import { excludedKeys, type BoardBom, type Extra, type Pick } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
-import { buyItems, planBuys, type BulkDecision } from "./bulk.ts"
+import type { BulkDecision } from "./bulk.ts"
 import { bulkDecisionText } from "./bulk-text.ts"
-import { checkSubstitutions } from "./substitution.ts"
+import { candidatesFor, qualifyingSources, sourceStatusProblem } from "./candidates.ts"
+import { requirementMismatches } from "./extra-candidates.ts"
+import { requiredMisfits } from "./requirement-fit.ts"
+
+export interface UnmetPick {
+  readonly line: BomLine
+  readonly part: string
+  readonly site: string
+  /** The pin's why, when the pick is a pin. */
+  readonly pin?: string
+  readonly misfits: readonly Misfit[]
+}
+
+export interface UnmetExtra {
+  readonly index: number
+  readonly why: string
+  readonly part: string
+  readonly site: string
+  readonly misfits: readonly Misfit[]
+}
 
 export interface BomReport {
   readonly unchosen: readonly BomLine[]
   /** Keys in bom.json's lines, excluded or allowances the circuit no longer has. */
   readonly removed: readonly string[]
-  readonly unmet: readonly { readonly line: BomLine; readonly part: string; readonly misfits: readonly Misfit[] }[]
+  readonly unmet: readonly UnmetPick[]
+  readonly unmetExtras: readonly UnmetExtra[]
   /** Catalog ids named in bom.json that do not exist. */
   readonly unknownParts: readonly string[]
   readonly stalePrices: readonly { readonly part: string; readonly supplier: string; readonly checked: string }[]
-  /** Prototype bulk buys NOT taken - over the unit-price cap, or dropped to keep a
-   * supplier's order within the overage cap (tools/bom/bulk.ts). Information, never a
-   * reason the list is incomplete. */
+  /** Prototype bulk buys NOT taken (tools/bom/bulk.ts). Information, never a reason the list is incomplete. */
   readonly bulkDropped: readonly BulkDecision[]
 }
 
@@ -47,10 +68,8 @@ function daysBetween(from: string, to: string): number {
 
 /**
  * Refuses any allowance in `bom` that cannot mean anything for its line (tools/bom/fit.ts
- * `checkAllowance`), chosen or not - a meaningless one refuses as soon as the line exists,
- * not once a part is chosen for it. A key the circuit no longer has is not refused here:
- * `compareBom` reports it as removed. `where` names the bom.json; tools/bom/run.ts calls this
- * with the board's file before comparing, so a set's refusal names its member.
+ * `checkAllowance`), chosen or not. A key the circuit no longer has is not refused here:
+ * `compareBom` reports it as removed. `where` names the bom.json.
  */
 export function checkAllowances(lines: readonly BomLine[], bom: BoardBom, where: string): void {
   const lineByKey = new Map(lines.map((line) => [line.key, line]))
@@ -60,143 +79,179 @@ export function checkAllowances(lines: readonly BomLine[], bom: BoardBom, where:
   }
 }
 
-/**
- * Compares what the circuit needs (`lines`, from `deriveNeeds`) against what the board
- * has chosen (`bom`) and the shared catalog. `today` and `staleDays` (YYYY-MM-DD, and a
- * day count) decide `stalePrices` only - `BOM.md` itself carries no date but each
- * source's own `checked` (tools/bom/render.ts).
- */
-export function compareBom(
-  lines: readonly BomLine[],
-  bom: BoardBom,
-  catalog: ReadonlyMap<string, CatalogEntry>,
-  today: string,
-  staleDays: number,
-): BomReport {
-  const lineByKey = new Map(lines.map((line) => [line.key, line]))
-
-  const excluded = excludedKeys(bom)
-  const unchosen = sortLines(lines.filter((line) => bom.lines[line.key] === undefined && !excluded.has(line.key)))
-
-  const removed = [
-    ...Object.keys(bom.lines),
-    ...bom.excluded.map((exclusion) => exclusion.line),
-    ...Object.keys(bom.allowances),
-  ].filter((key) => !lineByKey.has(key))
-
-  checkAllowances(lines, bom, "bom.json")
-  checkSubstitutions(lines, bom, "bom.json")
-
-  const unknownPartIds = new Set<string>()
-  for (const partId of Object.values(bom.lines)) {
-    if (!catalog.has(partId)) unknownPartIds.add(partId)
-  }
-  for (const extra of bom.extras) {
-    if (!catalog.has(extra.part)) unknownPartIds.add(extra.part)
-  }
-
-  const unmet: { line: BomLine; part: string; misfits: readonly Misfit[] }[] = []
-  for (const [key, partId] of Object.entries(bom.lines)) {
-    const line = lineByKey.get(key)
-    if (line === undefined) continue // reported as "removed" instead
-    const entry = catalog.get(partId)
-    if (entry === undefined) continue // reported as "unknownParts" instead
-    const found = misfits(line, entry, bom.allowances[key], bom.substitutions[key])
-    if (found.length > 0) unmet.push({ line, part: partId, misfits: found })
-  }
-  unmet.sort((a, b) => compareLines(a.line, b.line))
-
-  const referencedIds = new Set<string>([...Object.values(bom.lines), ...bom.extras.map((extra) => extra.part)])
-  const stalePrices: { part: string; supplier: string; checked: string }[] = []
-  for (const partId of referencedIds) {
-    const entry = catalog.get(partId)
-    if (entry === undefined) continue
-    for (const source of entry.sources) {
-      if (daysBetween(source.checked, today) > staleDays) {
-        stalePrices.push({ part: entry.id, supplier: source.supplier, checked: source.checked })
-      }
-    }
-  }
-
-  const bulkDropped = planBuys(buyItems(lines, bom, catalog), bom.purchasing).decisions
-    .filter((decision) => decision.outcome !== "bulk")
-
+/** A status problem as a misfit, so the report states it like any other. */
+function statusMisfit(entry: CatalogEntry, site: string): Misfit {
   return {
-    unchosen,
-    removed,
-    unmet,
-    unknownParts: [...unknownPartIds],
-    stalePrices,
-    bulkDropped,
+    field: `status at ${site}`,
+    needed: "active (or nrnd while no active part fits) and normally-stocked",
+    found: sourceStatusProblem(entry, site) ?? "nrnd while an active part fits the line",
   }
 }
 
-/** Whether the parts list is complete: nothing unchosen, nothing removed, every choice
- * meets its line, and no unknown catalog id. Staleness does not affect completeness - a stale price is still a
- * price, reported so it can be refreshed, not a reason `make bom` fails. */
+function pickMisfits(
+  line: RequiredLine, pick: Pick, entry: CatalogEntry, bom: BoardBom,
+  catalog: ReadonlyMap<string, CatalogEntry>, exists: (repoPath: string) => boolean,
+): readonly Misfit[] {
+  const allowance = bom.allowances[line.key]
+  const found = requiredMisfits(line, entry, allowance, exists)
+  if (found.length > 0) return found
+  const qualifies = candidatesFor(line, catalog, allowance, new Set(), exists)
+    .some((candidate) => candidate.entry.id === pick.part && candidate.site === pick.site)
+  return qualifies ? [] : [statusMisfit(entry, pick.site)]
+}
+
+function extraMisfits(extra: Extra, entry: CatalogEntry): readonly Misfit[] {
+  const found = extra.requirement === undefined ? [] : requirementMismatches(extra.requirement, entry)
+  if (found.length > 0) return found
+  const qualifies = qualifyingSources([entry], new Set()).some((candidate) => candidate.site === extra.site)
+  return qualifies ? [] : [statusMisfit(entry, extra.site)]
+}
+
+function stalePrices(
+  bom: BoardBom, catalog: ReadonlyMap<string, CatalogEntry>, today: string, staleDays: number,
+): BomReport["stalePrices"] {
+  const picks: readonly { readonly part: string; readonly site: string }[] = [...Object.values(bom.lines), ...bom.extras]
+  const seen = new Set<string>()
+  const out: { part: string; supplier: string; checked: string }[] = []
+  for (const pick of picks) {
+    const entry = catalog.get(pick.part)
+    const source = entry?.sources.find((candidate) => candidate.supplier === pick.site)
+    if (entry === undefined || source === undefined || seen.has(`${entry.id}@${pick.site}`)) continue
+    seen.add(`${entry.id}@${pick.site}`)
+    if (daysBetween(source.checked, today) > staleDays) out.push({ part: entry.id, supplier: source.supplier, checked: source.checked })
+  }
+  return out
+}
+
+/**
+ * Compares what the circuit needs (`lines`, from `deriveRequiredNeeds`) against the board's recorded
+ * picks (`bom`) and the shared catalog. `bulkDecisions` are the recorded order's
+ * (tools/bom/picked.ts); `today` and `staleDays` decide `stalePrices` only.
+ */
+export function compareBom(
+  lines: readonly RequiredLine[],
+  bom: BoardBom,
+  catalog: ReadonlyMap<string, CatalogEntry>,
+  options: {
+    readonly today: string
+    readonly staleDays: number
+    readonly bulkDecisions: readonly BulkDecision[]
+    readonly exists: (repoPath: string) => boolean
+  },
+): BomReport {
+  const lineByKey = new Map(lines.map((line) => [line.key, line]))
+  const excluded = excludedKeys(bom)
+  const unchosen = sortLines(lines.filter((line) => bom.lines[line.key] === undefined && !excluded.has(line.key)))
+  const removed = [
+    ...Object.keys(bom.lines), ...bom.excluded.map((exclusion) => exclusion.line), ...Object.keys(bom.allowances),
+  ].filter((key) => !lineByKey.has(key))
+  checkAllowances(lines, bom, "bom.json")
+
+  const unknownPartIds = new Set<string>()
+  const unmet: UnmetPick[] = []
+  for (const [key, pick] of Object.entries(bom.lines)) {
+    const line = lineByKey.get(key)
+    if (line === undefined) continue // reported as "removed" instead
+    const entry = catalog.get(pick.part)
+    if (entry === undefined) {
+      unknownPartIds.add(pick.part)
+      continue
+    }
+    const found = pickMisfits(line, pick, entry, bom, catalog, options.exists)
+    if (found.length > 0) {
+      unmet.push({ line, part: pick.part, site: pick.site, misfits: found, ...(pick.by === "pin" ? { pin: pick.why } : {}) })
+    }
+  }
+  unmet.sort((a, b) => compareLines(a.line, b.line))
+
+  const unmetExtras: UnmetExtra[] = []
+  bom.extras.forEach((extra, index) => {
+    const entry = catalog.get(extra.part)
+    if (entry === undefined) {
+      unknownPartIds.add(extra.part)
+      return
+    }
+    const found = extraMisfits(extra, entry)
+    if (found.length > 0) unmetExtras.push({ index, why: extra.why, part: extra.part, site: extra.site, misfits: found })
+  })
+
+  return {
+    unchosen, removed, unmet, unmetExtras,
+    unknownParts: [...unknownPartIds],
+    stalePrices: stalePrices(bom, catalog, options.today, options.staleDays),
+    bulkDropped: options.bulkDecisions.filter((decision) => decision.outcome !== "bulk"),
+  }
+}
+
+/** Whether the parts list is complete: nothing unchosen, nothing removed, every pick met, and no
+ * unknown catalog id. Staleness does not affect completeness. */
 export function isComplete(report: BomReport): boolean {
   return (
     report.unchosen.length === 0 &&
     report.removed.length === 0 &&
     report.unmet.length === 0 &&
+    report.unmetExtras.length === 0 &&
     report.unknownParts.length === 0
   )
 }
 
-function misfitText(misfit: Misfit): string {
+export function misfitText(misfit: Misfit): string {
   return `${misfit.field}: needed ${misfit.needed}, found ${misfit.found}`
 }
 
-/** A human-readable rendering of a `BomReport`, one section per category, each item
- * named alongside its fix. Deterministic: the categories are always in the same order,
- * and every list within them follows the order `compareBom` built it in. */
+/** One unmet pick as a sentence, naming the line and, for a pin, its why. */
+export function unmetText(item: UnmetPick): string {
+  const pinned = item.pin === undefined ? "" : `, pinned because: ${item.pin} -`
+  return `${item.line.key}: "${item.part}" at ${item.site}${pinned} (${item.misfits.map(misfitText).join("; ")})`
+}
+
+/** A human-readable rendering of a `BomReport`, one section per category, each item named alongside
+ * its fix. Deterministic: the categories are always in the same order. */
 export function reportText(report: BomReport): string {
   const sections: string[] = []
-
   if (report.unchosen.length > 0) {
     sections.push(
-      `${report.unchosen.length} line(s) with no part chosen - choose a part with the researcher:`,
+      `${report.unchosen.length} line(s) with no part picked - run make select:`,
       ...report.unchosen.map((line) => `  - ${line.key} (${line.designators.join(", ")})`),
     )
   }
-
   if (report.removed.length > 0) {
     sections.push(
-      `${report.removed.length} chosen, excluded or allowed line(s) the circuit no longer has - remove the key ` +
+      `${report.removed.length} picked, excluded or allowed line(s) the circuit no longer has - remove the key ` +
         "from bom.json:",
       ...report.removed.map((key) => `  - ${key}`),
     )
   }
-
   if (report.unmet.length > 0) {
     sections.push(
-      `${report.unmet.length} chosen part(s) that no longer meet their line - choose a different part, ` +
-        "or fix the catalog entry:",
-      ...report.unmet.map(
-        (item) => `  - ${item.line.key}: "${item.part}" (${item.misfits.map(misfitText).join("; ")})`,
-      ),
+      `${report.unmet.length} picked part(s) that no longer fit or qualify - run make select, or for a pin ` +
+        "choose again by hand (a pin is never replaced by the search):",
+      ...report.unmet.map((item) => `  - ${unmetText(item)}`),
     )
   }
-
+  if (report.unmetExtras.length > 0) {
+    sections.push(
+      `${report.unmetExtras.length} extra(s) whose part no longer meets its requirement or qualifies - run make select:`,
+      ...report.unmetExtras.map((item) =>
+        `  - extras[${item.index}] (${item.why}): "${item.part}" at ${item.site} (${item.misfits.map(misfitText).join("; ")})`),
+    )
+  }
   if (report.unknownParts.length > 0) {
     sections.push(
-      `${report.unknownParts.length} catalog id(s) named in bom.json that do not exist - remove them ` +
-        "from bom.json, or add the catalog entry:",
+      `${report.unknownParts.length} catalog id(s) named in bom.json that do not exist - run make select, ` +
+        "or add the catalog entry:",
       ...report.unknownParts.map((id) => `  - ${id}`),
     )
   }
-
   if (report.stalePrices.length > 0) {
     sections.push(
-      `${report.stalePrices.length} price(s) older than the staleness limit - re-check with the researcher:`,
+      `${report.stalePrices.length} price(s) older than the staleness limit - refresh with the parts tool:`,
       ...report.stalePrices.map((item) => `  - "${item.part}" at ${item.supplier}, checked ${item.checked}`),
     )
   }
-
   const summary = sections.length === 0
-    ? ["The parts list matches the circuit: every line is chosen and every chosen part fits."]
+    ? ["The parts list matches the circuit: every line is picked and every pick fits and qualifies."]
     : sections
-
   if (report.bulkDropped.length === 0) return summary.join("\n")
   return [
     ...summary,

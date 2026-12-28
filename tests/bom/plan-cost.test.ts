@@ -18,7 +18,7 @@ function candidate(id: string, stock: boolean, breaks: readonly PriceBreak[], si
 }
 
 function line(id: string, board: string, need: number, candidates: readonly Candidate[]): SelectionLine {
-  return { id, board, need, spares: false, candidates }
+  return { id, board, label: id, need, spares: false, candidates }
 }
 
 test("the PR 43 counterexample costs as the purchasing rule buys", () => {

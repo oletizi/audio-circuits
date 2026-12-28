@@ -19,19 +19,17 @@
  *
  * Totals are integer micros, as in tools/bom/quantity.ts.
  */
-import type { BomLine } from "./types.ts"
-import { excludedKeys, type BoardBom, type Purchasing } from "./board-bom.ts"
+import type { Purchasing } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import { coveredBuy, suggestBuy, toMicros, type BuySuggestion } from "./quantity.ts"
-import { sortLines } from "./ordering.ts"
 
-/** One chosen part to buy: a derived line with a known catalog entry, or an extra. */
+/** One part to buy: a recorded pick summed across lines and boards (tools/bom/picked.ts). */
 export interface BuyItem {
-  /** Identity within one board: `lineItemId` or `extraItemId`. */
+  /** Identity within one order (tools/bom/set.ts `setItemId`). */
   readonly id: string
-  /** The overage tie-break key: the line's key, or the extra's catalog id. */
+  /** The overage tie-break key: the bought part's id. */
   readonly key: string
-  /** How the item is named to a reader: a line's designators, or the extra's reason. */
+  /** How the item is named to a reader: the boards and the designators or extra reasons it covers. */
   readonly label: string
   readonly entry: CatalogEntry
   readonly need: number
@@ -65,44 +63,6 @@ export interface BuyPlan {
   /** Every bulk buy considered, taken or not, sorted by supplier and currency, then in the
    * order the items were given. */
   readonly decisions: readonly BulkDecision[]
-}
-
-export function lineItemId(key: string): string {
-  return `line:${key}`
-}
-
-export function extraItemId(index: number): string {
-  return `extra:${index}`
-}
-
-/** Every chosen line and extra whose catalog entry exists - unchosen lines and unknown ids
- * have nothing to buy and are reported elsewhere (tools/bom/report.ts). Lines come in the
- * parts list's order (`sortLines`), then extras in bom.json's order; `decisions` keep it. */
-export function buyItems(
-  lines: readonly BomLine[], bom: BoardBom, catalog: ReadonlyMap<string, CatalogEntry>,
-): readonly BuyItem[] {
-  const items: BuyItem[] = []
-  const excluded = excludedKeys(bom)
-  for (const line of sortLines(lines)) {
-    if (excluded.has(line.key)) continue
-    const partId = bom.lines[line.key]
-    if (partId === undefined) continue
-    const entry = catalog.get(partId)
-    if (entry === undefined) continue
-    items.push({
-      id: lineItemId(line.key), key: line.key, label: line.designators.join(", "),
-      entry, need: line.quantity, spares: true,
-    })
-  }
-  bom.extras.forEach((extra, index) => {
-    const entry = catalog.get(extra.part)
-    if (entry === undefined) return
-    items.push({
-      id: extraItemId(index), key: extra.part, label: extra.why,
-      entry, need: extra.quantity, spares: extra.spares,
-    })
-  })
-  return items
 }
 
 function lineMicros(suggestion: BuySuggestion): number {

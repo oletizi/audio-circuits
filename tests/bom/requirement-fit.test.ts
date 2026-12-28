@@ -207,3 +207,25 @@ test("a footprint line runs the physical checks only: a pin-header entry fits, a
   expect(requiredMisfits(line, header(2.54), undefined, NEVER)).toEqual([])
   expect(requiredMisfits(line, header(2), undefined, NEVER).map((m) => m.field)).toEqual(["pitchMm"])
 })
+
+test("a 0 ohm link has no tolerance requirement", () => {
+  const role: PositionRequirement = { kind: "role", role: "precision-reference", constraints: [], why: "test" }
+  const link: RequiredLine = {
+    key: "resistor 0", placement: "on-board", designators: ["R1"], quantity: 1, kind: "resistor", ohms: 0,
+    physical: { kind: "axial-resistor", body: "0207", leadSpacingMm: 10.16 }, componentIds: ["r1"], requirement: role,
+  }
+  expect(requirementMisfits(link, entry({ kind: "resistor", specs: { ohms: 0 } }), NEVER)).toEqual([])
+  expect(requirementMisfits({ ...link, ohms: 1000 }, entry({ kind: "resistor", specs: { ohms: 1000 } }), NEVER))
+    .toEqual([{ field: "tolerancePercent", needed: "<= 1", found: "unstated" }])
+})
+
+test("under a body-height bound a candidate must state its height at or below it; unstated is a misfit", () => {
+  const line: RequiredLine = { ...capLine(PLAIN_PRECISION), bodyHeightMaxMm: 6 }
+  const fits = { specs: { farads: 110e-12, dielectric: "C0G", tolerancePercent: 5, diameterMm: 5, leadSpacingMm: 2.5, polarised: false } } as const
+  expect(requiredMisfits(line, entry({ ...fits, parameters: { "body-height-mm": 5.2 } }), undefined, NEVER)).toEqual([])
+  expect(requiredMisfits(line, entry({ ...fits, parameters: { "body-height-mm": 6.5 } }), undefined, NEVER))
+    .toEqual([{ field: "param:body-height-mm", needed: "<= 6 mm (board height bound)", found: "6.5" }])
+  expect(requiredMisfits(line, entry({ ...fits, parameters: {} }), undefined, NEVER))
+    .toEqual([{ field: "param:body-height-mm", needed: "<= 6 mm (board height bound)", found: "unstated" }])
+  expect(requiredMisfits(capLine(PLAIN_PRECISION), entry({ ...fits, parameters: {} }), undefined, NEVER)).toEqual([])
+})
