@@ -218,7 +218,7 @@ function isZener(component: Component): boolean {
 /**
  * A diode: its type, its body, and a reverse voltage at least the rail (module comment) - EXCEPT
  * a zener (controller ruling, 2026-12-25), which conducts in reverse by design: its zener voltage
- * is part of its type, matched through `specs.type`, so it has no rail requirement. A diode with
+ * is part of which device it is, matched through the position's envelope, so it has no rail requirement. A diode with
  * no `part.symbol` keeps the rail rule, which is the conservative case.
  */
 export function diodeInput(

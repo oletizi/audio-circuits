@@ -157,12 +157,12 @@ function lineFrom(key: string, group: Accumulator): BomLine {
 
 /**
  * The physical kinds whose body stands upright off the board, so a board's body-height bound applies
- * to them (BoardRequirements `bodyHeightMaxMm`). `to92-by-type` is a TO-92 body like `to92`. An axial
+ * to them (BoardRequirements `bodyHeightMaxMm`). `to92-no-pinout` is a TO-92 body like `to92`. An axial
  * part lies flat, and a panel pot, module, test loop or flat-bodied part is not bounded here.
  */
 const UPRIGHT_KINDS: ReadonlySet<string> = new Set([
   "radial-electrolytic", "radial-capacitor", "disc-capacitor", "socket-strip", "pin-header", "dip", "to92",
-  "to92-by-type", "to220", "trimmer",
+  "to92-no-pinout", "to220", "trimmer",
 ])
 
 function takesRole(component: Component): boolean {

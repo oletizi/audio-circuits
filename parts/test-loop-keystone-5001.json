@@ -5,7 +5,6 @@
   "manufacturer": "Keystone Electronics",
   "mpn": "5001",
   "specs": {
-    "type": "5001",
     "device": "5001"
   },
   "evidence": [
@@ -13,11 +12,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for 5001 (Keystone Electronics), Mouser part 534-5001, 'Test Plugs & Test Jacks TEST POINT BLACK'. Digi-Key Product Information API, 2026-12-25: 36-5001-ND, Keystone Electronics, 5001."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.mouser.com/en/ProductDetail/Keystone-Electronics/5001?qs=q0tsjPZWdm%2FW0vdr%2FwowKg%3D%3D",
-      "note": "Mouser Search API, 2026-12-25: the order code 5001 is the part the model names (circuits/h7-seed-bench/parts.ts records Keystone 5001, miniature THM PC test point, from the Keystone catalog p. 62)."
     },
     {
       "spec": "device",

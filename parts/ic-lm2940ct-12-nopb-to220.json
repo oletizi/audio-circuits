@@ -5,7 +5,6 @@
   "manufacturer": "Texas Instruments",
   "mpn": "LM2940CT-12/NOPB",
   "specs": {
-    "type": "LM2940CT-12/NOPB",
     "package": "TO-220",
     "pins": 3,
     "device": "LM2940-12"
@@ -28,11 +27,6 @@
       "spec": "mpn",
       "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12-NOPB/148140",
       "note": "Digi-Key Product Information API, 2026-12-27: exact match for LM2940CT-12/NOPB (Texas Instruments), LM2940CT-12/NOPB-ND, 'IC REG LINEAR 12V 1A TO220-3', tube, stock 0 on 2026-12-27 (ProductStatus Active, NormallyStocking true). Mouser Search API, 2026-12-27: 926-LM2940CT-12/NOPB, 'LDO Voltage Regulators 1A LDO REG', stock 0, price breaks listed, tube. TI SNVS769J package option addendum (fetched 2026-12-27) lists the orderable part number LM2940CT-12/NOPB: Active, Production, TO-220 (NDE) | 3, 45 | TUBE, RoHS Yes, lead finish SN, MSL Level-1-NA-UNLIM, 0 to 125 C, marking LM2940CT-12 P+."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
-      "note": "TI LM2940-N/LM2940C datasheet SNVS769J (fetched 2026-12-27), PACKAGING INFORMATION addendum: orderable part number LM2940CT-12/NOPB, Active, Production, TO-220 (NDE) | 3 pins, 45 per tube, lead finish SN, operating temperature 0 to 125 C (the LM2940C grade). The entry's type is its own order code."
     },
     {
       "spec": "package",

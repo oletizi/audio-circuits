@@ -5,7 +5,6 @@
   "manufacturer": "Princeton Technology Corp",
   "mpn": "PT2399",
   "specs": {
-    "type": "PT2399",
     "pins": 16,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.pedalpcb.com/product/a6006/",
       "note": "PedalPCB product page, read 2026-11-13: SKU A6006, 'PT2399', 'CMOS echo / delay processor', Manufacturer 'Princeton Technology Corp', Package 'DIP-16' / 'PDIP-16', Mounting Style 'Through Hole', $1.50, In Stock. The datasheet's ORDER INFORMATION table also lists the bare 'PT2399' as the 16 pins, DIP, 300 mil part (the SO variants are PT2399S and PT2399-SN)."
-    },
-    {
-      "spec": "type",
-      "url": "https://static.chipdip.ru/lib/370/DOC004370558.pdf",
-      "note": "Princeton Technology Corp PT2399 datasheet V1.6, February 2010 (copy hosted by chipdip.ru; the manufacturer's own princeton.com.tw PDF is not reachable from here), titled 'PT2399 Echo Processor IC'; ORDER INFORMATION: 'PT2399 - 16 Pins, DIP, 300mil, top code PT2399'."
     },
     {
       "spec": "pins",

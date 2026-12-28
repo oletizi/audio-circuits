@@ -5,7 +5,6 @@
   "manufacturer": "Diotec Semiconductor",
   "mpn": "2N3904",
   "specs": {
-    "type": "2N3904",
     "volts": 40,
     "watts": 0.625,
     "package": "TO-92",
@@ -21,11 +20,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Diotec-Semiconductor/2N3904?qs=OlC7AqGiEDlYMySw5i2rlg%3D%3D",
       "note": "Mouser Search API, 2026-09-30: exact match for 2N3904 (Diotec Semiconductor), Mouser part 637-2N3904, description 'Bipolar Transistors - BJT BJT, TO-92, 40V, 200mA, NPN'."
-    },
-    {
-      "spec": "type",
-      "url": "https://diotec.com/request/datasheet/2n3904.pdf",
-      "note": "Diotec 2N3904 datasheet (fetched 2026-09-30, Version 2026-03-10): the datasheet is titled 2N3904 - the device type this part is. Diotec's order code for it (mpn) is the same bare '2N3904'."
     },
     {
       "spec": "volts",

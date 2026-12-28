@@ -5,7 +5,6 @@
   "manufacturer": "onsemi",
   "mpn": "H11L1M",
   "specs": {
-    "type": "H11L1M",
     "pins": 6,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/onsemi/H11L1M?qs=P36CEcFBmYxn5ViwkIckpw%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for H11L1M (onsemi), Mouser part 512-H11L1M, 'Logic Output Optocouplers Optocoupler LC Schmitt Trigger', Bulk. (A second Mouser listing, 638-H11L1M, is Everlight's.)"
-    },
-    {
-      "spec": "type",
-      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
-      "note": "onsemi H11L1M/H11L2M/H11L3M datasheet (fetched 2026-12-25), ordering table: 'H11L1M, DIP 6-Pin, 50 Units/Tube'."
     },
     {
       "spec": "pins",

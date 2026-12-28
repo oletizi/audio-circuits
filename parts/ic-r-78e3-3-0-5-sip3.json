@@ -5,7 +5,6 @@
   "manufacturer": "RECOM Power",
   "mpn": "R-78E3.3-0.5",
   "specs": {
-    "type": "R-78E3.3-0.5",
     "device": "R-78E3.3-0.5"
   },
   "evidence": [
@@ -13,11 +12,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/RECOM-Power/R-78E3.3-0.5?qs=W2iVYWQZWNCE79Y%252BXUlz8Q%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for R-78E3.3-0.5 (RECOM Power), Mouser part 919-R-78E3.3-0.5, 'DC/DC Converters - Through Hole 3.3V 500MA OUT THRU', Tube."
-    },
-    {
-      "spec": "type",
-      "url": "https://recom-power.com/pdf/Innoline/R-78E-0.5.pdf",
-      "note": "RECOM R-78E-0.5 datasheet (fetched 2026-12-25), selection guide: 'R-78E3.3-0.5, input 6-28 VDC, output 3.3 V, 0.5 A, SIP3 package'."
     },
     {
       "spec": "device",

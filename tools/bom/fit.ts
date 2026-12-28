@@ -158,7 +158,7 @@ function physicalMisfits(line: BomLine, specs: Specs, allowance: Allowance | und
   } else if (physical.kind === "to92") {
     push(checkEqual("package", "TO-92", specs.package))
     push(checkPinout(physical.pinOrder, specs.pinout))
-  } else if (physical.kind === "to92-by-type") {
+  } else if (physical.kind === "to92-no-pinout") {
     // The package; which device it is, and so its pinout, is the position's envelope
     // (tools/bom/requirement-fit.ts).
     push(checkEqual("package", "TO-92", specs.package))

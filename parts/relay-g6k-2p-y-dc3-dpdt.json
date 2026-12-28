@@ -5,7 +5,6 @@
   "manufacturer": "Aratas (formerly Omron Components)",
   "mpn": "G6K-2P-Y-DC3",
   "specs": {
-    "type": "G6K-2P-Y-DC3",
     "device": "G6K-2P-Y-DC3"
   },
   "evidence": [
@@ -13,11 +12,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Aratas/G6K-2P-Y-DC3?qs=HDDQUw%2F3PhqZu60x5eqLaQ%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for G6K-2P-Y-DC3 (Aratas), Mouser part 653-G6K-2P-Y-DC3, 'Low Signal Relays - PCB ThruHole NoLatch 3.2 DPDT 3VDC 100mW'."
-    },
-    {
-      "spec": "type",
-      "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf",
-      "note": "Omron G6K datasheet (fetched 2026-12-25), PCB terminal standard models: 'G6K-2P-Y, DPDT (2c), highly insulated, rated coil voltage 3 VDC'; 'When ordering, add the rated coil voltage to the model number', e.g. 'G6K-2F DC3'. Mouser spells the order code G6K-2P-Y-DC3; Digi-Key G6K-2P-Y DC3."
     },
     {
       "spec": "device",

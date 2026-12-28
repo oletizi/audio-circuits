@@ -111,9 +111,8 @@ test("tier 1: the named device fits with no parameters stated", () => {
   expect(requirementMisfits(opampLine(true), named, NEVER)).toEqual([])
 })
 
-test("tier 1 compares the envelope's named device with specs.device, not specs.type", () => {
-  // The old part-type field naming the device is not enough: tier 1 reads `device`.
-  const typeOnly = entry({ kind: "opamp", specs: { type: "TLC2272" } })
+test("tier 1 compares the envelope's named device with specs.device, and an unstated device is a misfit", () => {
+  const typeOnly = entry({ kind: "opamp", specs: {} })
   const found = requirementMisfits(opampLine(false), typeOnly, NEVER)
   expect(found).toEqual([{ field: "param:supply-min-volts", needed: "<= 4.5 V", found: "unstated" }])
   const noParams: RequiredLine = {
@@ -121,11 +120,11 @@ test("tier 1 compares the envelope's named device with specs.device, not specs.t
     requirement: { kind: "envelope", why: "test", envelope: { named: "TLC2272", audioPath: false, checks: {}, parameters: [] } },
   }
   expect(requirementMisfits(noParams, typeOnly, NEVER)).toEqual([{ field: "device", needed: "TLC2272", found: "unstated" }])
-  expect(requirementMisfits(noParams, entry({ kind: "opamp", specs: { device: "TLC2272", type: "X" } }), NEVER)).toEqual([])
+  expect(requirementMisfits(noParams, entry({ kind: "opamp", specs: { device: "TLC2272" } }), NEVER)).toEqual([])
 })
 
 test("audio-path tier 2 keys its check by specs.device", () => {
-  const typeOnly = entry({ kind: "opamp", specs: { type: "MCP6002" }, parameters: { "supply-min-volts": 1.8 } })
+  const typeOnly = entry({ kind: "opamp", specs: {}, parameters: { "supply-min-volts": 1.8 } })
   const line = opampLine(true, { MCP6002: { kind: "no-model", why: "none" } })
   expect(requirementMisfits(line, typeOnly, NEVER)).toEqual([
     { field: "device", needed: "TLC2272, or a part with a check in the envelope", found: "unstated" },

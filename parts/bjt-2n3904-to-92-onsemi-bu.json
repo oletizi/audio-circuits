@@ -5,7 +5,6 @@
   "manufacturer": "onsemi",
   "mpn": "2N3904BU",
   "specs": {
-    "type": "2N3904",
     "volts": 40,
     "watts": 0.625,
     "package": "TO-92",
@@ -21,11 +20,6 @@
       "spec": "mpn",
       "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
       "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), ORDERING INFORMATION table (page 6): '2N3904BU  TO-92-3 LF (Pb-Free)  10000 Units / Bulk Bag'. Digi-Key Product Information API, 2026-12-27: exact match for 2N3904BU (onsemi), Digi-Key 2N3904FS-ND, packaging Bulk."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
-      "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), title block: 'NPN General-Purpose Amplifier 2N3904'; the ordering table lists 2N3904BU, 2N3904TA, 2N3904TAR, 2N3904TF and 2N3904TFR as the orderable forms of this one device."
     },
     {
       "spec": "device",

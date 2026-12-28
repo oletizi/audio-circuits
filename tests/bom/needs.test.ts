@@ -324,7 +324,7 @@ test("diode, opamp, ic (TO-220, TO-92, relay, DC-DC), switch, inductor and photo
   ])
   const byKey = new Map(lines.map((line) => [line.key, line]))
   expect(byKey.get("ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown")?.physical).toEqual({ kind: "to220", pins: 3 })
-  expect(byKey.get("ic TN0702N3-G TO-92_Inline")?.physical).toEqual({ kind: "to92-by-type" })
+  expect(byKey.get("ic TN0702N3-G TO-92_Inline")?.physical).toEqual({ kind: "to92-no-pinout" })
   expect(byKey.get("ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y")?.physical)
     .toEqual({ kind: "module", footprintName: "Relay_DPDT_Omron_G6K-2P-Y" })
   expect(byKey.get("opamp TLC2272ACP DIP-8_W7.62mm")).toMatchObject({
@@ -422,7 +422,7 @@ test("a photoresistor is bought by part type: no ohms on the line, and no part t
 
 test("a TO-92 ic with no PIN_NUMBERS derives a TO-92 line with no pinout to compare; its envelope names the device", () => {
   const [line] = derive(boardOf([packaged("bypass_fet", "ic", "Package_TO_SOT_THT:TO-92_Inline", "TN0702N3-G")]), 12, new Map())
-  expect(line).toMatchObject({ kind: "ic", partType: "TN0702N3-G", physical: { kind: "to92-by-type" }, requirement: { kind: "envelope" } })
+  expect(line).toMatchObject({ kind: "ic", partType: "TN0702N3-G", physical: { kind: "to92-no-pinout" }, requirement: { kind: "envelope" } })
 })
 
 test("an ic the circuit names no part type for refuses, naming part.mpn: a TO-220 ic and a DIP ic", () => {

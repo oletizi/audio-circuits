@@ -5,7 +5,6 @@
   "manufacturer": "onsemi",
   "mpn": "1N5242BTR",
   "specs": {
-    "type": "1N5242B",
     "package": "DO-35",
     "device": "1N5242B"
   },
@@ -14,11 +13,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5242BTR?qs=SSucg2PyLi4Idifx%2FG0XLg%3D%3D",
       "note": "Mouser Search API, 2026-12-27: exact match for 1N5242BTR (onsemi), Mouser part 512-1N5242BTR, 'Zener Diodes 12V 0.5W Zener'; Digi-Key 1N5242BFSCT-ND (onsemi, cut tape)."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.onsemi.com/pdf/datasheet/1n5221b-d.pdf",
-      "note": "onsemi 1N5221B-1N5252B datasheet, ordering table: '1N5242B  5000 / Bulk Bag' and '1N5242BTR  5000 / Tape and Reel'; electrical table row 1N5242B nominal Vz 12.0 V (11.4 to 12.6 V), 500 mW."
     },
     {
       "spec": "package",

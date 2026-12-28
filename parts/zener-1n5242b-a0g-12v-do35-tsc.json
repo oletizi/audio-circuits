@@ -5,7 +5,6 @@
   "manufacturer": "Taiwan Semiconductor",
   "mpn": "1N5242B A0G",
   "specs": {
-    "type": "1N5242B",
     "package": "DO-35",
     "device": "1N5242B"
   },
@@ -14,11 +13,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Taiwan-Semiconductor/1N5242B-A0G?qs=mAH9sUMRCtuA0XpujsOCbg%3D%3D",
       "note": "Mouser Search API, 2026-12-27: exact match for 1N5242B A0G (Taiwan Semiconductor), Mouser part 821-1N5242BA0G, 'Zener Diodes 500mW, 5%, Small Signal Zener Diode'; Digi-Key 1801-1N5242BA0GCT-ND (Taiwan Semiconductor Corporation, cut tape)."
-    },
-    {
-      "spec": "type",
-      "url": "https://services.taiwansemi.com/storage/resources/datasheet/1N5221B%20SERIES_H2301.pdf",
-      "note": "Taiwan Semiconductor 1N5221B-1N5263B datasheet (1N5221B SERIES_H2301), electrical table row '1N5242B  1N5242B  12 V  IZT 20 mA'; ordering information: '1N52xB A0G  DO-35  5,000 / Ammo Box', note 2 'A0/A0G/R0/R0G refer to physically identical parts'."
     },
     {
       "spec": "package",

@@ -213,7 +213,7 @@ test("TO-220 footprints parse their pin count; an unknown mounting refuses", () 
 
 test("a TO-92 ic with no PIN_NUMBERS is matched by type: its order code fixes its pinout", () => {
   const to92 = "Package_TO_SOT_THT:TO-92_Inline"
-  expect(physicalFor(to92, part("ic", to92, "TN0702N3-G"), {})).toEqual({ kind: "to92-by-type" })
+  expect(physicalFor(to92, part("ic", to92, "TN0702N3-G"), {})).toEqual({ kind: "to92-no-pinout" })
 })
 
 test("a TO-92 ic the circuit names no part type for refuses, naming part.mpn", () => {

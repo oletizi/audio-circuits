@@ -5,7 +5,6 @@
   "manufacturer": "Texas Instruments",
   "mpn": "TLC2272AIP",
   "specs": {
-    "type": "TLC2272AIP",
     "pins": 8,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272AIP?qs=xJkDX%2FqrskM2%2FK2qZ4FcUQ%3D%3D",
       "note": "Mouser Search API, 2026-12-27: exact match for TLC2272AIP (Texas Instruments), Mouser part 595-TLC2272AIP, 'Operational Amplifiers - Op Amps Dual Rail-Rail', Tube; Digi-Key 296-7112-5-ND, 'IC OP AMP 2CH 8-PDIP', Tube."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.ti.com/lit/ds/symlink/tlc2272a.pdf",
-      "note": "TI TLC227x datasheet SLOS190 (fetched 2026-12-25), orderable-part table: 'TLC2272AIP, Active, PDIP (P) | 8, 50 | TUBE'; the datasheet is titled for the TLC2272/TLC2272A dual op-amp."
     },
     {
       "spec": "pins",

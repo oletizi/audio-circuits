@@ -5,7 +5,6 @@
   "manufacturer": "Texas Instruments",
   "mpn": "SN74HC125N",
   "specs": {
-    "type": "SN74HC125N",
     "pins": 14,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/SN74HC125N?qs=gqbMQSs93zPnqY7zyK8v9w%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for SN74HC125N (Texas Instruments), Mouser part 595-SN74HC125N, 'Buffers & Line Drivers Quad Bus', Tube."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf",
-      "note": "TI SN74HC125 datasheet (fetched 2026-12-25), orderable-part table: 'SN74HC125N, Active, PDIP (N) | 14, 25 | TUBE, part marking SN74HC125N'."
     },
     {
       "spec": "pins",

@@ -5,7 +5,6 @@
   "manufacturer": "Microchip Technology",
   "mpn": "LP0701N3-G",
   "specs": {
-    "type": "LP0701N3-G",
     "package": "TO-92",
     "pinout": [
       "source",
@@ -19,11 +18,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Microchip-Technology/LP0701N3-G?qs=6p9pSPW679aHybLpgzVvvQ%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for LP0701N3-G (Microchip Technology), Mouser part 689-LP0701N3-G, 'MOSFETs 16.5V 1.5Ohm', Bulk."
-    },
-    {
-      "spec": "type",
-      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/LP0701-P-Channel-Enhancement-Mode-Lateral-MOSFET-Data-Sheet-20005447A.pdf",
-      "note": "Microchip LP0701 datasheet DS20005447A (fetched 2026-12-25), product identification: 'a) LP0701N3-G: P-Channel Enhancement-Mode Lateral MOSFET, 3-lead TO-92, 1000/Bag'."
     },
     {
       "spec": "package",

@@ -5,7 +5,6 @@
   "manufacturer": "Vishay Semiconductors",
   "mpn": "1N5242B-TR",
   "specs": {
-    "type": "1N5242B",
     "package": "DO-35",
     "device": "1N5242B"
   },
@@ -14,11 +13,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/1N5242B-TR?qs=TNTIDjy6APqyVOe5nBmaTA%3D%3D",
       "note": "Mouser Search API, 2026-12-27: exact match for 1N5242B-TR (Vishay Semiconductors), Mouser part 78-1N5242B, 'Zener Diodes 12 Volt 0.5 Watt'; Digi-Key 1N5242BVSCT-ND (Vishay General Semiconductor - Diodes Division, cut tape)."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.vishay.com/docs/85588/1n5221.pdf",
-      "note": "Vishay 1N5221 to 1N5267 datasheet (document 85588), ordering information: '1N5221B to 1N5267B ... 1N5221B to 1N5267B-series-TR, 10 000 per 14 in reel'; 'Standard Zener voltage tolerance is +-5 % with a B suffix'; electrical table row 1N5242 Vz 12 V at 20 mA."
     },
     {
       "spec": "package",

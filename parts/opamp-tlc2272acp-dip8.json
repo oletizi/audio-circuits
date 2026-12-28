@@ -5,7 +5,6 @@
   "manufacturer": "Texas Instruments",
   "mpn": "TLC2272ACP",
   "specs": {
-    "type": "TLC2272ACP",
     "pins": 8,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for TLC2272ACP (Texas Instruments), Mouser part 595-TLC2272ACP, 'Operational Amplifiers - Op Amps Dual R/R', Tube."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.ti.com/lit/ds/symlink/tlc2272a.pdf",
-      "note": "TI TLC227x datasheet SLOS190 (fetched 2026-12-25), orderable-part table: 'TLC2272ACP, Active, PDIP (P) | 8, 50 | TUBE'; the datasheet is titled for the TLC2272/TLC2272A dual op-amp."
     },
     {
       "spec": "pins",

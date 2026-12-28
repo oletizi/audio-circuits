@@ -5,7 +5,6 @@
   "manufacturer": "Texas Instruments",
   "mpn": "LM2940T-12.0/NOPB",
   "specs": {
-    "type": "LM2940T-12.0/NOPB",
     "package": "TO-220",
     "pins": 3,
     "device": "LM2940-12"
@@ -28,11 +27,6 @@
       "spec": "mpn",
       "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940T-12-0-NOPB/212654",
       "note": "Digi-Key Product Information API, 2026-12-27: exact match for LM2940T-12.0/NOPB (Texas Instruments), LM2940T-12.0/NOPB-ND, 'IC REG LINEAR 12V 1A TO220-3', tube, stock 125 on 2026-12-27 (ProductStatus Active, NormallyStocking true). Mouser Search API, 2026-12-27: 926-LM2940T-12.0NOPB, 'LM2940T-12.0/NOPB', stock 0, price breaks listed, tube. TI SNVS769J package option addendum (fetched 2026-12-27) lists the orderable part number LM2940T-12.0/NOPB: Active, Production, TO-220 (NDE) | 3, 45 | TUBE, RoHS Yes, lead finish SN, MSL Level-1-NA-UNLIM, -40 to 125 C, marking LM2940T-12.0 P+."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
-      "note": "TI LM2940-N/LM2940C datasheet SNVS769J (fetched 2026-12-27), PACKAGING INFORMATION addendum: orderable part number LM2940T-12.0/NOPB, Active, Production, TO-220 (NDE) | 3 pins, 45 per tube, lead finish SN, operating temperature -40 to 125 C (the LM2940-N grade). The entry's type is its own order code."
     },
     {
       "spec": "package",

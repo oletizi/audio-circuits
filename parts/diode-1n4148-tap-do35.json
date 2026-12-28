@@ -5,7 +5,6 @@
   "manufacturer": "Vishay Semiconductors",
   "mpn": "1N4148-TAP",
   "specs": {
-    "type": "1N4148-TAP",
     "volts": 75,
     "package": "DO-35",
     "device": "1N4148"
@@ -15,11 +14,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/1N4148-TAP?qs=j6bfm3UnQnzzWicd%2FOfTEw%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for 1N4148-TAP (Vishay Semiconductors), Mouser part 78-1N4148-TAP, 'Small Signal Switching Diodes vR/100V Io/150mA', Ammo Pack."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.vishay.com/docs/81857/1n4148.pdf",
-      "note": "Vishay 1N4148 datasheet (document 81857, fetched 2026-12-25), ordering information table: part 1N4148, ordering code '1N4148-TAP or 1N4148TR', tape and reel / ammopack."
     },
     {
       "spec": "volts",

@@ -5,7 +5,6 @@
   "manufacturer": "onsemi",
   "mpn": "H11L1VM",
   "specs": {
-    "type": "H11L1VM",
     "pins": 6,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/onsemi/H11L1VM?qs=d5ZuEcIWXBrc13xyr3hkXA%3D%3D",
       "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for H11L1VM (onsemi), Mouser 512-H11L1VM, Digi-Key H11L1VM-ND (tube)."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
-      "note": "onsemi H11L1M/H11L2M/H11L3M datasheet (fetched 2026-12-27), ordering table: 'H11L1VM  DIP 6-Pin, DIN EN/IEC60747-5-5 Option  50 Units/Tube' (H11L1M is the same part without the VDE option)."
     },
     {
       "spec": "pins",

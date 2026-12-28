@@ -5,7 +5,6 @@
   "manufacturer": "Microchip Technology",
   "mpn": "MCP6002-E/P",
   "specs": {
-    "type": "MCP6002-E/P",
     "pins": 8,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.digikey.com/en/products/detail/microchip-technology/MCP6002-E-P/683196",
       "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for MCP6002-E/P (Microchip Technology), Digi-Key MCP6002-E/P-ND (tube, stock 138); Mouser 579-MCP6002-E/P is listed with stock 0."
-    },
-    {
-      "spec": "type",
-      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
-      "note": "Microchip MCP6001/1R/1U/2/4 datasheet DS20001733L (fetched 2026-12-27), product identification system: 'c) MCP6002-E/P: Extended Temperature, 8-Lead PDIP Package.'; 'Temperature Range: E = -40 C to +125 C'."
     },
     {
       "spec": "pins",

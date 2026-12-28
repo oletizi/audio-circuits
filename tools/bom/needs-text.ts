@@ -37,7 +37,7 @@ function physicalText(physical: Physical): string {
       return `${physical.body} axial, ${physical.leadSpacingMm} mm leads`
     case "to92":
       return `TO-92, ${physical.pinOrder.map(pinLetter).join("-")}`
-    case "to92-by-type":
+    case "to92-no-pinout":
       return "TO-92"
     case "to220":
       return `TO-220-${physical.pins}`

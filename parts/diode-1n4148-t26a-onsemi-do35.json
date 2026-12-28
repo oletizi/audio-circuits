@@ -5,7 +5,6 @@
   "manufacturer": "onsemi",
   "mpn": "1N4148-T26A",
   "specs": {
-    "type": "1N4148",
     "volts": 100,
     "package": "DO-35",
     "device": "1N4148"
@@ -15,11 +14,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N4148-T26A?qs=0lQeLiL1qyYizhTuyPCCiA%3D%3D",
       "note": "Mouser Search API, 2026-12-27: exact match for 1N4148-T26A (onsemi), Mouser part 512-1N4148T26A, 'Small Signal Switching Diodes Hi Conductance Fast'; Digi-Key 1N4148-T26ACT-ND (onsemi, cut tape)."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.onsemi.com/pub/Collateral/1N914-D.PDF",
-      "note": "onsemi 1N914/D (Rev. 6, Sept 2024), ordering information table: '1N4148-T26A, marking 4148, DO-204AH (DO-35), Ammo'."
     },
     {
       "spec": "volts",

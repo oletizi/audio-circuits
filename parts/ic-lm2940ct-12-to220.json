@@ -5,7 +5,6 @@
   "manufacturer": "Texas Instruments",
   "mpn": "LM2940CT-12",
   "specs": {
-    "type": "LM2940CT-12",
     "package": "TO-220",
     "pins": 3,
     "device": "LM2940-12"
@@ -28,11 +27,6 @@
       "spec": "mpn",
       "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12/3695162",
       "note": "Digi-Key Product Information API, 2026-12-26: exact match for LM2940CT-12 (Texas Instruments), LM2940CT-12-ND, 'IC REG LINEAR 12V 1A TO220-3', tube, stock 9553. Mouser Search API, same day: 926-LM2940CT-12 listed with no stock and no price, so no Mouser source."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.digikey.com/en/products/detail/texas-instruments/LM2940CT-12/3695162",
-      "note": "Digi-Key Product Information API, 2026-12-26: manufacturer part number LM2940CT-12, Texas Instruments; parameters output 12 V fixed, 1 A, input max 26 V, dropout max 0.8 V at 1 A, operating temperature 0 to 125 C, protections over-current, over-temperature, reverse polarity, short circuit; datasheet link TI lm2940-n. TI's LM2940-N/LM2940C datasheet SNVS769J (fetched 2026-12-26) covers the LM2940C in TO-220 (NDE), 0 to 125 C, but its orderable addendum lists only LM2940CT-12/NOPB (Active, lead finish SN) for this voltage and package, NOT this code: TI's own status and lead finish for LM2940CT-12 were not confirmed."
     },
     {
       "spec": "package",

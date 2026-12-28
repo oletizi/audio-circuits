@@ -19,8 +19,8 @@
  * A TO-92 PART OF ANY OTHER KIND (controller ruling, 2026-12-25, overriding an
  * earlier one that asked PIN_NUMBERS for its own kind): its pin assignment is
  * fixed by its order code, which the circuit names in `part.mpn`, so it is
- * `to92-by-type` - matched on `specs.type`, no pinout compared, and refused
- * when the circuit names no part.
+ * `to92-no-pinout` - no pinout compared (the position's envelope names the device,
+ * whose pinout its datasheet fixes), and refused when the circuit names no part.
  *
  * NOTHING TO BUY. `NO_PART_FOOTPRINTS` names footprints that are features of the
  * board itself - a bare plated pad - so there is no part to buy. They are not
@@ -233,7 +233,7 @@ export function physicalFor(footprint: string, component: Component, pinNumbers:
   if (name === TO92_INLINE) {
     if (component.kind === "bjt") return { kind: "to92", pinOrder: to92PinOrder(component, pinNumbers) }
     requireNamedPart(component, footprint, "TO-92 part whose pinout its order code fixes")
-    return { kind: "to92-by-type" }
+    return { kind: "to92-no-pinout" }
   }
   if (name === TRIMMER_RM065) {
     return { kind: "trimmer", package: "RM-065" }

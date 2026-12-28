@@ -5,7 +5,6 @@
   "manufacturer": "Texas Instruments",
   "mpn": "CD74HC125E",
   "specs": {
-    "type": "CD74HC125E",
     "pins": 14,
     "rowSpacingMm": 7.62,
     "pitchMm": 2.54,
@@ -16,11 +15,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/CD74HC125E?qs=LfG3tU9ud8AvYC%252Ba8rjY3w%3D%3D",
       "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for CD74HC125E (Texas Instruments), Mouser 595-CD74HC125E, Digi-Key 296-12781-5-ND (tube from TI)."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.ti.com/lit/ds/symlink/cd74hc125.pdf",
-      "note": "TI CD74HC125 / CD54HC125 datasheet SCHS143D (revised April 2021, fetched 2026-12-27), Device Information table: 'CD74HC125E  PDIP (14)  19.30 mm x 6.40 mm'; orderable addendum: 'CD74HC125E  Active  Production  PDIP (N) | 14  25 | TUBE  Pb-free Yes  -55 to 125  CD74HC125E'."
     },
     {
       "spec": "pins",

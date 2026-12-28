@@ -382,20 +382,21 @@ circuit it claims to be.
 
 `make bom`, run from a declared board's directory, keeps that board's parts
 list. It reads the board's circuit module (including its `bomConditions()`
-export, the operating point resistor dissipation is simulated at), the
-board's `bom.json` (which catalog part fills each line, the extras, and the
-purchasing mode: a prototype names a `stockQuantity`, bought of every part
+export, the operating point resistor dissipation is simulated at, and its
+reviewed `bomRequirements()`), the board's `bom.json` (each line's recorded
+pick - a catalog part at a supplier site, chosen by `make select` or pinned by
+hand with a why - the extras, and the purchasing mode: a prototype names a `stockQuantity`, bought of every part
 the catalog marks `stock`, rounded up to the next listed price break - but
 only at or below `maxStockUnitPrice`, and only while each supplier's order
 stays within `maxStockOverage` over the same order at covered quantities,
 the costliest bulk buys set aside first) and the shared catalog in `parts/`. It derives what the
-board needs from the circuit, reports the lines with nothing chosen, choices
-the circuit no longer has, chosen parts that no longer meet their line
-(naming the field - an active device fits by its catalog `specs.type`, never
-its order code `mpn`), unknown catalog ids, and prices older than 45 days, then
-rewrites the board's `BOM.md`. It exits non-zero until every line is chosen
-and met. It never edits `bom.json` or the catalog: choices are made by a
-person or the part-researcher agent. A board with no `bom.json` is refused,
+board needs from the circuit and its requirements, reports the lines with nothing picked, picks
+the circuit no longer has, picks that no longer fit or qualify (naming the field, and for a pin
+its why - an active device fits by its position's envelope, never its order code `mpn`),
+unknown catalog ids, and prices older than 45 days, then rewrites the board's `BOM.md`, and its
+upload files once `make select` has recorded a live stock check. It exits non-zero until every
+line is picked and met. It never edits `bom.json` or the catalog and never touches the network:
+`make select` alone chooses the picks by rule, checks stock live, and writes them. A board with no `bom.json` is refused,
 naming the file to create; the minimal one is
 `{ "purchasing": { "mode": "prototype", "shrinkage": 0.1, "stockQuantity": 100, "maxStockUnitPrice": 0.15, "maxStockOverage": 0.5 }, "lines": {}, "extras": [] }`.
 `BOM.md` ends with a "Bulk buys" note: which parts are bought in bulk, and

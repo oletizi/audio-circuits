@@ -5,7 +5,6 @@
   "manufacturer": "onsemi",
   "mpn": "1N4148",
   "specs": {
-    "type": "1N4148",
     "volts": 100,
     "package": "DO-35",
     "device": "1N4148"
@@ -15,11 +14,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N4148?qs=i4Fj9T%2FoRm8RMUhj5DeFQg%3D%3D",
       "note": "Mouser Search API, 2026-12-27: exact match for 1N4148 (onsemi), Mouser part 512-1N4148, 'Small Signal Switching Diodes 100V Io/200mA BULK'; Digi-Key 1N4148FS-ND (onsemi, Bulk)."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.onsemi.com/pub/Collateral/1N914-D.PDF",
-      "note": "onsemi 1N91x/1N4x48 datasheet 1N914/D (Rev. 6, Sept 2024), ordering information table: '1N4148, marking 4148, DO-204AH (DO-35), Bulk'."
     },
     {
       "spec": "volts",

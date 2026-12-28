@@ -5,7 +5,6 @@
   "manufacturer": "onsemi",
   "mpn": "1N5242B",
   "specs": {
-    "type": "1N5242B",
     "package": "DO-35",
     "device": "1N5242B"
   },
@@ -14,11 +13,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5242B?qs=FITO%2F%2FQgYDnMzxDX1OHO2g%3D%3D",
       "note": "Mouser Search API, 2026-12-25: exact match for 1N5242B (onsemi), Mouser part 512-1N5242B, 'Zener Diodes 12V 0.5W Zener', Bulk."
-    },
-    {
-      "spec": "type",
-      "url": "https://www.onsemi.com/pdf/datasheet/1n5221b-d.pdf",
-      "note": "onsemi 1N5221B-1N5252B datasheet (fetched 2026-12-25), ordering table: '1N5242B, marking 2B, 5000 / Bulk Bag'; electrical table row 1N5242B: nominal Vz 12.0 V (11.4 to 12.6 V), 500 mW."
     },
     {
       "spec": "package",

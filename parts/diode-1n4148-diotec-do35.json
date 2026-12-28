@@ -5,7 +5,6 @@
   "manufacturer": "Diotec Semiconductor",
   "mpn": "1N4148",
   "specs": {
-    "type": "1N4148",
     "volts": 75,
     "package": "DO-35",
     "device": "1N4148"
@@ -15,11 +14,6 @@
       "spec": "mpn",
       "url": "https://www.mouser.com/en/ProductDetail/Diotec-Semiconductor/1N4148?qs=OlC7AqGiEDmWf1%2FPHy84oA%3D%3D",
       "note": "Mouser Search API, 2026-12-27: exact match for 1N4148 (Diotec Semiconductor), Mouser part 637-1N4148, 'Small Signal Diode, DO-35, 100V, 0.2A, 175C'; Digi-Key 4878-1N4148CT-ND (Diotec, cut tape)."
-    },
-    {
-      "spec": "type",
-      "url": "https://diotec.com/request/datasheet/1n4148.pdf",
-      "note": "Diotec datasheet 1N4148, 1N4150, 1N4151, 1N4448 (Version 2023-08-17), title block 'Small Signal Switching Diodes'; maximum ratings table row 1N4148."
     },
     {
       "spec": "volts",

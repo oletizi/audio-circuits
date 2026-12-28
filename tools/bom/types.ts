@@ -36,9 +36,9 @@ export type Physical =
    * PIN_NUMBERS["bjt"], compared with the entry's datasheet pinout. */
   | { readonly kind: "to92"; readonly pinOrder: readonly string[] }
   /** A TO-92 part of any other kind (a MOSFET modelled as an ic, say): its pin assignment is fixed
-   * by its order code, which the circuit names (`part.mpn`), so the line is matched on
-   * `specs.type` and no pinout is compared - the same principle as `module`. */
-  | { readonly kind: "to92-by-type" }
+   * by the device, which the position's envelope names (tools/bom/requirement-fit.ts), so no pinout
+   * is compared here - the same principle as `module`. */
+  | { readonly kind: "to92-no-pinout" }
   | { readonly kind: "to220"; readonly pins: number }
   | { readonly kind: "trimmer"; readonly package: "RM-065" }
   /** `pins` is the TOTAL count (rows x pins per row), which is how a datasheet states it. */
@@ -49,9 +49,9 @@ export type Physical =
   | { readonly kind: "test-loop" }
   /**
    * A footprint drawn for one manufacturer's own body - a relay, a DC-DC converter, a switch,
-   * a jack, a photoresistor, a wound inductor - whose part is named only by the circuit's
-   * `part.mpn`, so the line is matched on `specs.type`. `footprintName` is the footprint's name
-   * (without its library), for the reader.
+   * a jack, a photoresistor, a wound inductor - whose part is named only by the position's
+   * envelope (tools/bom/requirement-fit.ts), so nothing physical is checked. `footprintName` is the
+   * footprint's name (without its library), for the reader.
    */
   | { readonly kind: "module"; readonly footprintName: string }
   /**
@@ -80,9 +80,9 @@ export interface BomLine {
   /** Switches: derived from the model's positions and contacts (tools/bom/switch-contacts.ts). */
   readonly poles?: number
   readonly throws?: number
-  /** The device type the circuit requires, when it names one (e.g. 2N3904) - the circuit
-   * model's `part.mpn`. For an active device it is compared with a catalog entry's
-   * `specs.type`, never with the entry's `mpn` (tools/bom/fit.ts). */
+  /** The part number the circuit model names (`part.mpn`), when it names one (e.g. 2N3904). It is
+   * part of a non-passive line's key and shown to the reader; which part a position may take is its
+   * envelope's to say (tools/bom/requirement-fit.ts), so it is never compared with a catalog entry. */
   readonly partType?: string
   readonly physical: Physical
   /** Capacitors: the board's highest supply rail with margin, rounded up to the next standard
