@@ -101,10 +101,8 @@ async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
   const evaluated = []
   for (const boardDir of set.boards) evaluated.push(await evaluateMember(boardDir, file, deps))
   const members = evaluated.map((entry) => entry.member)
-  const order = pickedOrder(
-    members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog })),
-    set.purchasing, set.sets,
-  )
+  const pickedBoards = members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog }))
+  const order = pickedOrder(pickedBoards, set.purchasing, set.sets)
   const complete = members.every((member) => member.complete)
   const uploadGate = setUploadGate(members.filter((member) => !member.complete).map((member) => member.name), set.liveCheck)
   const first = evaluated[0]?.evaluation
@@ -120,8 +118,8 @@ async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
   return {
     set, evaluated, members, order, notes,
     markdown: renderSetMarkdown(path.basename(set.dir), set, members, order, uploadGate, {
-      liveCheck: set.liveCheck, orderSite: orderSiteNotes(order, offline),
-      flags: flagRows(members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog })), true),
+      liveCheck: set.liveCheck, orderSite: orderSiteNotes({ order, offline, boards: pickedBoards, purchasing: set.purchasing, sets: set.sets }),
+      flags: flagRows(pickedBoards, true, offline),
       operating: evaluated.map(({ evaluation }) => ({ board: evaluation.inputs.name, operating: evaluation.inputs.requirements.operating })),
     }),
     uploads: gatedUploadFiles(order.cost.parts.map((part) => part.item), order.cost.plan, uploadGate),

@@ -32,6 +32,8 @@ export interface BuyItem {
   /** How the item is named to a reader: the boards and the designators or extra reasons it covers. */
   readonly label: string
   readonly entry: CatalogEntry
+  /** The catalog id of the part. `entry.id` may be the plan's cost key `<id>@<site>` (tools/bom/plan-cost.ts); this never is. */
+  readonly catalogId: string
   readonly need: number
   readonly spares: boolean
 }
@@ -49,6 +51,8 @@ export interface BulkDecision {
   readonly key: string
   readonly label: string
   readonly part: string
+  /** The catalog id of the bought part (`part` may be the cost key `<id>@<site>`). */
+  readonly catalogId: string
   readonly supplier: string
   readonly currency: string
   readonly outcome: BulkOutcome
@@ -119,7 +123,7 @@ export function planBuys(items: readonly BuyItem[], purchasing: Purchasing): Buy
 
       const bulk = suggestBuy(item.need, purchasing, item.entry, source, item.spares)
       pending.set(slot, {
-        key: item.key, label: item.label, part: item.entry.id,
+        key: item.key, label: item.label, part: item.entry.id, catalogId: item.catalogId,
         supplier: source.supplier, currency: source.currency, bulk, covered,
         caps: { maxStockUnitPrice: purchasing.maxStockUnitPrice, maxStockOverage: purchasing.maxStockOverage },
       })

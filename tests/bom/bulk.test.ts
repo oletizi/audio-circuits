@@ -21,7 +21,7 @@ function entry(id: string, stock: boolean, sources: readonly Source[]): CatalogE
 
 /** need 1 -> cover ceil(1 * 1.1) = 2 in every case below. */
 function item(key: string, part: CatalogEntry): BuyItem {
-  return { id: `line:${key}`, key, label: key.toUpperCase(), entry: part, need: 1, spares: true }
+  return { id: `line:${key}`, key, label: key.toUpperCase(), entry: part, catalogId: part.id, need: 1, spares: true }
 }
 
 const CHEAP = [{ quantity: 1, unitPrice: 0.1 }, { quantity: 100, unitPrice: 0.03 }]

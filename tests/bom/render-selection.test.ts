@@ -4,7 +4,7 @@
  * fixture plan. Every price, date, site statement and operating condition here is invented for the tests.
  */
 import { expect, test } from "bun:test"
-import type { BoardBom, Pick } from "../../tools/bom/board-bom.ts"
+import type { BoardBom, Pick, Purchasing } from "../../tools/bom/board-bom.ts"
 import type { Candidate } from "../../tools/bom/candidates.ts"
 import type { CatalogEntry, Source } from "../../tools/bom/catalog.ts"
 import type { OfflineSitePlan } from "../../tools/bom/order-notes.ts"
@@ -99,47 +99,122 @@ function candidate(item: CatalogEntry): Candidate {
   return { entry: item, site: source.supplier, sourceIndex: 0, nrnd: source.status?.lifecycle === "nrnd" }
 }
 
-/** The offline search over the fixture: R1 may be bought at either site, the others at their one. */
-function offline(): OfflineSitePlan {
-  const lines = [
-    { id: lineSelectionId(BOARD, "resistor 1k"), candidates: [R1_MOUSER, R1_DIGIKEY] },
-    { id: lineSelectionId(BOARD, "resistor 2k"), candidates: [R2_DIGIKEY] },
-    { id: lineSelectionId(BOARD, "disc upright"), candidates: [C_UP] },
-    { id: lineSelectionId(BOARD, "disc laid"), candidates: [C_LAID] },
-  ].map((item) => ({
-    id: item.id, board: BOARD, label: item.id, need: 1, spares: true, candidates: item.candidates.map(candidate),
-  }))
-  const selection = { lines, couplings: [], empty: [] }
-  return { ok: true, selection, plan: chooseSitePlan(lines, [], BOM.purchasing, 1) }
+interface OfflineLine {
+  readonly key: string
+  readonly candidates: readonly CatalogEntry[]
 }
 
-function renderBoard(boundDeclared: boolean): string {
-  const order = pickedOrder([{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], BOM.purchasing, 1)
+/** The offline search over the given lines, each with the catalog entries a qualifying search would find for it. */
+function offlineOf(items: readonly OfflineLine[], purchasing: Purchasing = BOM.purchasing): OfflineSitePlan {
+  const lines = items.map((item) => ({
+    id: lineSelectionId(BOARD, item.key), board: BOARD, label: item.key, need: 1, spares: true,
+    candidates: item.candidates.map(candidate),
+  }))
+  return { ok: true, selection: { lines, couplings: [], empty: [] }, plan: chooseSitePlan(lines, [], purchasing, 1) }
+}
+
+function offline(): OfflineSitePlan {
+  return offlineOf([
+    { key: "resistor 1k", candidates: [R1_MOUSER, R1_DIGIKEY] },
+    { key: "resistor 2k", candidates: [R2_DIGIKEY] },
+    { key: "disc upright", candidates: [C_UP] },
+    { key: "disc laid", candidates: [C_LAID] },
+  ])
+}
+
+interface Scenario {
+  readonly lines: readonly RequiredLine[]
+  readonly bom: BoardBom
+  readonly catalog: ReadonlyMap<string, CatalogEntry>
+  readonly offline: OfflineSitePlan
+}
+
+function renderScenario(scenario: Scenario, boundDeclared = false): string {
+  const { lines, bom, catalog, offline: search } = scenario
+  const boards = [{ board: BOARD, lines, bom, catalog }]
+  const order = pickedOrder(boards, bom.purchasing, 1)
   return renderBomMarkdown({
-    boardName: BOARD, conditions: "invented conditions", lines: LINES, nothingToBuy: [], uploadGate: COMPLETE,
-    bom: BOM, catalog: CATALOG, order, boundDeclared,
+    boardName: BOARD, conditions: "invented conditions", lines, nothingToBuy: [], uploadGate: COMPLETE,
+    bom, catalog, order, boundDeclared,
     selection: {
-      liveCheck: BOM.liveCheck, orderSite: orderSiteNotes(order, offline()),
-      flags: flagRows([{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], false),
+      liveCheck: bom.liveCheck, orderSite: orderSiteNotes({ order, offline: search, boards, purchasing: bom.purchasing, sets: 1 }),
+      flags: flagRows(boards, false, search),
       operating: [{ board: BOARD, operating: OPERATING }],
     },
   })
 }
 
-test("the Requirement column shows each line's label, its height bound, and an exemption for a laid-down body", () => {
+function renderBoard(boundDeclared: boolean): string {
+  return renderScenario({ lines: LINES, bom: BOM, catalog: CATALOG, offline: offline() }, boundDeclared)
+}
+
+test("the Requirement column shows each line's label, its height bound, and why a bound does not apply", () => {
   const text = renderBoard(true)
   expect(text).toContain("| Designators | Needs | Requirement | Qty |")
   expect(renderBoard(false)).toContain("| audio-precision tol<=1% | 1 |")
   expect(text).toContain("audio-precision tol<=1%; height <= 11 mm | 1 |")
   expect(text).toContain("audio-precision tol<=1%; height bound not applied (laid down) | 1 |")
+  expect(text).toContain("audio-precision tol<=1%; height bound not applied (axial, lies flat) | 1 |")
 })
 
-test("Order site names the primary site, each line sent to the other site and why, and the split saving in each currency", () => {
+test("a non-axial, non-upright kind says the bound does not apply to the part, not that it is laid down", () => {
+  const loop: RequiredLine = { ...resistor("test loop", "TP1", 0), kind: "ic", physical: { kind: "test-loop" } }
+  const module: RequiredLine = { ...resistor("relay module", "K1", 0), kind: "ic", physical: { kind: "module", footprintName: "Relay_Invented" } }
+  const text = renderScenario({ lines: [loop, module], bom: { ...BOM, lines: {} }, catalog: CATALOG, offline: offline() }, true)
+  expect(text).toContain("| audio-precision tol<=1%; height bound does not apply to this part | 1 |")
+  expect(text).not.toContain("laid down")
+  expect(text).not.toContain("lies flat")
+})
+
+test("Order site names the primary site, each line of this order bought at the other site and why, and the saving in each currency", () => {
   const text = renderBoard(false)
-  expect(text).toContain("## Order site\n\nPrimary site: Mouser.")
+  expect(text).toContain("## Order site\n\nPrimary site: Mouser, the site most of this order's recorded picks are at.")
   expect(text).toContain("| R2 | r_2k_digikey | Digi-Key | no qualifying part at Mouser |")
-  expect(text).toContain("| Currency | One-site order | Split order | Saving |")
+  expect(text).toContain("| Currency | This order | If every line could go to either site | Saving |")
   expect(text).toContain("| USD | 1.70 USD | 0.80 USD | 0.90 USD |")
+})
+
+/** One more line picked at Digi-Key, beside two anchors at Mouser, so Mouser is primary and the extra line is away. */
+function awayScenario(pickPrice: number, mouserPrice: number, pin?: string): string {
+  const picked = entry("x_digikey", "resistor", [source("Digi-Key", pickPrice)])
+  const alternative = entry("x_mouser", "resistor", [source("Mouser", mouserPrice)])
+  const lines = [LINES[2], LINES[3], resistor("resistor x", "R9", 9000)].filter((line): line is RequiredLine => line !== undefined)
+  const bom: BoardBom = {
+    ...BOM,
+    lines: {
+      "disc upright": pick("c_100n_upright", "Mouser"), "disc laid": pick("c_100n_laid", "Mouser"),
+      "resistor x": pin === undefined ? pick("x_digikey", "Digi-Key") : { part: "x_digikey", site: "Digi-Key", by: "pin", why: pin },
+    },
+  }
+  const catalog = new Map([...CATALOG, [picked.id, picked], [alternative.id, alternative]])
+  return renderScenario({
+    lines, bom, catalog,
+    offline: offlineOf([
+      { key: "disc upright", candidates: [C_UP] }, { key: "disc laid", candidates: [C_LAID] },
+      { key: "resistor x", candidates: [picked, alternative] },
+    ]),
+  })
+}
+
+test("an away line that is pinned says so, with the pin's why", () => {
+  expect(awayScenario(0.1, 0.5, "invented: the unit that passed the bench listen"))
+    .toContain("| R9 | x_digikey | Digi-Key | pinned: invented: the unit that passed the bench listen |")
+})
+
+test("an away line cheaper at its own site for this order says so", () => {
+  expect(awayScenario(0.1, 5)).toContain("| R9 | x_digikey | Digi-Key | Digi-Key was cheaper for this order |")
+})
+
+test("an away line the recorded plan does not show to be cheaper there says make select would reconsider it", () => {
+  expect(awayScenario(5, 0.1)).toContain(
+    "| R9 | x_digikey | Digi-Key | a qualifying part at Mouser is in the catalog; make select would reconsider it |",
+  )
+})
+
+test("the not-carried column of the upload note names the part and where it is picked", () => {
+  const text = renderBoard(false)
+  expect(text).toContain("| Supplier | File | Items | Order total | Not in this file |")
+  expect(text).toContain("(r_2k_digikey, picked at Digi-Key) |")
 })
 
 test("Search note carries the search guarantee verbatim", () => {
@@ -154,11 +229,23 @@ test("Live check gives the date and the sites checked", () => {
   expect(renderBoard(false)).toContain("## Live check\n\nlast live check: 2026-12-21 (Digi-Key, Mouser)")
 })
 
-test("Flags lists every pin with its why, and an nrnd pick", () => {
+test("Flags lists every pin with its why, and an nrnd pick without claiming why it was chosen", () => {
   const text = renderBoard(false)
   expect(text).toContain("## Flags")
   expect(text).toContain("| pin | R1 | r_1k_mouser | Mouser | matched to the unit that passed the bench listen |")
-  expect(text).toMatch(/\| nrnd \| C2 \| c_100n_laid \| Mouser \| not recommended for new designs[^|]* \|/)
+  expect(text).toContain("| nrnd | C2 | c_100n_laid | Mouser | not recommended for new designs (NRND) |")
+  expect(text).not.toContain("because no active part")
+})
+
+test("a pinned nrnd part gets both rows, and says an active part now qualifies when the catalog has one", () => {
+  const nrnd = entry("pinned_nrnd", "resistor", [source("Mouser", 0.1, "nrnd")])
+  const active = entry("active_alt", "resistor", [source("Mouser", 0.2)])
+  const lines = [resistor("resistor 1k", "R1", 1000)]
+  const bom: BoardBom = { ...BOM, lines: { "resistor 1k": { part: "pinned_nrnd", site: "Mouser", by: "pin", why: "invented bench reason" } } }
+  const catalog = new Map([[nrnd.id, nrnd], [active.id, active]])
+  const text = renderScenario({ lines, bom, catalog, offline: offlineOf([{ key: "resistor 1k", candidates: [nrnd, active] }]) })
+  expect(text).toContain("| pin | R1 | pinned_nrnd | Mouser | invented bench reason |")
+  expect(text).toContain("| nrnd | R1 | pinned_nrnd | Mouser | not recommended for new designs (NRND); an active part now qualifies (run make select) |")
 })
 
 test("Operating conditions state the ambient range and the statement", () => {
@@ -181,7 +268,10 @@ test("a part several lines share says each line's share of the buy", () => {
     boardName: BOARD, conditions: "x", lines, nothingToBuy: [], uploadGate: COMPLETE, bom, catalog: CATALOG, order,
     boundDeclared: false,
     selection: {
-      liveCheck: undefined, orderSite: orderSiteNotes(order, { ok: false, reason: "invented fixture: not searched" }),
+      liveCheck: undefined, orderSite: orderSiteNotes({
+        order, offline: { ok: false, reason: "invented fixture: not searched" },
+        boards: [{ board: BOARD, lines, bom, catalog: CATALOG }], purchasing: bom.purchasing, sets: 1,
+      }),
       flags: [], operating: [{ board: BOARD, operating: OPERATING }],
     },
   })
@@ -193,8 +283,8 @@ test("a set's BOM.md carries the same sections, with each member's operating con
   const order = pickedOrder([{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], BOM.purchasing, 1)
   const set = { dir: "/set", boards: ["/set/b"], sets: 1, purchasing: BOM.purchasing, liveCheck: BOM.liveCheck }
   const text = renderSetMarkdown("the-set", set, [member], order, COMPLETE, {
-    liveCheck: BOM.liveCheck, orderSite: orderSiteNotes(order, offline()),
-    flags: flagRows([{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], true),
+    liveCheck: BOM.liveCheck, orderSite: orderSiteNotes({ order, offline: offline(), boards: [{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], purchasing: BOM.purchasing, sets: 1 }),
+    flags: flagRows([{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], true, offline()),
     operating: [{ board: BOARD, operating: OPERATING }, { board: "second-board", operating: OPERATING }],
   })
   for (const heading of ["## Order site", "## Search note", "## Live check", "## Flags", "## Operating conditions"]) {

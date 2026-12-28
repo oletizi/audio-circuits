@@ -9,14 +9,16 @@
  * tools/bom/plan-cost.ts builds. Nothing here reads the network or a clock; the sections are
  * derived from the recorded picks and the offline search, so BOM.md stays byte-for-byte reproducible.
  */
-import type { LiveCheck } from "./board-bom.ts"
+import type { LiveCheck, Purchasing } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
 import { isUpright } from "./needs.ts"
 import { liveCheckNote, type OfflineSitePlan } from "./order-notes.ts"
 import type { PickedBoard, PickedOrder } from "./picked.ts"
-import type { PlanCost } from "./plan-cost.ts"
+import { assignmentCost, type PlanCost, type SelectionLine } from "./plan-cost.ts"
 import { fromMicros, toMicros } from "./quantity.ts"
 import { requirementLabel, type BoardRequirements } from "./requirements.ts"
+import { escapeCell } from "./render.ts"
+import { extraSelectionId, lineSelectionId } from "./selection.ts"
 import type { RequiredLine } from "./types.ts"
 
 /** The search guarantee, as the spec and the global constraints state it. */
@@ -33,8 +35,10 @@ export interface AwayRow {
 
 export interface CurrencySaving {
   readonly currency: string
-  readonly oneSiteMicros: number
-  readonly splitMicros: number
+  /** This order, from the recorded picks; undefined when it buys nothing in this currency. */
+  readonly thisOrderMicros: number | undefined
+  /** The offline search with every line free to go to either site; undefined when it buys nothing in this currency. */
+  readonly freeMicros: number | undefined
 }
 
 export type SavingNote =
@@ -77,26 +81,71 @@ function costByCurrency(cost: PlanCost): ReadonlyMap<string, number> {
     const source = part.entry.sources[0]
     if (source === undefined) throw new Error(`costByCurrency: ${part.entry.id} lost its source - a bug in plan-cost.ts.`)
     const buy = cost.plan.buy(part.item.id, 0)
-    totals.set(source.currency, (totals.get(source.currency) ?? 0) + buy.quantity * toMicros(buy.unitPrice))
+    const micros = buy.quantity * toMicros(buy.unitPrice)
+    const so_far = totals.get(source.currency)
+    totals.set(source.currency, so_far === undefined ? micros : so_far + micros)
   }
   return totals
 }
 
-function savingNote(offline: OfflineSitePlan): SavingNote {
+/** This order's cost, from the recorded picks, against the offline search with every line free to go to either site. */
+function savingNote(order: PickedOrder, offline: OfflineSitePlan): SavingNote {
   if (!offline.ok) return { computed: false, reason: offline.reason }
-  const oneSite = costByCurrency(offline.plan.cost)
-  const split = costByCurrency(offline.plan.splitCost)
-  const currencies = [...new Set([...oneSite.keys(), ...split.keys()])].sort()
+  const thisOrder = costByCurrency(order.cost)
+  const free = costByCurrency(offline.plan.splitCost)
+  const currencies = [...new Set([...thisOrder.keys(), ...free.keys()])].sort()
   return {
     computed: true,
-    byCurrency: currencies.map((currency) => ({
-      currency, oneSiteMicros: oneSite.get(currency) ?? 0, splitMicros: split.get(currency) ?? 0,
-    })),
+    byCurrency: currencies.map((currency) => ({ currency, thisOrderMicros: thisOrder.get(currency), freeMicros: free.get(currency) })),
   }
 }
 
-/** The site most recorded lines are picked at (ties to the first by name), and the lines picked elsewhere. */
-export function orderSiteNotes(order: PickedOrder, offline: OfflineSitePlan): OrderSiteNotes {
+export interface OrderSiteInput {
+  readonly order: PickedOrder
+  readonly offline: OfflineSitePlan
+  /** The boards the order was priced from: a pin is found on its board's bom.json. */
+  readonly boards: readonly PickedBoard[]
+  readonly purchasing: Purchasing
+  readonly sets: number
+}
+
+/** Each pinned line's selection id -> the pin's why. */
+function pinWhys(boards: readonly PickedBoard[]): ReadonlyMap<string, string> {
+  const whys = new Map<string, string>()
+  for (const { board, bom } of boards) {
+    for (const [key, pick] of Object.entries(bom.lines)) if (pick.by === "pin") whys.set(lineSelectionId(board, key), pick.why)
+  }
+  return whys
+}
+
+/** Whether moving one line to a qualifying candidate at `primary` makes the recorded order cost more, in one currency. */
+function primaryCostsMore(input: OrderSiteInput, line: SelectionLine, primary: string, offlineLine: SelectionLine): boolean {
+  const here = offlineLine.candidates.filter((candidate) => candidate.site === primary)
+  const currencies = new Set(input.order.cost.parts.flatMap((part) => part.entry.sources.map((source) => source.currency)))
+  if (here.length === 0 || currencies.size !== 1) return false
+  return here.every((alternative) => {
+    const lines = input.order.lines.map((item) => item.id === line.id ? { ...item, candidates: [alternative] } : item)
+    const assignment = new Map(input.order.assignment)
+    assignment.set(line.id, alternative)
+    return assignmentCost(lines, assignment, input.purchasing, input.sets).totalMicros > input.order.cost.totalMicros
+  })
+}
+
+function awayWhy(input: OrderSiteInput, line: SelectionLine, pins: ReadonlyMap<string, string>, primary: string, picked: string): string {
+  const pinned = pins.get(line.id)
+  if (pinned !== undefined) return `pinned: ${pinned}`
+  const { offline } = input
+  if (!offline.ok) return `${primary} was not checked for this line: ${offline.reason}`
+  const offlineLine = offline.selection.lines.find((candidate) => candidate.id === line.id)
+  if (offlineLine === undefined) throw new Error(`orderSiteNotes: line "${line.id}" is not in the offline selection - a bug in selection.ts.`)
+  if (!offlineLine.candidates.some((candidate) => candidate.site === primary)) return `no qualifying part at ${primary}`
+  if (primaryCostsMore(input, line, primary, offlineLine)) return `${picked} was cheaper for this order`
+  return `a qualifying part at ${primary} is in the catalog; make select would reconsider it`
+}
+
+/** The site most recorded lines are picked at (ties to the first by name), the lines picked elsewhere, and the saving. */
+export function orderSiteNotes(input: OrderSiteInput): OrderSiteNotes {
+  const { order } = input
   const counts = new Map<string, number>()
   for (const line of order.lines) {
     const site = order.assignment.get(line.id)?.site
@@ -106,24 +155,25 @@ export function orderSiteNotes(order: PickedOrder, offline: OfflineSitePlan): Or
   const ranked = [...counts].sort(([siteA, a], [siteB, b]) => b - a || (siteA < siteB ? -1 : siteA > siteB ? 1 : 0))
   const primary = ranked[0]?.[0]
   if (primary === undefined) return { primary: undefined }
+  const pins = pinWhys(input.boards)
   const away: AwayRow[] = []
   for (const line of order.lines) {
     const pick = order.assignment.get(line.id)
     if (pick === undefined || pick.site === primary) continue
-    const offlineLine = offline.ok ? offline.selection.lines.find((candidate) => candidate.id === line.id) : undefined
-    const why = !offline.ok
-      ? `${primary} was not checked for this line: ${offline.reason}`
-      : offlineLine?.candidates.some((candidate) => candidate.site === primary)
-        ? `a qualifying part at ${primary} is now in the catalog (run make select)`
-        : `no qualifying part at ${primary}`
-    away.push({ line: line.label, part: pick.entry.id, site: pick.site, why })
+    away.push({ line: line.label, part: pick.entry.id, site: pick.site, why: awayWhy(input, line, pins, primary, pick.site) })
   }
-  return { primary, away, saving: savingNote(offline) }
+  return { primary, away, saving: savingNote(order, input.offline) }
 }
 
+const NRND_WHY = "not recommended for new designs (NRND)"
+const ACTIVE_NOW = "an active part now qualifies (run make select)"
+
 /** An nrnd pick, and every pin with its why, across the boards of one order. */
-export function flagRows(boards: readonly PickedBoard[], withBoard: boolean): readonly FlagRow[] {
+export function flagRows(boards: readonly PickedBoard[], withBoard: boolean, offline: OfflineSitePlan): readonly FlagRow[] {
   const rows: FlagRow[] = []
+  const activeNow = (id: string): boolean =>
+    offline.ok && (offline.selection.lines.find((line) => line.id === id)?.candidates.some((candidate) => !candidate.nrnd) ?? false)
+  const nrndWhy = (id: string): string => (activeNow(id) ? `${NRND_WHY}; ${ACTIVE_NOW}` : NRND_WHY)
   for (const { board, lines, bom, catalog } of boards) {
     for (const line of lines) {
       const pick = bom.lines[line.key]
@@ -131,16 +181,20 @@ export function flagRows(boards: readonly PickedBoard[], withBoard: boolean): re
       const label = line.designators.join(", ")
       const at = withBoard ? `${board}: ${label}` : label
       if (pick.by === "pin") rows.push({ flag: "pin", line: at, part: pick.part, site: pick.site, why: pick.why })
-      if (isNrnd(catalog, pick)) rows.push({ flag: "nrnd", line: at, part: pick.part, site: pick.site, why: NRND_WHY })
+      if (isNrnd(catalog, pick)) {
+        rows.push({ flag: "nrnd", line: at, part: pick.part, site: pick.site, why: nrndWhy(lineSelectionId(board, line.key)) })
+      }
     }
-    for (const extra of bom.extras) {
-      if (isNrnd(catalog, extra)) rows.push({ flag: "nrnd", line: withBoard ? `${board}: ${extra.why}` : extra.why, part: extra.part, site: extra.site, why: NRND_WHY })
-    }
+    bom.extras.forEach((extra, index) => {
+      if (!isNrnd(catalog, extra)) return
+      rows.push({
+        flag: "nrnd", line: withBoard ? `${board}: ${extra.why}` : extra.why, part: extra.part, site: extra.site,
+        why: nrndWhy(extraSelectionId(board, index)),
+      })
+    })
   }
   return rows
 }
-
-const NRND_WHY = "not recommended for new designs; chosen only because no active part fits the line"
 
 function isNrnd(catalog: ReadonlyMap<string, CatalogEntry>, pick: { readonly part: string; readonly site: string }): boolean {
   const source = catalog.get(pick.part)?.sources.find((candidate) => candidate.supplier === pick.site)
@@ -151,40 +205,53 @@ function isNrnd(catalog: ReadonlyMap<string, CatalogEntry>, pick: { readonly par
 export function requirementCell(line: RequiredLine, boardHasBound: boolean): string {
   const label = requirementLabel(line.requirement)
   if (line.bodyHeightMaxMm !== undefined) return `${label}; height <= ${line.bodyHeightMaxMm} mm`
-  if (boardHasBound && !isUpright(line.physical)) return `${label}; height bound not applied (laid down)`
-  return label
+  if (!boardHasBound || isUpright(line.physical)) return label
+  const { physical } = line
+  if ("mounting" in physical && physical.mounting === "laid-down") return `${label}; height bound not applied (laid down)`
+  if (physical.kind === "axial-resistor" || physical.kind === "axial-diode") {
+    return `${label}; height bound not applied (axial, lies flat)`
+  }
+  return `${label}; height bound does not apply to this part`
 }
 
 function row(cells: readonly string[]): string {
-  return `| ${cells.map((cell) => cell.replace(/\|/g, "\\|").replace(/\n/g, "<br>")).join(" | ")} |`
+  return `| ${cells.map(escapeCell).join(" | ")} |`
 }
 
 function table(header: readonly string[], rows: readonly string[]): readonly string[] {
   return [row(header), row(header.map(() => "---")), ...rows]
 }
 
-function money(micros: number, currency: string): string {
-  return `${fromMicros(micros).toFixed(2)} ${currency}`
+function money(micros: number | undefined, currency: string): string {
+  return micros === undefined ? "nothing bought" : `${fromMicros(micros).toFixed(2)} ${currency}`
+}
+
+function savingCell(entry: CurrencySaving): string {
+  const { thisOrderMicros: now, freeMicros: free, currency } = entry
+  if (now === undefined || free === undefined) return "not comparable: one side buys nothing in this currency"
+  return now > free ? money(now - free, currency) : "none"
 }
 
 function orderSiteSection(notes: OrderSiteNotes): readonly string[] {
   if (notes.primary === undefined) return ["", "## Order site", "", "No part is picked yet, so no order site is chosen."]
-  const out = ["", "## Order site", "", `Primary site: ${notes.primary}.`, ""]
-  if (notes.away.length === 0) out.push("Every line is bought at the primary site.")
+  const out = [
+    "", "## Order site", "",
+    `Primary site: ${notes.primary}, the site most of this order's recorded picks are at.`, "",
+  ]
+  if (notes.away.length === 0) out.push("Every line of this order is bought at the primary site.")
   else {
-    out.push("Lines sent to the other site:", "", ...table(
+    out.push("Lines of this order bought at the other site:", "", ...table(
       ["Line", "Part", "Site", "Why"], notes.away.map((away) => row([away.line, away.part, away.site, away.why])),
     ))
   }
   out.push("")
   if (!notes.saving.computed) {
-    out.push(`Split-order saving not computed: ${notes.saving.reason}.`)
+    out.push(`Saving if every line could go to either site not computed: ${notes.saving.reason}.`)
   } else {
-    out.push("Split-order saving (the same search with every line free to go to either site):", "", ...table(
-      ["Currency", "One-site order", "Split order", "Saving"],
+    out.push("This order is priced from the recorded picks. The other column is the offline search run with every line free to go to either site:", "", ...table(
+      ["Currency", "This order", "If every line could go to either site", "Saving"],
       notes.saving.byCurrency.map((entry) => row([
-        entry.currency, money(entry.oneSiteMicros, entry.currency), money(entry.splitMicros, entry.currency),
-        entry.oneSiteMicros > entry.splitMicros ? money(entry.oneSiteMicros - entry.splitMicros, entry.currency) : "none",
+        entry.currency, money(entry.thisOrderMicros, entry.currency), money(entry.freeMicros, entry.currency), savingCell(entry),
       ])),
     ))
   }

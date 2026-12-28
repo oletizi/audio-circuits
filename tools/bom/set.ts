@@ -130,6 +130,7 @@ export interface SetPart {
 
 interface Tally {
   entry: CatalogEntry
+  catalogId: string
   withSpares: number
   withoutSpares: number
   readonly covers: SetCover[]
@@ -170,7 +171,7 @@ export function sumItems(
   const tallies = new Map<string, Tally>()
   for (const member of memberItems) {
     for (const item of member.items) {
-      const tally = tallies.get(item.entry.id) ?? { entry: item.entry, withSpares: 0, withoutSpares: 0, covers: [] }
+      const tally = tallies.get(item.entry.id) ?? { entry: item.entry, catalogId: item.catalogId, withSpares: 0, withoutSpares: 0, covers: [] }
       tallies.set(item.entry.id, tally)
       if (item.spares) tally.withSpares += item.need
       else tally.withoutSpares += item.need
@@ -186,7 +187,7 @@ export function sumItems(
         entry: tally.entry,
         total: (tally.withSpares + tally.withoutSpares) * sets,
         covers: tally.covers,
-        item: { id: setItemId(partId), key: partId, label, entry: tally.entry, need, spares },
+        item: { id: setItemId(partId), key: partId, label, entry: tally.entry, catalogId: tally.catalogId, need, spares },
       }
     })
 }

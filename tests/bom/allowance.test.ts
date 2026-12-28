@@ -98,7 +98,10 @@ function render(input: RenderInput): string {
   return renderBomMarkdown({
     ...input, order, boundDeclared: false,
     selection: {
-      liveCheck: undefined, orderSite: orderSiteNotes(order, { ok: false, reason: "invented fixture: not searched" }), flags: [],
+      liveCheck: undefined, orderSite: orderSiteNotes({
+        order, offline: { ok: false, reason: "invented fixture: not searched" },
+        boards: [{ board: input.boardName, lines: input.lines, bom: input.bom, catalog: input.catalog }], purchasing: input.bom.purchasing, sets: 1,
+      }), flags: [],
       operating: [{ board: input.boardName, operating: { ambientC: { min: 0, max: 40 }, statement: "invented fixture conditions" } }],
     },
   })
@@ -109,7 +112,11 @@ type Member = Parameters<typeof renderSetMarkdown>[2][number]
 function renderSet(name: string, set: BomSet, members: readonly Member[]): string {
   const order = pickedOrder(members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog })), set.purchasing, set.sets)
   return renderSetMarkdown(name, set, members, order, COMPLETE, {
-    liveCheck: undefined, orderSite: orderSiteNotes(order, { ok: false, reason: "invented fixture: not searched" }), flags: [],
+    liveCheck: undefined, orderSite: orderSiteNotes({
+      order, offline: { ok: false, reason: "invented fixture: not searched" },
+      boards: members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog })),
+      purchasing: set.purchasing, sets: set.sets,
+    }), flags: [],
     operating: members.map((member) => ({ board: member.name, operating: { ambientC: { min: 0, max: 40 }, statement: "invented fixture conditions" } })),
   })
 }

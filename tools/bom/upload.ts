@@ -258,6 +258,13 @@ function orderTotal(lines: readonly OrderLine[]): string {
     .join(", ")
 }
 
+/** The site a not-carried item is picked at: its one source, which this supplier's file does not carry. */
+function notCarriedSite(item: BuyItem): string {
+  const source = item.entry.sources[0]
+  if (source === undefined) throw new Error(`renderUploadNote: item "${item.id}" has no source to say where it is picked.`)
+  return source.supplier
+}
+
 /**
  * The "Upload files" section of BOM.md: per supplier, its file, how many items it holds,
  * its order total, and the items it does not carry - so the owner can order from one site
@@ -277,13 +284,7 @@ export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate:
     if (order.lines.length === 0) {
       return `| ${format.supplier} | none: no item is picked at ${format.supplier} | - | - | - |`
     }
-    // The entry's id is the plan's cost key `<id>@<site>` (tools/bom/plan-cost.ts); name the part by its catalog id and its site.
-    const missing = order.notCarried.map((item) => {
-      const site = item.entry.sources[0]?.supplier
-      const suffix = site === undefined ? undefined : `@${site}`
-      const id = suffix !== undefined && item.entry.id.endsWith(suffix) ? item.entry.id.slice(0, -suffix.length) : item.entry.id
-      return `${item.label} (${id}${site === undefined ? "" : ` at ${site}`})`
-    })
+    const missing = order.notCarried.map((item) => `${item.label} (${item.catalogId}, picked at ${notCarriedSite(item)})`)
     const cells = [
       format.supplier, format.file, String(order.lines.length), orderTotal(order.lines),
       missing.length === 0 ? "-" : missing.join("\n"),
@@ -297,7 +298,7 @@ export function renderUploadNote(items: readonly BuyItem[], plan: BuyPlan, gate:
       `than ${CUSTOMER_REFERENCE_LIMIT} characters is cut and ends "${CUT_MARK.trim()}": the full designator ` +
       "list for every line is in this file.",
     "",
-    "| Supplier | File | Items | Order total | Picked at the other site |",
+    "| Supplier | File | Items | Order total | Not in this file |",
     "| --- | --- | --- | --- | --- |",
     ...rows,
   ]

@@ -122,8 +122,8 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
       nothingToBuy: inputs.nothingToBuy, uploadGate, order,
       boundDeclared: inputs.requirements.bodyHeightMaxMm !== undefined,
       selection: {
-        liveCheck: bom.liveCheck, orderSite: orderSiteNotes(order, offline),
-        flags: flagRows([{ board: name, lines, bom, catalog }], false),
+        liveCheck: bom.liveCheck, orderSite: orderSiteNotes({ order, offline, boards: [{ board: name, lines, bom, catalog }], purchasing: bom.purchasing, sets: 1 }),
+        flags: flagRows([{ board: name, lines, bom, catalog }], false, offline),
         operating: [{ board: name, operating: inputs.requirements.operating }],
       },
     }),

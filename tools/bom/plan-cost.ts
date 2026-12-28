@@ -61,7 +61,7 @@ function itemFor(line: SelectionLine, assignment: Assignment): BuyItem {
     )
   }
   const entry = { ...chosen.entry, id: `${chosen.entry.id}@${chosen.site}`, sources: [source] }
-  return { id: line.id, key: line.id, label: line.label, entry, need: line.need, spares: line.spares }
+  return { id: line.id, key: line.id, label: line.label, entry, catalogId: chosen.entry.id, need: line.need, spares: line.spares }
 }
 
 export function assignmentCost(

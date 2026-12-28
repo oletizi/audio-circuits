@@ -31,13 +31,14 @@ const ROLE: PositionRequirement = { kind: "role", role: "audio-precision", const
 /** renderBomMarkdown with the recorded order its bom's picks make, as tools/bom/run.ts builds it. */
 function render(input: RenderInput): string {
   const lines = input.lines.map(required)
+  const boards = [{ board: input.boardName, lines, bom: input.bom, catalog: input.catalog }]
   const order = pickedOrder([{ board: input.boardName, lines, bom: input.bom, catalog: input.catalog }], input.bom.purchasing, 1)
   const offline = input.offline ?? { ok: false, reason: "invented fixture: the offline search was not run" }
   return renderBomMarkdown({
     ...input, lines, order, boundDeclared: input.boundDeclared ?? false,
     selection: {
-      liveCheck: input.bom.liveCheck, orderSite: orderSiteNotes(order, offline),
-      flags: flagRows([{ board: input.boardName, lines, bom: input.bom, catalog: input.catalog }], false),
+      liveCheck: input.bom.liveCheck, orderSite: orderSiteNotes({ order, offline, boards, purchasing: input.bom.purchasing, sets: 1 }),
+      flags: flagRows(boards, false, offline),
       operating: [{ board: input.boardName, operating: OPERATING }],
     },
   })

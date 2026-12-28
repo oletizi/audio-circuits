@@ -39,7 +39,7 @@ function entry(id: string, mpn: string, sources: readonly Source[]): CatalogEntr
 }
 
 function item(id: string, label: string, catalogEntry: CatalogEntry, need: number): BuyItem {
-  return { id, key: id, label, entry: catalogEntry, need, spares: true }
+  return { id, key: id, label, entry: catalogEntry, catalogId: catalogEntry.id, need, spares: true }
 }
 
 const BOTH = entry("both-part", "MPN-BOTH", [source("Digi-Key", "DK-1-ND"), source("Mouser", "603-MPN-BOTH")])
@@ -88,7 +88,7 @@ test("an item only at Mouser is absent from the Digi-Key file and named in BOM.m
   expect(uploadFiles(items, plan).get("digikey-upload.csv")).not.toContain("MPN-M")
   const note = renderUploadNote(items, plan, COMPLETE).join("\n")
   expect(note).toContain("## Upload files")
-  expect(note).toContain("| Digi-Key | digikey-upload.csv | 1 | 0.20 USD | board: R4 (mouser-part at Mouser) |")
+  expect(note).toContain("| Digi-Key | digikey-upload.csv | 1 | 0.20 USD | board: R4 (mouser-part, picked at Mouser) |")
   expect(note).toContain("| Mouser | mouser-upload.csv | 2 | 1.20 USD | - |")
   expect(note).toMatch(/check the column mapping on the upload screen/i)
 })

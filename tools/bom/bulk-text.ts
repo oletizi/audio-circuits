@@ -9,16 +9,9 @@ function percentText(fraction: number): string {
   return `${Number((fraction * 100).toPrecision(6))}%`
 }
 
-/** The catalog id of the bought part. The plan's cost key is `<id>@<site>` (tools/bom/plan-cost.ts); the
- * site is named beside it, so the key's suffix is dropped and BOM.md shows the part's real id. */
-function catalogId(decision: BulkDecision): string {
-  const suffix = `@${decision.supplier}`
-  return decision.part.endsWith(suffix) ? decision.part.slice(0, -suffix.length) : decision.part
-}
-
 /** "R12 (resistor-22r-metal-film-0207) at Mouser" */
 export function bulkSubjectText(decision: BulkDecision): string {
-  return `${decision.label} (${catalogId(decision)}) at ${decision.supplier}`
+  return `${decision.label} (${decision.catalogId}) at ${decision.supplier}`
 }
 
 /** What was bought, and - for a bulk buy not taken - why not. */
