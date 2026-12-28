@@ -6174,3 +6174,13 @@ Read as: the proposal is declined. `make bom` and `make check` stay offline and 
 catalog as they do now; supplier lookups are for the commands that look parts up (lookup, search, source, refresh,
 select's live check, the part researcher). G392 binds those commands: below the access layer they carry no fetch date
 and no freshness judgement of a supplier answer.
+
+### G394 - OWNER DIRECTIVE, 2026-12-28: a separate, occasional step checks whether an approved BOM is still available
+
+Following G393, the owner said, verbatim:
+*"We can have a separate build step that checks a BOM to see if its still available. But, that shouldn't be a regular
+occurrence"*
+
+Read as: a make target, separate from `bom`, `check` and `select`, looks up each part of a board's (or a set's)
+approved parts list through the access layer and reports what is no longer listed, short of stock, or no longer
+qualifying. It writes nothing, and no other target runs it, so it happens only when someone asks for it.
