@@ -69,6 +69,7 @@
  * its quotes doubled), LF line ends, a trailing newline. Deterministic for the same
  * inputs, so `check` can compare a committed file with a fresh rendering.
  */
+import { escapeCell } from "./markdown-cell.ts"
 import type { LiveCheck } from "./board-bom.ts"
 import type { BuyItem, BuyPlan } from "./bulk.ts"
 import type { BomReport } from "./report.ts"
@@ -240,10 +241,6 @@ export function uploadFiles(items: readonly BuyItem[], plan: BuyPlan): ReadonlyM
  * says which board a part is for. */
 export function boardUploadItems(boardName: string, items: readonly BuyItem[]): readonly BuyItem[] {
   return items.map((item) => ({ ...item, label: `${boardName}: ${item.label}` }))
-}
-
-function escapeCell(text: string): string {
-  return text.replace(/\|/g, "\\|").replace(/\n/g, "<br>")
 }
 
 function orderTotal(lines: readonly OrderLine[]): string {

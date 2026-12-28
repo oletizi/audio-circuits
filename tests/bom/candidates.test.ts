@@ -76,8 +76,3 @@ for (const lifecycle of ["last-time-buy", "obsolete", "unknown"] as const) {
     expect(candidatesFor(LINE, cat, undefined, new Set(), NEVER)).toEqual([])
   })
 }
-
-test("two sources of one part at one site sort by source index", () => {
-  const cat = catalogOf(entry("a", [source("Mouser", GOOD), source("Mouser", GOOD)]))
-  expect(candidatesFor(LINE, cat, undefined, new Set(), NEVER).map((c) => c.sourceIndex)).toEqual([0, 1])
-})

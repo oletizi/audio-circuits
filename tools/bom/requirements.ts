@@ -158,8 +158,7 @@ function validateConstraint(value: unknown, what: string, where: string): Constr
         source,
       }
     }
-    case "volts":
-    {
+    case "volts": {
       const min = requireNumber(record["min"], `${what}.min`, where)
       if (min < 0) throw new Error(`${where}: ${what}.min is ${min}; a voltage rating bound cannot be negative.`)
       return { kind: "volts", min, source }

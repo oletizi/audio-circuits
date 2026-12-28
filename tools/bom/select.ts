@@ -161,10 +161,7 @@ function pickedJson(one: Target, plan: SitePlan, today: string, live: LiveCheck 
   }
   const rawExtras = one.raw["extras"]
   if (!Array.isArray(rawExtras)) {
-    throw new Error(
-      `${one.bomFile}: "extras" is missing or not an array. Add "extras": [] to the bom.json (an empty list when the ` +
-        "board buys nothing beyond its lines); select.ts does not default it, since a missing key is a malformed file.",
-    )
+    throw new Error(`${one.bomFile}: "extras" is missing or not an array, which the bom.json parser refuses - a defect in select.ts.`)
   }
   const extras = rawExtras.map((extra: unknown, index: number) => {
     if (!isRecord(extra)) {
