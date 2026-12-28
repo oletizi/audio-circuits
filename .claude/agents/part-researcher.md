@@ -43,7 +43,8 @@ Each line carries exactly one of:
   (`tools/bom/roles.ts`) intersected with the position's own constraints -
   tolerance, dielectric list, ESR range, voltage. A capacitor needs a stated
   `dielectric` and `tolerancePercent`; a resistor needs a stated
-  `tolerancePercent`; an ESR constraint needs a stated `esrOhms`. A spec
+  `tolerancePercent`; an ESR upper bound needs a stated `esrMaxOhms`, and an
+  ESR lower bound needs a stated `esrTypOhms` or `esrMinOhms`. A spec
   the entry does not state is a misfit, never assumed.
 - **An envelope** (everything else bought). Tier 1: the entry's
   `specs.device` equals the envelope's `named` device - the same device from
@@ -56,7 +57,8 @@ Each line carries exactly one of:
 A **coupling** (spec 2c) is a requirement of two positions together - for
 example a regulator and its output capacitor. The regulator's entry must
 state `cout-min-farads`, `cout-esr-min-ohms` and `cout-esr-max-ohms` in
-`parameters`; the capacitor's entry must state `farads` and `esrOhms`. A
+`parameters`; the capacitor's entry must state `farads`, `esrMaxOhms`, and
+`esrTypOhms` or `esrMinOhms` (a maximum alone cannot show the minimum is met). A
 value the check needs and the datasheet does not state fails the coupling.
 
 ## For each line you are given (and only those)
@@ -98,8 +100,11 @@ value the check needs and the datasheet does not state fails the coupling.
      `electrolytic`, `bipolar-electrolytic`; `C0G` covers NP0) and
      `tolerancePercent` for every capacitor;
    - `tolerancePercent` for every resistor;
-   - `esrOhms` where a constraint or a coupling needs it - the datasheet's
-     stated ESR, not an impedance or a value you derived from tan delta;
+   - `esrMaxOhms`, `esrTypOhms`, `esrMinOhms` where a constraint or a
+     coupling needs them - each the datasheet's stated maximum, typical or
+     minimum ESR, recorded under the field that matches what the datasheet
+     calls it; never an impedance, a value derived from tan delta, or one
+     basis copied into another;
    - `parameters` for every tier-2 parameter of the envelope, each with
      `param:<name>` evidence;
    - size, lead spacing, package and pinout as `tools/bom/fit.ts` compares
