@@ -1,0 +1,6 @@
+Supplier access layer engines: cache-manager, Keyv/sqlite, p-queue, p-retry configured, no hand-written cache logic
+
+createSupplierAccess opens a persistent 3-day read-through cache, refuses a store it cannot open (Keyv error events
+are subscribed to, since cache-manager otherwise carries on uncached), spaces requests per site with p-queue and
+retries rate refusals with p-retry. http.ts moves to access/send.ts (postJson deleted), FetchLike moves to
+access/types.ts. keyv is overridden to 6.2.0 so cache-manager and @keyv/sqlite share one Keyv type.

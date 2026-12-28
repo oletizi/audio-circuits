@@ -1,0 +1,12 @@
+Nothing else can call a supplier API; the rule is written down
+
+tests/suppliers/access/no-direct-calls.test.ts fails on a bare fetch call, a
+supplier API host outside tests, or an import of the layer's send or sites
+modules from outside the layer and its tests. CLAUDE.md records the rule (G388,
+G390).
+
+Fixes the scan found or needed: capture.ts takes redactSecrets from access.ts
+(re-exported) instead of send.ts; the bom run test refers to fetch.preconnect
+rather than globalThis.fetch; the access tests name node:fs through a namespace
+so the temp-directory guard sees their removal. The task-11b ledger scripts are
+renamed to .ts.txt as records, not code, which clears the typecheck errors.
