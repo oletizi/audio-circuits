@@ -43,7 +43,7 @@
       "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row CFR-25: D 2.4 +-0.2 mm; recorded at the nominal as the other Yageo entries do."
     }
   ],
-  "why": "Yageo CFR-25JB-52-1K5: a 5% 1/4 W carbon-film 0207 resistor of 1.5k ohm for an audio-coupling position (5 % floor, no film type declared, so film type is not a requirement). About 0.0233 USD at 100 against 0.027 for the 1% metal-film parts. Order code decoded from the Yageo CFR datasheet's Ordering Information: tolerance J (5%), packing B (bulk), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; a Mouser source is to be added with `bun run parts source`.",
+  "why": "Yageo CFR-25JB-52-1K5: a 5% 1/4 W carbon-film 0207 resistor of 1.5k ohm for an audio-coupling position (5 % floor, no film type declared, so film type is not a requirement). About 0.0233 USD at 100 against 0.027 for the 1% metal-film parts. Order code decoded from the Yageo CFR datasheet's Ordering Information: tolerance J (5%), packing B (bulk), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
   "stock": true,
   "sources": [
     {
@@ -96,6 +96,58 @@
         "stocking": "normally-stocked",
         "seen": "2026-12-27",
         "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JB-52-1K5?qs=%2F35zJ5USjokhRsfIrdvtSA%3D%3D",
+      "sku": "603-CFR-25JB-52-1K5",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.036
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.022
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.017
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.014
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.013
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.011
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 22110 In Stock"
       }
     }
   ]

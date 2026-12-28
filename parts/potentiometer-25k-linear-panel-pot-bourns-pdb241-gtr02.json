@@ -51,7 +51,7 @@
       "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27), features list 'Plain or knurled shaft option', Product Dimensions (page 1) 'PLAIN SHAFT' view, How To Order configuration 2 'Plain Shaft / Solder Lugs'. The datasheet does not use the word 'solid'; 'solid round' is read from the plain cylindrical drawing and the metal shaft ('Metal shaft' in the features). Digi-Key Product Information API, 2026-12-27: Actuator Type Round."
     }
   ],
-  "why": "A second 25k linear panel pot for the DRIVE and TRANSFORMER DRIVE lines (tier 1: specs.device equals the envelope's named device), and the one found with a 6.35 mm plain round shaft that Digi-Key lists as its own stock (the Taiwan Alpha parts Digi-Key lists are Jameco Marketplace offers, which `source` refuses; Digi-Key's other 6.35 mm 25k parts are 0 stock). About 3.19 USD at 100 at Digi-Key, tray, stock 518. Its body is 24 mm, not the operator's 16 mm default, and its terminals are solder lugs. Bourns' standard resistance table starts at 10k, so there is no 1k in this series. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists this part was not checked, and a Mouser source is to be added with `bun run parts source` if it does.",
+  "why": "A second 25k linear panel pot for the DRIVE and TRANSFORMER DRIVE lines (tier 1: specs.device equals the envelope's named device), and the one found with a 6.35 mm plain round shaft that Digi-Key lists as its own stock (the Taiwan Alpha parts Digi-Key lists are Jameco Marketplace offers, which `source` refuses; Digi-Key's other 6.35 mm 25k parts are 0 stock). About 3.19 USD at 100 at Digi-Key, tray, stock 518. Its body is 24 mm, not the operator's 16 mm default, and its terminals are solder lugs. Bourns' standard resistance table starts at 10k, so there is no 1k in this series. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
   "stock": false,
   "sources": [
     {
@@ -100,6 +100,58 @@
         "stocking": "normally-stocked",
         "seen": "2026-12-27",
         "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Bourns/PDB241-GTR02-253B0?qs=ZTK%252Bjoi3Sg58fCQ2x2imFg%3D%3D",
+      "sku": "652-PDB241GTR02253B0",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 4.25
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 3.42
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 3.13
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 2.58
+        },
+        {
+          "quantity": 300,
+          "unitPrice": 2.37
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 2.31
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 2.21
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 2.18
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 2.14
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 488 In Stock"
       }
     }
   ]

@@ -47,7 +47,7 @@
       "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), page 1 marking diagram: '1: Emitter  2: Base  3: Collector', i.e. emitter, base, collector reading pin 1 to pin 3 - the footprint's order."
     }
   ],
-  "why": "onsemi's 2N3904BU is the bulk-bag order code of the same 2N3904 device (tier 1: specs.device equals the envelope's named device), a second source beside Diotec's bare 2N3904. Same E-B-C pinout per onsemi's own datasheet. About 0.118 USD at 100 at Digi-Key (stock 247161) against 0.054 for the Diotec part. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists 2N3904BU was not checked today, and its source is to be added with `bun run parts source` if it does. The TA, TAR, TF and TFR ammo and reel packings of the same device were not written: they are tape forms and a bulk-priced hobby order wants the bulk bag.",
+  "why": "onsemi's 2N3904BU is the bulk-bag order code of the same 2N3904 device (tier 1: specs.device equals the envelope's named device), a second source beside Diotec's bare 2N3904. Same E-B-C pinout per onsemi's own datasheet. About 0.118 USD at 100 at Digi-Key (stock 247161) against 0.054 for the Diotec part. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset. The TA, TAR, TF and TFR ammo and reel packings of the same device were not written: they are tape forms and a bulk-priced hobby order wants the bulk bag.",
   "stock": false,
   "sources": [
     {
@@ -100,6 +100,54 @@
         "stocking": "normally-stocked",
         "seen": "2026-12-27",
         "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/2N3904BU?qs=or4AE2qAS%252Bd0Jdpn%2F8ktKg%3D%3D",
+      "sku": "512-2N3904BU",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.29
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.179
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.112
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.082
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.065
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.056
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.05
+        },
+        {
+          "quantity": 30000,
+          "unitPrice": 0.04
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 3803 In Stock"
       }
     }
   ]

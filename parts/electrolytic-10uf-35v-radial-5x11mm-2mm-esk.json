@@ -63,7 +63,7 @@
       "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27), Dimensions table, size code C3: D 5 +-0.5, L 11 +-1.5, P 2 +-0.5; packaging AA = bulk, straight leads, so 12.5 mm at most; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 12.50mm'."
     }
   ],
-  "why": "KEMET ESK106M035AC3AA: 10 uF 35 V +-20 % radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads (size C3), the CP_Radial_D5.0mm_P2.00mm footprint's size, for an audio-coupling position (electrolytic is not class-2 ceramic). 85 C 2000 h general-purpose family. About 0.0634 USD at 100 at Digi-Key (bulk, stock 18782), the cheapest 35 V 10 uF at 2 mm pitch found at Digi-Key. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists this part was not checked, and a Mouser source is to be added with `bun run parts source` if it does.",
+  "why": "KEMET ESK106M035AC3AA: 10 uF 35 V +-20 % radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads (size C3), the CP_Radial_D5.0mm_P2.00mm footprint's size, for an audio-coupling position (electrolytic is not class-2 ceramic). 85 C 2000 h general-purpose family. About 0.0634 USD at 100 at Digi-Key (bulk, stock 18782), the cheapest 35 V 10 uF at 2 mm pitch found at Digi-Key. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
   "stock": false,
   "sources": [
     {
@@ -112,6 +112,42 @@
         "stocking": "normally-stocked",
         "seen": "2026-12-27",
         "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESK106M035AC3AA?qs=9RUIYXQlAdDFKZ0Vux50LQ%3D%3D",
+      "sku": "80-ESK106M035AC3AA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.073
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.064
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.047
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.042
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 34766 In Stock"
       }
     }
   ]

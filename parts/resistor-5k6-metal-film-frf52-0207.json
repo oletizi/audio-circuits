@@ -43,7 +43,7 @@
       "note": "Yageo MFR series datasheet (V.4, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row MFR-25: D 2.4 +-0.2 mm; recorded at the nominal as the other Yageo entries do."
     }
   ],
-  "why": "Yageo MFR-25FRF52-5K6: a 1% 1/4 W metal-film 0207 resistor of 5.6k ohm, a further source beside the bulk MFR-25FBF52 part at the same 100-piece price (about 0.027 USD). Meets the audio-precision role's 1 % floor. Order code decoded from the Yageo MFR datasheet's Ordering Information: tolerance F (1%), packing R (reel pack, sold as cut tape), temperature coefficient F (+-100 ppm/degC), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; a Mouser source is to be added with `bun run parts source`.",
+  "why": "Yageo MFR-25FRF52-5K6: a 1% 1/4 W metal-film 0207 resistor of 5.6k ohm, a further source beside the bulk MFR-25FBF52 part at the same 100-piece price (about 0.027 USD). Meets the audio-precision role's 1 % floor. Order code decoded from the Yageo MFR datasheet's Ordering Information: tolerance F (1%), packing R (reel pack, sold as cut tape), temperature coefficient F (+-100 ppm/degC), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
   "stock": true,
   "sources": [
     {
@@ -92,6 +92,58 @@
         "stocking": "normally-stocked",
         "seen": "2026-12-27",
         "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-5K6?qs=oAGoVhmvjhxoLkGVOQJjtw%3D%3D",
+      "sku": "603-MFR-25FRF52-5K6",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.031
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.023
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.021
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.018
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.017
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.015
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 21933 In Stock"
       }
     }
   ]

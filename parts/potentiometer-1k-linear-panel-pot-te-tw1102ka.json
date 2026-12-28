@@ -45,7 +45,7 @@
       "note": "Digi-Key Product Information API, 2026-12-27: Actuator Type Round. Rapid Online's listing of TW1102KA (static.rapidonline.com/pdf/07-3774_v1.pdf, TE Connectivity / Citec TW series, fetched 2026-12-27): Shaft Style Plain. TE Connectivity product page for the same series' TW1502KA (TE internal number 1-1676979-1, fetched 2026-12-27): 'Shaft Style = Plain, 6.35 x 25mm'. The word 'solid' is not used; 'solid round' is read from 'Plain' with 'Round'."
     }
   ],
-  "why": "A 1k linear panel pot for the CHARACTER line with a 6.35 mm plain round shaft, the only one found that Digi-Key lists as its own stock: Digi-Key's other 6.35 mm 1k parts are slotted (CTS 450T328S102A1A1, Bourns 53AAD-B28-B10L), flatted (CTS 450T328F, TT P230-3FA25BR1K), Marketplace (Taiwan Alpha via Jameco) or 0 stock. A wirewound 1 W part, about 11.46 USD at 100 at Digi-Key, bulk, stock 460, so dear against the Alpha part at Mouser (1.33); it meets the requirement and nothing cheaper does at Digi-Key. A rheostat use at 1k suits wirewound. Taper and the 'solid' reading rest on Digi-Key's parameters and the distributor listings of TE's data because TE's datasheet PDF was not readable; its body is about 22.6 x 23.5 mm per TE's page for TW1502KA. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists this part was not checked, and a Mouser source is to be added with `bun run parts source` if it does.",
+  "why": "A 1k linear panel pot for the CHARACTER line with a 6.35 mm plain round shaft, the only one found that Digi-Key lists as its own stock: Digi-Key's other 6.35 mm 1k parts are slotted (CTS 450T328S102A1A1, Bourns 53AAD-B28-B10L), flatted (CTS 450T328F, TT P230-3FA25BR1K), Marketplace (Taiwan Alpha via Jameco) or 0 stock. A wirewound 1 W part, about 11.46 USD at 100 at Digi-Key, bulk, stock 460, so dear against the Alpha part at Mouser (1.33); it meets the requirement and nothing cheaper does at Digi-Key. A rheostat use at 1k suits wirewound. Taper and the 'solid' reading rest on Digi-Key's parameters and the distributor listings of TE's data because TE's datasheet PDF was not readable; its body is about 22.6 x 23.5 mm per TE's page for TW1502KA. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
   "stock": false,
   "sources": [
     {
@@ -94,6 +94,46 @@
         "stocking": "normally-stocked",
         "seen": "2026-12-27",
         "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TE-Connectivity-Holsworthy/TW1102KA?qs=ip69W3eHERWeleJCBBHbag%3D%3D",
+      "sku": "279-TW1102KA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 16.65
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 13.84
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 12.13
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 11.46
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 10.63
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 10.3
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 215 In Stock"
       }
     }
   ]

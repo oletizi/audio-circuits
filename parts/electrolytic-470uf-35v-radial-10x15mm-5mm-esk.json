@@ -63,7 +63,7 @@
       "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27), Dimensions table, size code H2: D 10 +-0.5, L 15 +-2, P 5 +-0.5; packaging AA = bulk, straight leads, so 17.0 mm at most; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 17.00mm'."
     }
   ],
-  "why": "KEMET ESK477M035AH2AA: 470 uF 35 V +-20 % radial aluminium electrolytic in a 10 x 15 mm can with 5.0 mm straight leads (size H2), the CP_Radial_D10.0mm_P5.00mm footprint's size, for the CHARACTER bypass (audio-coupling position). 85 C 2000 h general-purpose family. Digi-Key box, stock 838; breaks 1 at 0.60, 10 at 0.375, 50 at 0.2786 and 200 at 0.22245 USD, so 0.2786 at 50 and no 100 break, against 0.3226 at 100 for the existing Panasonic part. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists this part was not checked, and a Mouser source is to be added with `bun run parts source` if it does.",
+  "why": "KEMET ESK477M035AH2AA: 470 uF 35 V +-20 % radial aluminium electrolytic in a 10 x 15 mm can with 5.0 mm straight leads (size H2), the CP_Radial_D10.0mm_P5.00mm footprint's size, for the CHARACTER bypass (audio-coupling position). 85 C 2000 h general-purpose family. Digi-Key box, stock 838; breaks 1 at 0.60, 10 at 0.375, 50 at 0.2786 and 200 at 0.22245 USD, so 0.2786 at 50 and no 100 break, against 0.3226 at 100 for the existing Panasonic part. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
   "stock": false,
   "sources": [
     {
@@ -112,6 +112,34 @@
         "stocking": "normally-stocked",
         "seen": "2026-12-27",
         "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESK477M035AH2AA?qs=cAmtI%252BUad4ZxiggX3XsKRQ%3D%3D",
+      "sku": "80-ESK477M035AH2AA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.6
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.279
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.223
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 6787 In Stock"
       }
     }
   ]
