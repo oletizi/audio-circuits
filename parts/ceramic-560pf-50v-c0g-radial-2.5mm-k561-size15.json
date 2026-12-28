@@ -1,0 +1,158 @@
+{
+  "id": "ceramic-560pf-50v-c0g-radial-2.5mm-k561-size15",
+  "kind": "capacitor",
+  "description": "560 pF, 50 V, C0G, 5 %, Vishay BCcomponents K Series radial-leaded multilayer ceramic, 2.5 mm lead spacing, size-15 body, straight 0.5 mm leads, bulk",
+  "manufacturer": "Vishay BCcomponents",
+  "mpn": "K561J15C0GF53L2",
+  "specs": {
+    "farads": 5.6e-10,
+    "volts": 50,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4,
+    "polarised": false,
+    "dielectric": "C0G"
+  },
+  "parameters": {
+    "body-height-mm": 5.6
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K561J15C0GF53L2?qs=ODefv%2FJbNkhI9YAvNYUX6A%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for K561J15C0GF53L2 (Vishay / BC Components). Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27), 'ORDERING CODE INFORMATION': K = radial leaded MLCC, 561 = 560 pF, J = +-5 %, 15 = size code, C0G, F = 50 VDC, 5 = 0.50 mm lead diameter, 3 = bulk, L = straight lead style, 2 = 2.5 mm lead spacing."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27), 'ORDERING CODE INFORMATION': digits 2-4 '561' are the capacitance in pF (56 x 10 = 560 pF), and the C0G ORDERING CODES table lists '560 K561#10C0GF5### K561#15C0GF5###'. Digi-Key Product Information API, 2026-12-27: 'Capacitance: 560 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27), ordering code digit 11: 'F = 50 VDC'; Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 50V'. The line needs 6.3 V."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27), ordering code digit 5: 'J = +-5 %'; Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27), 'LEAD CONFIGURATION AND DIMENSIONS': 'Component outline for lead spacing 2.5 mm +- 0.8 mm (straight leads)' (L2), selected by ordering-code digits 14-15 'L' and '2'. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27), dimensions table row SIZE CODE 15: Wb max 4.0 mm, H max 4.0 mm, T max 2.6 mm; seating height for L2 1.6 mm. The body is a rectangular dipped block, so Wb (the width across the lead axis) is recorded as diameterMm. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.157 in L x 0.102 in W (4.00mm x 2.60mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27): page 1 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose', a multilayer ceramic, which has no polarity."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27): 'Class 1: C0G'; the ordering code's T.C. field (digits 8-10) is C0G, and the C0G ORDERING CODES table lists this value in the 50 VDC NORMAL SIZE column."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, Rev. 11-Dec-2026, fetched 2026-12-27), dimensions table size code 15: H max 4.0 mm plus maximum seating height SH for L2 of 1.6 mm = 5.6 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.220 in (5.60mm)'."
+    }
+  ],
+  "why": "Vishay K561J15C0GF53L2: 560 pF 50 V C0G 5 % radial MLCC, 2.5 mm lead spacing, size 15 (Wb 4.0 x T 2.6 mm), bulk; the same K Series as the board's fitted 100 nF part, whose datasheet states every dimension. About 0.149 USD at 100 at both sites. Its 4.0 x 2.5 mm body is under the footprint's 5.0 mm D, so no body allowance is needed.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K561J15C0GF53L2?qs=ODefv%2FJbNkhI9YAvNYUX6A%3D%3D",
+      "sku": "594-K561J15C0GF53L2",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.167
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.149
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.118
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.117
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.113
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.105
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.102
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.101
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 11961 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K561J15C0GF53L2/2823425",
+      "sku": "K561J15C0GF53L2-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.226
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1668
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1485
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.1177
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

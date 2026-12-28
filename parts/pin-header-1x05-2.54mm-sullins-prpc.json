@@ -1,0 +1,102 @@
+{
+  "id": "pin-header-1x05-2.54mm-sullins-prpc",
+  "kind": "connector",
+  "description": "5-position, single-row, 2.54 mm male pin header, through hole, Sullins Connector Solutions PRPC005SAAN-RC",
+  "manufacturer": "Sullins Connector Solutions",
+  "mpn": "PRPC005SAAN-RC",
+  "specs": {
+    "package": "pin-header",
+    "pins": 5,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 8.34,
+    "contact-length-post-mm": 3.05
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for PRPC005SAAN-RC (Sullins Connector Solutions)."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 5', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.34 mm above the board. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:contact-length-post-mm",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Length - Post: 3.05 mm'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    }
+  ],
+  "why": "Sullins Connector Solutions PRPC005SAAN-RC: a native 5-position 1 x 5 2.54 mm through-hole male pin header (Sullins PRPC breakaway family), so the fit check's exact pin-count and row equality holds, for J1 (PinHeader_1x05_P2.54mm_Vertical; the line is footprint-only: pins, rows, pitch). About 0.077 USD each at 100 at Digi-Key; Mouser has no listing for this order code (Digi-Key source only). Height above the board 8.34 mm; tail 3.05 mm.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC005SAAN-RC/2775249",
+      "sku": "35-PRPC005SAAN-RC-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.11
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.091
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0771
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0688
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.06551
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.05846
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.05567
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

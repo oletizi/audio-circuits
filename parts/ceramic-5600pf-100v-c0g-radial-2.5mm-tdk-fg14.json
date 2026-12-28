@@ -1,0 +1,158 @@
+{
+  "id": "ceramic-5600pf-100v-c0g-radial-2.5mm-tdk-fg14",
+  "kind": "capacitor",
+  "description": "5600 pF, 100 V, C0G, 5 %, TDK FG14C0G2A562JNT06 radial-leaded multilayer ceramic, 2.5 mm lead spacing",
+  "manufacturer": "TDK",
+  "mpn": "FG14C0G2A562JNT06",
+  "specs": {
+    "farads": 5.6e-9,
+    "volts": 100,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4.5,
+    "polarised": false,
+    "dielectric": "C0G"
+  },
+  "parameters": {
+    "body-height-mm": 5.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG14C0G2A562JNT06?qs=icAhCOE9TbhBgBbUQZOj8Q%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for FG14C0G2A562JNT06 (TDK), 5600 pF 100 V C0G 5 % radial multilayer ceramic, 2.5 mm lead spacing."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Capacitance: 5600 pF'; Mouser Search API 2026-12-27 description states the same value. The order code's 562 field is the value code."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 100V'; the order code's 2A field is the 100 V rating. The line needs 6.3 V."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-5%'; the order code's J field is 5 %. Mouser description '5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.177 in L x 0.118 in W (4.50mm x 3.00mm)'; the 4.50 mm is the body dimension along the lead axis, recorded as diameterMm as the other radial MLCC entries do. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "A multilayer ceramic has no polarity; Digi-Key Product Information API, 2026-12-27: 'Package / Case: Radial', 'Temperature Coefficient: C0G, NP0'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Temperature Coefficient: C0G, NP0'; the order code carries C0G; Mouser description 'C0G'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.217 in (5.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "TDK FG14C0G2A562JNT06: 5600 pF 100 V C0G 5 % radial MLCC at 2.5 mm lead spacing, 4.5 x 3.0 mm body (under the footprint's 5.0 mm D), ammo pack / cut tape, about 0.156 USD at 100 at Mouser and 0.159 at Digi-Key.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG14C0G2A562JNT06?qs=icAhCOE9TbhBgBbUQZOj8Q%3D%3D",
+      "sku": "810-FG14C0G2A562JNT6",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.4
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.179
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.156
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.126
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.116
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.106
+        },
+        {
+          "quantity": 4000,
+          "unitPrice": 0.095
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.09
+        },
+        {
+          "quantity": 24000,
+          "unitPrice": 0.087
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 5587 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG14C0G2A562JNT06/5802739",
+      "sku": "445-173125-1-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.41
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.242
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1784
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1589
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.12592
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

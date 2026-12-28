@@ -1,0 +1,150 @@
+{
+  "id": "resistor-10k-metal-film-frf52-0207",
+  "kind": "resistor",
+  "description": "10k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body, Yageo MFR-25FRF52-10K",
+  "manufacturer": "Yageo",
+  "mpn": "MFR-25FRF52-10K",
+  "specs": {
+    "ohms": 10000,
+    "tolerancePercent": 1,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-10K?qs=5furm%2FeQHzSFNehIjUjbug%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for MFR-25FRF52-10K (Yageo)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-10K/14626",
+      "note": "Digi-Key Product Information API, 2026-12-27: resistance 10k ohm; the order code's value field is the datasheet's RKM coding (100R = 100 ohm, 10K = 10,000 ohm). Mouser Search API lists the same part."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet (V.4, 3 Apr 2024, fetched 2026-12-27), Ordering Information: (3) TOLERANCE F = +-1%, the F after MFR-25. Digi-Key Product Information API, 2026-12-27: Tolerance +-1%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet (V.4, 3 Apr 2024, fetched 2026-12-27), Ordering Information: (2) POWER RATING -25 = 1/4W, and the ELECTRICAL CHARACTERISTICS table's Power Rating at 70 C gives MFR-25 1/4W. Digi-Key Product Information API, 2026-12-27: Power 0.25W, 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet (V.4, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row MFR-25: L 6.3 +-0.5 mm, D 2.4 +-0.2 mm - the DIN 0207 body size. Digi-Key Product Information API, 2026-12-27: Size / Dimension 2.40mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet (V.4, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row MFR-25: D 2.4 +-0.2 mm; recorded at the nominal as the other Yageo entries do."
+    }
+  ],
+  "why": "Yageo MFR-25FRF52-10K: a 1% 1/4 W metal-film 0207 resistor of 10k ohm, a further source beside the bulk MFR-25FBF52 part at the same 100-piece price (docs/parts/sourcing-notes.md, Lessons). Order code decoded from the Yageo MFR datasheet's Ordering Information: tolerance F (1%), packing R (reel pack, sold by Mouser and Digi-Key as cut tape), temperature coefficient F (+-100 ppm/degC), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-10K?qs=5furm%2FeQHzSFNehIjUjbug%3D%3D",
+      "sku": "603-MFR-25FRF5210K",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.031
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.023
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.021
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.018
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.013
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.012
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 93713 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-10K/14626",
+      "sku": "13-MFR-25FRF52-10KCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0348
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0304
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0268
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02272
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.02016
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01799
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

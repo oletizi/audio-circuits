@@ -1,0 +1,150 @@
+{
+  "id": "resistor-100k-carbon-film-cf14-0207",
+  "kind": "resistor",
+  "description": "100k ohm, 5%, 1/4 W carbon-film axial resistor, Stackpole CF14JT100K (2.3 x 6.0 mm body)",
+  "manufacturer": "Stackpole Electronics",
+  "mpn": "CF14JT100K",
+  "specs": {
+    "ohms": 100000,
+    "tolerancePercent": 5,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/SEI-Stackpole/CF14JT100K?qs=FESYatJ8odIhs6f%2Fs1%2FpZg%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for CF14JT100K (SEI Stackpole / Stackpole Electronics Inc), 'RES 100K OHM 5% 1/4W AXIAL'."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT100K/1741263",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Resistance: 100 kOhms'; the order code's 100K. Stackpole's datasheet (seielect.com SEI-CF_CFM.pdf) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT100K/1741263",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-5%'; the order code's J. Stackpole's datasheet (seielect.com SEI-CF_CFM.pdf) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT100K/1741263",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Power (Watts): 0.25W, 1/4W'. Stackpole's datasheet (seielect.com SEI-CF_CFM.pdf) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT100K/1741263",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Package / Case: Axial', 'Size / Dimension: 0.091 in Dia x 0.236 in L (2.30mm x 6.00mm)' - inside the 0207 maximum of the R_Axial_DIN0207_L6.3mm_D2.5mm footprint name (L 6.3 mm, D 2.5 mm). Stackpole's datasheet (seielect.com SEI-CF_CFM.pdf) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT100K/1741263",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 2.30mm x 6.00mm' - body diameter 2.30 mm. Stackpole's datasheet (seielect.com SEI-CF_CFM.pdf) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "Stackpole CF14JT100K: a 5% 1/4 W carbon-film axial resistor of 100k ohm for the input bias R4 (audio-coupling role: 5 % floor, no film type declared). Its 2.3 x 6.0 mm body is inside the 0207 footprint's 6.3 x 2.5 mm. The cheapest part on the line at about 0.018 USD at 100 at Mouser and 0.0174 at Digi-Key, against 0.024 for the Yageo CFR-25. The leads are bent to the footprint's 10.16 mm pitch on the bench. Specs rest on the suppliers' stated parameters because Stackpole's datasheet was not readable.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/SEI-Stackpole/CF14JT100K?qs=FESYatJ8odIhs6f%2Fs1%2FpZg%3D%3D",
+      "sku": "708-CF14JT100K",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.02
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.018
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.015
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.013
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.012
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.009
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.008
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 128238 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT100K/1741263",
+      "sku": "CF14JT100KCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0228
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0198
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0174
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.01468
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.01298
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01153
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}
