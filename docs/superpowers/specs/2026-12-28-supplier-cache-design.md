@@ -1,54 +1,81 @@
-Supplier lookup cache: design
+Supplier API access layer, with a read-through cache: design
 
 Status: proposed, awaiting the owner's review.
 
 Why
 
-The owner's directive, verbatim in docs/known-gaps.md G387: supplier API calls are cached, with a sensible expiry measured
-in days, using an off-the-shelf library that declares the policy. Until now nothing was cached. Every `make select`
-asked Mouser and Digi-Key about every chosen part, and after a live check rejected a part, the next round asked about
-all of them again. That is how the six-board order hit Mouser's per-minute limit.
+Two owner directives, verbatim in docs/known-gaps.md:
+
+- G387: supplier API calls are cached, with a sensible expiry measured in days, using an off-the-shelf library that
+  declares the policy.
+- G388: "You need a common api access layer with a read-through cache built in behind it so caching and policy is not
+  optional. No client code should be able to call apis directly."
+
+Until now nothing was cached. Every `make select` asked Mouser and Digi-Key about every chosen part, and after a live
+check rejected a part, the next round asked about all of them again. That is how the six-board order hit Mouser's
+per-minute limit.
 
 Goals
 
-- Every supplier lookup goes through the cache: catalog refresh, select's live stock check, the part researcher's
-  searches. Capture is the one exception (below).
-- The expiry is declared once, as a setting the library enforces, not as logic written here.
-- A stock or price answer up to the expiry's age is accepted (G387).
+- Exactly one module sends requests to a supplier API: the access layer. Its cache, expiry and pacing are inside it
+  and cannot be switched off by a caller.
+- Everything else reaches a supplier only through it: the Mouser and Digi-Key clients (which keep only their request
+  shapes and response parsers), catalog refresh, select's live stock check, the part researcher's searches, and
+  capture.
+- A check that can fail enforces this.
+- The expiry is declared once, as a setting the library enforces, not as logic written here. A stock or price answer
+  up to that age is accepted (G387).
 
 Non-goals
 
-- No change to pacing (tools/suppliers/pacing.ts). It still governs the calls that do go out.
-- No cache of refusals. A rate limit, a 4xx/5xx, or no network is never stored, so a refusal is retried on the next run.
-- Nothing is cached on disk that could hold a credential.
+- No cache of refusals. A rate limit, a 4xx/5xx other than a site's "not found", or no network is never stored, so a
+  refusal is retried on the next run.
+- Nothing is written to disk that could hold a credential (below).
 
-Approaches considered
+Approaches considered for the cache library
 
-1. An HTTP-level cache (for example make-fetch-happen) that follows the sites' cache headers. Rejected: Mouser's
-   lookups and Digi-Key's keyword search are POST requests, which HTTP caches do not store, and the expiry would be
-   whatever the sites' headers say rather than a policy declared here.
+1. An HTTP cache that follows the sites' cache headers (for example make-fetch-happen). Rejected: Mouser's lookups and
+   Digi-Key's keyword search are POST requests, which HTTP caches do not store, and the expiry would be whatever the
+   sites' headers say rather than a policy declared here.
 2. Keyv or cacheable with an SQLite store. Rejected: @keyv/sqlite depends on better-sqlite3, a native module that Bun
    does not load.
 3. flat-cache 6 (MIT, same maintainers as Keyv and cacheable, built on cacheable). It is pure JavaScript, stores to a
-   file, and takes a `ttl` setting that it enforces on read. This is the choice.
+   file, and enforces a declared `ttl` on read. This is the choice.
 
 Design
 
-- A wrapper around the SupplierClient interface (tools/suppliers/types.ts) caches `lookup`, `lookupSku` and `search`.
-  The key is the supplier, the method and its arguments. The stored value is the parsed offer list, which holds no
-  credential. Digi-Key's login token stays in memory only, as now.
-- "The site does not list this part" is an answer and is cached. A thrown error is not.
+- The access layer (tools/suppliers/access/) is the only holder of a fetch function. It takes a request (site,
+  method, endpoint path, body) and, in order: looks the request up in the cache; on a hit, returns the stored response;
+  on a miss, waits its turn under that site's pacing, sends the request, stores a successful response, and returns it.
+- The site clients no longer receive a fetch function. They receive the access layer, build requests, and parse what
+  it returns. Pacing moves from the clients into the layer.
+- Cache key: site, method, endpoint path and body. The credential is never part of the key or the stored value:
+  Mouser's apiKey travels in the query string, which the layer adds when sending and leaves out of the key, and
+  Digi-Key's bearer token travels in a header.
+- The one call not cached is Digi-Key's token exchange, because its response is a credential. It still goes through
+  the layer (and its pacing); the token stays in memory only, as now. This is the only exception, and the layer names
+  it rather than letting a caller ask for it.
+- Every stored response carries the date it was fetched. Offers carry that date up to their callers. select's
+  `liveCheck` records the oldest fetch date among the answers it used, and BOM.md states it, so a three-day-old stock
+  figure is never presented as today's.
+- Capture records what the layer returns. On a cache hit that is the body the site sent on the stored date, and the
+  fixture records that date.
 - Expiry: 3 days, declared as flat-cache's `ttl`.
 - Location: ~/.cache/audio-circuits/suppliers/, outside the repository, so nothing is committed. Deleting that folder
   clears it.
-- Each stored answer carries the date it was fetched. select's `liveCheck` records the oldest fetch date among the
-  answers it used, and BOM.md states it, so a three-day-old stock figure is never presented as today's.
-- The cache is built in tools/suppliers/clients.ts, where clients are built, so refresh, select, the researcher and
-  capture all get it without each knowing about it. Tests inject a temporary cache folder and a clock.
+
+Enforcement
+
+A unit test scans every TypeScript file in the repository outside tools/suppliers/access/ and fails on any of:
+
+- a call to the global `fetch`, or an import of a fetch library;
+- a supplier API host name (api.mouser.com, api.digikey.com);
+- an import of the access layer's sending internals.
+
+Tests reach the layer by injecting a recording fake in place of the real fetch, and that injection point is in the
+access layer only. Before it is relied on, the test is shown to fail on a planted direct call.
 
 Left to the builder
 
-- The exact key format, and how the fetch date is stored beside the value.
-
-Agent's call, for the owner to overrule: capture (`bun run parts capture`) skips the cache. Its purpose is recording
-what a site actually sends to make a test fixture, and a fixture recorded from the cache would not be a capture.
+- The exact key encoding, and how the fetch date is stored beside the response.
+- How the layer's files are split, within the 500-line limit.

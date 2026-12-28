@@ -6100,3 +6100,13 @@ Read as: every supplier lookup (catalog refresh, select's live stock check, the 
 cache whose expiry is declared, not hand-written, and is measured in days; a stock or price answer up to that age is
 acceptable for select's live check. This supersedes the agent's suggestion of the same day, which was to keep answers
 only within one run.
+
+### G388 - OWNER DIRECTIVE, 2026-12-28: one common supplier API access layer, with the read-through cache inside it
+
+While the agent was writing the G387 design as a wrapper around the supplier clients, the owner said, verbatim:
+*"You need a common api access layer with a read-through cache built in behind it so caching and policy is not
+optional. No client code should be able to call apis directly."*
+
+Read as: there is exactly one module that sends requests to a supplier API. Caching, expiry and pacing live inside
+it and cannot be bypassed; every other module (the site clients, refresh, select, the researcher, capture) reaches a
+supplier only through it, and a check that can fail enforces that nothing else calls a supplier API.
