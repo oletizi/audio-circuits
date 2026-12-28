@@ -104,7 +104,7 @@ PDF_MERGE := $(shell bun "$(REPO_ROOT)/tools/cli/resolved-default.ts" pdf-merge)
 endif
 export PDF_MERGE
 
-.PHONY: help perfboard-help check cuts import update stripboard edit guide bom select board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test pcb-bom print-%
+.PHONY: help perfboard-help check cuts import update stripboard edit guide bom select availability board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test pcb-bom print-%
 
 # print-%: prints any Make variable's final, resolved value - `make
 # print-KICAD_CLI` - the GNU Make idiom for inspecting what a variable
@@ -311,6 +311,10 @@ perfboard-help:
 	@echo "                       at Mouser and Digi-Key, and write bom.json's picks,"
 	@echo "                       BOM.md and the upload files; needs the network and"
 	@echo "                       the supplier key files, and writes nothing on a refusal"
+	@echo "  make availability    the occasional check that the approved parts are still"
+	@echo "                       on sale at their sites at the quantity bought; writes"
+	@echo "                       nothing, nothing else runs it; exits 0 all available,"
+	@echo "                       1 some are not, 2 the check did not complete"
 	@echo ""
 	@echo "The toolchain"
 	@echo "  make veroroute       acquire and build the pinned VeroRoute fork (a"
@@ -520,3 +524,9 @@ bom:
 # netlist-agrees prerequisite, for the same reason as `bom`.
 select:
 	@bun "$(CLI)" select -C "$(CURDIR)"
+
+# The occasional check that the approved picks are still on sale (tools/bom/availability.ts, G394).
+# Nothing depends on it: a BOM is an approved list and `make bom` and `make check` need no lookups.
+# Writes nothing.
+availability:
+	@bun "$(CLI)" availability -C "$(CURDIR)"

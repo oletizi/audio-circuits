@@ -41,13 +41,14 @@ export interface StruckSource {
   readonly site: string
 }
 
-interface Chosen {
+/** A chosen source with the quantity bought of it: what the strike rules judge an offer against. */
+export interface Chosen {
   readonly key: string
   readonly candidate: Candidate
   readonly buy: number
 }
 
-function errorText(error: unknown): string {
+export function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
@@ -65,12 +66,15 @@ function chosenSources(plan: SitePlan): readonly Chosen[] {
 }
 
 /** The supported supplier a site names, or undefined for a site no client exists for. */
-function supplierNamed(site: string): SupplierName | undefined {
+export function supplierNamed(site: string): SupplierName | undefined {
   return SUPPORTED_SUPPLIERS.find((supplier) => supplier === site)
 }
 
-/** Why the offer strikes the source, or undefined when it holds. */
-function strikeReason(chosen: Chosen, offer: SupplierOffer | undefined): string | undefined {
+/**
+ * Why the offer strikes the source, or undefined when it holds. The one copy of the strike rules: select's
+ * live check and `make availability` (tools/bom/availability.ts) both judge an offer by it.
+ */
+export function strikeReason(chosen: Chosen, offer: SupplierOffer | undefined): string | undefined {
   const { candidate, buy } = chosen
   const sku = candidate.entry.sources[candidate.sourceIndex]?.sku
   if (sku === undefined) {

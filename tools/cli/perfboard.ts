@@ -58,6 +58,7 @@ import type { NetlistSyncDeps } from "../perfboard/netlist-sync.ts"
 import { dispatchSchematicNotice } from "./perfboard-netlist-verb.ts"
 import { dispatchBom } from "./perfboard-bom-verb.ts"
 import { dispatchSelect } from "./perfboard-select-verb.ts"
+import { dispatchAvailability } from "./perfboard-availability-verb.ts"
 import type { BomDeps } from "../bom/run.ts"
 import type { SelectDeps } from "../bom/select.ts"
 import { dispatchAdopt, dispatchPlace, type PlaceDeps } from "./perfboard-stripboard-verbs.ts"
@@ -73,6 +74,7 @@ const VERBS = [
   ["guide", "write this board's printable build packet into its guide/ directory"],
   ["bom", "compare needs with bom.json and the catalog; rewrite BOM.md and upload files"],
   ["select", "choose every part by rule, check stock live, write bom.json's picks (the network)"],
+  ["availability", "check every approved pick is still available at its site; writes nothing (the network)"],
   ["place", "run the stripboard pipeline on this board and print its report"],
   ["adopt", "admit a pipeline-produced layout into this board, in place"],
   ["board-info", "what this directory declares"],
@@ -257,6 +259,7 @@ export interface RunCliOptions {
   readonly bomDeps?: BomDeps
   /** Injected so `select` needs no circuit module, catalog, filesystem or supplier network in tests. */
   readonly selectDeps?: SelectDeps
+  readonly availabilityDeps?: SelectDeps
   /** Injected so `place` needs no fork, circuit module or search in tests. */
   readonly placeDeps?: PlaceDeps
   /**
@@ -439,6 +442,8 @@ export async function runCli(argv: string[], opts: RunCliOptions = {}): Promise<
 
   if (verb === "bom") return dispatchBom(cwd, args.slice(1), opts.bomDeps, opts.repoRoot, log, error)
   if (verb === "select") return dispatchSelect(cwd, args.slice(1), opts.selectDeps, opts.repoRoot, log, error)
+
+  if (verb === "availability") return dispatchAvailability(cwd, args.slice(1), opts.availabilityDeps, opts.repoRoot, log, error)
 
   if (verb === "wiring") return dispatchWiring(cwd, log, error)
 

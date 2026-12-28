@@ -8,7 +8,7 @@
 #
 #     include $(shell git rev-parse --show-toplevel)/make/bom-set.mk
 #
-# It gives `bom`, `select` and `check`. `bom` evaluates every member board as that board's
+# It gives `bom`, `select`, `availability` and `check`. `bom` evaluates every member board as that board's
 # own `make bom` does, sums the same catalog part across them before the bulk
 # rule runs, and writes the set's BOM.md and its supplier upload files
 # (tools/bom/upload.ts) here. It never writes a member's BOM.md, a bom.json or
@@ -18,6 +18,10 @@
 # checks stock live, and writes every member's bom.json picks, the set's
 # bom-set.json liveCheck, and the BOM.md and upload files (tools/bom/select.ts).
 # It writes nothing on a refusal.
+#
+# `availability` is the occasional check that every member's approved picks are still on sale at the
+# set's combined buy quantities (tools/bom/availability.ts, G394). It writes nothing, and nothing
+# depends on it.
 #
 # `check` writes nothing: it fails when the committed BOM.md or an upload file
 # differs from a fresh rendering, the same rule a board's check applies to its
@@ -30,7 +34,7 @@
 BOM_SET_REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))..)
 BOM_SET_CLI       := $(BOM_SET_REPO_ROOT)/tools/cli/perfboard.ts
 
-.PHONY: bom select check
+.PHONY: bom select availability check
 .DEFAULT_GOAL := bom
 
 bom:
@@ -38,6 +42,9 @@ bom:
 
 select:
 	@bun "$(BOM_SET_CLI)" select -C "$(CURDIR)"
+
+availability:
+	@bun "$(BOM_SET_CLI)" availability -C "$(CURDIR)"
 
 check:
 	@bun "$(BOM_SET_CLI)" bom --check -C "$(CURDIR)"

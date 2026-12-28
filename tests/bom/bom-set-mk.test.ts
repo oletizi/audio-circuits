@@ -39,3 +39,17 @@ test("make/bom-set.mk gives a set directory `make select`, running the CLI's sel
     fs.rmSync(scratch, { recursive: true, force: true })
   }
 })
+
+test("make/bom-set.mk gives a set directory `make availability`, running the CLI's availability verb there", () => {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "bom-set-mk-"))
+  try {
+    const dir = fs.realpathSync(scratch)
+    const makefile = path.resolve(import.meta.dir, "../../make/bom-set.mk")
+    const cli = path.resolve(import.meta.dir, "../../tools/cli/perfboard.ts")
+    const run = spawnSync("make", ["-n", "-C", dir, "-f", makefile, "availability"], { encoding: "utf8" })
+    expect(run.status).toBe(0)
+    expect(run.stdout).toContain(`bun "${cli}" availability -C "${dir}"`)
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true })
+  }
+})

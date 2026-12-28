@@ -32,7 +32,7 @@ export interface PickedOrder {
 }
 
 /** The candidate a recorded pick stands for, or undefined when its entry or site source is missing. */
-function pickCandidate(pick: { readonly part: string; readonly site: string }, catalog: ReadonlyMap<string, CatalogEntry>): Candidate | undefined {
+export function pickCandidate(pick: { readonly part: string; readonly site: string }, catalog: ReadonlyMap<string, CatalogEntry>): Candidate | undefined {
   const entry = catalog.get(pick.part)
   if (entry === undefined) return undefined
   const sourceIndex = entry.sources.findIndex((source) => source.supplier === pick.site)

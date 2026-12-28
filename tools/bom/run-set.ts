@@ -20,7 +20,7 @@ import path from "node:path"
 import { boardName, loadDeclaration, type PerfboardDeclaration } from "../perfboard/declaration.ts"
 import { staleArtifacts, writeArtifacts } from "./artifacts.ts"
 import { cheaperNote, liveCheckNote, offlineSitePlan, type CheaperInput } from "./order-notes.ts"
-import { pickedOrder, type PickedOrder } from "./picked.ts"
+import { pickedOrder, type PickedBoard, type PickedOrder } from "./picked.ts"
 import { renderSetMarkdown, type RenderedMember } from "./render-set.ts"
 import { flagRows, orderSiteNotes } from "./render-selection.ts"
 import { isComplete, reportText } from "./report.ts"
@@ -95,18 +95,38 @@ interface SetEvaluation {
   readonly uploadGate: UploadGate
 }
 
-async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
+async function evaluateMembers(dir: string, deps: BomDeps): Promise<{
+  readonly set: BomSet
+  readonly evaluated: readonly Awaited<ReturnType<typeof evaluateMember>>[]
+  readonly members: readonly RenderedMember[]
+  readonly pickedBoards: readonly PickedBoard[]
+  readonly order: PickedOrder
+}> {
   const set = readBomSet(dir, deps)
   const file = bomSetPath(dir)
   const evaluated = []
   for (const boardDir of set.boards) evaluated.push(await evaluateMember(boardDir, file, deps))
   const members = evaluated.map((entry) => entry.member)
   const pickedBoards = members.map((member) => ({ board: member.name, lines: member.lines, bom: member.bom, catalog: member.catalog }))
-  const order = pickedOrder(pickedBoards, set.purchasing, set.sets)
+  return { set, evaluated, members, pickedBoards, order: pickedOrder(pickedBoards, set.purchasing, set.sets) }
+}
+
+/** Every member's picks and the one combined order they make, as `make bom` in the set's directory prices it. */
+export async function setPickedOrder(dir: string, deps: BomDeps): Promise<{
+  readonly set: BomSet
+  readonly boards: readonly PickedBoard[]
+  readonly order: PickedOrder
+}> {
+  const { set, pickedBoards, order } = await evaluateMembers(dir, deps)
+  return { set, boards: pickedBoards, order }
+}
+
+async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {
+  const { set, evaluated, members, pickedBoards, order } = await evaluateMembers(dir, deps)
   const complete = members.every((member) => member.complete)
   const uploadGate = setUploadGate(members.filter((member) => !member.complete).map((member) => member.name), set.liveCheck)
   const first = evaluated[0]?.evaluation
-  if (first === undefined) throw new Error(`${file}: the set has no members - parseBomSet refuses this.`)
+  if (first === undefined) throw new Error(`${bomSetPath(dir)}: the set has no members - parseBomSet refuses this.`)
   const cheaper: CheaperInput = {
     inputs: evaluated.map(({ evaluation: { inputs, bom } }) =>
       selectionInputFromBom(inputs.name, inputs.lines, inputs.requirements, bom, inputs.where)),
