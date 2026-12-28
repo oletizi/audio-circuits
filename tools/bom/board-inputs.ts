@@ -32,8 +32,6 @@ export interface BomFs {
   readonly readText: (file: string) => string
   readonly writeText: (file: string, text: string) => void
   readonly remove: (file: string) => void
-  /** The names of the entries directly inside `dir` (tools/bom/membership.ts reads a board's siblings). */
-  readonly listDir: (dir: string) => readonly string[]
 }
 
 export const REAL_BOM_FS: BomFs = {
@@ -41,7 +39,6 @@ export const REAL_BOM_FS: BomFs = {
   readText: (file) => nodeFs.readFileSync(file, "utf8"),
   writeText: (file, text) => nodeFs.writeFileSync(file, text),
   remove: (file) => nodeFs.rmSync(file),
-  listDir: (dir) => nodeFs.readdirSync(dir),
 }
 
 export interface BomDeps {
@@ -68,6 +65,9 @@ export interface BomDeps {
   /** Injected so set tests (tools/bom/run-set.ts) need no member perfboard.json on disk.
    * Called only for a set's members, with the member's perfboard.json path. */
   readonly loadDeclaration?: (file: string) => PerfboardDeclaration
+  /** Every bom-set.json under the repository root, as absolute sorted paths (tools/bom/membership.ts).
+   * Injected so tests walk no real directory; by default the walk `make check` finds sets with. */
+  readonly discoverSets?: (repoRoot: string) => readonly string[]
 }
 
 export interface BoardInputs {

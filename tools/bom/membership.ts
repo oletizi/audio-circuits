@@ -2,10 +2,9 @@
  * Whether a board is a member of a set (final review I1 and I2), read from the set definitions
  * themselves, never from a board's name.
  *
- * - `setsListing`: every set whose `bom-set.json` lists the board. A set lives in its own directory
- *   beside its boards (tools/bom/set.ts; the select verb's refusal of a directory holding both says
- *   so), so the board's sibling directories are where its sets are. A set kept anywhere else is not
- *   found here; the board's `chosenFor` (below) still names it once that set's select has run.
+ * - `setsListing`: every set whose `bom-set.json` lists the board. The sets are found by the same walk
+ *   `make check` finds them with (tools/perfboard/declaration.ts `discoverNamedFiles`, keyed on the
+ *   file name bom-set.json and never on a board's name), from the repository root.
  * - `chosenForSet`: the set a board's bom.json says chose its picks (`chosenFor`, written by that
  *   set's select), checked against that set's own definition. A `chosenFor` naming a directory with
  *   no bom-set.json, or a set that no longer lists the board, refuses: the claim would be stale.
@@ -14,6 +13,7 @@ import path from "node:path"
 import type { BoardBom } from "./board-bom.ts"
 import { REAL_BOM_FS, type BomDeps, type BomFs } from "./board-inputs.ts"
 import { BOM_SET_FILE, parseBomSet, type BomSet } from "./set.ts"
+import { discoverNamedFiles } from "../perfboard/declaration.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
 
 function readSet(file: string, fs: BomFs): BomSet {
@@ -26,19 +26,15 @@ function readSet(file: string, fs: BomFs): BomSet {
   return parseBomSet(json, file)
 }
 
-/** The directories (absolute) of every set beside `boardDir` whose bom-set.json lists it, sorted. */
+/** The directories (absolute) of every set in the repository whose bom-set.json lists `boardDir`, sorted. */
 export function setsListing(boardDir: string, deps: BomDeps): readonly string[] {
   const fs = deps.fs ?? REAL_BOM_FS
   const board = path.resolve(boardDir)
-  const parent = path.dirname(board)
-  const found: string[] = []
-  for (const name of [...fs.listDir(parent)].sort()) {
-    const file = path.join(parent, name, BOM_SET_FILE)
-    if (!fs.exists(file)) continue
-    const set = readSet(file, fs)
-    if (set.boards.includes(board)) found.push(set.dir)
-  }
-  return found
+  const discover = deps.discoverSets ?? ((root: string) => discoverNamedFiles(root, BOM_SET_FILE))
+  return discover(deps.repoRoot ?? moduleRepoRoot())
+    .map((file) => readSet(file, fs))
+    .filter((set) => set.boards.includes(board))
+    .map((set) => set.dir)
 }
 
 /** The repo-relative form of a set directory, as `chosenFor` records it and BOM.md names it. */

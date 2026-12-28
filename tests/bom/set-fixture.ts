@@ -10,7 +10,7 @@ import { net, type Component, type Network } from "../../lib/model/types.ts"
 import type { BomDeps } from "../../tools/bom/run.ts"
 import type { BoardRequirements } from "../../tools/bom/requirements.ts"
 import {
-  DEMO_CONDITIONS, declarationIn, fittingResistor, LIVE_CHECK, RESISTOR_FOOTPRINT, reviewFiles, rulePick, type MemoryFs,
+  DEMO_CONDITIONS, declarationIn, fittingResistor, LIVE_CHECK, RESISTOR_FOOTPRINT, reviewFiles, rulePick, setFilesIn, type MemoryFs,
 } from "./run-fixture.ts"
 
 export const SET_ROOT = "/repo/boards"
@@ -118,6 +118,7 @@ export function setDeps(fs: MemoryFs, shapes: Readonly<Record<string, MemberShap
     loadCatalog: () => CATALOG,
     today: () => "2026-09-30",
     repoRoot: "/repo",
+    discoverSets: () => setFilesIn(fs),
   }
 }
 

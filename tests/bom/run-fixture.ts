@@ -128,11 +128,6 @@ export function memoryFs(initial: Readonly<Record<string, string>>): MemoryFs {
       removes.push(file)
       files.delete(file)
     },
-    listDir: (dir) => {
-      const prefix = dir.endsWith("/") ? dir : `${dir}/`
-      const names = [...files.keys()].filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length).split("/")[0])
-      return [...new Set(names)].sort()
-    },
   }
 }
 
@@ -158,7 +153,13 @@ export function demoDeps(
     },
     today: () => TODAY,
     repoRoot: REPO,
+    discoverSets: () => setFilesIn(fs),
   }
+}
+
+/** Every bom-set.json the memory filesystem holds, sorted: what `discoverSets` walks for on disk. */
+export function setFilesIn(fs: MemoryFs): readonly string[] {
+  return [...fs.files.keys()].filter((file) => file.endsWith("/bom-set.json")).sort()
 }
 
 export const PROTOTYPE_PURCHASING = {
