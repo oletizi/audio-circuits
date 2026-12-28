@@ -6184,3 +6184,13 @@ occurrence"*
 Read as: a make target, separate from `bom`, `check` and `select`, looks up each part of a board's (or a set's)
 approved parts list through the access layer and reports what is no longer listed, short of stock, or no longer
 qualifying. It writes nothing, and no other target runs it, so it happens only when someone asks for it.
+
+### G395 - OWNER DIRECTIVE, 2026-12-28: the supplier rate limit is enforced at the API level
+
+Told that the access layer's rate limit holds within one command only, so separate commands, at the same time or one
+after another, each start their own spacing, the owner said, verbatim:
+*"the rate limit should be enforced at the api level."*
+
+Read as: a site's rate limit is one budget for that API, shared by every command and process that reaches it through
+the access layer, not one budget per process. As with G390, it comes from a standard rate-limiting engine with a shared
+store, configured inside the access layer, and is not hand-written.
