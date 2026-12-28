@@ -7,7 +7,12 @@
     "maxStockOverage": 0.5
   },
   "lines": {
-    "connector 801-43-020-10-012000 PinSocket_1x20_P2.54mm_Vertical": "socket-strip-1x20-mill-max-801-43-020"
+    "connector 801-43-020-10-012000 PinSocket_1x20_P2.54mm_Vertical [envelope:801-43-020-10-012000+alt]": {
+      "part": "socket-strip-1x20-samtec-ssw-120-01-t-s",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    }
   },
   "extras": [],
   "excluded": [

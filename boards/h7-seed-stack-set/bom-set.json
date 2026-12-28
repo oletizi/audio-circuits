@@ -8,5 +8,18 @@
     "../h7-seed-stack-bypass"
   ],
   "sets": 1,
-  "purchasing": { "mode": "prototype", "shrinkage": 0.1, "stockQuantity": 100, "maxStockUnitPrice": 0.15, "maxStockOverage": 0.5 }
+  "purchasing": {
+    "mode": "prototype",
+    "shrinkage": 0.1,
+    "stockQuantity": 100,
+    "maxStockUnitPrice": 0.15,
+    "maxStockOverage": 0.5
+  },
+  "liveCheck": {
+    "date": "2026-12-27",
+    "sites": [
+      "Digi-Key",
+      "Mouser"
+    ]
+  }
 }

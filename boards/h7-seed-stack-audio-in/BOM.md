@@ -4,31 +4,32 @@ h7 Seed stack audio-in board on the stack's rails at their highest: power_VIN_JA
 
 ## On the board
 
-| Designators | Needs | Qty | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C9, C14 | 100pF, C315C101G1G5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3<br>3 | 100pF, 100V, C0G, 2%, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C315C101G1G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C315C101G1G5TA?qs=nfiUXiPFtER%2FJw6pp8g5Fw%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/kemet/C315C101G1G5TA/6562317) (checked 2026-12-27) | 1.21 USD<br>1.50 USD | 3.63 USD<br>4.50 USD |
-| C11, C16 | 110pF, C320C111F3G5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3<br>3 | 110pF, 25V, C0G, 1%, KEMET Goldmax C320 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C320C111F3G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C320C111F3G5TA?qs=h3%2Fj8evtlm1jwFVI%252BLd15Q%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/kemet/C320C111F3G5TA/6650658) (checked 2026-12-27) | 1.38 USD<br>2.12 USD | 4.14 USD<br>6.36 USD |
-| C12, C17 | 160pF, C326C161FAG5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3 | 160pF, 250V, C0G, 1%, KEMET Goldmax C326 radial-leaded multilayer ceramic, 2.54mm lead spacing, outside-kink leads, bulk | KEMET C326C161FAG5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C326C161FAG5TA?qs=h3%2Fj8evtlm109oB88SPN%2Fw%3D%3D) (checked 2026-12-27) | 1.38 USD | 4.14 USD |
-| C10, C15 | .047uF, FG16C0G1H473JNT00, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3 | 47nF (0.047uF), 25V, C0G, 5%, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C315C473J3G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C315C473J3G5TA?qs=h3%2Fj8evtlm0MJRYAGfpQpg%3D%3D) (checked 2026-12-27) | 0.74 USD | 2.22 USD |
-| C19, C21 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | 2 | 3<br>3 | 0.1uF (100nF), 50V, X7R, 10%, radial-leaded multilayer ceramic, 2.5mm lead spacing, size-15 body (Wb 4.0mm x T 2.6mm max), straight 0.5mm leads 30mm long | Vishay BCcomponents K104K15X7RF53L2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K104K15X7RF53L2?qs=mWFvmKOfYW8KbAXlf9eSQA%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K15X7RF53L2/2820506) (checked 2026-12-27) | 0.24 USD<br>0.27 USD | 0.72 USD<br>0.81 USD |
-| C20, C22 | 10uF, ECA-1VM100, radial, <= 5 mm dia, 2 mm leads, min 16 V | 2 | 3<br>3 | 10uF, 35V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing | Panasonic Industry ECA-1VM100 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1VM100?qs=F80sRR%252BEZdBj42PTfvMN%2FQ%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1VM100/245020) (checked 2026-12-27) | 0.30 USD<br>0.24 USD | 0.90 USD<br>0.72 USD |
-| C13, C18 | 10uF, UES1H100MPM, non-polarised radial, <= 8 mm dia, 3.5 mm leads, min 16 V | 2 | 3<br>3 | 10uF, 50V, 20%, bi-polarised (non-polarised) radial aluminum electrolytic for audio (Nichicon UES), 8x11.5mm body, 3.5mm lead spacing | Nichicon UES1H100MPM | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Nichicon/UES1H100MPM?qs=kArNe9LFxXklZCpwKNvlZg%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/nichicon/UES1H100MPM/2597899) (checked 2026-12-27) | 0.67 USD<br>0.71 USD | 2.01 USD<br>2.13 USD |
-| J8, J9 | TSW-103-07-G-S, 3-pin 2.54 mm header | 2 | 3<br>3 | 3-position single-row male pin header, straight (vertical), 2.54mm (0.1in) pitch, through-hole | Samtec TSW-103-07-G-S | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Samtec/TSW-103-07-G-S?qs=iT52DjcXudtntd1jApTIAw%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324) (checked 2026-12-27) | 0.17 USD<br>0.27 USD | 0.51 USD<br>0.81 USD |
-| U4, U5 | TLC2272ACP, DIP-8, 7.62 mm rows, 2.54 mm pitch | 2 | 3<br>3 | TLC2272ACP dual rail-to-rail CMOS op-amp, 8-pin PDIP (300 mil), TI | Texas Instruments TLC2272ACP | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/texas-instruments/TLC2272ACP/378507) (checked 2026-12-27) | 6.00 USD<br>6.07 USD | 18.00 USD<br>18.21 USD |
-| RV1, RV2 | 10K, linear, PT6KV-103A2020, RM-065 trimmer | 2 | 3<br>3 | 10K ohm, linear-taper, single-turn trimmer potentiometer, vertical (top) adjust, RM-065-compatible pin layout | Amphenol Piher PT6KV-103A2020 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Amphenol-Piher/PT6KV-103A2020?qs=PZ1ub9NEDaXd%252BA8lcIOLXg%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/amphenol-piher-sensing-systems/PT6KV-103A2020/13244440) (checked 2026-12-27) | 0.62 USD<br>0.58 USD | 1.86 USD<br>1.74 USD |
-| R11, R20 | 1K, MFR-25FBF52-1K, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | 100<br>100 | 1k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-1K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1K?qs=oAGoVhmvjhwCAC47ReWjsQ%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-1K/13011) (checked 2026-12-27) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
-| R18, R27 | 2.2K, MFR-25FBF52-2K2, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | 100<br>100 | 2.2k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-2K2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-2K2?qs=oAGoVhmvjhwVT9mopfAMPA%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-2K2/9138108) (checked 2026-12-27) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
-| R17, R26 | 15K, MFR-25FBF52-15K, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | 100<br>100 | 15k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-15K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-15K?qs=oAGoVhmvjhzZTLCD9uq%2F7w%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-15K/13252) (checked 2026-12-27) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
-| R16, R25 | 22K, MFR-25FBF52-22K, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | 100<br>100 | 22k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-22K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-22K?qs=oAGoVhmvjhy%252Bos4RrTHPcw%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-22K/9138098) (checked 2026-12-27) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
-| R14, R15, R19, R23, R24, R28 | 1M, MFR-25FBF52-1M, 0207 axial, 10.16 mm leads, min 0.25 W | 6 | 100<br>100 | 1M ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-1M | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1M?qs=oAGoVhmvjhzi4WCBZ0nmmA%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-1M/13714) (checked 2026-12-27) | 0.027 USD<br>0.0268 USD | 2.70 USD<br>2.68 USD |
-| R13, R22 | 1.5M, MFR-25FBF52-1M5, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | 100<br>100 | 1.5M ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-1M5 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1M5?qs=gt1LBUVyoHnnfjl4svOyNg%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-1M5/9138081) (checked 2026-12-27) | 0.052 USD<br>0.0489 USD | 5.20 USD<br>4.89 USD |
-| R12, R21 | 22M, VR25000002205JA100, 0207 axial, 10.16 mm leads, min 0.25 W | 2 | 3<br>3 | 22M ohm, 5%, 1/4 W metal-film axial resistor, 0207 body (Vishay VR25) | Vishay / BC Components VR25000002205JA100 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/VR25000002205JA100?qs=KvydTssTBTq5DtnGTL9JSQ%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/VR25000002205JA100/7350787) (checked 2026-12-27) | 0.40 USD<br>0.40 USD | 1.20 USD<br>1.20 USD |
+| Designators | Needs | Requirement | Qty | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C9, C14 | 100pF, C315C101G1G5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | audio-precision dielectric=C0G; height <= 13.6 mm | 2 | 3 | 100pF, 100V, C0G, 2%, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C315C101G1G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C315C101G1G5TA?qs=nfiUXiPFtER%2FJw6pp8g5Fw%3D%3D) (checked 2026-12-27) | 1.21 USD | 3.63 USD |
+| C11, C16 | 110pF, C320C111F3G5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | audio-precision tol<=2% dielectric=C0G; height <= 13.6 mm | 2 | 3 | 110pF, 25V, C0G, 1%, KEMET Goldmax C320 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C320C111F3G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C320C111F3G5TA?qs=h3%2Fj8evtlm1jwFVI%252BLd15Q%3D%3D) (checked 2026-12-27) | 1.38 USD | 4.14 USD |
+| C12, C17 | 160pF, C326C161FAG5TA, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | audio-precision tol<=2% dielectric=C0G; height <= 13.6 mm | 2 | 3 | 160pF, 250V, C0G, 1%, KEMET Goldmax C326 radial-leaded multilayer ceramic, 2.54mm lead spacing, outside-kink leads, bulk | KEMET C326C161FAG5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C326C161FAG5TA?qs=h3%2Fj8evtlm109oB88SPN%2Fw%3D%3D) (checked 2026-12-27) | 1.38 USD | 4.14 USD |
+| C10, C15 | .047uF, FG16C0G1H473JNT00, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | audio-coupling tol<=5% dielectric=C0G volts>=25; height <= 13.6 mm | 2 | 3 | 47nF (0.047uF), 25V, C0G, 5%, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54mm lead spacing, straight leads, bulk | KEMET C315C473J3G5TA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/C315C473J3G5TA?qs=h3%2Fj8evtlm0MJRYAGfpQpg%3D%3D) (checked 2026-12-27) | 0.74 USD | 2.22 USD |
+| C19, C21 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | supply; height <= 13.6 mm | 2 | 3 | 0.1 uF, 50 V, X7R, 10 %, radial multilayer ceramic, 2.5 mm lead spacing, TDK FG18X7R1H104KNT00 | TDK FG18X7R1H104KNT00 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/TDK/FG18X7R1H104KNT00?qs=vNwBHymccZ8DAL0xQXLV6w%3D%3D) (checked 2026-12-27) | 0.25 USD | 0.75 USD |
+| C13, C18 | 10uF, UES1H100MPM, non-polarised radial, <= 8 mm dia, 3.5 mm leads, min 16 V | audio-coupling dielectric=C0G\|film\|bipolar-electrolytic; height <= 13.6 mm | 2 | 3 | 10uF, 50V, 20%, bi-polarised (non-polarised) radial aluminum electrolytic for audio (Nichicon UES), 8x11.5mm body, 3.5mm lead spacing | Nichicon UES1H100MPM | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Nichicon/UES1H100MPM?qs=kArNe9LFxXklZCpwKNvlZg%3D%3D) (checked 2026-12-27) | 0.67 USD | 2.01 USD |
+| C20, C22 | 10uF, ECA-1VM100, radial, <= 5 mm dia, 2 mm leads, min 16 V | supply; height <= 13.6 mm | 2 | 3 | 10uF, 35V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing, KEMET ESH106M035AC3AA | KEMET ESH106M035AC3AA | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KEMET/ESH106M035AC3AA?qs=gt1LBUVyoHlf4SUu6CBx2A%3D%3D) (checked 2026-12-27) | 0.16 USD | 0.48 USD |
+| J8, J9 | TSW-103-07-G-S, 3-pin 2.54 mm header | footprint; height <= 13.6 mm | 2 | 3 | 3-position single-row male pin header, straight (vertical), 2.54mm (0.1in) pitch, through-hole | Samtec TSW-103-07-G-S | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Samtec/TSW-103-07-G-S?qs=iT52DjcXudtntd1jApTIAw%3D%3D) (checked 2026-12-27) | 0.17 USD | 0.51 USD |
+| U4, U5 | TLC2272ACP, DIP-8, 7.62 mm rows, 2.54 mm pitch | envelope:TLC2272A; height <= 13.6 mm | 2 | 3 | TLC2272ACP dual rail-to-rail CMOS op-amp, 8-pin PDIP (300 mil), TI | Texas Instruments TLC2272ACP | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D) (checked 2026-12-27) | 6.00 USD | 18.00 USD |
+| RV1, RV2 | 10K, linear, PT6KV-103A2020, RM-065 trimmer | envelope:PT6KV-103A2020; height <= 13.6 mm | 2 | 3 | 10K ohm, linear-taper, single-turn trimmer potentiometer, vertical (top) adjust, RM-065-compatible pin layout | Amphenol Piher PT6KV-103A2020 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Amphenol-Piher/PT6KV-103A2020?qs=PZ1ub9NEDaXd%252BA8lcIOLXg%3D%3D) (checked 2026-12-27) | 0.62 USD | 1.86 USD |
+| R11, R20 | 1K, MFR-25FBF52-1K, 0207 axial, 10.16 mm leads, min 0.25 W | audio-coupling; height bound not applied (axial, lies flat) | 2 | 100 | 1k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-1K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1K?qs=oAGoVhmvjhwCAC47ReWjsQ%3D%3D) (checked 2026-12-27) | 0.027 USD | 2.70 USD |
+| R18, R27 | 2.2K, MFR-25FBF52-2K2, 0207 axial, 10.16 mm leads, min 0.25 W | audio-coupling; height bound not applied (axial, lies flat) | 2 | 100 | 2.2k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-2K2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-2K2?qs=oAGoVhmvjhwVT9mopfAMPA%3D%3D) (checked 2026-12-27) | 0.027 USD | 2.70 USD |
+| R17, R26 | 15K, MFR-25FBF52-15K, 0207 axial, 10.16 mm leads, min 0.25 W | audio-precision; height bound not applied (axial, lies flat) | 2 | 100 | 15k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-15K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-15K?qs=oAGoVhmvjhzZTLCD9uq%2F7w%3D%3D) (checked 2026-12-27) | 0.027 USD | 2.70 USD |
+| R16, R25 | 22K, MFR-25FBF52-22K, 0207 axial, 10.16 mm leads, min 0.25 W | audio-precision; height bound not applied (axial, lies flat) | 2 | 100 | 22k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-22K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-22K?qs=oAGoVhmvjhy%252Bos4RrTHPcw%3D%3D) (checked 2026-12-27) | 0.027 USD | 2.70 USD |
+| R15, R19, R24, R28 | 1M, MFR-25FBF52-1M, 0207 axial, 10.16 mm leads, min 0.25 W | audio-coupling; height bound not applied (axial, lies flat) | 4 | 100 | 1M ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JR-52-1M | Yageo CFR-25JR-52-1M | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JR-52-1M?qs=19cKSROHwrDv1LccBOiIeg%3D%3D) (checked 2026-12-27) | 0.024 USD | 2.40 USD |
+| R14, R23 | 1M, MFR-25FBF52-1M, 0207 axial, 10.16 mm leads, min 0.25 W | audio-precision; height bound not applied (axial, lies flat) | 2 | 100 | 1M ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-1M | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1M?qs=oAGoVhmvjhzi4WCBZ0nmmA%3D%3D) (checked 2026-12-27) | 0.027 USD | 2.70 USD |
+| R13, R22 | 1.5M, MFR-25FBF52-1M5, 0207 axial, 10.16 mm leads, min 0.25 W | audio-precision; height bound not applied (axial, lies flat) | 2 | 100 | 1.5M ohm, 1%, 1/4 W metal-film axial resistor, 0207 body, KOA Speer MF1/4DCT52R1504F | KOA Speer MF1/4DCT52R1504F | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/KOA-Speer/MF1-4DCT52R1504F?qs=tlkygKn%252BIgcjiKf2PI1rxA%3D%3D) (checked 2026-12-27) | 0.039 USD | 3.90 USD |
+| R12, R21 | 22M, VR25000002205JA100, 0207 axial, 10.16 mm leads, min 0.25 W | audio-coupling; height bound not applied (axial, lies flat) | 2 | 3 | 22M ohm, 5%, 1/4 W metal-film axial resistor, 0207 body (Vishay VR25) | Vishay / BC Components VR25000002205JA100 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/VR25000002205JA100?qs=KvydTssTBTq5DtnGTL9JSQ%3D%3D) (checked 2026-12-27) | 0.40 USD | 1.20 USD |
 
 ## Extras
 
-| Designators | Needs | Qty | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DIP-8 socket (7.62 mm rows) under U4 and U5 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan "Parts lists for every board", stack calls the owner approved) | - | 2 | 3<br>3 | 8-position DIP IC socket, 2.54 mm pitch, 7.62 mm (0.3 in) row spacing, tin contacts, through hole, for a Package_DIP:DIP-8_W7.62mm part | TE Connectivity 1-2199298-2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/TE-Connectivity/1-2199298-2?qs=fK8dlpkaUMtEKa4wabwOXQ%3D%3D) (checked 2026-12-27)<br>[Digi-Key (standard)](https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2199298-2/5022039) (checked 2026-12-27) | 0.27 USD<br>0.27 USD | 0.81 USD<br>0.81 USD |
+| Designators | Needs | Requirement | Qty | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DIP-8 socket (7.62 mm rows) under U4 and U5 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan "Parts lists for every board", stack calls the owner approved) | - | - | 2 | 3 | 8-position DIP IC socket, 2.54 mm pitch, 7.62 mm (0.3 in) row spacing, tin contacts, through hole, for a Package_DIP:DIP-8_W7.62mm part | TE Connectivity 1-2199298-2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/TE-Connectivity/1-2199298-2?qs=fK8dlpkaUMtEKa4wabwOXQ%3D%3D) (checked 2026-12-27) | 0.27 USD | 0.81 USD |
 
 ## Not bought here
 
@@ -54,46 +55,61 @@ h7 Seed stack audio-in board on the stack's rails at their highest: power_VIN_JA
 
 | Supplier | Currency | Total |
 | --- | --- | --- |
-| Digi-Key | USD | 55.58 |
-| Mouser | USD | 58.84 |
+| Mouser | USD | 59.55 |
 
 ## Bulk buys
 
 Bought in bulk:
 
-- R11, R20 (resistor-1k-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
-- R18, R27 (resistor-2k2-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
-- R17, R26 (resistor-15k-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
-- R16, R25 (resistor-22k-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
-- R14, R15, R19, R23, R24, R28 (resistor-1m-metal-film-0207) at Digi-Key: 100 at 0.0268 USD
-- R13, R22 (resistor-1m5-metal-film-0207) at Digi-Key: 100 at 0.0489 USD
-- R11, R20 (resistor-1k-metal-film-0207) at Mouser: 100 at 0.027 USD
-- R18, R27 (resistor-2k2-metal-film-0207) at Mouser: 100 at 0.027 USD
-- R17, R26 (resistor-15k-metal-film-0207) at Mouser: 100 at 0.027 USD
-- R16, R25 (resistor-22k-metal-film-0207) at Mouser: 100 at 0.027 USD
-- R14, R15, R19, R23, R24, R28 (resistor-1m-metal-film-0207) at Mouser: 100 at 0.027 USD
-- R13, R22 (resistor-1m5-metal-film-0207) at Mouser: 100 at 0.052 USD
+- h7-seed-stack-audio-in: R17, R26 (resistor-15k-metal-film-0207) at Mouser: 100 at 0.027 USD
+- h7-seed-stack-audio-in: R11, R20 (resistor-1k-metal-film-0207) at Mouser: 100 at 0.027 USD
+- h7-seed-stack-audio-in: R15, R19, R24, R28 (resistor-1m-carbon-film-cfr-25jr-0207) at Mouser: 100 at 0.024 USD
+- h7-seed-stack-audio-in: R14, R23 (resistor-1m-metal-film-0207) at Mouser: 100 at 0.027 USD
+- h7-seed-stack-audio-in: R13, R22 (resistor-1m5-metal-film-koa-mf-0207) at Mouser: 100 at 0.039 USD
+- h7-seed-stack-audio-in: R16, R25 (resistor-22k-metal-film-0207) at Mouser: 100 at 0.027 USD
+- h7-seed-stack-audio-in: R18, R27 (resistor-2k2-metal-film-0207) at Mouser: 100 at 0.027 USD
 
 Not bought in bulk:
 
-- C9, C14 (ceramic-100pf-100v-c0g-radial-2.54mm-c315) at Digi-Key: not 100 - its unit price 0.6949 USD is over the 0.15 USD bulk cap; buying 3
-- C11, C16 (ceramic-110pf-25v-c0g-radial-2.54mm-c320) at Digi-Key: not 100 - its unit price 1.0358 USD is over the 0.15 USD bulk cap; buying 3
-- C19, C21 (ceramic-100nf-50v-x7r-radial-2.5mm) at Digi-Key: not 100 - dropped to keep the Digi-Key USD order within 50% over its total at covered quantities; buying 3
-- J8, J9 (pin-header-3position-2.54mm) at Digi-Key: not 100 - its unit price 0.1949 USD is over the 0.15 USD bulk cap; buying 3
-- R12, R21 (resistor-22m-metal-film-vr25-0207) at Digi-Key: not 100 - its unit price 0.1697 USD is over the 0.15 USD bulk cap; buying 3
-- C9, C14 (ceramic-100pf-100v-c0g-radial-2.54mm-c315) at Mouser: not 100 - its unit price 0.552 USD is over the 0.15 USD bulk cap; buying 3
-- C11, C16 (ceramic-110pf-25v-c0g-radial-2.54mm-c320) at Mouser: not 100 - its unit price 0.786 USD is over the 0.15 USD bulk cap; buying 3
-- C12, C17 (ceramic-160pf-250v-c0g-radial-2.54mm-c326) at Mouser: not 100 - its unit price 0.683 USD is over the 0.15 USD bulk cap; buying 3
-- C10, C15 (ceramic-47nf-25v-c0g-radial-2.54mm-c315) at Mouser: not 100 - its unit price 0.342 USD is over the 0.15 USD bulk cap; buying 3
-- C19, C21 (ceramic-100nf-50v-x7r-radial-2.5mm) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 3
-- J8, J9 (pin-header-3position-2.54mm) at Mouser: not 1000 - its unit price 0.165 USD is over the 0.15 USD bulk cap; buying 3
-- R12, R21 (resistor-22m-metal-film-vr25-0207) at Mouser: not 100 - its unit price 0.166 USD is over the 0.15 USD bulk cap; buying 3
+- h7-seed-stack-audio-in: C19, C21 (ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 3
+- h7-seed-stack-audio-in: C9, C14 (ceramic-100pf-100v-c0g-radial-2.54mm-c315) at Mouser: not 100 - its unit price 0.552 USD is over the 0.15 USD bulk cap; buying 3
+- h7-seed-stack-audio-in: C11, C16 (ceramic-110pf-25v-c0g-radial-2.54mm-c320) at Mouser: not 100 - its unit price 0.786 USD is over the 0.15 USD bulk cap; buying 3
+- h7-seed-stack-audio-in: C12, C17 (ceramic-160pf-250v-c0g-radial-2.54mm-c326) at Mouser: not 100 - its unit price 0.683 USD is over the 0.15 USD bulk cap; buying 3
+- h7-seed-stack-audio-in: C10, C15 (ceramic-47nf-25v-c0g-radial-2.54mm-c315) at Mouser: not 100 - its unit price 0.342 USD is over the 0.15 USD bulk cap; buying 3
+- h7-seed-stack-audio-in: C20, C22 (electrolytic-10uf-35v-radial-5x11mm-2mm-esh) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 3
+- h7-seed-stack-audio-in: J8, J9 (pin-header-3position-2.54mm) at Mouser: not 1000 - its unit price 0.165 USD is over the 0.15 USD bulk cap; buying 3
+- h7-seed-stack-audio-in: R12, R21 (resistor-22m-metal-film-vr25-0207) at Mouser: not 100 - its unit price 0.166 USD is over the 0.15 USD bulk cap; buying 3
+
+## Order site
+
+Primary site: Mouser, the site most of this order's recorded picks are at.
+
+Every line of this order is bought at the primary site.
+
+This order is priced from the recorded picks. The other column is the offline search run with every line free to go to either site:
+
+| Currency | This order | If every line could go to either site | Saving |
+| --- | --- | --- | --- |
+| USD | 59.55 USD | 43.58 USD | 15.97 USD |
+
+## Search note
+
+No single line change and no consolidation lowers this order's cost. This is not a claim that it is the cheapest possible order among the catalog's candidates.
+
+## Live check
+
+no live check yet
+
+## Flags
+
+No nrnd pick and no pin.
+
+## Operating conditions
+
+Ambient range: 0 to 40 C.
+
+low-voltage, low-power, indoor
 
 ## Upload files
 
-Each file is the whole order at that supplier, at the buy quantities above. Neither site reads a fixed header: check the column mapping on the upload screen before you submit. A customer reference longer than 48 characters is cut and ends "... see BOM.md": the full designator list for every line is in this file.
-
-| Supplier | File | Items | Order total | Not carried there |
-| --- | --- | --- | --- | --- |
-| Digi-Key | digikey-upload.csv | 16 | 55.58 USD | h7-seed-stack-audio-in: C12, C17 (ceramic-160pf-250v-c0g-radial-2.54mm-c326)<br>h7-seed-stack-audio-in: C10, C15 (ceramic-47nf-25v-c0g-radial-2.54mm-c315) |
-| Mouser | mouser-upload.csv | 18 | 58.84 USD | - |
+Withheld until make select has run its live stock check: no live check is recorded, so stock and status were never confirmed for these buy quantities. A partial or unchecked order is not written as an upload file; make bom writes the files once nothing is missing and make select has recorded its live check.

@@ -7,27 +7,117 @@
     "maxStockOverage": 0.5
   },
   "lines": {
-    "capacitor .047uF FG16C0G1H473JNT00 C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-47nf-25v-c0g-radial-2.54mm-c315",
-    "capacitor 100pF C315C101G1G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-100pf-100v-c0g-radial-2.54mm-c315",
-    "capacitor 110pF C320C111F3G5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-110pf-25v-c0g-radial-2.54mm-c320",
-    "capacitor 160pF C326C161FAG5TA C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-160pf-250v-c0g-radial-2.54mm-c326",
-    "capacitor 10uF UES1H100MPM C_Radial_D8.0mm_H11.5mm_P3.50mm": "electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues",
-    "capacitor .1uF K104K15X7RF53L2 C_Disc_D5.0mm_W2.5mm_P2.50mm": "ceramic-100nf-50v-x7r-radial-2.5mm",
-    "capacitor 10uF ECA-1VM100 CP_Radial_D5.0mm_P2.00mm": "electrolytic-10uf-35v-radial-5x11mm",
-    "connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical": "pin-header-3position-2.54mm",
-    "resistor 1K MFR-25FBF52-1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1k-metal-film-0207",
-    "resistor 22M VR25000002205JA100 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-22m-metal-film-vr25-0207",
-    "resistor 1.5M MFR-25FBF52-1M5 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1m5-metal-film-0207",
-    "resistor 1M MFR-25FBF52-1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-1m-metal-film-0207",
-    "resistor 22K MFR-25FBF52-22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-22k-metal-film-0207",
-    "resistor 15K MFR-25FBF52-15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-15k-metal-film-0207",
-    "resistor 2.2K MFR-25FBF52-2K2 R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": "resistor-2k2-metal-film-0207",
-    "potentiometer 10K linear PT6KV-103A2020 Potentiometer_Runtron_RM-065_Vertical": "trimmer-10k-linear-rm065",
-    "opamp TLC2272ACP DIP-8_W7.62mm": "opamp-tlc2272acp-dip8"
+    "capacitor 100pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision dielectric=C0G]": {
+      "part": "ceramic-100pf-100v-c0g-radial-2.54mm-c315",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "capacitor .047uF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-coupling tol<=5% dielectric=C0G volts>=25]": {
+      "part": "ceramic-47nf-25v-c0g-radial-2.54mm-c315",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "capacitor 110pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]": {
+      "part": "ceramic-110pf-25v-c0g-radial-2.54mm-c320",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "capacitor 160pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]": {
+      "part": "ceramic-160pf-250v-c0g-radial-2.54mm-c326",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "capacitor 10uF C_Radial_D8.0mm_H11.5mm_P3.50mm [audio-coupling dielectric=C0G|film|bipolar-electrolytic]": {
+      "part": "electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]": {
+      "part": "ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]": {
+      "part": "electrolytic-10uf-35v-radial-5x11mm-2mm-esh",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical [footprint]": {
+      "part": "pin-header-3position-2.54mm",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
+      "part": "resistor-1k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 22M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
+      "part": "resistor-22m-metal-film-vr25-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 1.5M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
+      "part": "resistor-1m5-metal-film-koa-mf-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
+      "part": "resistor-1m-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
+      "part": "resistor-1m-carbon-film-cfr-25jr-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
+      "part": "resistor-22k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
+      "part": "resistor-15k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "resistor 2.2K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
+      "part": "resistor-2k2-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "potentiometer 10K linear PT6KV-103A2020 Potentiometer_Runtron_RM-065_Vertical [envelope:PT6KV-103A2020]": {
+      "part": "trimmer-10k-linear-rm065",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    },
+    "opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]": {
+      "part": "opamp-tlc2272acp-dip8",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-27"
+    }
   },
   "extras": [
     {
-      "part": "socket-dip8-open-frame-tin-7.62mm",
       "quantity": 2,
       "why": "DIP-8 socket (7.62 mm rows) under U4 and U5 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
       "requirement": {
@@ -38,7 +128,10 @@
           "pitchMm": 2.54
         },
         "why": "a DIP-8 socket at 7.62 mm row spacing, to hold the DIP-8 part on its footprint"
-      }
+      },
+      "part": "socket-dip8-open-frame-tin-7.62mm",
+      "site": "Mouser",
+      "selected": "2026-12-27"
     }
   ],
   "excluded": [
