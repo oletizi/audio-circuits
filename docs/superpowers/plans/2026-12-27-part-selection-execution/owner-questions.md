@@ -28,6 +28,25 @@ are recorded verbatim in docs/known-gaps.md.
      PedalPCB), the way the Seed modules are left out of the stack's order?
    - Meanwhile: the line has no qualifying part, so pt2399-core writes no upload files.
 
+4. h7-seed-stack-power, C5 (the 100 uF capacitor on the 12 V regulator's output).
+   - Fact: the 12 V regulator (LM2940-12) is stable only when this capacitor's internal resistance (ESR) is between
+     0.1 and 1 ohm. Datasheets for 100 uF parts that fit C5's holes state at most a single ESR figure, which is a
+     maximum or is unlabelled. A maximum cannot show the resistance is at least 0.1 ohm, so the tool admits none
+     (ledger/research-power-c5-report.md in this directory; parts checked: KEMET ESL and EST, Wurth
+     WCAP-ATLI/ATUL/ATLL, TDK B41858/B41888/B41851, Vishay 142/150, Cornell Dubilier 107, and Nichicon, Rubycon,
+     Panasonic, Elna and NIC listings).
+   - The choices, in plain words:
+     - accept the KEMET EST (stated 0.63 ohm, in the middle of the range, so a real value somewhat below the figure
+       still clears 0.1 ohm);
+     - accept the KEMET ESL already chosen (stated 0.12 ohm, just above 0.1 ohm, so little room);
+     - keep refusing until a manufacturer states a typical figure.
+   - Meanwhile: the power board and the combined six-board order write no upload files.
+
+5. The combined six-board order: one site, or the cheaper site for each line.
+   - Fact: the order already goes to Digi-Key for two parts (the 12 V regulator and C87). Letting every line go to
+     whichever site is cheaper would save 44.07 of 188.67 USD (figures from the order at ce9a7ea4).
+   - Question: keep preferring one site, or buy each line where it is cheaper once a second site is in the order?
+
 Withdrawn because the repository already answers them:
 
 - The h7 Seed board's 20-pin sockets: does their height matter? The stack design spec (:31-36) and heights.ts:113-150

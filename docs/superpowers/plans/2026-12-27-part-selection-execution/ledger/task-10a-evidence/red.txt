@@ -1,0 +1,7 @@
+(fail) tier 1: the named device fits with no parameters stated
+(fail) tier 1 compares the envelope's named device with specs.device, not specs.type
+(fail) audio-path tier 2 keys its check by specs.device [0.06ms]
+(fail) audio-path tier 2 needs a check
+(fail) audio-path tier 2: a simulation check needs its record on disk; a no-model check stands [0.06ms]
+ 11 pass
+ 5 fail

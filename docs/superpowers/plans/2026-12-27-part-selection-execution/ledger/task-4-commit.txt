@@ -1,0 +1,6 @@
+Part selection: fit a catalog entry against a position's full requirement
+
+deriveRequiredNeeds groups lines by role or envelope label and refuses missing,
+mismatched and unknown positions and couplings. requirementMisfits and
+requiredMisfits check dielectric, tolerance, ESR, volts and envelope tiers.
+The existing deriveNeeds and misfits paths are unchanged.

@@ -1,0 +1,240 @@
+=========== ECA-1VM100
+Digi-Key P5161-ND - ECA-1VM100 (Panasonic Industry)
+  CAP ALUM 10UF 20% 35V RADIAL TH
+  packaging: Bulk
+    Size / Dimension: 0.197" Dia (5.00mm)
+    Height - Seated (Max): 0.472" (12.00mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+  datasheet: //mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf
+=========== UPJ1V220MDD
+Digi-Key 493-17058-ND - UPJ1V220MDD (Nichicon)
+  CAP ALUM 22UF 20% 35V RADIAL TH
+  packaging: Bulk
+    Size / Dimension: 0.197" Dia (5.00mm)
+    Height - Seated (Max): 0.472" (12.00mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+=========== UPJ1V101MPD
+Digi-Key UPJ1V101MPD-ND - UPJ1V101MPD (Nichicon)
+  CAP ALUM 100UF 20% 35V RADIAL TH
+  packaging: Bulk
+    Size / Dimension: 0.315" Dia (8.00mm)
+    Height - Seated (Max): 0.453" (11.50mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+=========== UES1H100MPM
+Digi-Key 493-15033-ND - UES1H100MPM (Nichicon)
+  CAP ALUM 10UF 20% 50V RADIAL TH
+  packaging: Bulk
+    Size / Dimension: 0.315" Dia (8.00mm)
+    Height - Seated (Max): 0.512" (13.00mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+=========== ECA-1CM220
+Digi-Key P5135-ND - ECA-1CM220 (Panasonic Industry)
+  CAP ALUM 22UF 20% 16V RADIAL TH
+  packaging: Bulk
+    Size / Dimension: 0.197" Dia (5.00mm)
+    Height - Seated (Max): 0.472" (12.00mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+  datasheet: //mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf
+=========== ECA-1EM220
+Digi-Key P5149-ND - ECA-1EM220 (Panasonic Industry)
+  CAP ALUM 22UF 20% 25V RADIAL TH
+  packaging: Bulk
+    Size / Dimension: 0.197" Dia (5.00mm)
+    Height - Seated (Max): 0.472" (12.00mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+  datasheet: //mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf
+=========== ECA-1VM220
+Digi-Key P5162-ND - ECA-1VM220 (Panasonic Industry)
+  CAP ALUM 22UF 20% 35V RADIAL TH
+  packaging: Bulk
+    Size / Dimension: 0.197" Dia (5.00mm)
+    Height - Seated (Max): 0.472" (12.00mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+  datasheet: //mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf
+=========== ESH106M035AC3AA
+Digi-Key 399-ESH106M035AC3AA-ND - ESH106M035AC3AA (KEMET)
+  CAP ALUM 10UF 20% 35V RADIAL TH
+  packaging: Box
+    Size / Dimension: 0.197" Dia (5.00mm)
+    Height - Seated (Max): 0.492" (12.50mm)
+    Mounting Type: Through Hole
+    Package / Case: Radial, Can
+=========== K221J15C0GH5TL2
+Digi-Key BC1058TR-ND - K221J15C0GH5TL2 (Vishay Beyschlag/Draloric/BC Components)
+  packaging: Tape & Reel (TR)
+    Mounting Type: Through Hole
+    Package / Case: Radial
+    Size / Dimension: 0.157" L x 0.102" W (4.00mm x 2.60mm)
+    Height - Seated (Max): 0.220" (5.60mm)
+    Thickness (Max): -
+Digi-Key BC1058CT-ND - K221J15C0GH5TL2 (Vishay Beyschlag/Draloric/BC Components)
+  packaging: Cut Tape (CT)
+    Mounting Type: Through Hole
+    Package / Case: Radial
+    Size / Dimension: 0.157" L x 0.102" W (4.00mm x 2.60mm)
+    Height - Seated (Max): 0.220" (5.60mm)
+    Thickness (Max): -
+=========== C315C101G1G5TA
+Digi-Key 399-13906-ND - C315C101G1G5TA (KEMET)
+  CAP CER 100PF 2% 100V C0G RADIAL
+  packaging: Bulk
+    Mounting Type: Through Hole
+    Package / Case: Radial
+    Size / Dimension: 0.150" L x 0.100" W (3.81mm x 2.54mm)
+    Height - Seated (Max): 0.183" (4.66mm)
+    Thickness (Max): -
+=========== TSW-103-07-G-S
+Digi-Key 612-TSW-103-07-G-S-ND - TSW-103-07-G-S (Samtec Inc.)
+  packaging: Bulk
+    Mounting Type: Through Hole
+    Contact Length - Mating: 0.230" (5.84mm)
+    Contact Length - Post: 0.100" (2.54mm)
+    Overall Contact Length: 0.430" (10.92mm)
+    Insulation Height: 0.100" (2.54mm)
+    Contact Finish Thickness - Mating: 10.0µin (0.25µm)
+    Insulation Material: Polybutylene Terephthalate (PBT)
+    Insulation Color: Black
+=========== G800LR305018EU
+Digi-Key 664-G800LR305018EU-ND - G800LR305018EU (Amphenol ICC (Commercial Products))
+  packaging: Bag
+    Mounting Type: Through Hole
+    Contact Length - Mating: 0.318" (8.08mm)
+    Contact Length - Post: 0.125" (3.18mm)
+    Overall Contact Length: 0.539" (13.70mm)
+    Insulation Height: 0.100" (2.54mm)
+    Contact Finish Thickness - Mating: Flash
+    Insulation Material: Liquid Crystal Polymer (LCP)
+    Insulation Color: Black
+  datasheet: https://cdn.amphenol-cs.com/media/wysiwyg/files/documentation/datasheet/boardwiretoboard/bwb_agilbrick_2_54mm_btb_header_g800.pdf
+=========== PRPC003SAAN-RC
+Digi-Key 35-PRPC003SAAN-RC-ND - PRPC003SAAN-RC (Sullins Connector Solutions)
+  packaging: Bulk
+    Mounting Type: Through Hole
+    Contact Length - Mating: 0.230" (5.84mm)
+    Contact Length - Post: 0.120" (3.05mm)
+    Overall Contact Length: 0.448" (11.39mm)
+    Insulation Height: 0.098" (2.50mm)
+    Contact Finish Thickness - Mating: Flash
+    Insulation Material: Polybutylene Terephthalate (PBT)
+    Insulation Color: Black
+  datasheet: //mm.digikey.com/Volume0/opasdata/d220001/medias/docus/386/xRxCzzzSxxN-RC_ST_11635-B.pdf
+=========== 1-2199298-2
+Digi-Key A120347-ND - 1-2199298-2 (TE Connectivity AMP Connectors)
+  packaging: Tube
+    Contact Finish Thickness - Mating: 60.0µin (1.52µm)
+    Mounting Type: Through Hole
+    Contact Finish Thickness - Post: -
+=========== 1-2199298-1
+Digi-Key A120346-ND - 1-2199298-1 (TE Connectivity AMP Connectors)
+  packaging: Tube
+    Contact Finish Thickness - Mating: 60.0µin (1.52µm)
+    Mounting Type: Through Hole
+    Contact Finish Thickness - Post: -
+=========== 1-2199298-3
+Digi-Key A120348-ND - 1-2199298-3 (TE Connectivity AMP Connectors)
+  packaging: Tube
+    Contact Finish Thickness - Mating: 60.0µin (1.52µm)
+    Mounting Type: Through Hole
+    Contact Finish Thickness - Post: -
+=========== TLC2272ACP
+Digi-Key 296-7109-5-ND - TLC2272ACP (Texas Instruments)
+  packaging: Tube
+    Gain Bandwidth Product: 2.25 MHz
+    Mounting Type: Through Hole
+    Package / Case: 8-DIP (0.300", 7.62mm)
+    Supplier Device Package: 8-PDIP
+=========== TLC2272AIP
+Digi-Key 2156-TLC2272AIP-ND - TLC2272AIP (Texas Instruments)
+  packaging: Bulk, Marketplace seller Rochester Electronics, LLC
+    Gain Bandwidth Product: 2.25 MHz
+    Mounting Type: Through Hole
+    Package / Case: 8-DIP (0.300", 7.62mm)
+    Supplier Device Package: 8-PDIP
+Digi-Key 296-7112-5-ND - TLC2272AIP (Texas Instruments)
+  packaging: Tube
+    Gain Bandwidth Product: 2.25 MHz
+    Mounting Type: Through Hole
+    Package / Case: 8-DIP (0.300", 7.62mm)
+    Supplier Device Package: 8-PDIP
+=========== MCP6002-I/P
+Digi-Key MCP6002-I/P-ND - MCP6002-I/P (Microchip Technology)
+  packaging: Tube
+    Gain Bandwidth Product: 1 MHz
+    Mounting Type: Through Hole
+    Package / Case: 8-DIP (0.300", 7.62mm)
+    Supplier Device Package: 8-PDIP
+=========== MCP6002-E/P
+Digi-Key MCP6002-E/P-ND - MCP6002-E/P (Microchip Technology)
+  packaging: Tube
+    Gain Bandwidth Product: 1 MHz
+    Mounting Type: Through Hole
+    Package / Case: 8-DIP (0.300", 7.62mm)
+    Supplier Device Package: 8-PDIP
+=========== SN74HC125N
+Digi-Key 2156-SN74HC125N-ND - SN74HC125N (Texas Instruments)
+  packaging: Bulk, Marketplace seller Rochester Electronics, LLC
+    Mounting Type: Through Hole
+    Package / Case: 14-DIP (0.300", 7.62mm)
+    Supplier Device Package: 14-PDIP
+Digi-Key 296-1572-5-ND - SN74HC125N (Texas Instruments)
+  packaging: Tube
+    Mounting Type: Through Hole
+    Package / Case: 14-DIP (0.300", 7.62mm)
+    Supplier Device Package: 14-PDIP
+=========== CD74HC125E
+Digi-Key 296-12781-5-ND - CD74HC125E (Texas Instruments)
+  packaging: Tube
+    Mounting Type: Through Hole
+    Package / Case: 14-DIP (0.300", 7.62mm)
+    Supplier Device Package: 14-PDIP
+Digi-Key 2156-CD74HC125E-HC-ND - CD74HC125E (Harris Corporation)
+  packaging: Tube, Marketplace seller Rochester Electronics, LLC
+    Mounting Type: Through Hole
+    Package / Case: 14-DIP (0.300", 7.62mm)
+    Supplier Device Package: 14-PDIP
+=========== H11L1M
+Digi-Key H11L1-MQT-ND - H11L1M (onsemi)
+  packaging: Tube
+    Mounting Type: Through Hole
+    Package / Case: 6-DIP (0.300", 7.62mm)
+    Supplier Device Package: 6-DIP
+Digi-Key H11L1MEL-ND - H11L1M (Everlight Electronics Co Ltd)
+  packaging: Tube
+    Mounting Type: Through Hole
+    Package / Case: 6-DIP (0.400", 10.16mm)
+    Supplier Device Package: 6-DIP
+=========== H11L1VM
+Digi-Key H11L1VM-ND - H11L1VM (onsemi)
+  packaging: Tube
+    Mounting Type: Through Hole
+    Package / Case: 6-DIP (0.300", 7.62mm)
+    Supplier Device Package: 6-DIP
+=========== LP0701N3-G
+Digi-Key LP0701N3-G-ND - LP0701N3-G (Microchip Technology)
+  packaging: Bag
+    Mounting Type: Through Hole
+    Supplier Device Package: TO-92
+    Package / Case: TO-226-3, TO-92-3 (TO-226AA)
+=========== TN0702N3-G
+Digi-Key TN0702N3-G-ND - TN0702N3-G (Microchip Technology)
+  packaging: Bag
+    Mounting Type: Through Hole
+    Supplier Device Package: TO-92-3
+    Package / Case: TO-226-3, TO-92-3 (TO-226AA)
+=========== PT6KV-103A2020
+Digi-Key 1993-PT6KV-103A2020-ND - PT6KV-103A2020 (Amphenol Piher Sensing Systems)
+  packaging: Bulk
+    Mounting Type: Through Hole
+    Size / Dimension: Round - 0.248" Dia (6.30mm)
+=========== PT6KV-203A2020
+Digi-Key 1993-PT6KV-203A2020-ND - PT6KV-203A2020 (Amphenol Piher Sensing Systems)
+  packaging: Bulk
+    Mounting Type: Through Hole
+    Size / Dimension: Round - 0.248" Dia (6.30mm)

@@ -1,0 +1,155 @@
+== power bound=13.6
+capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]
+   fits-apart-from-height=4 qualify-now=3 unstated/over=electrolytic-10uf-35v-radial-5x11mm
+capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]
+   fits-apart-from-height=3 qualify-now=3 unstated/over=
+capacitor 100uF CP_Radial_D8.0mm_P3.50mm [supply esr>=0.1,<=1]
+   fits-apart-from-height=1 qualify-now=1 unstated/over=
+connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]
+   fits-apart-from-height=2 qualify-now=0 unstated/over=opamp-tlc2272acp-dip8,opamp-tlc2272aip-dip8
+EXTRA 0 {"pins":8,"rowSpacingMm":7.62,"pitchMm":2.54}
+   fits-apart-from-height=1 qualify-now=0 unstated/over=socket-dip8-open-frame-tin-7.62mm
+== audio-in bound=13.6
+capacitor 100pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision dielectric=C0G]
+   fits-apart-from-height=1 qualify-now=0 unstated/over=ceramic-100pf-100v-c0g-radial-2.54mm-c315
+capacitor .047uF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-coupling tol<=5% dielectric=C0G volts>=25]
+   fits-apart-from-height=1 qualify-now=1 unstated/over=
+capacitor 110pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]
+   fits-apart-from-height=1 qualify-now=1 unstated/over=
+capacitor 160pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]
+   fits-apart-from-height=1 qualify-now=1 unstated/over=
+capacitor 10uF C_Radial_D8.0mm_H11.5mm_P3.50mm [audio-coupling dielectric=C0G|film|bipolar-electrolytic]
+   fits-apart-from-height=1 qualify-now=0 unstated/over=electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues
+capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]
+   fits-apart-from-height=3 qualify-now=3 unstated/over=
+capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]
+   fits-apart-from-height=4 qualify-now=3 unstated/over=electrolytic-10uf-35v-radial-5x11mm
+connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical [footprint]
+   fits-apart-from-height=3 qualify-now=0 unstated/over=pin-header-3position-2.54mm-amphenol-g800l,pin-header-3position-2.54mm-sullins-prpc,pin-header-3position-2.54mm
+connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+potentiometer 10K linear PT6KV-103A2020 Potentiometer_Runtron_RM-065_Vertical [envelope:PT6KV-103A2020]
+   fits-apart-from-height=1 qualify-now=0 unstated/over=trimmer-10k-linear-rm065
+opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]
+   fits-apart-from-height=2 qualify-now=0 unstated/over=opamp-tlc2272acp-dip8,opamp-tlc2272aip-dip8
+EXTRA 0 {"pins":8,"rowSpacingMm":7.62,"pitchMm":2.54}
+   fits-apart-from-height=1 qualify-now=0 unstated/over=socket-dip8-open-frame-tin-7.62mm
+== audio-out bound=13.6
+capacitor 10uF C_Radial_D8.0mm_H11.5mm_P3.50mm [audio-coupling dielectric=C0G|film|bipolar-electrolytic]
+   fits-apart-from-height=1 qualify-now=0 unstated/over=electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues
+capacitor 220pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision dielectric=C0G]
+   fits-apart-from-height=4 qualify-now=3 unstated/over=ceramic-220pf-100v-c0g-radial-2.5mm-k221
+capacitor 22uF CP_Radial_D5.0mm_P2.00mm [audio-coupling tol<=20%]
+   fits-apart-from-height=7 qualify-now=6 unstated/over=electrolytic-22uf-35v-radial-5x11mm
+capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]
+   fits-apart-from-height=3 qualify-now=3 unstated/over=
+capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]
+   fits-apart-from-height=4 qualify-now=3 unstated/over=electrolytic-10uf-35v-radial-5x11mm
+connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical [footprint]
+   fits-apart-from-height=3 qualify-now=0 unstated/over=pin-header-3position-2.54mm-amphenol-g800l,pin-header-3position-2.54mm-sullins-prpc,pin-header-3position-2.54mm
+connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+potentiometer 20K linear PT6KV-203A2020 Potentiometer_Runtron_RM-065_Vertical [envelope:PT6KV-203A2020]
+   fits-apart-from-height=1 qualify-now=0 unstated/over=trimmer-20k-linear-rm065
+opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]
+   fits-apart-from-height=2 qualify-now=0 unstated/over=opamp-tlc2272acp-dip8,opamp-tlc2272aip-dip8
+EXTRA 0 {"pins":8,"rowSpacingMm":7.62,"pitchMm":2.54}
+   fits-apart-from-height=1 qualify-now=0 unstated/over=socket-dip8-open-frame-tin-7.62mm
+== bypass bound=13.6
+connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+ic TN0702N3-G TO-92_Inline [envelope:TN0702]
+   fits-apart-from-height=1 qualify-now=0 unstated/over=mosfet-tn0702n3-g-n-channel-to92
+== io bound=13.6
+capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [control]
+   fits-apart-from-height=3 qualify-now=3 unstated/over=
+capacitor 1000pF C_Disc_D5.0mm_W2.5mm_P2.50mm [control]
+   fits-apart-from-height=4 qualify-now=4 unstated/over=
+capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]
+   fits-apart-from-height=3 qualify-now=3 unstated/over=
+connector TSW-102-07-G-D PinHeader_2x02_P2.54mm_Vertical [footprint]
+   fits-apart-from-height=3 qualify-now=3 unstated/over=
+connector TSW-107-07-G-S PinHeader_1x07_P2.54mm_Vertical [footprint]
+   fits-apart-from-height=3 qualify-now=3 unstated/over=
+connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]
+   fits-apart-from-height=0 qualify-now=0 unstated/over=
+ic LP0701N3-G TO-92_Inline [envelope:LP0701]
+   fits-apart-from-height=1 qualify-now=0 unstated/over=mosfet-lp0701n3-g-p-channel-to92
+opamp MCP6002-I/P DIP-8_W7.62mm [envelope:MCP6002]
+   fits-apart-from-height=2 qualify-now=0 unstated/over=opamp-mcp6002-e-p-dip8,opamp-mcp6002-i-p-dip8
+ic SN74HC125N DIP-14_W7.62mm [envelope:74HC125]
+   fits-apart-from-height=2 qualify-now=0 unstated/over=ic-cd74hc125e-dip14,ic-sn74hc125n-dip14
+ic H11L1M DIP-6_W7.62mm [envelope:H11L1]
+   fits-apart-from-height=2 qualify-now=0 unstated/over=ic-h11l1m-optocoupler-dip6,ic-h11l1vm-optocoupler-dip6
+EXTRA 0 {"pins":8,"rowSpacingMm":7.62,"pitchMm":2.54}
+   fits-apart-from-height=1 qualify-now=0 unstated/over=socket-dip8-open-frame-tin-7.62mm
+EXTRA 1 {"pins":14,"rowSpacingMm":7.62,"pitchMm":2.54}
+   fits-apart-from-height=1 qualify-now=0 unstated/over=socket-dip14-open-frame-tin-7.62mm
+EXTRA 2 {"pins":6,"rowSpacingMm":7.62,"pitchMm":2.54}
+   fits-apart-from-height=1 qualify-now=0 unstated/over=socket-dip6-open-frame-tin-7.62mm
+
+ENTRIES:
+ceramic-1000pf-50v-c0g-radial-2.5mm-k102 | Vishay BCcomponents K102J15C0GF53L2 | h= 5.6 | ev= Vishay K Series datasheet (document 45171, fetched 2026-12-27), dimensions table SIZE CODE 15: H max 4.0 mm plus maximum seating height SH for L2 of 1.6 mm = 5.6 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.220 in (5.60mm)'. This is the height the line's other candidates are compared against.
+ceramic-1000pf-50v-x7r-radial-2.5mm-k102-size10 | Vishay BCcomponents K102K10X7RF53L2 | h= 5.2 | ev= Vishay K Series datasheet (document 45171, fetched 2026-12-27), dimensions table SIZE CODE 10: H max 3.6 mm plus maximum seating height SH for L2 of 1.6 mm = 5.2 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 5.2 mm'.
+ceramic-1000pf-50v-x7r-radial-2.5mm-k102-size15 | Vishay BCcomponents K102K15X7RF53L2 | h= 5.6 | ev= Vishay K Series datasheet (document 45171, fetched 2026-12-27), dimensions table SIZE CODE 15: H max 4 mm plus maximum seating height SH for L2 of 1.6 mm = 5.6 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 5.6 mm'.
+ceramic-1000pf-50v-x7r-radial-2.5mm-tdk-fg18 | TDK FG18X7R1H102KNT00 | h= 5.5 | ev= Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.217 in (5.50mm)'. TDK's datasheet was not readable, so this rests on the suppliers' stated parameters.
+ceramic-100nf-50v-x7r-radial-2.5mm | Vishay BCcomponents K104K15X7RF53L2 | h= 5.6 | ev= Vishay K Series datasheet (document 45171, fetched 2026-12-27), dimensions table SIZE CODE 15: H max 4.0 mm plus maximum seating height SH for L2 of 1.6 mm = 5.6 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.220 in (5.60mm)'. This is the height the line's other candidates are compared against.
+ceramic-100nf-50v-x7r-radial-2.5mm-k104-size10 | Vishay BCcomponents K104K10X7RF53L2 | h= 5.2 | ev= Vishay document 45171: size 10 H max 3.6 mm plus maximum seating height L2 1.6 mm = 5.2 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 5.2 mm'.
+ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18 | TDK FG18X7R1H104KNT00 | h= 5.5 | ev= Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.217 in (5.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters.
+ceramic-100pf-100v-c0g-radial-2.54mm-c315 | KEMET C315C101G1G5TA | h= undefined | ev= 
+ceramic-110pf-25v-c0g-radial-2.54mm-c320 | KEMET C320C111F3G5TA | h= 7.36 | ev= Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.290" (7.36mm)' for C320C111F3G5TA (Size 5.08mm x 3.18mm).
+ceramic-160pf-250v-c0g-radial-2.54mm-c326 | KEMET C326C161FAG5TA | h= 7.62 | ev= Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.300" (7.62mm)' for C326C161FAG5TA (Size 5.08mm x 3.18mm).
+ceramic-220pf-100v-c0g-radial-2.5mm-k221 | Vishay BCcomponents K221J15C0GH5TL2 | h= undefined | ev= 
+ceramic-220pf-50v-c0g-radial-2.5mm-k221-f53 | Vishay BCcomponents K221J15C0GF53L2 | h= 5.6 | ev= Vishay document 45171: size 15 H max 4.0 mm plus maximum seating height L2 1.6 mm = 5.6 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 5.6 mm'.
+ceramic-220pf-50v-c0g-radial-2.5mm-tdk-fg18 | TDK FG18C0G1H221JNT00 | h= 5.5 | ev= Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.217 in (5.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters.
+ceramic-220pf-50v-c0g-radial-2.5mm-tdk-fg18-t06 | TDK FG18C0G1H221JNT06 | h= 5.5 | ev= Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.217 in (5.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters.
+ceramic-47nf-25v-c0g-radial-2.54mm-c315 | KEMET C315C473J3G5TA | h= 4.66 | ev= Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.183" (4.66mm)' for C315C473J3G5TA (Size 3.81mm x 2.54mm).
+electrolytic-100uf-50v-radial-8x11.5mm-3.5mm-esl-esr | KEMET ESL107M050AGMAA | h= 11.5 | ev= KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27: Table 1 case size 8x11.5 (D x L) for ESL107M050AGM; Dimensions table size code GM, L nominal 11.5 mm, tolerance +-2.0 mm, so up to 13.5 mm. Digi-Key, 2026-12-27: 'Height - Seated (Max): 0.531 in (13.50mm)'. 11.5 is the nominal body length; the stated maximum is 13.5.
+electrolytic-10uf-35v-radial-5x11mm | Panasonic Industry ECA-1VM100 | h= undefined | ev= 
+electrolytic-10uf-35v-radial-5x11mm-2mm-esh | KEMET ESH106M035AC3AA | h= 11 | ev= KEMET ESH datasheet (A4005_ESH), ratings table case size 5 x 11 (D x L) for ESH106M035AC3; Dimensions table size code C3, L nominal 11.0 mm, tolerance +-1.5 mm, so up to 12.5 mm (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'). 11 is the nominal body length, the same basis as the 5x11 part it stands in for (Nichicon UPJ1V220MDD / Panasonic ECA-1VM100, both 5x11).
+electrolytic-10uf-35v-radial-5x11mm-2mm-esk | KEMET ESK106M035AC3AA | h= 12.5 | ev= KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27), Dimensions table, size code C3: D 5 +-0.5, L 11 +-1.5, P 2 +-0.5; packaging AA = bulk, straight leads, so 12.5 mm at most; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 12.50mm'.
+electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues | Nichicon UES1H100MPM | h= undefined | ev= 
+electrolytic-10uf-50v-radial-5x11mm-2mm-esh | KEMET ESH106M050AC3AA | h= 11 | ev= KEMET ESH datasheet (A4005_ESH), ratings table case size 5 x 11 (D x L) for ESH106M050AC3; Dimensions table size code C3, L nominal 11.0 mm, tolerance +-1.5 mm, so up to 12.5 mm (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'). 11 is the nominal body length, the same basis as the 5x11 part it stands in for (Nichicon UPJ1V220MDD / Panasonic ECA-1VM100, both 5x11).
+electrolytic-22uf-16v-radial-5x11mm-2mm-eca | Panasonic Industry ECA-1CM220 | h= 11 | ev= Panasonic M-A series datasheet (ABA0000C1218), characteristics list: case size 5.0 x 11.0 mm for the series' 5 mm cans (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472 in (12.00mm)'). 11 is the nominal body length; the length tolerance was not read. Same basis as the other 5x11 entries.
+electrolytic-22uf-25v-radial-5x11mm-2mm-eca | Panasonic Industry ECA-1EM220 | h= 11 | ev= Panasonic M-A series datasheet (ABA0000C1218), characteristics list: case size 5.0 x 11.0 mm for the series' 5 mm cans (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472 in (12.00mm)'). 11 is the nominal body length; the length tolerance was not read. Same basis as the other 5x11 entries.
+electrolytic-22uf-25v-radial-5x11mm-2mm-esh | KEMET ESH226M025AC3AA | h= 11 | ev= KEMET ESH datasheet (A4005_ESH), ratings table case size 5 x 11 (D x L) for ESH226M025AC3; Dimensions table size code C3, L nominal 11.0 mm, tolerance +-1.5 mm, so up to 12.5 mm (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'). 11 is the nominal body length, the same basis as the 5x11 part it stands in for (Nichicon UPJ1V220MDD / Panasonic ECA-1VM100, both 5x11).
+electrolytic-22uf-35v-radial-5x11mm | Nichicon UPJ1V220MDD | h= undefined | ev= 
+electrolytic-22uf-35v-radial-5x11mm-2mm-eca | Panasonic Industry ECA-1VM220 | h= 11 | ev= Panasonic M-A series datasheet (ABA0000C1218), characteristics list: case size 5.0 x 11.0 mm for the series' 5 mm cans (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472 in (12.00mm)'). 11 is the nominal body length; the length tolerance was not read. Same basis as the other 5x11 entries.
+electrolytic-22uf-35v-radial-5x11mm-2mm-esh | KEMET ESH226M035AC3AA | h= 11 | ev= KEMET ESH datasheet (A4005_ESH), ratings table case size 5 x 11 (D x L) for ESH226M035AC3; Dimensions table size code C3, L nominal 11.0 mm, tolerance +-1.5 mm, so up to 12.5 mm (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'). 11 is the nominal body length, the same basis as the 5x11 part it stands in for (Nichicon UPJ1V220MDD / Panasonic ECA-1VM100, both 5x11).
+electrolytic-22uf-50v-radial-5x11mm-2mm-esh | KEMET ESH226M050AC3AA | h= 11 | ev= KEMET ESH datasheet (A4005_ESH), ratings table case size 5 x 11 (D x L) for ESH226M050AC3; Dimensions table size code C3, L nominal 11.0 mm, tolerance +-1.5 mm, so up to 12.5 mm (Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'). 11 is the nominal body length, the same basis as the 5x11 part it stands in for (Nichicon UPJ1V220MDD / Panasonic ECA-1VM100, both 5x11).
+ic-cd74hc125e-dip14 | Texas Instruments CD74HC125E | h= undefined | ev= 
+ic-h11l1m-optocoupler-dip6 | onsemi H11L1M | h= undefined | ev= 
+ic-h11l1vm-optocoupler-dip6 | onsemi H11L1VM | h= undefined | ev= 
+ic-sn74hc125n-dip14 | Texas Instruments SN74HC125N | h= undefined | ev= 
+mosfet-lp0701n3-g-p-channel-to92 | Microchip Technology LP0701N3-G | h= undefined | ev= 
+mosfet-tn0702n3-g-n-channel-to92 | Microchip Technology TN0702N3-G | h= undefined | ev= 
+opamp-mcp6002-e-p-dip8 | Microchip Technology MCP6002-E/P | h= undefined | ev= 
+opamp-mcp6002-i-p-dip8 | Microchip Technology MCP6002-I/P | h= undefined | ev= 
+opamp-tlc2272acp-dip8 | Texas Instruments TLC2272ACP | h= undefined | ev= 
+opamp-tlc2272aip-dip8 | Texas Instruments TLC2272AIP | h= undefined | ev= 
+pin-header-1x07-2.54mm | Samtec TSW-107-07-G-S | h= 8.38 | ev= Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 0.100 in (2.54mm)' plus 'Contact Length - Mating: 0.230 in (5.84mm)' = 8.38 mm of the TSW-107-07-G-S above the board. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters.
+pin-header-1x07-2.54mm-amphenol-77311 | Amphenol ICC (FCI) 77311-118-07LF | h= 8.38 | ev= Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.54 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.38 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters.
+pin-header-1x07-2.54mm-sullins-prpc | Sullins Connector Solutions PRPC007SAAN-RC | h= 8.34 | ev= Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.34 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters.
+pin-header-2x02-2.54mm | Samtec TSW-102-07-G-D | h= 8.38 | ev= Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 0.100 in (2.54mm)' plus 'Contact Length - Mating: 0.230 in (5.84mm)' = 8.38 mm of the TSW-102-07-G-D above the board. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters.
+pin-header-2x02-2.54mm-amphenol-77313 | Amphenol ICC (FCI) 77313-118-04LF | h= 8.38 | ev= Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.54 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.38 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters.
+pin-header-2x02-2.54mm-sullins-prpc | Sullins Connector Solutions PRPC002DAAN-RC | h= 8.34 | ev= Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.34 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters.
+pin-header-3position-2.54mm | Samtec TSW-103-07-G-S | h= undefined | ev= 
+pin-header-3position-2.54mm-amphenol-g800l | Amphenol ICC (Commercial Products) G800LR305018EU | h= undefined | ev= 
+pin-header-3position-2.54mm-sullins-prpc | Sullins Connector Solutions PRPC003SAAN-RC | h= undefined | ev= 
+socket-dip14-open-frame-tin-7.62mm | TE Connectivity 1-2199298-3 | h= undefined | ev= 
+socket-dip6-open-frame-tin-7.62mm | TE Connectivity 1-2199298-1 | h= undefined | ev= 
+socket-dip8-open-frame-tin-7.62mm | TE Connectivity 1-2199298-2 | h= undefined | ev= 
+trimmer-10k-linear-rm065 | Amphenol Piher PT6KV-103A2020 | h= undefined | ev= 
+trimmer-20k-linear-rm065 | Amphenol Piher PT6KV-203A2020 | h= undefined | ev= 

@@ -1,0 +1,13 @@
+44:Task 2: minor (deferred): refresh.ts inline comment near no-price branch still says "left untouched"
+48:Task 3: minor (deferred): isDielectric guard duplicated in requirements.ts (export one from catalog.ts); unsatisfiable bounds accepted (esr min>max, envelope min>max, non-positive tolerance); sha256 hand-rolled in test and code (export requirementsSha256); canonical key-order test weak; unit empty-string expression; shared PRECISION_CAPACITOR object
+56:Task 4: minor (deferred): unreachable ?? 0 narrowing in resistorMisfits; no-part-footprint position accepted silently; role line carries partType from first input
+62:Task 5: minor (deferred): lifecycle exclusions (last-time-buy, obsolete, unknown lifecycle) untested; sort tie on same-supplier sources (add sourceIndex); redundant array copy
+65:Task 6: minor (deferred): two throw-test fixture prices lack the "invented" comment (plan-cost.test.ts:83-92)
+69:Task 7: minor (deferred): tie-break tested only at the start; improvingMove recomputes current cost each iteration
+72:Task 7: minor (deferred): describeCombination prints "?" placeholder on an unreachable branch (should throw); combinations() uncapped cross product (no size bound); header word "corrects" generous
+75:Task 8: minor (deferred): inSite rethrow drops cause (pass {cause}); error propagation untested; split search error lacks context; equality case of splitCost untested
+103:Task 10a: minor (deferred): pot device is a sentence (exact free-text compare); LM2940 min-load from a test condition (disclosed); BOM.md lists obsolete U2 unflagged until Task 11/12; TDD order on device parse test
+121:Final-review items: R-cc1/R-cc2 - checklist writes 1 % but requirement is control 5 % (reviewer approved; flag for final review whether that is a cited requirement not carried); cheaper headers have 3.05 mm tails vs 2.54 (recorded as contact-length-post-mm; check nothing mates below the board); header/TDK FG18 evidence from Digi-Key parameters only.
+154:Task 11b code: review Approved (732640e2, 6fa994a9). Minor deferred to final review (must-fix): select.ts:162 extras ?? [] fallback; physicalFor JSDoc misplaced; reportOnly/safeErrorMessage untested; brittle importModule-count assertion.
+158:Final-review item: an IC seated in a DIP socket is checked part by part (about 10.5 mm combined, under 13.6); the combined stack is not checked.
+164:Task 12: minor (deferred, must-fix in final wave): render.ts <-> render-selection.ts import cycle (extract escapeCell); activeNow ?? false fallback (make consistent with awayWhy throw); so_far naming; currency-guard comment. Final-review check: offline search honours pins (selection.ts collects pins; confirm pinned lines are single-candidate in the split total).

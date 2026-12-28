@@ -32,10 +32,20 @@ identified from the repository.
 
 What is still open
 
-Three questions for the owner are in owner-questions.md, all about the delay board (pt2399-core): what tolerance its
-two 0.1 uF capacitors were and whether the delay sounded right, whether ordinary small ceramics are acceptable there
-if no audio-grade part fits the stripboard, and whether the PT2399 chip is bought outside Mouser and Digi-Key.
-Until they are answered pt2399-core writes no upload files; the other boards are not held up.
+Five questions for the owner are in owner-questions.md. Three are about the delay board (pt2399-core): what tolerance
+its two 0.1 uF capacitors were and whether the delay sounded right, whether ordinary small ceramics are acceptable
+there if no audio-grade part fits the stripboard, and whether the PT2399 chip is bought outside Mouser and Digi-Key.
+Until they are answered pt2399-core writes no upload files.
+
+The other two are about the h7 Seed stack. The final review found that the 12 V regulator's stability check compared
+the wrong side of its output capacitor's (C5's) resistance rating. Once fixed, no 100 uF part fitting C5 states a
+resistance that shows the regulator's lower limit is met, so the power board and the six-board order now write no
+upload files until the owner chooses (question 4). The order figures above are from the selection at ce9a7ea4, before
+that fix. Question 5 asks whether to keep preferring one site now that two lines go to Digi-Key anyway.
+
+Decided deviation: a part that is the same device as the one a position names (tier 1) is admitted on device
+equality, as the plan says; its listed parameters are not compared one by one, as the spec's wording would ask. The
+regulator coupling checks the one place this matters on these boards.
 
 Two layout-state failures in the lab and loop transistor-preamp boards, and three unit-test failures (print-pdf,
 bench-isolation, controls round-trip), were already failing and are not part of this plan.
@@ -45,3 +55,5 @@ Files here
 - comparison.md: the old and new h7 set orders, and the command that re-derives it.
 - owner-questions.md: the open questions above.
 - reviews/, proposals/, migrations/: per-board requirement proposals and the reviewers' verdicts.
+- ledger/: the controller's ledger (progress.md, every ruling), each task's brief and report, the task reviews and the
+  final whole-plan review. The diff files the reviewers read are not kept; they regenerate from `git diff`.

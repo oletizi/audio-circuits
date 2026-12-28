@@ -1,0 +1,5 @@
+Part selection: Task 4 review fixes
+
+Refuse lines whose requirements differ, add a footprint position kind for
+panel pot headers, refuse unchecked resistor constraints and empty dielectric
+intersections, and cover the resistor, ESR minimum and equals paths.
