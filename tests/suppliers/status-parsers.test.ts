@@ -9,6 +9,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { digikeyClient } from "../../tools/suppliers/digikey.ts"
 import { mouserClient } from "../../tools/suppliers/mouser.ts"
+import { fakePacing } from "./pacing-helpers.ts"
 import type { Lifecycle, Stocking } from "../../tools/bom/status.ts"
 import type { FetchLike, SupplierOffer } from "../../tools/suppliers/types.ts"
 import { isRecord } from "../../tools/perfboard/guards.ts"
@@ -36,7 +37,7 @@ async function digikeyOffers(name: string, mpn: string): Promise<readonly Suppli
 async function mouserOffers(name: string, mpn: string): Promise<readonly SupplierOffer[]> {
   const body = capturedBody(name)
   const fetch: FetchLike = async () => ({ status: 200, text: async () => body })
-  return mouserClient({ apiKey: "test-api-key" }, fetch, TODAY).lookup(mpn)
+  return mouserClient({ apiKey: "test-api-key" }, fetch, TODAY, fakePacing().pacing).lookup(mpn)
 }
 
 function statusOf(offers: readonly SupplierOffer[], sku: string): { lifecycle: Lifecycle; stocking: Stocking; text: string } {

@@ -2,6 +2,7 @@ import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import { mouserClient } from "../../tools/suppliers/mouser.ts"
+import { fakePacing } from "./pacing-helpers.ts"
 import type { FetchLike } from "../../tools/suppliers/types.ts"
 
 const FIXTURES_DIR = path.join(import.meta.dir, "../fixtures/suppliers")
@@ -30,7 +31,7 @@ test("mouserClient.lookup parses the recorded exact-match response", async () =>
   const client = mouserClient(
     CREDENTIALS,
     fakeFetch({ "search/partnumber": PARTNUMBER_FIXTURE }),
-    TODAY,
+    TODAY, fakePacing().pacing,
   )
   const offers = await client.lookup("MFR-25FBF52-100K")
   expect(offers).toHaveLength(1)
@@ -63,7 +64,7 @@ test("mouserClient.lookup filters out anything that is not an exact, case/whites
   const client = mouserClient(
     CREDENTIALS,
     fakeFetch({ "search/partnumber": PARTNUMBER_FIXTURE }),
-    TODAY,
+    TODAY, fakePacing().pacing,
   )
   const offers = await client.lookup("  mfr-25fbf52-100k  ")
   expect(offers).toHaveLength(1)
@@ -71,7 +72,7 @@ test("mouserClient.lookup filters out anything that is not an exact, case/whites
   const none = mouserClient(
     CREDENTIALS,
     fakeFetch({ "search/partnumber": PARTNUMBER_FIXTURE }),
-    TODAY,
+    TODAY, fakePacing().pacing,
   )
   const noMatch = await none.lookup("MFR-25FBF52-999K")
   expect(noMatch).toEqual([])
@@ -81,7 +82,7 @@ test("mouserClient.lookupSku finds the offer by Mouser part number", async () =>
   const client = mouserClient(
     CREDENTIALS,
     fakeFetch({ "search/partnumber": PARTNUMBER_FIXTURE }),
-    TODAY,
+    TODAY, fakePacing().pacing,
   )
   const offer = await client.lookupSku("603-MFR-25FBF52-100K")
   expect(offer?.mpn).toBe("MFR-25FBF52-100K")
@@ -94,7 +95,7 @@ test("mouserClient.search parses the recorded keyword response, capped at the re
   const client = mouserClient(
     CREDENTIALS,
     fakeFetch({ "search/keyword": KEYWORD_FIXTURE }),
-    TODAY,
+    TODAY, fakePacing().pacing,
   )
   const offers = await client.search("10uF 35V radial", 5)
   expect(offers).toHaveLength(5)
@@ -109,7 +110,7 @@ test("mouserClient throws naming Mouser and the message when the Errors array is
     Errors: [{ Id: "1", Code: "InvalidApiKey", Message: "The API key is invalid.", PropertyName: "apiKey" }],
     SearchResults: { NumberOfResult: 0, Parts: [] },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   await expect(client.lookup("MFR-25FBF52-100K")).rejects.toThrow(/Mouser.*The API key is invalid\./s)
 })
 
@@ -118,7 +119,7 @@ test("mouserClient never puts the api key in an error message", async () => {
     Errors: [{ Id: "1", Code: "RateLimited", Message: "Rate limit exceeded.", PropertyName: null }],
     SearchResults: { NumberOfResult: 0, Parts: [] },
   })
-  const client = mouserClient({ apiKey: "super-secret-key-value" }, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient({ apiKey: "super-secret-key-value" }, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   let thrown: unknown
   try {
     await client.lookup("MFR-25FBF52-100K")
@@ -135,7 +136,7 @@ test("mouserClient rewords a fetch rejection that carries the request URL, namin
   const rejecting: FetchLike = async (url) => {
     throw new TypeError(`fetch failed: unable to connect to ${url}`)
   }
-  const client = mouserClient({ apiKey: secret }, rejecting, TODAY)
+  const client = mouserClient({ apiKey: secret }, rejecting, TODAY, fakePacing().pacing)
   let thrown: unknown
   try {
     await client.lookup("MFR-25FBF52-100K")
@@ -152,7 +153,7 @@ test("mouserClient rewords a fetch rejection that carries the request URL, namin
 test("mouserClient rewrites a request URL echoed in an HTTP error body to the endpoint path", async () => {
   const secret = "fake-key-echo"
   const echoing: FetchLike = async (url) => ({ status: 400, text: async () => `bad request: ${url}` })
-  const client = mouserClient({ apiKey: secret }, echoing, TODAY)
+  const client = mouserClient({ apiKey: secret }, echoing, TODAY, fakePacing().pacing)
   await expect(client.search("10uF", 5)).rejects.toThrow("bad request: search/keyword")
   await expect(client.search("10uF", 5)).rejects.not.toThrow(secret)
 })
@@ -163,7 +164,7 @@ test("mouserClient redacts the api key, plain or percent-encoded, from an HTTP e
     status: 401,
     text: async () => `key ${secret} or ${encodeURIComponent(secret)} rejected`,
   })
-  const message = await mouserClient({ apiKey: secret }, echoing, TODAY)
+  const message = await mouserClient({ apiKey: secret }, echoing, TODAY, fakePacing().pacing)
     .search("10uF", 5)
     .catch((error: unknown) => (error instanceof Error ? error.message : ""))
   expect(message).toBe("Mouser search/keyword request failed (HTTP 401): key <redacted> or <redacted> rejected")
@@ -175,12 +176,12 @@ test("mouserClient URL-encodes the api key in the query string", async () => {
     seen.push(url)
     return { status: 200, text: async () => PARTNUMBER_FIXTURE }
   }
-  await mouserClient({ apiKey: "a&b=c d" }, recording, TODAY).lookup("MFR-25FBF52-100K")
+  await mouserClient({ apiKey: "a&b=c d" }, recording, TODAY, fakePacing().pacing).lookup("MFR-25FBF52-100K")
   expect(seen).toEqual(["https://api.mouser.com/api/v1/search/partnumber?apiKey=a%26b%3Dc%20d"])
 })
 
 test("mouserClient throws naming supplier, HTTP status and the service message on a non-2xx response", async () => {
-  const client = mouserClient(CREDENTIALS, errorFetch(429, "Too Many Requests"), TODAY)
+  const client = mouserClient(CREDENTIALS, errorFetch(429, "Too Many Requests"), TODAY, fakePacing().pacing)
   await expect(client.lookup("MFR-25FBF52-100K")).rejects.toThrow(/Mouser search\/partnumber.*HTTP 429.*Too Many Requests/s)
 })
 
@@ -204,7 +205,7 @@ test("mouserClient throws naming the price text when a price break cannot be par
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   await expect(client.lookup("BAD-PRICE")).rejects.toThrow(/not-a-price.*could not be parsed/s)
 })
 
@@ -228,7 +229,7 @@ test("mouserClient parses a price with a thousands separator", async () => {
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   const offers = await client.lookup("EXPENSIVE-PART")
   expect(offers[0].breaks).toEqual([{ quantity: 1, unitPrice: 1234.56 }])
   expect(offers[0].stock).toBe(0)
@@ -254,7 +255,7 @@ test("mouserClient leaves stock undefined when AvailabilityInStock is null", asy
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   const offers = await client.lookup("NULL-STOCK-PART")
   expect(offers).toHaveLength(1)
   expect(offers[0].stock).toBeUndefined()
@@ -279,7 +280,7 @@ test("mouserClient leaves stock undefined when AvailabilityInStock is absent", a
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   const offers = await client.lookup("MISSING-STOCK-PART")
   expect(offers).toHaveLength(1)
   expect(offers[0].stock).toBeUndefined()
@@ -305,7 +306,7 @@ test("mouserClient leaves stock undefined when AvailabilityInStock is an empty s
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   const offers = await client.lookup("EMPTY-STOCK-PART")
   expect(offers).toHaveLength(1)
   expect(offers[0].stock).toBeUndefined()
@@ -331,7 +332,7 @@ test("mouserClient throws naming the part when AvailabilityInStock is present bu
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   await expect(client.lookup("BAD-STOCK-PART")).rejects.toThrow(/1-BAD-STOCK.*AvailabilityInStock.*not a number/s)
 })
 
@@ -365,7 +366,7 @@ test("mouserClient yields an offer with empty breaks and no currency when PriceB
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   const offers = await client.lookup("NO-PRICEBREAKS-PART")
   expect(offers).toHaveLength(2)
   for (const offer of offers) {
@@ -416,7 +417,7 @@ test("search returns every offer when one record has a null stock and another ha
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/keyword": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/keyword": body }), TODAY, fakePacing().pacing)
   const offers = await client.search("mixed availability", 3)
   expect(offers).toHaveLength(3)
 
@@ -454,7 +455,7 @@ test("mouserClient throws naming the part and currency when a price break is not
       ],
     },
   })
-  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY)
+  const client = mouserClient(CREDENTIALS, fakeFetch({ "search/partnumber": body }), TODAY, fakePacing().pacing)
   await expect(client.lookup("EURO-PART")).rejects.toThrow(
     /1-EURO-PART.*"EUR".*not.*"USD".*Mouser account's currency setting/s,
   )

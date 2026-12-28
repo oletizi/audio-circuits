@@ -59,6 +59,8 @@ test("capture writes Mouser's response with the apiKey and the echoed URL redact
     fetch: mouserFetch,
     today: () => "2026-12-27",
     now: () => 0,
+    wait: async () => {},
+    log: () => {},
   })
   expect(result.responses).toBe(1)
   const text = written["/out/m.json"]
@@ -100,6 +102,8 @@ test("capture drops Digi-Key's token exchange and redacts the client id, secret 
     fetch: digikeyFetch,
     today: () => "2026-12-27",
     now: () => 0,
+    wait: async () => {},
+    log: () => {},
   })
   expect(result.responses).toBe(1)
   const text = written["/out/d.json"]
@@ -120,6 +124,8 @@ test("the capture verb refuses without --supplier and --out, writing nothing", a
     fetch: mouserFetch,
     today: () => "2026-12-27",
     now: () => 0,
+    wait: async () => {},
+    log: () => {},
   }, () => {}, (line) => {
     errors.push(line)
   })

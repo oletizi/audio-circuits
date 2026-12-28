@@ -24,8 +24,12 @@ export interface ClientDeps {
   readonly readFile: (filePath: string) => string
   readonly fetch: FetchLike
   readonly today: () => string
-  /** Milliseconds; drives the Digi-Key token's expiry. */
+  /** Milliseconds; drives the Digi-Key token's expiry and the Mouser request pacing. */
   readonly now: () => number
+  /** Resolves after `ms` milliseconds: how the Mouser client waits out its per-minute limit. */
+  readonly wait: (ms: number) => Promise<void>
+  /** One line to stderr: the Mouser client announces a pause or retry. */
+  readonly log: (line: string) => void
 }
 
 /** The real home directory, filesystem, network and clock. */
@@ -36,6 +40,10 @@ export function realClientDeps(): ClientDeps {
     fetch: (url, init) => fetch(url, init),
     today: () => localDate(new Date()),
     now: () => Date.now(),
+    wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    log: (line) => {
+      process.stderr.write(`${line}\n`)
+    },
   }
 }
 
@@ -51,7 +59,11 @@ export function safeErrorMessage(error: unknown): string {
 /** Throws naming the key file when that supplier's credentials cannot be read. */
 export function buildSupplierClient(supplier: SupplierName, deps: ClientDeps): SupplierClient {
   if (supplier === "Mouser") {
-    return mouserClient(readMouserCredentials(deps.readFile, deps.home), deps.fetch, deps.today)
+    return mouserClient(readMouserCredentials(deps.readFile, deps.home), deps.fetch, deps.today, {
+      now: deps.now,
+      wait: deps.wait,
+      log: deps.log,
+    })
   }
   return digikeyClient(readDigikeyCredentials(deps.readFile, deps.home), deps.fetch, deps.today, deps.now)
 }

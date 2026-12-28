@@ -47,6 +47,8 @@ export interface PartsDeps {
   readonly today: () => string
   /** Milliseconds; drives the Digi-Key token's expiry. */
   readonly now: () => number
+  readonly wait: (ms: number) => Promise<void>
+  readonly log: (line: string) => void
 }
 
 export interface PartsCliOptions {
@@ -59,6 +61,7 @@ export interface PartsCliOptions {
   readonly fetch?: FetchLike
   readonly today?: () => string
   readonly now?: () => number
+  readonly wait?: (ms: number) => Promise<void>
 }
 
 const USAGE = [
@@ -109,6 +112,9 @@ function defaultDeps(opts: PartsCliOptions): PartsDeps {
     fetch: opts.fetch ?? ((url: string, init) => fetch(url, init)),
     today: opts.today ?? (() => localDate(new Date())),
     now: opts.now ?? (() => Date.now()),
+    wait: opts.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))),
+    // A pause or retry is stderr output, the same stream the verb's errors use.
+    log: opts.error ?? ((line: string) => console.error(line)),
   }
 }
 

@@ -28,6 +28,8 @@ export interface CaptureDeps {
   readonly fetch: FetchLike
   readonly today: () => string
   readonly now: () => number
+  readonly wait: (ms: number) => Promise<void>
+  readonly log: (line: string) => void
 }
 
 interface Exchange {
@@ -61,7 +63,7 @@ function issuedToken(exchange: Exchange): string | undefined {
 function buildClient(supplier: SupplierName, deps: CaptureDeps, fetch: FetchLike): { client: SupplierClient; secrets: string[] } {
   if (supplier === "Mouser") {
     const credentials = readMouserCredentials(deps.readFile, deps.home)
-    return { client: mouserClient(credentials, fetch, deps.today), secrets: [credentials.apiKey] }
+    return { client: mouserClient(credentials, fetch, deps.today, { now: deps.now, wait: deps.wait, log: deps.log }), secrets: [credentials.apiKey] }
   }
   const credentials = readDigikeyCredentials(deps.readFile, deps.home)
   return {
