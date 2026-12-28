@@ -6194,3 +6194,12 @@ after another, each start their own spacing, the owner said, verbatim:
 Read as: a site's rate limit is one budget for that API, shared by every command and process that reaches it through
 the access layer, not one budget per process. As with G390, it comes from a standard rate-limiting engine with a shared
 store, configured inside the access layer, and is not hand-written.
+
+### G396 - OWNER DECISION, 2026-12-28: library versions are the agent's call
+
+Asked whether to accept package.json forcing keyv 6.2.0 under cache-manager, which declares keyv 5 (the SQLite store
+that runs under Bun needs keyv 6), the owner said, verbatim:
+*"i don't care about library versions"*
+
+Read as: the keyv override stands, and choosing or pinning a library version is not an owner question. The tests are
+what show a version pairing works.
