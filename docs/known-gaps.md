@@ -6135,3 +6135,16 @@ available to support it. DO NOT INVENT YOUR OWN"*
 Read as: the access layer configures a standard read-through caching engine with a persistent store, and a standard
 rate-limiting/retry library; it writes no expiry, persistence, merge, staleness or pacing logic itself, and no caller
 sees or judges a cached answer's age. The hand-written pacing in tools/suppliers/pacing.ts is superseded and deleted.
+
+### G391 - OWNER DECISION, 2026-12-28: the supplier access-layer design approved
+
+The owner was shown the supplier access-layer design (docs/superpowers/specs/2026-12-28-supplier-cache-design.md at
+commit 9291cc2d): one access layer as the only sender of supplier requests; cache-manager's read-through `wrap` over a
+Keyv SQLite store at ~/.cache/audio-circuits/suppliers/cache.sqlite with a 3-day expiry; p-queue and p-retry for rate
+limiting and retry; Digi-Key's token exchange queued but never cached; no caller told an answer's age; pacing.ts
+deleted; a scan test that fails on a direct call; and the stated limit that the rate cap holds within one run, not
+across simultaneous runs.
+
+The owner's words, verbatim: *"approved"*
+
+Read as: the design, its 3-day expiry and its stated limit bind the plan written from it.

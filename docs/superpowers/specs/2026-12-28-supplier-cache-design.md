@@ -1,6 +1,6 @@
 Supplier API access layer: design
 
-Status: proposed, awaiting the owner's review.
+Status: approved by the owner, 2026-12-28 (docs/known-gaps.md G391).
 
 Why
 
