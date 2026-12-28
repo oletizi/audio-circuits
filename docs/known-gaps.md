@@ -6119,3 +6119,19 @@ acceptable"*
 
 Read as: a stored answer is on disk before the call that fetched it returns, and every later run (any command,
 any process) reads it from disk until it expires; nothing depends on a process staying alive or exiting cleanly.
+
+### G390 - OWNER DIRECTIVE, 2026-12-28: cache policy and rate limiting come from standard engines, not code written here
+
+Reviewing the G389 revision (which had the layer save after every store, merge concurrent writers, and pass fetch
+dates to callers), the owner said, verbatim:
+*"Client code does not get to decide if a cached response is too old. All cache policy and logic must be contained in
+the caching layer inside the api access layer. The api access layer should have no caching logic of its own, beyond
+using a robust, industry standard caching engine. Caching is hard to get right--you MUST NOT re-invent caching logic
+(hence the demand for a read-through cache). This is not a high performance system, so you don't need to optimize for
+in-memory caching. You need to optimize for API politeness. The API access layer should have rate limiting built into
+it so client code doesn't need to be polite. All of this is a well-understood problem domain with robust tooling
+available to support it. DO NOT INVENT YOUR OWN"*
+
+Read as: the access layer configures a standard read-through caching engine with a persistent store, and a standard
+rate-limiting/retry library; it writes no expiry, persistence, merge, staleness or pacing logic itself, and no caller
+sees or judges a cached answer's age. The hand-written pacing in tools/suppliers/pacing.ts is superseded and deleted.

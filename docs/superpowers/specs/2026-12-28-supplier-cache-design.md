@@ -1,90 +1,69 @@
-Supplier API access layer, with a read-through cache: design
+Supplier API access layer: design
 
 Status: proposed, awaiting the owner's review.
 
 Why
 
-Two owner directives, verbatim in docs/known-gaps.md:
+Four owner directives, verbatim in docs/known-gaps.md G387-G390. In short: one common access layer is the only way to
+reach a supplier API; a read-through cache with a multi-day expiry is built into it and cannot be bypassed; the cache
+persists on disk across runs; rate limiting is built into it, so callers never have to be polite themselves; and
+caching and rate limiting come from robust, standard engines, configured rather than written. The aim is politeness
+to the APIs, not speed.
 
-- G387: supplier API calls are cached, with a sensible expiry measured in days, using an off-the-shelf library that
-  declares the policy.
-- G388: "You need a common api access layer with a read-through cache built in behind it so caching and policy is not
-  optional. No client code should be able to call apis directly."
+Until now nothing was cached, and pacing was hand-written (tools/suppliers/pacing.ts). Every `make select` asked
+Mouser and Digi-Key about every chosen part, and after a live check rejected a part, the next round asked about all
+of them again. That is how the six-board order hit Mouser's per-minute limit.
 
-Until now nothing was cached. Every `make select` asked Mouser and Digi-Key about every chosen part, and after a live
-check rejected a part, the next round asked about all of them again. That is how the six-board order hit Mouser's
-per-minute limit.
+The engines (configured, not written)
 
-Goals
+- Read-through cache: cache-manager 7 (MIT), its `wrap(key, fetch)` call. On a hit it returns the stored response; on
+  a miss it calls `fetch`, stores the result with the declared expiry, and returns it. A failed fetch throws and
+  nothing is stored. Expiry, lookup and storage are all cache-manager's.
+- Persistent store: Keyv 6 with @keyv/sqlite 6 (MIT; the Keyv project's own SQLite adapter). The cache is one SQLite
+  file, written by SQLite on every store, safe for several runs at once, and kept across runs until entries expire.
+  Measured under this repository's Bun (1.3.8) before writing this: one process stored an answer, and a second,
+  separate process got it back with no call to the source.
+- Rate limiting and retry: p-queue (MIT), one queue per site, with its own interval cap (Mouser 30 calls a minute,
+  Digi-Key 120, the figures the current pacing uses), and p-retry (MIT) for retrying a site's "too many requests"
+  answer with backoff. Mouser's daily-limit answer is never retried, as now.
 
-- Exactly one module sends requests to a supplier API: the access layer. Its cache, expiry and pacing are inside it
-  and cannot be switched off by a caller.
-- Everything else reaches a supplier only through it: the Mouser and Digi-Key clients (which keep only their request
-  shapes and response parsers), catalog refresh, select's live stock check, the part researcher's searches, and
-  capture.
-- A check that can fail enforces this.
-- The expiry is declared once, as a setting the library enforces, not as logic written here. A stock or price answer
-  up to that age is accepted (G387).
+The access layer (tools/suppliers/access/)
 
-Non-goals
+- It is the only module that holds a fetch function or sends a request to a supplier. It takes a request (site,
+  method, endpoint path, body) and returns the response.
+- Its whole behaviour is the engines in order: `cache.wrap(key, () => queue.add(() => retry(() => send(request))))`.
+  So a cached request never touches the queue, and an uncached one always waits its turn.
+- Configuration, in one place: expiry 3 days; store ~/.cache/audio-circuits/suppliers/cache.sqlite (outside the
+  repository; deleting it clears the cache); the queue caps above.
+- The cache key is site, method, endpoint path and body. Credentials are never in the key or the stored response:
+  Mouser's apiKey is added to the query string when sending, and Digi-Key's token travels in a header.
+- Digi-Key's token exchange goes through the queue but not the cache, because its answer is a credential and must
+  not be written to disk. The token is held in memory for its lifetime, as now.
+- Callers do not see, and cannot ask about, whether an answer came from the cache or how old it is. BOM.md and the
+  liveCheck record keep stating only the date select ran.
 
-- No cache of refusals. A rate limit, a 4xx/5xx other than a site's "not found", or no network is never stored, so a
-  refusal is retried on the next run.
-- Nothing is written to disk that could hold a credential (below).
+What changes for everything else
 
-Approaches considered for the cache library
-
-1. An HTTP cache that follows the sites' cache headers (for example make-fetch-happen). Rejected: Mouser's lookups and
-   Digi-Key's keyword search are POST requests, which HTTP caches do not store, and the expiry would be whatever the
-   sites' headers say rather than a policy declared here.
-2. Keyv or cacheable with an SQLite store. Rejected: @keyv/sqlite depends on better-sqlite3, a native module that Bun
-   does not load.
-3. flat-cache 6 (MIT, same maintainers as Keyv and cacheable, built on cacheable). It is pure JavaScript, stores to a
-   file, and enforces a declared `ttl` on read. This is the choice.
-
-Design
-
-- The access layer (tools/suppliers/access/) is the only holder of a fetch function. It takes a request (site,
-  method, endpoint path, body) and, in order: looks the request up in the cache; on a hit, returns the stored response;
-  on a miss, waits its turn under that site's pacing, sends the request, stores a successful response, and returns it.
-- The site clients no longer receive a fetch function. They receive the access layer, build requests, and parse what
-  it returns. Pacing moves from the clients into the layer.
-- Cache key: site, method, endpoint path and body. The credential is never part of the key or the stored value:
-  Mouser's apiKey travels in the query string, which the layer adds when sending and leaves out of the key, and
-  Digi-Key's bearer token travels in a header.
-- The one call not cached is Digi-Key's token exchange, because its response is a credential. It still goes through
-  the layer (and its pacing); the token stays in memory only, as now. This is the only exception, and the layer names
-  it rather than letting a caller ask for it.
-- Every stored response carries the date it was fetched. Offers carry that date up to their callers. select's
-  `liveCheck` records the oldest fetch date among the answers it used, and BOM.md states it, so a three-day-old stock
-  figure is never presented as today's.
-- Capture records what the layer returns. On a cache hit that is the body the site sent on the stored date, and the
-  fixture records that date.
-- Expiry: 3 days, declared as flat-cache's `ttl`.
-- Location: ~/.cache/audio-circuits/suppliers/, outside the repository, so nothing is committed. Deleting that folder
-  clears it.
-- Persistence (G389): the cache is on disk, not in memory. At the start of every run the layer loads the file; each
-  stored response is written to disk before the request that fetched it returns (flat-cache's `save()` after every
-  store, not its timed `persistInterval`), so a run that is stopped or fails part-way keeps every answer it already
-  got. The expiry is stored with each entry, so it holds across runs. Tests prove it: one process stores an answer,
-  a separate process started afterwards gets it without a request; an entry past 3 days on an injected clock is
-  fetched again; a run killed after its first store leaves that store on disk.
-- Several runs at once (for example a researcher and a select) may share the file. Each write re-reads the file
-  and merges before saving, so one run never wipes another's entries; the builder confirms this with a test of two
-  writers.
+- The Mouser and Digi-Key clients keep only building requests and parsing responses. They are given the access layer
+  in place of a fetch function, and their pacing code goes.
+- tools/suppliers/pacing.ts and its tests are deleted (superseded).
+- refresh, select's live check, the part researcher and capture are unchanged in what they do; they reach the sites
+  only through the clients, and so only through the layer. Capture records what the layer returns.
 
 Enforcement
 
-A unit test scans every TypeScript file in the repository outside tools/suppliers/access/ and fails on any of:
+A unit test scans every TypeScript file outside tools/suppliers/access/ and fails on a call to the global `fetch`,
+an import of a fetch library, or a supplier API host name. It is shown to fail on a planted direct call before it is
+relied on. Tests of the layer inject a fake sender in place of the network, at that one point.
 
-- a call to the global `fetch`, or an import of a fetch library;
-- a supplier API host name (api.mouser.com, api.digikey.com);
-- an import of the access layer's sending internals.
+Known limit, stated rather than solved
 
-Tests reach the layer by injecting a recording fake in place of the real fetch, and that injection point is in the
-access layer only. Before it is relied on, the test is shown to fail on a planted direct call.
+p-queue limits the rate within one run. Two runs at the same moment each keep to the cap, so together they could
+exceed it. Rate limiting that spans processes needs a shared server (Redis, with a library such as Bottleneck's
+clustering), which this project does not run. With the cache in place, a second run mostly reads the cache instead
+of calling the site.
 
 Left to the builder
 
-- The exact key encoding, and how the fetch date is stored beside the response.
 - How the layer's files are split, within the 500-line limit.
+- The exact form of the cache key.
