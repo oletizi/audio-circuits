@@ -25,29 +25,18 @@ import path from "node:path"
 import { isMain } from "./entrypoint.ts"
 import { formatOffer, formatReport } from "./parts-format.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
-import { readDigikeyCredentials, readMouserCredentials } from "../suppliers/credentials.ts"
-import { digikeyClient } from "../suppliers/digikey.ts"
-import { mouserClient } from "../suppliers/mouser.ts"
+import { buildSupplierClient, safeErrorMessage, supplierClients, SUPPORTED_SUPPLIERS } from "../suppliers/clients.ts"
 import { dispatchCapture } from "../suppliers/capture.ts"
 import { offerToSource } from "../suppliers/source.ts"
-import { refreshCatalog, type SupplierClients } from "../suppliers/refresh.ts"
+import { refreshCatalog } from "../suppliers/refresh.ts"
 import type { FetchLike, SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
 import { isSourceUse, SOURCE_USE_LIST, type SourceUse } from "../bom/catalog.ts"
 import { localDate } from "../bom/local-date.ts"
 
-/** Every supplier this tool has a client for, in the order they are queried. */
-const SUPPORTED_SUPPLIERS: readonly SupplierName[] = ["Mouser", "Digi-Key"]
-
 const SUPPLIER_NAME_BY_FLAG: Record<string, SupplierName> = { mouser: "Mouser", digikey: "Digi-Key" }
 
-/** An error's message, with the value of any `apiKey=` query parameter and any bearer token
- * redacted - a second guard behind the HTTP layer's own, so no error path can print a key. */
-function safeMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error)
-  return message
-    .replace(/(apiKey=)[^&\s"'<>]*/gi, "$1<redacted>")
-    .replace(/(Bearer\s+)[^\s"'<>]+/gi, "$1<redacted>")
-}
+/** tools/suppliers/clients.ts `safeErrorMessage`: no error path prints a key. */
+const safeMessage = safeErrorMessage
 
 export interface PartsDeps {
   readonly repoRoot: string
@@ -204,14 +193,6 @@ function resolveSuppliers(
     return null
   }
   return [name]
-}
-
-/** Throws naming the key file when that supplier's credentials cannot be read. */
-function buildSupplierClient(supplier: SupplierName, deps: PartsDeps): SupplierClient {
-  if (supplier === "Mouser") {
-    return mouserClient(readMouserCredentials(deps.readFile, deps.home), deps.fetch, deps.today)
-  }
-  return digikeyClient(readDigikeyCredentials(deps.readFile, deps.home), deps.fetch, deps.today, deps.now)
 }
 
 /** Refuses (never throws) when a supplier's credentials cannot be read, naming the reason. */
@@ -406,14 +387,7 @@ async function dispatchRefresh(
 
   // A missing key file refuses the run only when a selected entry has a source from that
   // supplier (tools/suppliers/refresh.ts), so both are resolved here and neither is required.
-  const clients: SupplierClients = {}
-  for (const supplier of SUPPORTED_SUPPLIERS) {
-    try {
-      clients[supplier] = { kind: "ready", client: buildSupplierClient(supplier, deps) }
-    } catch (caught) {
-      clients[supplier] = { kind: "missing-credentials", message: safeMessage(caught) }
-    }
-  }
+  const clients = supplierClients(deps)
 
   const dir = path.join(deps.repoRoot, "parts")
   try {

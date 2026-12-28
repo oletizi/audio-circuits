@@ -93,3 +93,14 @@ test("excluded lines and nothing-to-buy designators are listed under their own h
   expect(text).toContain("| board-a | TP1, TP2 | bare test pad | TestPoint_THTPad_D2.0mm_Drill1.0mm |")
   expect(text).toContain("| board-a (1): R1 | 1 | 2 |")
 })
+
+test("a complete set with no live check in bom-set.json writes no upload file and says so", async () => {
+  const fs = memoryFs({
+    [SET_FILE]: setJson(["board-a", "board-b"], 1, false), ...memberFiles("board-a"), ...memberFiles("board-b"),
+  })
+  const result = await runBomSet(SET_DIR, setDeps(fs, { "board-a": { resistors: 2 }, "board-b": { resistors: 1 } }))
+  expect(result.exitCode).toBe(0)
+  expect(fs.writes).toEqual([SET_MD])
+  expect(result.output).toContain("no live check yet")
+  expect(result.output).toContain("Upload files withheld until make select has run its live stock check")
+})

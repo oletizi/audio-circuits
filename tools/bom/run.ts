@@ -131,6 +131,8 @@ export interface BomRun {
   /** 0 when the list is complete, 1 when anything is unpicked, removed, unmet or unknown. */
   readonly exitCode: 0 | 1
   readonly output: string
+  /** Every file written, absolute. */
+  readonly written: readonly string[]
 }
 
 /**
@@ -149,6 +151,7 @@ export async function runBom(declaration: PerfboardDeclaration, deps: BomDeps = 
       `Conditions: ${conditions.description}`, "", reportText(report), "", ...orderNotes(evaluation),
       ...withheldOutput(uploadGate), ...written.map((file) => `wrote ${file}`),
     ].join("\n"),
+    written,
   }
 }
 

@@ -143,7 +143,7 @@ export async function runBomSet(dir: string, deps: BomDeps = {}): Promise<BomRun
   const complete = members.every((member) => member.complete)
   output.push("", complete ? "Every member is complete." : "The set is incomplete until every member is.")
   output.push("", ...notes, ...withheldOutput(uploadGate), ...written.map((target) => `wrote ${target}`))
-  return { exitCode: complete ? 0 : 1, output: output.join("\n") }
+  return { exitCode: complete ? 0 : 1, output: output.join("\n"), written }
 }
 
 export interface BomSetCheck {

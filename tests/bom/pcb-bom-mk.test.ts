@@ -41,3 +41,11 @@ test("a perfboard board's make check does not run pcb-bom (perfboard.ts check ca
   expect(run.stdout).toContain(`bun "${CLI}" check -C `)
   expect(run.stdout).not.toContain("bom --check")
 })
+
+for (const kind of ["pcb", "perfboard"]) {
+  test(`a ${kind} board's make select runs the CLI's select verb`, () => {
+    const run = makeDryRun(kind, "select")
+    expect(run.status).toBe(0)
+    expect(run.stdout).toContain(`bun "${CLI}" select -C `)
+  })
+}

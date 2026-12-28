@@ -25,3 +25,17 @@ test("make/bom-set.mk gives a set directory `make bom` and `make check`, each ru
     fs.rmSync(scratch, { recursive: true, force: true })
   }
 })
+
+test("make/bom-set.mk gives a set directory `make select`, running the CLI's select verb there", () => {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "bom-set-mk-"))
+  try {
+    const dir = fs.realpathSync(scratch)
+    const makefile = path.resolve(import.meta.dir, "../../make/bom-set.mk")
+    const cli = path.resolve(import.meta.dir, "../../tools/cli/perfboard.ts")
+    const select = spawnSync("make", ["-n", "-C", dir, "-f", makefile, "select"], { encoding: "utf8" })
+    expect(select.status).toBe(0)
+    expect(select.stdout).toContain(`bun "${cli}" select -C "${dir}"`)
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true })
+  }
+})

@@ -17,6 +17,7 @@ export interface CandidateFixture {
   readonly kind?: CatalogEntry["kind"]
   readonly specs?: Specs
   readonly parameters?: Readonly<Record<string, number | string>>
+  readonly sku?: string
 }
 
 /** The prices passed in `breaks` are invented by each caller and say so there. */
@@ -27,6 +28,7 @@ export function candidate(id: string, fixture: CandidateFixture): Candidate {
     parameters: fixture.parameters ?? {}, evidence: [], why: "test fixture", stock: fixture.stock,
     sources: [{
       supplier: site, url: `https://${site}.example/${id}`, currency: "USD", breaks: fixture.breaks,
+      ...(fixture.sku === undefined ? {} : { sku: fixture.sku }),
       checked: "2026-12-01", use: "standard",
     }],
   }

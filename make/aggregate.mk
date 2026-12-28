@@ -150,7 +150,7 @@ check: veroroute
 	printf '%s\n' "$$boards" | xargs -I{} $(MAKE) -C {} check || status=1; \
 	if [ -n "$$sets" ]; then \
 	  printf '%s\n' "$$sets" | xargs -I{} $(MAKE) -C {} check || { \
-	    echo "FAIL: a board set's check (make/bom-set.mk) failed; its BOM.md or upload files are stale. Run make bom in that set's directory." >&2; \
+	    echo "FAIL: a board set's check (make/bom-set.mk) failed; its BOM.md or upload files are stale, or a pick no longer fits. Run make bom in that set's directory, or make select to choose again." >&2; \
 	    status=1; }; \
 	fi; \
 	exit $$status

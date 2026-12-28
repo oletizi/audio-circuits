@@ -8,7 +8,9 @@
 # board. No board logic is reimplemented here.
 #
 # WHAT WRITES. `check`, `cuts` and `board-info` write nothing. `bom` rewrites
-# this board's BOM.md and never its bom.json or the parts/ catalog. `update`,
+# this board's BOM.md and upload files and never its bom.json or the parts/
+# catalog, and never touches the network. `select` is the one target that
+# does both: it checks stock live and writes bom.json's picks. `update`,
 # `stripboard` and `adopt` rewrite the declared layout IN PLACE - the CLI itself
 # refuses while the layout has uncommitted changes, unless ALLOW_DIRTY=1 is
 # passed through as --allow-dirty. `edit` writes nothing itself; it hands the
@@ -102,7 +104,7 @@ PDF_MERGE := $(shell bun "$(REPO_ROOT)/tools/cli/resolved-default.ts" pdf-merge)
 endif
 export PDF_MERGE
 
-.PHONY: help perfboard-help check cuts import update stripboard edit guide bom board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test pcb-bom print-%
+.PHONY: help perfboard-help check cuts import update stripboard edit guide bom select board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test pcb-bom print-%
 
 # print-%: prints any Make variable's final, resolved value - `make
 # print-KICAD_CLI` - the GNU Make idiom for inspecting what a variable
@@ -297,14 +299,18 @@ perfboard-help:
 	@echo "                       and SAID SO on page one"
 	@echo ""
 	@echo "Buy the parts"
-	@echo "  make bom             compare what the circuit needs with bom.json and the"
-	@echo "                       parts/ catalog, print what is unchosen, removed,"
-	@echo "                       unmet, unknown or stale-priced, and rewrite BOM.md and"
-	@echo "                       its Digi-Key/Mouser upload files - never bom.json or"
-	@echo "                       the catalog; exits 1 until"
-	@echo "                       every line is chosen and met, no chosen line is gone"
-	@echo "                       from the circuit and every part id is in the catalog"
-	@echo "                       (stale prices only warn)"
+	@echo "  make bom             compare what the circuit needs with bom.json's picks"
+	@echo "                       and the parts/ catalog, print what is unpicked,"
+	@echo "                       removed, unmet, unknown or stale-priced, and rewrite"
+	@echo "                       BOM.md and its Digi-Key/Mouser upload files - never"
+	@echo "                       bom.json or the catalog, and never the network; exits"
+	@echo "                       1 until every line is picked and every pick fits and"
+	@echo "                       qualifies (stale prices only warn). Upload files are"
+	@echo "                       written only after make select's live check"
+	@echo "  make select          choose every part by rule, check stock and status live"
+	@echo "                       at Mouser and Digi-Key, and write bom.json's picks,"
+	@echo "                       BOM.md and the upload files; needs the network and"
+	@echo "                       the supplier key files, and writes nothing on a refusal"
 	@echo ""
 	@echo "The toolchain"
 	@echo "  make veroroute       acquire and build the pinned VeroRoute fork (a"
@@ -508,3 +514,9 @@ adopt: veroroute netlist-agrees
 # (for a board with a bom.json) without rewriting them.
 bom:
 	@bun "$(CLI)" bom -C "$(CURDIR)"
+
+# The networked step: choose by rule, check stock live, write bom.json's picks and
+# regenerate BOM.md and the upload files (tools/bom/select.ts). No veroroute or
+# netlist-agrees prerequisite, for the same reason as `bom`.
+select:
+	@bun "$(CLI)" select -C "$(CURDIR)"
