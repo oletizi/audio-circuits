@@ -42,8 +42,11 @@ G387-G390).
   nothing while Keyv emitted three "error" events, so a silent bypass is the engines' default and must be refused.
 - Supplier credentials are read only by tools/suppliers/credentials.ts. Never print, log or commit a key; never read
   ~/.config/digikey/ or ~/.config/mouser/ directly.
-- Consequence accepted by G387, stated so no one mistakes it for a defect: offers parsed from a cached response carry
-  `checked` = the day they were parsed, so a catalog refresh may write today's date over prices up to 3 days old.
+- Client code knows nothing about where a supplier answer came from (G392). A parsed offer carries no date: the
+  `fetched` field and the parsers' `today`/`fetched` parameters are removed. Where a command writes a catalog entry
+  (`source`, `refresh`), the `checked` and status `seen` dates it writes are the date that command wrote the entry.
+- A BOM is an approved parts list and needs no lookups (G393). `make bom`, `make check`, the catalog's stored prices
+  and the stale-price report are not touched by this plan.
 - Repository rules: no `any`, no `as` except `as const`, no ts-ignore, relative `.ts` imports, files under 500 lines,
   no fallbacks, refusals name what is missing. No `#` in Bash heredocs or multi-line quoted arguments (write a file
   and use `git commit -F`); no `sed` writes; no AI attribution in commits; commit and push each task with explicit
@@ -220,9 +223,13 @@ Behaviour `createSupplierAccess` must have, and nothing more:
 
 **Interfaces:**
 - Consumes: `SupplierAccess`, `realSupplierAccess`.
-- Produces: `mouserClient(access: SupplierAccess, today: () => string): SupplierClient`,
-  `digikeyClient(access: SupplierAccess, today: () => string): SupplierClient`;
-  `ClientDeps` becomes `{ readonly access: SupplierAccess; readonly missing: Partial<Record<SupplierName, string>>; readonly today: () => string }`;
+- Produces: `mouserClient(access: SupplierAccess): SupplierClient`, `digikeyClient(access: SupplierAccess): SupplierClient`;
+  `SupplierOffer` without `fetched`, and its `status` without a `seen` date (the parsers in `mouser.ts`,
+  `digikey-parse.ts` and `status-map.ts` take no date); `tools/suppliers/source.ts` and `refresh.ts` set `checked`
+  and the status `seen` date from their own `today`, as the date they write the entry;
+  `ClientDeps` becomes `{ readonly access: SupplierAccess; readonly missing: Partial<Record<SupplierName, string>> }`;
+  live-check's strike reason drops its `(checked <today>)` suffix (`tools/bom/live-check.ts:79`), which presented an
+  answer's date it cannot know; `liveCheck.date` stays, as the date select ran;
   `realClientDeps(): Promise<ClientDeps>`; `supplierClients(deps)` marks a supplier in `missing` as
   `missing-credentials` with that message, exactly as today. `SupplierClient` is unchanged, so refresh, select and
   live-check are not edited.

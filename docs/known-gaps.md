@@ -6161,3 +6161,16 @@ answers came from."*
 Read as: no code outside the access layer records, compares or reports when a supplier answer was fetched, and none
 keeps its own copy of supplier answers to judge later. Where client code needs a price, stock or status, it asks the
 access layer.
+
+### G393 - OWNER DECISION, 2026-12-28: a BOM is an approved parts list and needs no lookups
+
+The agent proposed, from G392, that `make bom` and `make check` ask the access layer for prices, stock and status
+instead of reading the catalog, dropping the catalog's `checked` dates, the 45-day stale-price report and the refresh
+command. The owner said, verbatim:
+*"No. BOMs are not the same as api lookups. A BOM is an approved parts list. The approved parts list should not need
+any lookups"*
+
+Read as: the proposal is declined. `make bom` and `make check` stay offline and read the approved parts list and the
+catalog as they do now; supplier lookups are for the commands that look parts up (lookup, search, source, refresh,
+select's live check, the part researcher). G392 binds those commands: below the access layer they carry no fetch date
+and no freshness judgement of a supplier answer.
