@@ -157,7 +157,7 @@ async function chooseLive(
       ].join("\n"))
     }
     const plan = chooseSitePlan(selection.lines, selection.couplings, purchasing, sets)
-    const check = await liveCheck(plan, clients, today)
+    const check = await liveCheck(plan, clients)
     if (check.failures.length > 0) {
       throw new Error([`select refused: the live stock check could not complete:`, ...check.failures.map((line) => `  - ${line}`), NOTHING_WRITTEN].join("\n"))
     }

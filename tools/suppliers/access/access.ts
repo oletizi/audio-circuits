@@ -4,6 +4,10 @@
  * @keyv/sqlite (the persistent store, shared safely between processes by SQLite's busy timeout),
  * p-queue (even spacing, one queue per site) and p-retry (rate-refusal retry).
  *
+ * The rate limit holds within ONE process: each command that opens the layer starts its own
+ * spacing, whether commands run at the same time or one after another, so many short commands in a
+ * row can still reach a site's limit. p-retry then waits the refusal out. The limiter is not shared.
+ *
  * Nothing that fails is cached (a throw passes through `wrap` and stores nothing). A store that
  * cannot be opened or reports an error refuses, because cache-manager's own default is to carry
  * on uncached and silent.
@@ -37,6 +41,11 @@ function reason(error: unknown): string {
 export async function createSupplierAccess(config: AccessConfig): Promise<SupplierAccess> {
   const refusal = (why: string): Error =>
     new Error(`supplier cache ${config.cacheFile} could not be opened: ${why}. Delete or repair it; requests are never sent uncached.`)
+  const storeFailure = (why: string): Error =>
+    new Error(
+      `supplier cache ${config.cacheFile} could not store an answer: ${why}. Delete or repair it; ` +
+        "the answer just fetched was not stored and later requests are refused rather than sent uncached.",
+    )
 
   try {
     mkdirSync(dirname(config.cacheFile), { recursive: true })
@@ -44,10 +53,16 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
     throw refusal(reason(error))
   }
 
-  const keyv = new Keyv({
-    store: new KeyvSqlite({ uri: "sqlite://" + config.cacheFile, busyTimeout: BUSY_TIMEOUT_MS }),
-    namespace: NAMESPACE,
-  })
+  const sqliteStore = new KeyvSqlite({ uri: "sqlite://" + config.cacheFile, busyTimeout: BUSY_TIMEOUT_MS })
+  const keyv = new Keyv({ store: sqliteStore, namespace: NAMESPACE })
+  // Keyv announces a fallback to an in-memory store from inside its constructor, before any listener
+  // can be attached. Keyv 6.2 throws that announcement (it has no listener), but that is Keyv's
+  // behaviour, not ours; this identity check does not depend on it. Not triggerable from a test:
+  // a KeyvSqlite is always accepted as a store.
+  if (keyv.store !== sqliteStore) {
+    await keyv.disconnect()
+    throw refusal("Keyv is not using the SQLite store (it fell back to another store)")
+  }
   const storeErrors: unknown[] = []
   keyv.on("error", (error: unknown) => {
     storeErrors.push(error)
@@ -61,7 +76,7 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
     throw refusal(why)
   }
   const refuseIfStoreFailed = (): void => {
-    if (storeErrors.length > 0) throw refusal(reason(storeErrors[0]))
+    if (storeErrors.length > 0) throw storeFailure(reason(storeErrors[0]))
   }
 
   const queues = new Map<SupplierName, PQueue>()

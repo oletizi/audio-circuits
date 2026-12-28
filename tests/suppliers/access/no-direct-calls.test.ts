@@ -3,6 +3,10 @@
  * git-tracked .ts file and fails on a bare call of the global fetch, a supplier API host outside
  * tests, or an import of the layer's send or sites modules from outside the layer and its tests.
  * The patterns are assembled from pieces so this file does not match its own rules.
+ *
+ * This checks SPELLINGS, not reachability: code that obtains a fetch some other way (an alias, a
+ * re-export, a library's own client) is not seen here. The supplier-host rule is the backstop,
+ * since a request to a supplier needs the host named somewhere outside the layer.
  */
 import { describe, expect, test } from "bun:test"
 import { execFileSync } from "node:child_process"
@@ -18,6 +22,8 @@ const LAYER_DIR = "tools/suppliers/access/"
 const LAYER_TESTS_DIR = "tests/suppliers/access/"
 const BARE_FETCH = /(?<![\w.$])fetch\s*\(/
 const GLOBAL_FETCH = new RegExp("globalThis" + "\\." + "fetch")
+const BUN_FETCH = new RegExp("Bun" + "\\." + "fetch\\s*\\(")
+const HTTP_IMPORT = new RegExp("(?:from|import)\\s*\\(?\\s*[\"'](?:node:)?" + "https?" + "[\"']")
 const API_HOST = new RegExp("api\\.(mouser|digikey)\\.com")
 const INTERNAL_IMPORT = new RegExp("access/(send|sites)\\.ts")
 
@@ -29,6 +35,12 @@ export function directCalls(files: readonly SourceFile[]): string[] {
     const mayImportInternals = file.path.startsWith(LAYER_TESTS_DIR)
     file.text.split("\n").forEach((line, index) => {
       const where = `${file.path}:${index + 1}`
+      if (BUN_FETCH.test(line)) {
+        found.push(`${where}: calls Bun's fetch; go through tools/suppliers/access/`)
+      }
+      if (HTTP_IMPORT.test(line)) {
+        found.push(`${where}: imports an http or https module; go through tools/suppliers/access/`)
+      }
       if (BARE_FETCH.test(line) || GLOBAL_FETCH.test(line)) {
         found.push(`${where}: calls the global fetch; go through tools/suppliers/access/`)
       }
@@ -62,13 +74,26 @@ describe("no direct supplier calls", () => {
       { path: "tools/bom/planted-fetch.ts", text: "const r = await fetch" + "(url)\n" },
       { path: "tools/bom/planted-host.ts", text: "const u = \"https://api.mou" + "ser.com/x\"\n" },
       { path: "tools/bom/planted-import.ts", text: "import { x } from \"../suppliers/access/se" + "nd.ts\"\n" },
-      { path: "tools/suppliers/access/inside.ts", text: "const r = await fetch" + "(url)\n" },
+      { path: "tools/bom/planted-bun.ts", text: "const r = await Bun.fe" + "tch(url)\n" },
+      { path: "tools/bom/planted-node-http.ts", text: "import { request } from \"node:ht" + "tp\"\n" },
+      { path: "tools/bom/planted-node-https.ts", text: "import https from \"node:ht" + "tps\"\n" },
+      { path: "tools/bom/planted-http.ts", text: "import { get } from 'ht" + "tp'\n" },
+      { path: "tools/bom/planted-https.ts", text: "const h = await import(\"ht" + "tps\")\n" },
+      { path: "tools/suppliers/access/inside.ts", text: "const r = await fetch" + "(url)\nimport http from \"node:ht" + "tp\"\n" },
       { path: "tests/suppliers/access/ok.ts", text: "import { x } from \"../../../tools/suppliers/access/si" + "tes.ts\"\n" },
     ]
     const lines = directCalls(planted)
-    expect(lines).toHaveLength(3)
-    expect(lines[0]).toStartWith("tools/bom/planted-fetch.ts:1:")
-    expect(lines[1]).toStartWith("tools/bom/planted-host.ts:1:")
-    expect(lines[2]).toStartWith("tools/bom/planted-import.ts:1:")
+    expect(lines).toHaveLength(8)
+    const paths = lines.map((line) => line.split(":")[0])
+    expect(paths).toEqual([
+      "tools/bom/planted-fetch.ts",
+      "tools/bom/planted-host.ts",
+      "tools/bom/planted-import.ts",
+      "tools/bom/planted-bun.ts",
+      "tools/bom/planted-node-http.ts",
+      "tools/bom/planted-node-https.ts",
+      "tools/bom/planted-http.ts",
+      "tools/bom/planted-https.ts",
+    ])
   })
 })

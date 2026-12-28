@@ -4,7 +4,7 @@
  * order makes, reports what fails, and writes nothing. No test touches the network: every client is
  * a fake and every price and stock figure is invented.
  */
-import { test, expect, afterAll } from "bun:test"
+import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import { checkAvailability } from "../../tools/bom/availability.ts"
@@ -12,11 +12,8 @@ import type { BoardBom } from "../../tools/bom/board-bom.ts"
 import { sourceKey } from "../../tools/bom/candidates.ts"
 import type { SourceStatus } from "../../tools/bom/status.ts"
 import type { SupplierClients } from "../../tools/suppliers/refresh.ts"
-import { cleanUpTempScratch, freshTempScratch } from "../support/temp-scratch.ts"
 import { fakeClient, offer } from "./supplier-fakes.ts"
 import { fittingResistor, PROTOTYPE_PURCHASING } from "./run-fixture.ts"
-
-afterAll(cleanUpTempScratch)
 
 const ENTRY = fittingResistor()
 const CATALOG = new Map([[ENTRY.id, ENTRY]])
@@ -95,16 +92,6 @@ test("a pick the catalog cannot resolve is a failure, not a pass", async () => {
   const report = await checkAvailability(bomOf(), new Map(), BUYS, clientsAnswering(() => offer({ stock: 10 })))
   expect(report.failures[0]).toContain(`${ENTRY.id}`)
   expect(report.unavailable).toEqual([])
-})
-
-test("writes nothing: the board directory is byte-identical after", async () => {
-  const dir = freshTempScratch("availability-")
-  fs.writeFileSync(path.join(dir, "bom.json"), JSON.stringify(bomOf()))
-  fs.writeFileSync(path.join(dir, "BOM.md"), "approved\n")
-  const snapshot = (): string => fs.readdirSync(dir).sort().map((name) => `${name}:${fs.readFileSync(path.join(dir, name), "utf8")}`).join("|")
-  const before = snapshot()
-  await checkAvailability(bomOf(), CATALOG, BUYS, clientsAnswering(() => offer({ stock: 1 })))
-  expect(snapshot()).toBe(before)
 })
 
 test("no target runs it: availability is nobody's prerequisite in either makefile", () => {

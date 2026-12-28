@@ -57,3 +57,4 @@ Files here
 - reviews/, proposals/, migrations/: per-board requirement proposals and the reviewers' verdicts.
 - ledger/: the controller's ledger (progress.md, every ruling), each task's brief and report, the task reviews and the
   final whole-plan review. The diff files the reviewers read are not kept; they regenerate from `git diff`.
+- The four scripts under ledger/task-11b-height-pass/ were renamed from .ts to .ts.txt on 2026-12-28 because they are records, not code, and the repository typechecks every .ts file.

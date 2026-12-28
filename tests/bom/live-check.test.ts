@@ -24,14 +24,14 @@ function planFor(stockNeed: number) {
 test("a source with stock at or above its buy quantity and an active, stocked status is not struck", async () => {
   const lookups: string[] = []
   const clients: SupplierClients = { Mouser: { kind: "ready", client: fakeClient("Mouser", lookups, () => offer({ stock: 10 })) } }
-  const result = await liveCheck(planFor(10), clients, TODAY)
+  const result = await liveCheck(planFor(10), clients)
   expect(result).toMatchObject({ struck: new Set(), failures: [] })
   expect(lookups).toEqual(["603-R100K"])
 })
 
 test("stock below the buy quantity strikes the source, saying why", async () => {
   const clients: SupplierClients = { Mouser: { kind: "ready", client: fakeClient("Mouser", [], () => offer({ stock: 9 })) } }
-  const result = await liveCheck(planFor(10), clients, TODAY)
+  const result = await liveCheck(planFor(10), clients)
   expect([...result.struck]).toEqual(["r-100k@Mouser"])
   expect(result.failures).toEqual([])
   expect(result.reasons.get("r-100k@Mouser")).toContain("stock 9 is below the buy quantity 10")
@@ -46,7 +46,7 @@ test("unstated stock, a status that no longer qualifies, and a delisted sku each
   ] as const
   for (const answer of cases) {
     const clients: SupplierClients = { Mouser: { kind: "ready", client: fakeClient("Mouser", [], answer) } }
-    const result = await liveCheck(planFor(1), clients, TODAY)
+    const result = await liveCheck(planFor(1), clients)
     expect([...result.struck]).toEqual(["r-100k@Mouser"])
     expect(result.failures).toEqual([])
   }
@@ -56,7 +56,7 @@ test("Review Focus 4: a lookup the supplier refuses is a failure naming the supp
   const refusing = fakeClient("Mouser", [], () => {
     throw new Error("Mouser /api/v1/search/partnumber request failed (HTTP 429): Too Many Requests")
   })
-  const result = await liveCheck(planFor(1), { Mouser: { kind: "ready", client: refusing } }, TODAY)
+  const result = await liveCheck(planFor(1), { Mouser: { kind: "ready", client: refusing } })
   expect(result.struck.size).toBe(0)
   expect(result.failures).toHaveLength(1)
   expect(result.failures[0]).toContain("Mouser refused the lookup of 603-R100K")
@@ -64,9 +64,9 @@ test("Review Focus 4: a lookup the supplier refuses is a failure naming the supp
 })
 
 test("Review Focus 4: a client that could not be built, or none at all, fails before any lookup", async () => {
-  const missing = await liveCheck(planFor(1), { Mouser: { kind: "missing-credentials", message: "no key file" } }, TODAY)
+  const missing = await liveCheck(planFor(1), { Mouser: { kind: "missing-credentials", message: "no key file" } })
   expect(missing.failures).toEqual(["Mouser: no supplier client (no key file), so its sources could not be checked."])
-  const none = await liveCheck(planFor(1), {}, TODAY)
+  const none = await liveCheck(planFor(1), {})
   expect(none.failures[0]).toContain("Mouser: no supplier client")
 })
 
@@ -75,13 +75,13 @@ test("a site no supported supplier client exists for fails, naming it, before an
   const part = candidate("kit", { stock: false, site: "PedalPCB", breaks: [{ quantity: 1, unitPrice: 1 }], sku: "KIT-1" })
   const lookups: string[] = []
   const clients: SupplierClients = { Mouser: { kind: "ready", client: fakeClient("Mouser", lookups, () => offer({ stock: 10 })) } }
-  const result = await liveCheck(chooseSitePlan([line("b|kit", "b", 1, [part])], [], RUN, 1), clients, TODAY)
+  const result = await liveCheck(chooseSitePlan([line("b|kit", "b", 1, [part])], [], RUN, 1), clients)
   expect(result.failures).toEqual(["PedalPCB: no supplier client, so its sources could not be checked."])
   expect(lookups).toEqual([])
 })
 
 test("a struck source is reported with its catalog id and site apart", async () => {
   const clients: SupplierClients = { Mouser: { kind: "ready", client: fakeClient("Mouser", [], () => offer({ stock: 0 })) } }
-  const result = await liveCheck(planFor(1), clients, TODAY)
+  const result = await liveCheck(planFor(1), clients)
   expect(result.struckSources.get("r-100k@Mouser")).toEqual({ entry: "r-100k", site: "Mouser" })
 })

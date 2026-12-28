@@ -162,6 +162,24 @@ describe("supplier access engines", () => {
     expect(starts.length).toBe(0)
   })
 
+  test("refuses a cache file that is a directory: the open-time error probe", async () => {
+    // mkdir of the parent succeeds, but SQLite cannot open a directory as a database, so only the
+    // probe read after construction sees Keyv's "error" event.
+    const dir = freshTempScratch("access-engines-")
+    const file = join(dir, "cache.sqlite")
+    mkdirSync(file)
+    const { send, starts } = scripted([ok])
+    let message = ""
+    try {
+      await open(file, send, testSite())
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error)
+    }
+    expect(message).toContain(file)
+    expect(message).toContain("could not be opened")
+    expect(starts.length).toBe(0)
+  })
+
   test("two writers", async () => {
     const file = tempFile()
     mkdirSync(join(file, ".."), { recursive: true })

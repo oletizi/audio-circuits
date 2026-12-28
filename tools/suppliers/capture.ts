@@ -76,8 +76,9 @@ export async function captureLookup(
   const contents = `${JSON.stringify(
     {
       comment:
-        `A live ${supplier} lookup of "${mpn}", captured ${captured} by \`bun run parts capture\` and redacted ` +
-        "of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+        `The answer the supplier access layer returned for a ${supplier} lookup of "${mpn}" on ${captured}, recorded by ` +
+        "`bun run parts capture` and redacted of every credential and token. It may be a cached answer, so it is not " +
+        "proof of what the site stated that day; the prices and stock are not invented.",
       supplier,
       mpn,
       captured,

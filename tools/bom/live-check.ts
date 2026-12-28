@@ -91,7 +91,7 @@ export function strikeReason(chosen: Chosen, offer: SupplierOffer | undefined): 
   return undefined
 }
 
-export async function liveCheck(plan: SitePlan, clients: SupplierClients, today: string): Promise<LiveCheckResult> {
+export async function liveCheck(plan: SitePlan, clients: SupplierClients): Promise<LiveCheckResult> {
   const chosen = chosenSources(plan)
   const sites = [...new Set(chosen.map((item) => item.candidate.site))].sort()
   const failures: string[] = []
