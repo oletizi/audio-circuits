@@ -1,0 +1,106 @@
+{
+  "id": "potentiometer-25k-linear-panel-pot-bourns-pdb241-gtr02",
+  "kind": "potentiometer",
+  "description": "25k ohm, linear (B0 taper), 24 mm body carbon panel potentiometer, plain round metal shaft 6.35 mm dia, solder lugs, Bourns PDB241-GTR02-253B0",
+  "manufacturer": "Bourns",
+  "mpn": "PDB241-GTR02-253B0",
+  "specs": {
+    "ohms": 25000,
+    "taper": "linear",
+    "diameterMm": 24,
+    "device": "25K linear panel potentiometer, 6.35 mm solid round shaft"
+  },
+  "parameters": {
+    "shaft-diameter-mm": 6.35,
+    "shaft-type": "solid round"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/PDB241-GTR.pdf",
+      "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27), How To Order: PDB24 1 - GTR 0 2 - 253 B0 = model PDB24, 1 unit, guitar pot, rotational life 0 (15,000 cycles), configuration 2 (Plain Shaft / Solder Lugs), resistance code 253, taper B0. Digi-Key Product Information API, 2026-12-27: exact match for PDB241-GTR02-253B0 (Bourns Inc.), 118-PDB241-GTR02-253B0-ND, tray."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/PDB241-GTR.pdf",
+      "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27), Standard Resistance Table (page 2): resistance code 253 = 25,000 ohms. Digi-Key Product Information API, 2026-12-27: Resistance 25k."
+    },
+    {
+      "spec": "taper",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/PDB241-GTR.pdf",
+      "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27), Taper Charts (page 2): the B0 Taper chart is a straight line from 0 to 100 percent of travel against output voltage; A2 is the audio curve, C2 the reverse. Digi-Key Product Information API, 2026-12-27: Taper Linear."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/PDB241-GTR.pdf",
+      "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27), Product Dimensions (page 1): body '24.0 (.945) DIA.', the series title 'PDB241-GTR Series - 24 mm Guitar Potentiometer'. This is a 24 mm body, not the operator's 16 mm panel-pot default."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/PDB241-GTR.pdf",
+      "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27): 25,000 ohm (code 253), B0 linear taper, plain shaft dimensioned '6.35 (.250) DIA. PLAIN SHAFT' on the PDB241-GTR01 drawing (page 1, the plain-shaft view); configuration 2 of How To Order is 'Plain Shaft / Solder Lugs'. Together: a 25K linear panel potentiometer with a 6.35 mm solid round shaft. Digi-Key Product Information API, 2026-12-27: Actuator Type Round, Actuator Diameter 0.250\" (6.35mm), Taper Linear."
+    },
+    {
+      "spec": "param:shaft-diameter-mm",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/PDB241-GTR.pdf",
+      "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27), Product Dimensions (page 1): the plain shaft is drawn '6.35 (.250) DIA. PLAIN SHAFT' (the knurled shaft is 6.0 mm); How To Order configuration 2 selects the plain shaft. Digi-Key Product Information API, 2026-12-27: Actuator Diameter 0.250\" (6.35mm)."
+    },
+    {
+      "spec": "param:shaft-type",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/PDB241-GTR.pdf",
+      "note": "Bourns PDB241-GTR Series datasheet (Rev. 07/25, fetched 2026-12-27), features list 'Plain or knurled shaft option', Product Dimensions (page 1) 'PLAIN SHAFT' view, How To Order configuration 2 'Plain Shaft / Solder Lugs'. The datasheet does not use the word 'solid'; 'solid round' is read from the plain cylindrical drawing and the metal shaft ('Metal shaft' in the features). Digi-Key Product Information API, 2026-12-27: Actuator Type Round."
+    }
+  ],
+  "why": "A second 25k linear panel pot for the DRIVE and TRANSFORMER DRIVE lines (tier 1: specs.device equals the envelope's named device), and the one found with a 6.35 mm plain round shaft that Digi-Key lists as its own stock (the Taiwan Alpha parts Digi-Key lists are Jameco Marketplace offers, which `source` refuses; Digi-Key's other 6.35 mm 25k parts are 0 stock). About 3.19 USD at 100 at Digi-Key, tray, stock 518. Its body is 24 mm, not the operator's 16 mm default, and its terminals are solder lugs. Bourns' standard resistance table starts at 10k, so there is no 1k in this series. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists this part was not checked, and a Mouser source is to be added with `bun run parts source` if it does.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/bourns-inc/PDB241-GTR02-253B0/3780781",
+      "sku": "118-PDB241-GTR02-253B0-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 4.61
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 3.842
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 3.568
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 3.373
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 3.1878
+        },
+        {
+          "quantity": 300,
+          "unitPrice": 2.91373
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 2.79404
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 2.63914
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

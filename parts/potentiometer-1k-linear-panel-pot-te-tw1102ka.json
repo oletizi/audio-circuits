@@ -1,0 +1,100 @@
+{
+  "id": "potentiometer-1k-linear-panel-pot-te-tw1102ka",
+  "kind": "potentiometer",
+  "description": "1k ohm, linear, 1 W wirewound panel potentiometer, plain round shaft 6.35 x 25 mm, solder lugs, TE Connectivity (Citec) TW1102KA",
+  "manufacturer": "TE Connectivity",
+  "mpn": "TW1102KA",
+  "specs": {
+    "ohms": 1000,
+    "taper": "linear",
+    "device": "1K linear panel potentiometer, 6.35 mm solid round shaft"
+  },
+  "parameters": {
+    "shaft-diameter-mm": 6.35,
+    "shaft-type": "solid round"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-passive-product/TW1102KA/2364186",
+      "note": "Digi-Key Product Information API, 2026-12-27: exact match for TW1102KA (TE Connectivity Passive Product), A105861-ND, bulk. Rapid Online's listing of TW1102KA (static.rapidonline.com/pdf/07-3774_v1.pdf, TE Connectivity / Citec TW series, fetched 2026-12-27): 'TW1102KA  Citec TW, Potentiometers, 1W Power Rating'."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-passive-product/TW1102KA/2364186",
+      "note": "Digi-Key Product Information API, 2026-12-27: Resistance 1k, Tolerance +-10%, Power 1W. Rapid Online's listing of TW1102KA (static.rapidonline.com/pdf/07-3774_v1.pdf, TE Connectivity / Citec TW series, fetched 2026-12-27): Resistance Value 1K ohm; its related-part line 'TW 1W 1K 6.35X25PL'."
+    },
+    {
+      "spec": "taper",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-passive-product/TW1102KA/2364186",
+      "note": "Digi-Key Product Information API, 2026-12-27: Taper Linear, Resistive Material Wirewound. TE's datasheet PDF (Wirewound Spindle Operated Potentiometer Type TW Series, product 1676979) was not readable here (the te.com document service answers HTML), so the taper rests on Digi-Key's stated parameter."
+    },
+    {
+      "spec": "device",
+      "url": "https://static.rapidonline.com/pdf/07-3774_v1.pdf",
+      "note": "Digi-Key Product Information API, 2026-12-27: 1k, Linear, Actuator Type Round, Actuator Diameter 0.250\" (6.35mm), Actuator Length 25.00mm, Mounting Panel Mount. Rapid Online's listing of TW1102KA (static.rapidonline.com/pdf/07-3774_v1.pdf, TE Connectivity / Citec TW series, fetched 2026-12-27): Shaft Style Plain, Shaft Size 6.35 x 25 mm. Together: a 1K linear panel potentiometer with a 6.35 mm round shaft."
+    },
+    {
+      "spec": "param:shaft-diameter-mm",
+      "url": "https://static.rapidonline.com/pdf/07-3774_v1.pdf",
+      "note": "Digi-Key Product Information API, 2026-12-27: Actuator Diameter 0.250\" (6.35mm). Rapid Online's listing of TW1102KA (static.rapidonline.com/pdf/07-3774_v1.pdf, TE Connectivity / Citec TW series, fetched 2026-12-27): Shaft Size 6.35 x 25 mm. TE Connectivity product page for the same series' TW1502KA (TE internal number 1-1676979-1, fetched 2026-12-27): 'Shaft Style = Plain, 6.35 x 25mm'."
+    },
+    {
+      "spec": "param:shaft-type",
+      "url": "https://static.rapidonline.com/pdf/07-3774_v1.pdf",
+      "note": "Digi-Key Product Information API, 2026-12-27: Actuator Type Round. Rapid Online's listing of TW1102KA (static.rapidonline.com/pdf/07-3774_v1.pdf, TE Connectivity / Citec TW series, fetched 2026-12-27): Shaft Style Plain. TE Connectivity product page for the same series' TW1502KA (TE internal number 1-1676979-1, fetched 2026-12-27): 'Shaft Style = Plain, 6.35 x 25mm'. The word 'solid' is not used; 'solid round' is read from 'Plain' with 'Round'."
+    }
+  ],
+  "why": "A 1k linear panel pot for the CHARACTER line with a 6.35 mm plain round shaft, the only one found that Digi-Key lists as its own stock: Digi-Key's other 6.35 mm 1k parts are slotted (CTS 450T328S102A1A1, Bourns 53AAD-B28-B10L), flatted (CTS 450T328F, TT P230-3FA25BR1K), Marketplace (Taiwan Alpha via Jameco) or 0 stock. A wirewound 1 W part, about 11.46 USD at 100 at Digi-Key, bulk, stock 460, so dear against the Alpha part at Mouser (1.33); it meets the requirement and nothing cheaper does at Digi-Key. A rheostat use at 1k suits wirewound. Taper and the 'solid' reading rest on Digi-Key's parameters and the distributor listings of TE's data because TE's datasheet PDF was not readable; its body is about 22.6 x 23.5 mm per TE's page for TW1502KA. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists this part was not checked, and a Mouser source is to be added with `bun run parts source` if it does.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/te-connectivity-passive-product/TW1102KA/2364186",
+      "sku": "A105861-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 16.65
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 13.831
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 12.836
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 12.1282
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 11.4578
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 10.62576
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 10.03564
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 9.47763
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

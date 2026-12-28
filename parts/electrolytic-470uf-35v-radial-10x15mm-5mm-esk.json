@@ -1,0 +1,118 @@
+{
+  "id": "electrolytic-470uf-35v-radial-10x15mm-5mm-esk",
+  "kind": "capacitor",
+  "description": "470 uF 35 V +-20% radial aluminium electrolytic, 10 x 15 mm can, 5 mm lead spacing, KEMET ESK477M035AH2AA",
+  "manufacturer": "KEMET",
+  "mpn": "ESK477M035AH2AA",
+  "specs": {
+    "farads": 0.00047,
+    "volts": 35,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 5,
+    "diameterMm": 10,
+    "polarised": true,
+    "dielectric": "electrolytic"
+  },
+  "parameters": {
+    "body-height-mm": 17
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESK477M035AH2AA/13176677",
+      "note": "Digi-Key Product Information API, 2026-12-27: exact match for ESK477M035AH2AA (KEMET), 470 uF 35 V radial aluminium electrolytic."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27): ratings row '35 V, 470 uF, 10 x 15, ... ESK477M035AH2(1)'; Digi-Key Product Information API, 2026-12-27: 'Capacitance: 470 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27): ratings row '35 V, 470 uF, 10 x 15, ... ESK477M035AH2(1)', rated voltage 35 VDC (surge 44 V); Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 35 V'. The board's 24 V rail needs 35 V."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27), Part Number System: tolerance M = +-20 %, and Performance Characteristics 'Capacitance Tolerance +-20% at 120 Hz/20C'. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27): ratings row '35 V, 470 uF, 10 x 15, ... ESK477M035AH2(1)'. Dimensions table, size code H2: D 10 +-0.5, L 15 +-2, P 5 +-0.5; packaging AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 5.00mm'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27): ratings row '35 V, 470 uF, 10 x 15, ... ESK477M035AH2(1)'. Dimensions table, size code H2: D 10 +-0.5, L 15 +-2, P 5 +-0.5; packaging AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 10.00mm Dia'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27): heading 'Radial Aluminum Electrolytic Capacitors'; usage notes on verifying polarization; the marking drawing shows a 'Polarity Stripe (-)'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27), page 1 heading: 'Radial Aluminum Electrolytic Capacitors'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-27), Dimensions table, size code H2: D 10 +-0.5, L 15 +-2, P 5 +-0.5; packaging AA = bulk, straight leads, so 17.0 mm at most; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 17.00mm'."
+    }
+  ],
+  "why": "KEMET ESK477M035AH2AA: 470 uF 35 V +-20 % radial aluminium electrolytic in a 10 x 15 mm can with 5.0 mm straight leads (size H2), the CP_Radial_D10.0mm_P5.00mm footprint's size, for the CHARACTER bypass (audio-coupling position). 85 C 2000 h general-purpose family. Digi-Key box, stock 838; breaks 1 at 0.60, 10 at 0.375, 50 at 0.2786 and 200 at 0.22245 USD, so 0.2786 at 50 and no 100 break, against 0.3226 at 100 for the existing Panasonic part. Mouser's API refused every call on 2026-12-27 (HTTP 403, maximum calls per day exceeded), so this entry has a Digi-Key source only; whether Mouser lists this part was not checked, and a Mouser source is to be added with `bun run parts source` if it does.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESK477M035AH2AA/13176677",
+      "sku": "399-ESK477M035AH2AA-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.6
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.375
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2786
+        },
+        {
+          "quantity": 200,
+          "unitPrice": 0.22245
+        },
+        {
+          "quantity": 600,
+          "unitPrice": 0.19047
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.17848
+        },
+        {
+          "quantity": 2600,
+          "unitPrice": 0.16
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.14981
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}
