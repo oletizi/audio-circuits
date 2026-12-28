@@ -1,6 +1,6 @@
 {
-  "sha256": "e21cd43c942c69f76a4712b02603487681a7d402c38f7ef31fb0d337eebb0f28",
+  "sha256": "fd4e24bffa90ab8617250ce750cc0967937b13d53e6648f252fbfe76a6e323ae",
   "reviewer": "independent requirements reviewer (agent), part-selection plan Task 9",
-  "commit": "2b730988",
+  "commit": "24349af7",
   "verdict": "docs/superpowers/plans/2026-12-27-part-selection-execution/reviews/h7-seed-stack-seed-requirements-verdict.md"
 }

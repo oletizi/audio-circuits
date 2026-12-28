@@ -5,7 +5,8 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 against `circuits/h7-seed-bench/blocks/seed.ts`, the stack's layout height model and the stack design's owner
 decisions.
 
-**Overall, second re-review at `2b730988`: APPROVED.** At `a00bd6dd` the verdict was CHANGES REQUIRED: J1 and J2
+**Overall, third re-review at `24349af7`: APPROVED** (the record is bound to `24349af7`; see the last section).
+Second re-review at `2b730988`: APPROVED. At `a00bd6dd` the verdict was CHANGES REQUIRED: J1 and J2
 were `footprint` positions, which do not hold mating. Both re-reviews are at the end. At `6a961676` the verdict was CHANGES REQUIRED for J1 and J2, and the proposed owner question
 was not to go to the owner. The revision withdraws that question. The original review below is kept as written.
 
@@ -106,5 +107,33 @@ Note, not a failure: the bound is one-sided. It does not refuse a contact sized 
 would not grip a 0.635 mm post. I know of no 2.54 mm 1 x 20 strip like that. A minimum-accepted-lead bound would close
 it if one ever turns up.
 
+The record written at that commit (sha256 `e21cd43c…`, commit `2b730988`) is superseded by the one below.
+
+## Third re-review at `24349af7`: APPROVED
+
+The revision is `git diff 2b730988 24349af7 -- circuits/h7-seed-stack/bom/seed.ts`. The change:
+
+- `accepts-square-lead-mm` goes from a minimum of 0.64 to 0.635.
+- Its source and the module comment now cite the Seed's own pin.
+- The `FOOTPRINT` constant is renamed `SOCKET_PART_SOURCE`. The pitch, pins and rows sources keep the same text.
+
+`git diff --quiet 2b730988 24349af7` over `conditions.ts` and the power, audio-in, audio-out, bypass and io modules exits
+0, and their sha256 values are unchanged from their committed records.
+
+**The citation checks out.** `docs/h7-platform/mechanical-and-controls.md:239-245` is FIG-SEED-IN-SOCKETS, whose
+inputs are the Daisy Seed datasheet v1.2.0 p. 10 (:241). Line 245 reads "It mates: its 0.635 square posts are inside
+the '0,64 square' the receptacle accepts". The cited range 240-245 includes it. The :216 and decisions.md:207-208
+citations now support only the clause about the fitted socket, which is what they say.
+
+**The value is right.** 0.635 mm is 0.025 in, the Seed's stated post. A contact must accept at least the post it
+holds, so the bound is the post itself. The old 0.64 was a rounding, and it would have refused a socket that states
+exactly ".025 in" or "0.635 mm" square, a case the circuit does not refuse. The 801-43 (0.64) still meets it. The
+mating fix from the second re-review stands. The one-sided-bound note there still applies, and it is still not a
+failure.
+
+Envelope matching itself changed between the reviews: tier 1 now compares `specs.device` instead of `specs.type`
+(`tools/bom/requirement-fit.ts`, commit 23ac32e7). The semantics are the same, so the earlier findings on every board
+still hold.
+
 Review record: `boards/h7-seed-stack-seed/requirements-review.json`, sha256
-`e21cd43c942c69f76a4712b02603487681a7d402c38f7ef31fb0d337eebb0f28` of `canonicalRequirementsJson` at `2b730988`.
+`fd4e24bffa90ab8617250ce750cc0967937b13d53e6648f252fbfe76a6e323ae` of `canonicalRequirementsJson` at `24349af7`.
