@@ -6,7 +6,7 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 `circuits/h7-seed-bench/pin21.ts`, `circuits/h7-seed-bench/supplies.ts` and docs/h7-platform/analog.md sections 9.6
 to 11. These are the proposer's requirements and I have not rewritten them.
 
-**Overall, re-review at `a00bd6dd`: APPROVED.** At `6a961676` the verdict was CHANGES REQUIRED, for 14 resistor
+**Overall, re-review at `63ff7cdd` (body-height bound): CHANGES REQUIRED** (C87, see the last section). Re-review at `a00bd6dd`: APPROVED. At `6a961676` the verdict was CHANGES REQUIRED, for 14 resistor
 positions. The original review below is kept as written. The re-review is at the end.
 
 ## The failure, stated once
@@ -112,3 +112,41 @@ the headers are unchanged from the original review. With these constraints, powe
 
 Review record: `boards/h7-seed-stack-io/requirements-review.json`, sha256
 `d75e6da1f6cda6fd868d06ec64c65aed78effe0197562df2d325d495d2fdd7d5` of `canonicalRequirementsJson` at `a00bd6dd`.
+
+## Re-review at `63ff7cdd`, the body-height bound: CHANGES REQUIRED
+
+The revision is `git diff 24349af7 63ff7cdd -- circuits/h7-seed-stack/bom/`. It adds one board-level requirement,
+`bodyHeightMaxMm` = `STACK_BODY_HEIGHT_MAX` (bom/conditions.ts:181-197), applied by `boundedStackRequirements`
+(:199-206) on power, audio-in, audio-out, bypass and io. Each of those modules changes only the call from
+`stackRequirements` to `boundedStackRequirements` and its import. `seed.ts` is byte-identical to `24349af7`.
+
+- **Value and quantity: right.** 13.6 mm is `heightLimit()` (circuits/h7-seed-stack/layout/frame.ts:75-78):
+  STANDOFF 16.0 less LEAD_PROTRUSION 1.4 (CR-SEED-LEAD-TRIM) less PART_CLEARANCE 1.0. It is imported, not typed.
+  `heightCensus` (layout/heights.ts:133-150) compares every back-face part's `above` against exactly
+  `heightLimit()` and subtracts nothing further. `above` is the body's height above its face at the data sheet's
+  maximum (heights.ts:5), the same definition the tool reads from `body-height-mm` (`tools/bom/requirement-fit.ts`
+  `heightMisfit`, at HEAD). An unstated height is a misfit, not a pass.
+- **Source: right.** It cites frame.ts:75-78 with each term's own source, and heights.ts:133 for the comparison.
+- **Seed exemption: right.** `REARMOST = "seed"` (heights.ts:114), and the census gives the rearmost board
+  `limit = undefined` (heights.ts:134). The owner's open-backed case puts nothing behind it (stack design spec
+  :31-36).
+- **Which lines it reaches:** the physical kinds in `UPRIGHT_KINDS` (tools/bom/needs.ts:163-166 at HEAD), which are
+  radial and disc capacitors, socket strips, pin headers, DIP, TO-92, TO-220 and trimmers.
+
+**FAIL: C87 (`io_c_shld`), a laid-down part held to an upright height.** By the owner's G357 (docs/known-gaps.md:5575;
+circuits/h7-seed-stack/laid-down.ts:19-32), the S472M47Z5UP63K7R stands 16.8 (Vishay 28515 pp. 2, 4) upright. That is over 13.6, which is why the owner
+ruled it laid down. Its footprint was changed so that it stands 4.5 on C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown, and the census reads 4.5 on C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown from that
+footprint's record (layout/heights.ts:44-56). The bound reaches this line anyway, because its physical kind is in
+`UPRIGHT_KINDS`: `TO220` matches `Horizontal_TabDown` (tools/bom/footprints.ts:54), and `DISC_CAPACITOR` takes any
+suffix, `_LaidDown` included (:49-50). It then compares the candidate's per-part `body-height-mm`, which is
+"its datasheet maximum above the face it sits on", a single number with no mounting attached.
+
+- If that figure is the data sheet's standing height, the bound refuses C87, the S472M47Z5UP63K7R included, although the
+  census and G357 accept it.
+- If the figure is the laid-down one, the catalog entry is wrong for every vertical use of the same part.
+
+Either way this line is not compared on the quantity the census compares. The bound's value is right. Its reach is
+wrong. Remedy, for the proposer or the tool's owner: a laid-down line must be held to the height its footprint
+gives, or left out of the bound, as an axial part is. A per-part standing height must not be compared against it.
+No review record is written for this board. The record committed at `a00bd6dd` no longer matches
+the requirements, and `checkRequirementsReview` refuses it, as it should.

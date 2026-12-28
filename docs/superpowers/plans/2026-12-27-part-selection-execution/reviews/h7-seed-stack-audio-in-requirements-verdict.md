@@ -5,7 +5,7 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 against `circuits/h7-seed-bench/blocks/audio-in.ts` and docs/h7-platform/analog.md sections 6.2 to 6.7. Both channels
 are the same circuit, so each row covers L and R. These are the proposer's requirements and I have not rewritten them.
 
-**Overall, re-review at `a00bd6dd`: APPROVED.** At `6a961676` the verdict was CHANGES REQUIRED, for C10 and C15.
+**Overall, re-review at `63ff7cdd` (body-height bound): APPROVED.** Re-review at `a00bd6dd`: APPROVED. At `6a961676` the verdict was CHANGES REQUIRED, for C10 and C15.
 The original review below is kept as written. The re-review is at the end.
 
 ## Positions
@@ -73,3 +73,29 @@ Nothing else broke. Every other position is unchanged from the original review, 
 
 Review record: `boards/h7-seed-stack-audio-in/requirements-review.json`, sha256
 `4ec058da921facdd2de89137610792b9108d5bb3fd443977448ae4bc473cb61c` of `canonicalRequirementsJson` at `a00bd6dd`.
+
+## Re-review at `63ff7cdd`, the body-height bound: APPROVED
+
+The revision is `git diff 24349af7 63ff7cdd -- circuits/h7-seed-stack/bom/`. It adds one board-level requirement,
+`bodyHeightMaxMm` = `STACK_BODY_HEIGHT_MAX` (bom/conditions.ts:181-197), applied by `boundedStackRequirements`
+(:199-206) on power, audio-in, audio-out, bypass and io. Each of those modules changes only the call from
+`stackRequirements` to `boundedStackRequirements` and its import. `seed.ts` is byte-identical to `24349af7`.
+
+- **Value and quantity: right.** 13.6 mm is `heightLimit()` (circuits/h7-seed-stack/layout/frame.ts:75-78):
+  STANDOFF 16.0 less LEAD_PROTRUSION 1.4 (CR-SEED-LEAD-TRIM) less PART_CLEARANCE 1.0. It is imported, not typed.
+  `heightCensus` (layout/heights.ts:133-150) compares every back-face part's `above` against exactly
+  `heightLimit()` and subtracts nothing further. `above` is the body's height above its face at the data sheet's
+  maximum (heights.ts:5), the same definition the tool reads from `body-height-mm` (`tools/bom/requirement-fit.ts`
+  `heightMisfit`, at HEAD). An unstated height is a misfit, not a pass.
+- **Source: right.** It cites frame.ts:75-78 with each term's own source, and heights.ts:133 for the comparison.
+- **Seed exemption: right.** `REARMOST = "seed"` (heights.ts:114), and the census gives the rearmost board
+  `limit = undefined` (heights.ts:134). The owner's open-backed case puts nothing behind it (stack design spec
+  :31-36).
+- **Which lines it reaches:** the physical kinds in `UPRIGHT_KINDS` (tools/bom/needs.ts:163-166 at HEAD), which are
+  radial and disc capacitors, socket strips, pin headers, DIP, TO-92, TO-220 and trimmers.
+
+This board has no laid-down part (circuits/h7-seed-stack/laid-down.ts:19-32 lays down only power U2 and io C87).
+Every upright line here sits under 13.6 in the census, so the bound refuses nothing the circuit accepts.
+
+Review record: `boards/h7-seed-stack-audio-in/requirements-review.json`, sha256
+`b0bb56607949af16a2fca1da60d6bdb2324ba65f5412e4090644edfa1d1c061a` of `canonicalRequirementsJson` at `63ff7cdd`.

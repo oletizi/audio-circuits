@@ -1,6 +1,6 @@
 {
-  "sha256": "4ec058da921facdd2de89137610792b9108d5bb3fd443977448ae4bc473cb61c",
+  "sha256": "b0bb56607949af16a2fca1da60d6bdb2324ba65f5412e4090644edfa1d1c061a",
   "reviewer": "independent requirements reviewer (agent), part-selection plan Task 9",
-  "commit": "a00bd6dd",
+  "commit": "63ff7cdd",
   "verdict": "docs/superpowers/plans/2026-12-27-part-selection-execution/reviews/h7-seed-stack-audio-in-requirements-verdict.md"
 }

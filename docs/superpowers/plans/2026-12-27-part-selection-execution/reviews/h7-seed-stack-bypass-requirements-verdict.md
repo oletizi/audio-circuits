@@ -5,7 +5,7 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 against `circuits/h7-seed-bench/blocks/bypass.ts`, `circuits/h7-seed-bench/bypass-drive.ts` and
 docs/h7-platform/architecture.md section 4.9.
 
-**Overall: APPROVED.**
+**Overall, re-review at `63ff7cdd` (body-height bound): APPROVED.** At `6a961676`: APPROVED.
 
 ## Positions
 
@@ -28,3 +28,29 @@ The block's comments and `bypass-drive.ts` were searched for tolerances, voltage
 
 Review record: `boards/h7-seed-stack-bypass/requirements-review.json`, sha256
 `7573c4fa9b24f67476c5b80b5d46134682fa99aa0c3e6df9443667598fee0447` of `canonicalRequirementsJson` at `6a961676`.
+
+## Re-review at `63ff7cdd`, the body-height bound: APPROVED
+
+The revision is `git diff 24349af7 63ff7cdd -- circuits/h7-seed-stack/bom/`. It adds one board-level requirement,
+`bodyHeightMaxMm` = `STACK_BODY_HEIGHT_MAX` (bom/conditions.ts:181-197), applied by `boundedStackRequirements`
+(:199-206) on power, audio-in, audio-out, bypass and io. Each of those modules changes only the call from
+`stackRequirements` to `boundedStackRequirements` and its import. `seed.ts` is byte-identical to `24349af7`.
+
+- **Value and quantity: right.** 13.6 mm is `heightLimit()` (circuits/h7-seed-stack/layout/frame.ts:75-78):
+  STANDOFF 16.0 less LEAD_PROTRUSION 1.4 (CR-SEED-LEAD-TRIM) less PART_CLEARANCE 1.0. It is imported, not typed.
+  `heightCensus` (layout/heights.ts:133-150) compares every back-face part's `above` against exactly
+  `heightLimit()` and subtracts nothing further. `above` is the body's height above its face at the data sheet's
+  maximum (heights.ts:5), the same definition the tool reads from `body-height-mm` (`tools/bom/requirement-fit.ts`
+  `heightMisfit`, at HEAD). An unstated height is a misfit, not a pass.
+- **Source: right.** It cites frame.ts:75-78 with each term's own source, and heights.ts:133 for the comparison.
+- **Seed exemption: right.** `REARMOST = "seed"` (heights.ts:114), and the census gives the rearmost board
+  `limit = undefined` (heights.ts:134). The owner's open-backed case puts nothing behind it (stack design spec
+  :31-36).
+- **Which lines it reaches:** the physical kinds in `UPRIGHT_KINDS` (tools/bom/needs.ts:163-166 at HEAD), which are
+  radial and disc capacitors, socket strips, pin headers, DIP, TO-92, TO-220 and trimmers.
+
+This board has no laid-down part (circuits/h7-seed-stack/laid-down.ts:19-32 lays down only power U2 and io C87).
+Every upright line here sits under 13.6 in the census, so the bound refuses nothing the circuit accepts.
+
+Review record: `boards/h7-seed-stack-bypass/requirements-review.json`, sha256
+`173c7f9b92fb253ef067ee903cff30c1de9f14c946d162cdb2afcb41b1c0d599` of `canonicalRequirementsJson` at `63ff7cdd`.
