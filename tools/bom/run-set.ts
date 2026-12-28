@@ -116,9 +116,12 @@ export async function setPickedOrder(dir: string, deps: BomDeps): Promise<{
   readonly set: BomSet
   readonly boards: readonly PickedBoard[]
   readonly order: PickedOrder
+  /** Each member whose own list is not complete, with the report `make bom` prints for it. */
+  readonly incomplete: readonly { readonly board: string; readonly report: string }[]
 }> {
-  const { set, pickedBoards, order } = await evaluateMembers(dir, deps)
-  return { set, boards: pickedBoards, order }
+  const { set, evaluated, pickedBoards, order } = await evaluateMembers(dir, deps)
+  const incomplete = evaluated.filter((entry) => !entry.member.complete).map((entry) => ({ board: entry.member.name, report: entry.report }))
+  return { set, boards: pickedBoards, order, incomplete }
 }
 
 async function evaluateSet(dir: string, deps: BomDeps): Promise<SetEvaluation> {

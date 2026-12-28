@@ -132,3 +132,54 @@ test("availability takes no flags", async () => {
     expect(errors.join("\n")).toContain('"--force"')
   })
 })
+
+test("an unpicked required line exits 2 before any lookup, naming the line and pointing at make bom", async () => {
+  await inTree(async (dir) => {
+    const lookups: string[] = []
+    const errors: string[] = []
+    const lines: string[] = []
+    const code = await runCli(["availability"], {
+      cwd: dir, log: (line) => lines.push(line), error: (line) => errors.push(line),
+      availabilityDeps: { ...demoDeps(boardFs(dir, bomJson()), CATALOG), clients: stocked(1000, lookups) },
+    })
+    expect(code).toBe(2)
+    expect(lookups).toEqual([])
+    expect(errors.join("\n")).toContain("not an approved, complete order")
+    expect(errors.join("\n")).toContain("make bom")
+    expect(errors.join("\n")).toContain(DEMO_LINE_KEY)
+    expect(lines.join("\n")).not.toContain("still available")
+  })
+})
+
+test("a bom.json line the circuit no longer has exits 2 before any lookup, naming the line", async () => {
+  await inTree(async (dir) => {
+    const lookups: string[] = []
+    const errors: string[] = []
+    const stale = "resistor 1K [control]"
+    const bom = bomJson({ [DEMO_LINE_KEY]: rulePick(fittingResistor().id), [stale]: rulePick(fittingResistor().id) })
+    const code = await runCli(["availability"], {
+      cwd: dir, log: () => {}, error: (line) => errors.push(line),
+      availabilityDeps: { ...demoDeps(boardFs(dir, bom), CATALOG), clients: stocked(1000, lookups) },
+    })
+    expect(code).toBe(2)
+    expect(lookups).toEqual([])
+    expect(errors.join("\n")).toContain(stale)
+    expect(errors.join("\n")).toContain("make bom")
+  })
+})
+
+test("in a set, a member with an unpicked line exits 2 before any lookup, naming the member", async () => {
+  const setDir = path.join(SET_ROOT, "demo-set")
+  const files = boardFs("/repo/boards/demo", PICKED, {
+    [path.join(setDir, "bom-set.json")]: setJson(["board-a"], 1), ...memberFiles("board-a", { lines: {} }),
+  })
+  const lookups: string[] = []
+  const errors: string[] = []
+  const code = await runCli(["availability"], {
+    cwd: setDir, log: () => {}, error: (line) => errors.push(line),
+    availabilityDeps: { ...setDeps(files, { "board-a": { resistors: 1 } }), clients: stocked(1000, lookups) },
+  })
+  expect(code).toBe(2)
+  expect(lookups).toEqual([])
+  expect(errors.join("\n")).toContain("board-a: the BOM is not an approved, complete order")
+})

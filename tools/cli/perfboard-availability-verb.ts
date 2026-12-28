@@ -18,6 +18,7 @@ import path from "node:path"
 import { boardHere, reportLines } from "./perfboard-support.ts"
 import { buysOf, checkAvailability, type AvailabilityReport } from "../bom/availability.ts"
 import { evaluate } from "../bom/run.ts"
+import { isComplete, reportText } from "../bom/report.ts"
 import { holdsBomSet, setPickedOrder } from "../bom/run-set.ts"
 import type { SelectDeps } from "../bom/select.ts"
 import { realClientDeps, safeErrorMessage, supplierClients, type ClientDeps } from "../suppliers/clients.ts"
@@ -27,6 +28,14 @@ function merge(reports: readonly AvailabilityReport[]): AvailabilityReport {
     unavailable: reports.flatMap((report) => report.unavailable),
     failures: reports.flatMap((report) => report.failures),
   }
+}
+
+/** Why a list that `make bom` would refuse is not an order whose availability can be asked of. */
+function notApproved(report: string): string {
+  return (
+    "the BOM is not an approved, complete order, so there are no approved picks to look up: a required line has no pick, " +
+    `or bom.json names a line the circuit no longer has, or a pick no longer fits. Run make bom to see why:\n${report}`
+  )
 }
 
 async function checkBoard(cwd: string, deps: SelectDeps, error: (line: string) => void): Promise<AvailabilityReport | undefined> {
@@ -40,11 +49,20 @@ async function checkBoard(cwd: string, deps: SelectDeps, error: (line: string) =
     )
     return undefined
   }
+  if (!isComplete(evaluation.report)) {
+    return { unavailable: [], failures: [notApproved(reportText(evaluation.report))] }
+  }
   return checkAvailability(evaluation.bom, evaluation.catalog, buysOf(evaluation.order), deps.clients)
 }
 
 async function checkSet(cwd: string, deps: SelectDeps): Promise<AvailabilityReport> {
-  const { boards, order } = await setPickedOrder(cwd, deps)
+  const { boards, order, incomplete } = await setPickedOrder(cwd, deps)
+  if (incomplete.length > 0) {
+    return {
+      unavailable: [],
+      failures: incomplete.map((member) => `${member.board}: ${notApproved(member.report)}`),
+    }
+  }
   const buys = buysOf(order)
   const reports: AvailabilityReport[] = []
   for (const board of boards) {
