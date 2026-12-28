@@ -5,19 +5,23 @@
  *   bun tools/bom/compare-orders.ts <old-commit> <set-dir> [--highlight <board>:<designator> ...]
  *
  * The old BOM.md is read with `git show <old-commit>:<set-dir>/BOM.md`; the new one from the working
- * tree. The two renderings differ in format (the new one adds Order site / Live check sections and
- * suffixes each part id with its site), so each is read by the header of the table it needs and a
- * header this file does not recognise is refused. Lines are matched across the two orders by the
+ * tree. The renderings differ in format (a later one adds Order site / Live check sections and
+ * suffixes each part id with its site; the current one puts the site in its own column and names
+ * each Covers row's requirement), so each is read by the header of the table it needs and a header
+ * this file does not recognise is refused. Lines are matched across the two orders by the
  * designators they cover (board and reference), never by part id, because a changed part has a
  * different id. A designator in only one order is printed as added or removed.
  *
- * Nothing here names a board or a part: which designators to single out arrives as `--highlight`. (Not `--watch`: bun consumes that flag itself.)
+ * Nothing here names a board or a part: which designators to single out arrives as `--highlight`.
+ * (Not `--watch`: bun consumes that flag itself.)
  */
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
+/** The Parts headers this reads: without a Site column (the part id may carry "@<site>"), and with one. */
 const PARTS_HEADER = "| Part | Covers | Total | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |"
+const PARTS_SITE_HEADER = "| Part | Site | Covers | Total | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |"
 const TOTALS_HEADER = "| Supplier | Currency | Total |"
 
 export interface SiteBuy {
@@ -45,17 +49,18 @@ export interface ParsedOrder {
   readonly totals: readonly OrderTotal[]
 }
 
-function tableRows(markdown: string, heading: string, header: string, label: string): string[][] {
+function tableRows(markdown: string, heading: string, headers: readonly string[], label: string): { header: string; rows: string[][] } {
   const lines = markdown.split("\n")
   const at = lines.findIndex((line) => line === heading)
   if (at < 0) throw new Error(`${label}: no "${heading}" section; this tool reads BOM.md renderings that have one`)
   let cursor = at + 1
   while (cursor < lines.length && lines[cursor] === "") cursor++
   const found = lines[cursor]
-  if (found !== header) {
+  const header = headers.find((known) => known === found)
+  if (header === undefined) {
     throw new Error(
       `${label}: the table under "${heading}" has the header\n  ${found}\nwhich this tool does not recognise. ` +
-        `It reads\n  ${header}\nAdd a reader for the new format here rather than guessing at its columns.`,
+        `It reads\n  ${headers.join("\n  ")}\nAdd a reader for the new format here rather than guessing at its columns.`,
     )
   }
   const width = header.split("|").length - 2
@@ -67,7 +72,7 @@ function tableRows(markdown: string, heading: string, header: string, label: str
     }
     rows.push(cells)
   }
-  return rows
+  return { header, rows }
 }
 
 function money(text: string, label: string): { amount: number; currency: string } {
@@ -79,24 +84,28 @@ function money(text: string, label: string): { amount: number; currency: string 
 function parseCovers(cell: string, label: string): string[] {
   const keys: string[] = []
   for (const segment of cell.split("<br>")) {
-    const match = /^(\S+) \((\d+)\): (.+)$/.exec(segment)
+    // `<board> (<count>): <what>`, or with the requirement the line states: `<board> (<count>) [<requirement>]: <what>`.
+    const match = /^(\S+) \((\d+)\)(?: \[[^\]]*\])?: (.+)$/.exec(segment)
     if (match === null) throw new Error(`${label}: cannot read the Covers segment "${segment}"`)
-    const refs = match[3].split(", ")
+    const [, board, count, what] = match
+    const refs = what.split(", ")
     if (!refs.every((ref) => /^[A-Za-z]+\d+$/.test(ref))) {
       // An extra the circuit model does not carry (a socket, say) is described in words, not by
       // designator; the words are its identity.
-      keys.push(`${match[1]}:${match[3]}`)
+      keys.push(`${board}:${what}`)
       continue
     }
-    if (refs.length !== Number(match[2])) {
-      throw new Error(`${label}: Covers segment "${segment}" says ${match[2]} but lists ${refs.length}`)
+    if (refs.length !== Number(count)) {
+      throw new Error(`${label}: Covers segment "${segment}" says ${count} but lists ${refs.length}`)
     }
-    for (const ref of refs) keys.push(`${match[1]}:${ref}`)
+    for (const ref of refs) keys.push(`${board}:${ref}`)
   }
   return keys
 }
 
-function parseLine(cells: string[], label: string): OrderLine {
+function parseLine(row: string[], withSite: boolean, label: string): OrderLine {
+  // The Site column is read from the links, one per site, so it is dropped here.
+  const cells = withSite ? [row[0], ...row.slice(2)] : row
   const [partCell, coversCell, , buyCell, , , linksCell, unitCell, costCell] = cells
   const part = partCell.replace(/@.*$/, "")
   const where = `${label}, part ${part}`
@@ -118,8 +127,9 @@ function parseLine(cells: string[], label: string): OrderLine {
 }
 
 export function parseOrder(markdown: string, label: string): ParsedOrder {
-  const lines = tableRows(markdown, "## Parts", PARTS_HEADER, label).map((cells) => parseLine(cells, label))
-  const totals = tableRows(markdown, "## Totals", TOTALS_HEADER, label).map((cells) => {
+  const parts = tableRows(markdown, "## Parts", [PARTS_HEADER, PARTS_SITE_HEADER], label)
+  const lines = parts.rows.map((cells) => parseLine(cells, parts.header === PARTS_SITE_HEADER, label))
+  const totals = tableRows(markdown, "## Totals", [TOTALS_HEADER], label).rows.map((cells) => {
     const total = Number(cells[2])
     if (Number.isNaN(total)) throw new Error(`${label}: total "${cells[2]}" is not a number`)
     return { site: cells[0], currency: cells[1], total }
@@ -269,7 +279,13 @@ export function compareOrders(
   return out.join("\n")
 }
 
-function main(argv: readonly string[]): void {
+export interface CompareArgs {
+  readonly oldCommit: string
+  readonly setDir: string
+  readonly watch: readonly string[]
+}
+
+export function parseArgs(argv: readonly string[]): CompareArgs {
   const watch: string[] = []
   const positional: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -288,6 +304,11 @@ function main(argv: readonly string[]): void {
     throw new Error("usage: bun tools/bom/compare-orders.ts <old-commit> <set-dir> [--highlight <board>:<designator> ...]")
   }
   const [oldCommit, setDir] = positional
+  return { oldCommit, setDir, watch }
+}
+
+function main(argv: readonly string[]): void {
+  const { oldCommit, setDir, watch } = parseArgs(argv)
   const oldMarkdown = execFileSync("git", ["show", `${oldCommit}:${join(setDir, "BOM.md")}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
   const newMarkdown = readFileSync(join(setDir, "BOM.md"), "utf8")
   console.log(compareOrders(oldMarkdown, newMarkdown, watch, { old: `${oldCommit}`, new: "working tree" }))

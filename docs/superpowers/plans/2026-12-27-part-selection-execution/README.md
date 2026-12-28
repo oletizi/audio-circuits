@@ -21,8 +21,11 @@ The staged preamp selected on Mouser alone, 83.05 USD.
 The h7 Seed stack set (six boards) selected with Mouser as the main site, 182.05 USD, plus two lines Mouser has no
 qualifying part for, bought at Digi-Key for 6.62 USD: the 12 V regulator (an alternate order code, after the live
 check found the first Digi-Key choice out of stock) and the 4.7 nF high-voltage disc capacitor. The order costs
-188.67 USD in all. The order built before the plan, priced the same way, comes to 217.40 USD, so the selection saves
-28.73 USD on this set. The biggest single saving is the Seed's 20-pin socket strips (15.18 USD); the 1 nF capacitor
+188.67 USD in all. The order built before the plan comes to 217.40 USD. That figure was not priced by the tool's
+procedure: it was added up by hand from two figures in the old BOM.md, the Mouser file's total and the one regulator
+bought at Digi-Key, as comparison.md says. The difference is 28.73 USD on this set. The old prices were checked
+2026-12-25 and 2026-12-26 and the new ones 2026-12-27, so the difference includes any price movement between those
+dates as well as the change of parts. The biggest single saving is the Seed's 20-pin socket strips (15.18 USD); the 1 nF capacitor
 the owner questioned, and the 1.5 MOhm resistors with no Mouser stock, were both replaced. comparison.md has every
 line and the command that reproduces it. The part the owner remembered as not regularly stocked could not be
 identified from the repository.

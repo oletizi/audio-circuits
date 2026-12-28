@@ -19,6 +19,8 @@ export const SET_ROOT = "/repo/boards"
 export interface MemberShape {
   readonly resistors: number
   readonly pads?: number
+  /** How many of the resistors (the last ones) take the supply role instead of control. */
+  readonly supply?: number
 }
 
 function resistor(index: number): Component {
@@ -58,8 +60,9 @@ function designatorsOf(shape: MemberShape): Record<string, string> {
 
 function requirementsOf(shape: MemberShape): BoardRequirements {
   return {
-    positions: Object.fromEntries(range(shape.resistors).map((index) =>
-      [`r${index}`, { kind: "role", role: "control", constraints: [], why: "test fixture" }])),
+    positions: Object.fromEntries(range(shape.resistors).map((index) => [`r${index}`, {
+      kind: "role", role: index > shape.resistors - (shape.supply ?? 0) ? "supply" : "control", constraints: [], why: "test fixture",
+    }])),
     couplings: [],
     operating: { ambientC: { min: 0, max: 40 }, statement: "test fixture" },
   }
@@ -76,8 +79,8 @@ function moduleOf(shape: MemberShape): Readonly<Record<string, unknown>> {
 }
 
 /** The line key every fixture resistor derives (they are all the same 100k part, role control). */
-export function resistorKey(): string {
-  return `resistor 100K ${RESISTOR_FOOTPRINT.split(":")[1] ?? ""} [control]`
+export function resistorKey(role = "control"): string {
+  return `resistor 100K ${RESISTOR_FOOTPRINT.split(":")[1] ?? ""} [${role}]`
 }
 
 export function memberDir(name: string): string {

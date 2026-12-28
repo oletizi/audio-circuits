@@ -38,6 +38,11 @@ The comparable pair is the order a person would actually have placed. Old: the M
 USD, and the offline search with every line free to go to either site finds 144.60 USD, which BOM.md states and
 which is a search result, not a claim of the cheapest possible order.
 
+The two orders were priced on different days. Every price in the old BOM.md was checked 2026-12-25 or 2026-12-26
+(108 and 11 source links), and every price in the new one 2026-12-27 (64 links); count the `checked` dates in each
+file to re-derive this. So a saving on a line includes any price movement between those dates, not only the change of
+part.
+
 Line by line
 
 The script prints one line per matched group (62 groups): 23 where the part changed, 39 where the part is the same,

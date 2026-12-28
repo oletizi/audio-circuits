@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test"
-import { compareOrders, parseOrder } from "../../tools/bom/compare-orders.ts"
+import { compareOrders, parseArgs, parseOrder } from "../../tools/bom/compare-orders.ts"
 
 // Every price below is invented for this test and says nothing about a real part.
 const PARTS_HEADER = "| Part | Covers | Total | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |"
@@ -115,4 +115,57 @@ test("refuses a line whose price columns do not line up with its site links", ()
 test("refuses one designator covered by two lines of one order", () => {
   const twice = OLD.replace("board-a (2): R1, R2", "board-a (2): C1, R2")
   expect(() => compareOrders(twice, NEW, [], LABELS)).toThrow(/covered by two lines/)
+})
+
+// The current format: the catalog id and the site in separate columns, each Covers row naming the
+// requirement its line states.
+const SITE_HEADER = "| Part | Site | Covers | Total | Buy | Description | Manufacturer / MPN | Links | Unit price | Line price |"
+const CURRENT = [
+  "## Parts",
+  "",
+  SITE_HEADER,
+  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+  `| cap-x7r | Mouser | board-a (1) [supply tol<=10%]: C1 | 1 | 2 | 1 nF X7R | Acme X7R | ${mouser("x7r")} | 0.20 USD | 0.40 USD |`,
+  `| socket-8 | Mouser | board-a (1) [extra]: DIP-8 socket under U1 (invented) | 1 | 2 | socket | Acme S | ${mouser("s")} | 0.20 USD | 0.40 USD |`,
+  "",
+  "## Totals",
+  "",
+  "| Supplier | Currency | Total |",
+  "| --- | --- | --- |",
+  "| Mouser | USD | 0.80 |",
+  "",
+].join("\n")
+
+test("reads the current format: a Site column, and a requirement label on each Covers row", () => {
+  const order = parseOrder(CURRENT, "current")
+  expect(order.lines.map((line) => line.part)).toEqual(["cap-x7r", "socket-8"])
+  expect(order.lines[0].covers).toEqual(["board-a:C1"])
+  expect(order.lines[1].covers).toEqual(["board-a:DIP-8 socket under U1 (invented)"])
+  expect(compareOrders(OLD, CURRENT, [], LABELS)).toContain("part changed board-a:C1: old cap-c0g")
+})
+
+test("refuses a Covers row whose count disagrees with the designators it lists", () => {
+  const miscounted = OLD.replace("board-a (2): R1, R2", "board-a (3): R1, R2")
+  expect(() => parseOrder(miscounted, "old")).toThrow(/Covers segment "board-a \(3\): R1, R2" says 3 but lists 2/)
+})
+
+test("an extra described in words is matched across the orders by its words, not by a designator", () => {
+  const text = compareOrders(OLD, NEW, ["board-a:DIP-8 socket under U1 (invented)"], LABELS)
+  expect(text).toContain("same part board-a:DIP-8 socket under U1 (invented): old socket-8")
+  expect(text).toContain("board-a:DIP-8 socket under U1 (invented): old socket-8 [Mouser buy 2 line 0.40 USD; Digi-Key buy 2 line 0.40 USD] -> new socket-8")
+  const renamed = NEW.replace("DIP-8 socket under U1 (invented)", "DIP-8 socket, open frame (invented)")
+  const apart = compareOrders(OLD, renamed, [], LABELS)
+  expect(apart).toContain("REMOVED board-a:DIP-8 socket under U1 (invented)")
+  expect(apart).toContain("ADDED board-a:DIP-8 socket, open frame (invented)")
+})
+
+test("parses its arguments: two positionals and any number of --highlight board:designator", () => {
+  expect(parseArgs(["abc123", "boards/s", "--highlight", "b:C1", "--highlight", "b:R2"])).toEqual({
+    oldCommit: "abc123", setDir: "boards/s", watch: ["b:C1", "b:R2"],
+  })
+  expect(parseArgs(["--highlight", "b:C1", "abc123", "boards/s"]).watch).toEqual(["b:C1"])
+  expect(() => parseArgs(["abc123"])).toThrow(/usage: bun tools\/bom\/compare-orders.ts/)
+  expect(() => parseArgs(["abc123", "boards/s", "extra"])).toThrow(/usage:/)
+  expect(() => parseArgs(["abc123", "boards/s", "--highlight"])).toThrow(/--highlight takes <board>:<designator>/)
+  expect(() => parseArgs(["abc123", "boards/s", "--highlight", "C1"])).toThrow(/--highlight takes <board>:<designator>/)
 })

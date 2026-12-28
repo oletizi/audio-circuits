@@ -6,7 +6,7 @@
 import { test, expect } from "bun:test"
 import path from "node:path"
 import { runBomSet } from "../../tools/bom/run-set.ts"
-import { memoryFs } from "./run-fixture.ts"
+import { fittingResistor, memoryFs, rulePick } from "./run-fixture.ts"
 import { memberDir, memberFiles, resistorKey, SET_ROOT, setDeps, setJson } from "./set-fixture.ts"
 
 const SET_DIR = path.join(SET_ROOT, "demo-set")
@@ -24,11 +24,26 @@ test("the same part on two boards is one line with the summed need", async () =>
   expect(text).toContain("# demo-set bill of materials")
   // need 3, cover ceil(3 x 1.1) = 4, not stock: 4 @ 0.10.
   expect(text).toContain(
-    "| resistor-100k-metal-film-0207@Mouser | board-a (2): R1, R2<br>board-b (1): R1 | 3 | 4 | 100k 1/4W metal film",
+    "| resistor-100k-metal-film-0207 | Mouser | board-a (2) [control]: R1, R2<br>board-b (1) [control]: R1 | 3 | 4 | 100k 1/4W metal film",
   )
-  expect(text.match(/resistor-100k-metal-film-0207@Mouser \|/g)?.length).toBe(1)
+  // The catalog id and the site are separate columns; the internal cost key `<id>@<site>` is not shown.
+  expect(text).not.toContain("@Mouser")
+  expect(text.match(/\| resistor-100k-metal-film-0207 \|/g)?.length).toBe(1)
   expect(text).toContain("| Mouser | USD | 0.40 |")
   expect(result.output).toContain(`wrote ${SET_MD}`)
+})
+
+test("one board buying one part on two lines shows each line's requirement on its Covers row, and an extra says extra", async () => {
+  const pick = rulePick(fittingResistor().id)
+  const extra = { part: fittingResistor().id, site: "Mouser", selected: "2026-09-30", quantity: 1, why: "a spare for the jig" }
+  const fs = memoryFs({
+    [SET_FILE]: setJson(["board-a"]),
+    ...memberFiles("board-a", { lines: { [resistorKey()]: pick, [resistorKey("supply")]: pick }, extras: [extra] }),
+  })
+  await runBomSet(SET_DIR, setDeps(fs, { "board-a": { resistors: 3, supply: 1 } }))
+  expect(fs.files.get(SET_MD)).toContain(
+    "| resistor-100k-metal-film-0207 | Mouser | board-a (2) [control]: R1, R2<br>board-a (1) [supply]: R3<br>board-a (1) [extra]: a spare for the jig |",
+  )
 })
 
 test("sets multiplies the need", async () => {
@@ -37,7 +52,7 @@ test("sets multiplies the need", async () => {
   })
   await runBomSet(SET_DIR, setDeps(fs, { "board-a": { resistors: 2 }, "board-b": { resistors: 1 } }))
   // need 3 x 2 = 6, cover ceil(6 x 1.1) = 7.
-  expect(fs.files.get(SET_MD)).toContain("| board-a (2): R1, R2<br>board-b (1): R1 | 6 | 7 |")
+  expect(fs.files.get(SET_MD)).toContain("| board-a (2) [control]: R1, R2<br>board-b (1) [control]: R1 | 6 | 7 |")
 })
 
 test("an incomplete member makes the set incomplete and is named", async () => {
@@ -53,7 +68,7 @@ test("an incomplete member makes the set incomplete and is named", async () => {
   expect(text).toContain("Incomplete: board-b")
   expect(text).toContain("## Not chosen")
   expect(text).toContain(`| board-b | R1 |`)
-  expect(text).toContain("| board-a (2): R1, R2 | 2 | 3 |")
+  expect(text).toContain("| board-a (2) [control]: R1, R2 | 2 | 3 |")
 })
 
 test("a member directory with no perfboard.json refuses, naming it, and writes nothing", async () => {
@@ -91,7 +106,7 @@ test("excluded lines and nothing-to-buy designators are listed under their own h
   expect(text).toMatch(/\| board-b \| R1, R2, R3 \| [^|]+ \| the owner has these \|/)
   expect(text).toContain("## Nothing to buy")
   expect(text).toContain("| board-a | TP1, TP2 | bare test pad | TestPoint_THTPad_D2.0mm_Drill1.0mm |")
-  expect(text).toContain("| board-a (1): R1 | 1 | 2 |")
+  expect(text).toContain("| board-a (1) [control]: R1 | 1 | 2 |")
 })
 
 test("a complete set with no live check in bom-set.json writes no upload file and says so", async () => {
