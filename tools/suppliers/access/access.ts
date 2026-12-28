@@ -70,24 +70,45 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
     return made
   }
 
+  function sendRaw(request: Authorised & AccessRequest): Promise<AccessResponse> {
+    return requestJson(config.send, request.site, {
+      method: request.method,
+      url: request.url,
+      endpointPath: request.endpointPath,
+      headers: request.headers,
+      ...(request.body !== undefined ? { body: request.body } : {}),
+      secrets: request.secrets,
+      ...(request.passStatuses !== undefined ? { passStatuses: request.passStatuses } : {}),
+    })
+  }
+
   function sendQueued(site: SiteDefinition, request: Authorised & AccessRequest): Promise<AccessResponse> {
-    return queueFor(site).add(() =>
-      requestJson(config.send, request.site, {
-        method: request.method,
-        url: request.url,
-        endpointPath: request.endpointPath,
-        headers: request.headers,
-        ...(request.body !== undefined ? { body: request.body } : {}),
-        secrets: request.secrets,
-        ...(request.passStatuses !== undefined ? { passStatuses: request.passStatuses } : {}),
-      }),
-    )
+    return queueFor(site).add(() => sendRaw(request))
   }
 
   async function sendOnce(site: SiteDefinition, request: AccessRequest): Promise<AccessResponse> {
     const authorised = await site.authorise(request, (auth) => sendQueued(site, auth))
-    config.log(`${site.name} ${request.endpointPath}: sent`)
-    return sendQueued(site, { ...request, ...authorised })
+    const full: Authorised & AccessRequest = { ...request, ...authorised }
+    // The retry sits inside the queue slot, so a rate backoff holds this site's queue.
+    return queueFor(site).add(() =>
+      pRetry(
+        () => {
+          config.log(`${site.name} ${request.endpointPath}: sent`)
+          return sendRaw(full)
+        },
+        {
+          retries: site.retry.retries,
+          minTimeout: site.retry.minTimeoutMs,
+          factor: 1,
+          shouldRetry: ({ error }) => site.isRateRefusal(error),
+          onFailedAttempt: ({ error, attemptNumber, retriesLeft }) => {
+            if (retriesLeft > 0 && site.isRateRefusal(error)) {
+              config.log(`${site.name} ${request.endpointPath}: rate refusal, retry ${attemptNumber} of ${site.retry.retries}`)
+            }
+          },
+        },
+      ),
+    )
   }
 
   return {
@@ -101,19 +122,11 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
         )
       }
       const key = JSON.stringify([request.site, request.method, request.endpointPath, request.body ?? null])
-      const response = await cache.wrap(key, () =>
-        pRetry(() => sendOnce(site, request), {
-          retries: site.retry.retries,
-          minTimeout: site.retry.minTimeoutMs,
-          factor: 1,
-          shouldRetry: ({ error }) => site.isRateRefusal(error),
-          onFailedAttempt: ({ error, attemptNumber, retriesLeft }) => {
-            if (retriesLeft > 0 && site.isRateRefusal(error)) {
-              config.log(`${site.name} ${request.endpointPath}: rate refusal, retry ${attemptNumber} of ${site.retry.retries}`)
-            }
-          },
-        }),
-      )
+      const response = await cache.wrap(key, () => {
+        // cache-manager swallows a failed store read and calls this factory; refuse before anything is sent.
+        refuseIfStoreFailed()
+        return sendOnce(site, request)
+      })
       refuseIfStoreFailed()
       config.observe?.(request, response)
       return response

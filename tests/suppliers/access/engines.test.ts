@@ -195,4 +195,47 @@ describe("supplier access engines", () => {
     await access.close()
     expect(starts.length).toBe(0)
   })
+
+  test("refuses, sending nothing, when the store fails after creation", async () => {
+    const file = tempFile()
+    const { send, starts } = scripted([ok])
+    const access = await open(file, send, testSite())
+    await access.request(get("/warm"))
+    writeFileSync(file, Buffer.alloc(8192, 7))
+    writeFileSync(file + "-wal", Buffer.alloc(8192, 7))
+    writeFileSync(file + "-shm", Buffer.alloc(8192, 7))
+    const before = starts.length
+    let message = ""
+    try {
+      await access.request(get("/after-failure"))
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error)
+    }
+    await access.close().catch(() => {})
+    expect(message).toContain(file)
+    expect(starts.length).toBe(before)
+  })
+
+  test("a rate backoff holds the site's queue", async () => {
+    const refusal = { status: 429, body: "slow down" }
+    const { send, starts } = scripted([refusal, ok, ok])
+    const paths: string[] = []
+    const recording: FetchLike = async (url, init) => {
+      paths.push(url)
+      return send(url, init)
+    }
+    const site = testSite({
+      minIntervalMs: 1,
+      retry: { retries: 2, minTimeoutMs: 300 },
+      isRateRefusal: (e) => e instanceof Error && e.message.includes("HTTP 429"),
+    })
+    const access = await open(tempFile(), recording, site)
+    const first = access.request(get("/first"))
+    await Bun.sleep(50)
+    const second = access.request(get("/second"))
+    await Promise.all([first, second])
+    await access.close()
+    expect(paths).toEqual(["https://test.example/first", "https://test.example/first", "https://test.example/second"])
+    expect(starts[2]! - starts[0]!).toBeGreaterThanOrEqual(290)
+  })
 })
