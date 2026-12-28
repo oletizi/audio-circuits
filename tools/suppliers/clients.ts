@@ -65,7 +65,11 @@ export function buildSupplierClient(supplier: SupplierName, deps: ClientDeps): S
       log: deps.log,
     })
   }
-  return digikeyClient(readDigikeyCredentials(deps.readFile, deps.home), deps.fetch, deps.today, deps.now)
+  return digikeyClient(readDigikeyCredentials(deps.readFile, deps.home), deps.fetch, deps.today, deps.now, {
+    now: deps.now,
+    wait: deps.wait,
+    log: deps.log,
+  })
 }
 
 /** Every supported supplier's client, or why it could not be built. */

@@ -28,11 +28,11 @@ const PARTNUMBER_PATH = "search/partnumber"
 const KEYWORD_PATH = "search/keyword"
 
 /**
- * Mouser's published Search API limits: "Up to 30 calls per minute" and "Up to 1,000 calls per
- * day", read from Mouser's own Search API page, https://www.mouser.com/en/api-search/ (the page
- * refused this tool's automated fetch, so the figures were read as that page's text through a
- * web search; the live API's own refusal, HTTP 403 ResourceKey MaxCallPerMinute, confirms a
- * per-minute cap exists). The per-day cap is not paced: a day's worth cannot be waited out, so
+ * Mouser's Search API limits, 30 calls per minute and 1,000 per day, as summarised in
+ * web-search result text of Mouser's Search API page, https://www.mouser.com/en/api-search/.
+ * The page itself was NOT read: it refused this tool's automated fetch. The live API's own
+ * refusal, HTTP 403 ResourceKey MaxCallPerMinute, confirms only that a per-minute cap exists,
+ * not its figure. The per-day cap is not paced: a day's worth cannot be waited out, so
  * `MaxCallPerDay` is refused, never retried.
  */
 export const MOUSER_CALLS_PER_MINUTE = 30

@@ -1,8 +1,7 @@
 import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
-import { mouserClient } from "../../tools/suppliers/mouser.ts"
-import { MOUSER_MAX_RETRIES } from "../../tools/suppliers/mouser.ts"
+import { MOUSER_MAX_RETRIES, mouserClient } from "../../tools/suppliers/mouser.ts"
 import type { FetchLike } from "../../tools/suppliers/types.ts"
 import { fakePacing } from "./pacing-helpers.ts"
 
@@ -59,7 +58,7 @@ test("a MaxCallPerMinute 403 is waited out, reported on stderr with the sku, and
   expect(waits.some((ms) => ms >= 60_000)).toBe(true)
   expect(logged).toHaveLength(1)
   expect(logged[0]).toContain(SKU)
-  expect(logged[0]).toContain("60")
+  expect(logged[0]).toContain("waiting 60 s")
   expect(logged[0]).not.toContain("test-api-key")
 })
 
@@ -83,8 +82,9 @@ test("a persistent MaxCallPerMinute refusal is retried the bound and no more, th
   const { pacing, logged } = fakePacing()
   const fetched = scripted([{ status: 403, body: MINUTE_BODY }])
   await expect(mouserClient(CREDENTIALS, fetched.fetch, TODAY, pacing).lookupSku(SKU)).rejects.toThrow(/MaxCallPerMinute/)
-  expect(fetched.calls()).toBe(MOUSER_MAX_RETRIES + 1)
-  expect(logged).toHaveLength(MOUSER_MAX_RETRIES)
+  expect(MOUSER_MAX_RETRIES).toBe(2)
+  expect(fetched.calls()).toBe(3)
+  expect(logged).toHaveLength(2)
 })
 
 test("keyword search and lookup obey the same pacing", async () => {
@@ -96,4 +96,18 @@ test("keyword search and lookup obey the same pacing", async () => {
   expect(waits).toEqual([])
   await client.lookup("MFR-25FBF52-100K")
   expect(waits).toHaveLength(1)
+})
+
+test("a retry counts against the window: after refusal + retry, only 29 more calls fit", async () => {
+  const { pacing, waits } = fakePacing()
+  // call 1 is refused and retried after a minute; the retry is the only request still in the
+  // window, and every later call is answered 200
+  const fetched = scripted([{ status: 403, body: MINUTE_BODY }, OK])
+  const client = mouserClient(CREDENTIALS, fetched.fetch, TODAY, pacing)
+  await client.lookupSku(SKU)
+  expect(waits).toHaveLength(1) // the retry's minute
+  for (let i = 0; i < 29; i += 1) await client.lookupSku(SKU)
+  expect(waits).toHaveLength(1)
+  await client.lookupSku(SKU) // the 31st request in this window (retry + 29 + this)
+  expect(waits).toHaveLength(2)
 })

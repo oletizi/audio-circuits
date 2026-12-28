@@ -67,7 +67,7 @@ function buildClient(supplier: SupplierName, deps: CaptureDeps, fetch: FetchLike
   }
   const credentials = readDigikeyCredentials(deps.readFile, deps.home)
   return {
-    client: digikeyClient(credentials, fetch, deps.today, deps.now),
+    client: digikeyClient(credentials, fetch, deps.today, deps.now, { now: deps.now, wait: deps.wait, log: deps.log }),
     secrets: [credentials.clientId, credentials.clientSecret],
   }
 }

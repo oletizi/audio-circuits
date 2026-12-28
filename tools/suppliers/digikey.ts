@@ -27,6 +27,8 @@
  */
 import { redactSecrets, requestJson, type JsonRequest } from "./http.ts"
 import { isProductNotFound, parseDetails, parseKeyword, parseToken, problemDetail } from "./digikey-parse.ts"
+import { createWindowPacer } from "./pacing.ts"
+import type { RequestPacing } from "./pacing.ts"
 import type { DigikeyCredentials } from "./credentials.ts"
 import type { FetchLike, SupplierClient, SupplierOffer } from "./types.ts"
 
@@ -40,6 +42,17 @@ export const LOOKUP_PAGE_SIZE = 50
  * could not be known to be all of them. */
 export const LOOKUP_MAX_PAGES = 10
 const TOKEN_MARGIN_SECONDS = 30
+/**
+ * Digi-Key's Product Information limit: 120 calls per minute (and 1,000 per day). The figures
+ * were read on 2026-12-27 from web-search summaries of Digi-Key's developer portal rate-limit
+ * documentation, which sits behind a login this tool cannot pass; the portal page itself was
+ * not read. The per-day cap is not paced (a day cannot be waited out). Every request the
+ * client sends, the token exchange included, is counted.
+ */
+export const DIGIKEY_CALLS_PER_MINUTE = 120
+const MINUTE_MS = 60_000
+/** Added to a wait so the request lands just after the window clears, not on its edge. */
+const WINDOW_MARGIN_MS = 1_000
 
 function detailsPath(productNumber: string): string {
   return `products/v4/search/${encodeURIComponent(productNumber)}/productdetails`
@@ -59,8 +72,10 @@ export function digikeyClient(
   fetch: FetchLike,
   today: () => string,
   now: () => number,
+  pacing: RequestPacing,
 ): SupplierClient {
   let cached: CachedToken | undefined
+  const acquire = createWindowPacer(DIGIKEY_CALLS_PER_MINUTE, MINUTE_MS, WINDOW_MARGIN_MS, pacing)
 
   function secrets(): readonly string[] {
     const values = [credentials.clientId, credentials.clientSecret]
@@ -70,6 +85,7 @@ export function digikeyClient(
   async function token(): Promise<string> {
     const issuedAt = now()
     if (cached !== undefined && issuedAt < cached.expiresAt) return cached.accessToken
+    await acquire()
     const response = await requestJson(fetch, "Digi-Key", {
       method: "POST",
       url: `${HOST}/v1/${TOKEN_PATH}`,
@@ -94,6 +110,7 @@ export function digikeyClient(
     request: Pick<JsonRequest, "method" | "endpointPath" | "body" | "passStatuses">,
   ): Promise<{ status: number; json: unknown }> {
     const accessToken = await token()
+    await acquire()
     return requestJson(fetch, "Digi-Key", {
       ...request,
       url: `${HOST}/${request.endpointPath}`,

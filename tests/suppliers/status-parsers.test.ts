@@ -31,7 +31,7 @@ function capturedBody(name: string): string {
 
 async function digikeyOffers(name: string, mpn: string): Promise<readonly SupplierOffer[]> {
   const { fetch } = recordingFetch({ "search/keyword": ok(capturedBody(name)) })
-  return digikeyClient(CREDENTIALS, fetch, TODAY, () => 0).lookup(mpn)
+  return digikeyClient(CREDENTIALS, fetch, TODAY, () => 0, fakePacing().pacing).lookup(mpn)
 }
 
 async function mouserOffers(name: string, mpn: string): Promise<readonly SupplierOffer[]> {
