@@ -6,7 +6,7 @@ requirements. They were reviewed at commit `6a961676`, `circuits/h7-seed-stack/b
 `circuits/h7-seed-bench/pin21.ts`, `circuits/h7-seed-bench/supplies.ts` and docs/h7-platform/analog.md sections 9.6
 to 11. These are the proposer's requirements and I have not rewritten them.
 
-**Overall, re-review at `63ff7cdd` (body-height bound): CHANGES REQUIRED** (C87, see the last section). Re-review at `a00bd6dd`: APPROVED. At `6a961676` the verdict was CHANGES REQUIRED, for 14 resistor
+**Overall, re-review at `63ff7cdd` with the tool at `6fa994a9`: APPROVED** (see the last section). At `63ff7cdd` with the tool before `6fa994a9`: CHANGES REQUIRED (C87). Re-review at `a00bd6dd`: APPROVED. At `6a961676` the verdict was CHANGES REQUIRED, for 14 resistor
 positions. The original review below is kept as written. The re-review is at the end.
 
 ## The failure, stated once
@@ -150,3 +150,27 @@ wrong. Remedy, for the proposer or the tool's owner: a laid-down line must be he
 gives, or left out of the bound, as an axial part is. A per-part standing height must not be compared against it.
 No review record is written for this board. The record committed at `a00bd6dd` no longer matches
 the requirements, and `checkRequirementsReview` refuses it, as it should.
+
+## Re-review with the tool at `6fa994a9`: APPROVED
+
+The requirements are unchanged: their `canonicalRequirementsJson` still hashes to `64756cc3d8089794552acef898ad0488a79963071110769bb59fae5fc212050e`, the bytes
+reviewed at `63ff7cdd`. What changed is how the tool applies the bound (commit `6fa994a9`):
+
+- `tools/bom/footprints.ts` parses a mounting from the footprint name. A TO-220 `Vertical` is upright and
+  `Horizontal_TabDown`/`Horizontal_TabUp` lie down. A disc with no variant is upright, `_LaidDown` lies down, and
+  any other variant refuses instead of being guessed.
+- `tools/bom/needs.ts` `isUpright` bounds a disc or TO-220 line only when it is upright. Every other kind is
+  decided by `UPRIGHT_KINDS`, as before.
+
+1. **C87 is now held as the census holds it.** I ran `deriveRequiredNeeds` on the board's real circuit.
+   `io_c_shld` derives as `C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown`, mounting `laid-down`, with no `bodyHeightMaxMm`. The census reads
+   4.5 from that footprint's own record (circuits/h7-seed-stack/layout/heights.ts:44-56), far under 13.6. So the
+   board's limit is met by the footprint, and the part's standing height (G357, laid-down.ts:19-32) is not compared
+   against it. A different part on the same laid-down footprint has the body the footprint is drawn for (a TO-220
+   tab-down, or a disc of the footprint's diameter), and its thickness is far inside 13.6. Leaving it out of the
+   bound is the same treatment an axial part gets.
+2. **Every other upright line is checked as before.** In the same run, each of these lines carries
+   `bodyHeightMaxMm` 13.6: the upright discs (C80 to C86, C88), both pin headers (J20, J21), both bus socket strips (J38, J39), the TO-92 Q5 and the three DIPs (U17, U18, U19). The axial resistors and diodes stay outside the bound, as before.
+
+Review record: `boards/h7-seed-stack-io/requirements-review.json`, sha256
+`64756cc3d8089794552acef898ad0488a79963071110769bb59fae5fc212050e` of `canonicalRequirementsJson` at `63ff7cdd`.
