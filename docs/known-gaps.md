@@ -6086,3 +6086,17 @@ chosen, so a cheaper part with a different footprint stays available. The curren
 non-goal (no footprint change) because its first boards are already fabricated; choosing footprints by cost before
 layout is follow-on work, noted in the spec's "Left open". Recorded in CLAUDE.md beside "WHERE A FULLY SPECIFIED BOM
 BINDS".
+
+### G387 - OWNER DIRECTIVE, 2026-12-28: supplier API calls are cached, with a multi-day expiry, using an off-the-shelf library
+
+After the part-selection plan, told that nothing cached the Mouser and Digi-Key lookups and that `make select` was hitting
+Mouser's per-minute limit, the owner said, verbatim:
+*"If you're hitting api limits, you MUST cache api calls with a sensible expiration. Caching is a well understood
+capability and there are off-the-shelf open source caching solutions that will help you declare caching policy without
+having to implement the logic yourself. Prices and stock are not so volatile that a multi-day cache expiry will have a
+negative impact."*
+
+Read as: every supplier lookup (catalog refresh, select's live stock check, the researcher's searches) goes through a
+cache whose expiry is declared, not hand-written, and is measured in days; a stock or price answer up to that age is
+acceptable for select's live check. This supersedes the agent's suggestion of the same day, which was to keep answers
+only within one run.
