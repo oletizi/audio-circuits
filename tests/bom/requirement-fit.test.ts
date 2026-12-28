@@ -74,7 +74,7 @@ test("esr and volts constraints are checked, an unstated esr is a misfit", () =>
     ],
   })
   const found = requirementMisfits(line, entry({ specs: { dielectric: "X7R", tolerancePercent: 10, volts: 10 } }), NEVER)
-  expect(found).toContainEqual({ field: "esrOhms", needed: "<= 0.5", found: "unstated" })
+  expect(found).toContainEqual({ field: "esrMaxOhms", needed: "<= 0.5", found: "unstated" })
   expect(found).toContainEqual({ field: "volts", needed: ">= 16", found: "10" })
 })
 
@@ -169,14 +169,36 @@ test("a resistor role path: a 1 % role refuses a 5 % part and accepts a 1 % part
   expect(requiredMisfits(line, resistor(5), undefined, NEVER).map((m) => m.field)).toEqual(["tolerancePercent"])
 })
 
-test("an esr minOhms bound is checked", () => {
+test("an esr minOhms bound is checked against a stated typical or minimum, never the maximum", () => {
   const line = capLine({
     kind: "role", role: "supply", why: "test", constraints: [{ kind: "esr", minOhms: 0.1, source: "x" }],
   })
   const specs = { dielectric: "X7R" as const, tolerancePercent: 10 }
-  expect(requirementMisfits(line, entry({ specs: { ...specs, esrOhms: 0.05 } }), NEVER))
-    .toEqual([{ field: "esrOhms", needed: ">= 0.1", found: "0.05" }])
-  expect(requirementMisfits(line, entry({ specs: { ...specs, esrOhms: 0.2 } }), NEVER)).toEqual([])
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrTypOhms: 0.05 } }), NEVER))
+    .toEqual([{ field: "esrTypOhms", needed: ">= 0.1", found: "0.05" }])
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrTypOhms: 0.2 } }), NEVER)).toEqual([])
+  // A stated minimum binds ahead of the typical.
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrTypOhms: 0.2, esrMinOhms: 0.08 } }), NEVER))
+    .toEqual([{ field: "esrMinOhms", needed: ">= 0.1", found: "0.08" }])
+  // A maximum of 0.2 is above the minimum and still cannot show the part's ESR is.
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrMaxOhms: 0.2 } }), NEVER)).toEqual([{
+    field: "esrMinOhms or esrTypOhms", needed: ">= 0.1",
+    found: "only a maximum ESR is stated (esrMaxOhms 0.2), and a maximum cannot show the minimum is met",
+  }])
+  expect(requirementMisfits(line, entry({ specs }), NEVER))
+    .toEqual([{ field: "esrMinOhms or esrTypOhms", needed: ">= 0.1", found: "no ESR is stated" }])
+})
+
+test("an esr maxOhms bound is checked against the stated maximum, not a typical", () => {
+  const line = capLine({
+    kind: "role", role: "supply", why: "test", constraints: [{ kind: "esr", maxOhms: 1, source: "x" }],
+  })
+  const specs = { dielectric: "X7R" as const, tolerancePercent: 10 }
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrTypOhms: 0.5 } }), NEVER))
+    .toEqual([{ field: "esrMaxOhms", needed: "<= 1", found: "unstated" }])
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrMaxOhms: 1.2, esrTypOhms: 0.5 } }), NEVER))
+    .toEqual([{ field: "esrMaxOhms", needed: "<= 1", found: "1.2" }])
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrMaxOhms: 0.9 } }), NEVER)).toEqual([])
 })
 
 test("an equals envelope parameter must match exactly", () => {

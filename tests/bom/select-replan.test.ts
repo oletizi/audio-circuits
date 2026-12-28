@@ -69,7 +69,7 @@ const REGULATOR_REQUIREMENTS: BoardRequirements = {
 function capacitor(id: string, sku: string, unitPrice: number, esrOhms: number): CatalogEntry {
   return {
     id, kind: "capacitor", description: id, stock: false, parameters: {}, evidence: [], why: "test fixture",
-    specs: { farads: 2.2e-5, volts: 25, diameterMm: 5, leadSpacingMm: 2, polarised: true, dielectric: "electrolytic", tolerancePercent: 20, esrOhms },
+    specs: { farads: 2.2e-5, volts: 25, diameterMm: 5, leadSpacingMm: 2, polarised: true, dielectric: "electrolytic", tolerancePercent: 20, esrMaxOhms: esrOhms, esrTypOhms: esrOhms },
     sources: [mouser({ sku, breaks: [{ quantity: 1, unitPrice }] })],
   }
 }

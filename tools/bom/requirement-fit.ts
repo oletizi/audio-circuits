@@ -13,6 +13,7 @@
  */
 import type { Allowance } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
+import { esrLowerFigure, noLowerFigure } from "./esr.ts"
 import { misfits, type Misfit } from "./fit.ts"
 import type { Envelope, EnvelopeParameter } from "./requirements.ts"
 import { ROLES } from "./roles.ts"
@@ -47,12 +48,17 @@ function capacitorMisfits(requirement: RoleRequirementOf, entry: CatalogEntry): 
 
   for (const constraint of requirement.constraints) {
     if (constraint.kind === "esr") {
-      const esr = entry.specs.esrOhms
-      if (constraint.maxOhms !== undefined && (esr === undefined || esr > constraint.maxOhms)) {
-        out.push({ field: "esrOhms", needed: `<= ${constraint.maxOhms}`, found: esr === undefined ? UNSTATED : String(esr) })
+      // An upper bound is shown by the stated maximum; a lower bound only by a stated minimum or
+      // typical, never by the maximum (tools/bom/esr.ts).
+      const max = entry.specs.esrMaxOhms
+      if (constraint.maxOhms !== undefined && (max === undefined || max > constraint.maxOhms)) {
+        out.push({ field: "esrMaxOhms", needed: `<= ${constraint.maxOhms}`, found: max === undefined ? UNSTATED : String(max) })
       }
-      if (constraint.minOhms !== undefined && (esr === undefined || esr < constraint.minOhms)) {
-        out.push({ field: "esrOhms", needed: `>= ${constraint.minOhms}`, found: esr === undefined ? UNSTATED : String(esr) })
+      const lower = esrLowerFigure(entry.specs)
+      if (constraint.minOhms !== undefined && lower === undefined) {
+        out.push({ field: "esrMinOhms or esrTypOhms", needed: `>= ${constraint.minOhms}`, found: noLowerFigure(entry.specs) })
+      } else if (constraint.minOhms !== undefined && lower !== undefined && lower.ohms < constraint.minOhms) {
+        out.push({ field: lower.field, needed: `>= ${constraint.minOhms}`, found: String(lower.ohms) })
       }
     }
     if (constraint.kind === "volts") {

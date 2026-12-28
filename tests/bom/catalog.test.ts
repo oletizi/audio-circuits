@@ -247,20 +247,37 @@ test("loadCatalog throws naming the directory when it cannot be read", () => {
 const DS = "https://example.com/datasheet.pdf"
 const BASE_SPECS = { ohms: 100_000, tolerancePercent: 5, watts: 0.25, leadSpacingMm: 10.16, package: "0207" }
 
-test("parses dielectric and esrOhms with evidence", () => {
+test("parses dielectric and the maximum, typical and minimum ESR, each with evidence", () => {
   const entry = parseCatalogEntry(
     valid({
-      specs: { ...BASE_SPECS, dielectric: "C0G", esrOhms: 0.3 },
+      specs: { ...BASE_SPECS, dielectric: "C0G", esrMaxOhms: 0.3, esrTypOhms: 0.2, esrMinOhms: 0.1 },
       evidence: [
         ...VALID_EVIDENCE,
         { spec: "dielectric", url: DS, note: "C0G per table 1" },
-        { spec: "esrOhms", url: DS, note: "ESR max 0.3 ohm" },
+        { spec: "esrMaxOhms", url: DS, note: "ESR max 0.3 ohm" },
+        { spec: "esrTypOhms", url: DS, note: "ESR typ 0.2 ohm" },
+        { spec: "esrMinOhms", url: DS, note: "ESR min 0.1 ohm" },
       ],
     }),
     FILE,
   )
   expect(entry.specs.dielectric).toBe("C0G")
-  expect(entry.specs.esrOhms).toBe(0.3)
+  expect([entry.specs.esrMaxOhms, entry.specs.esrTypOhms, entry.specs.esrMinOhms]).toEqual([0.3, 0.2, 0.1])
+})
+
+test("refuses a typical ESR with no evidence naming it, and the old esrOhms field", () => {
+  expect(() => parseCatalogEntry(valid({ specs: { ...BASE_SPECS, esrTypOhms: 0.2 } }), FILE))
+    .toThrow(/specs.esrTypOhms is present but no evidence entry names it/)
+  expect(() => parseCatalogEntry(valid({ specs: { ...BASE_SPECS, esrOhms: 0.2 } }), FILE))
+    .toThrow(/specs has an unknown field "esrOhms"/)
+})
+
+test("refuses an entry with two sources at one site, naming both", () => {
+  const json = valid()
+  const sources = json["sources"]
+  if (!Array.isArray(sources) || sources[0] === undefined) throw new Error("fixture: valid() has a first source")
+  expect(() => parseCatalogEntry({ ...json, sources: [sources[0], { ...sources[0], sku: "OTHER-SKU" }] }, FILE))
+    .toThrow(/sources\[0\] and sources\[1\] are both at Mouser/)
 })
 
 test("refuses an unknown dielectric", () => {

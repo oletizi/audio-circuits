@@ -5,11 +5,15 @@
  * whenever either member changes - including a swap of the capacitor alone.
  *
  * The regulator's catalog entry states the window as parameters `cout-min-farads`,
- * `cout-esr-min-ohms` and `cout-esr-max-ohms`; the capacitor's entry states `specs.farads`
- * and `specs.esrOhms`. A value the check needs and the entry does not state fails the
+ * `cout-esr-min-ohms` and `cout-esr-max-ohms`; the capacitor's entry states `specs.farads`,
+ * its datasheet's maximum ESR `specs.esrMaxOhms` (checked against the window's maximum), and -
+ * for the window's minimum - a stated minimum or typical ESR (`esrMinOhms`, `esrTypOhms`;
+ * tools/bom/esr.ts). A maximum cannot show the minimum is met, so a capacitor with only a maximum
+ * fails the minimum, saying so. A value the check needs and the entry does not state fails the
  * coupling, naming what is missing: an unstated window or ESR is not assumed to pass.
  */
 import type { Candidate } from "./candidates.ts"
+import { esrLowerFigure, noLowerFigure } from "./esr.ts"
 import type { Coupling } from "./requirements.ts"
 import type { Assignment } from "./plan-cost.ts"
 
@@ -53,28 +57,34 @@ function pairReasons(check: CouplingCheck, regulator: Candidate, capacitor: Cand
       window.set(name, value)
     }
   }
-  const farads = capacitor.entry.specs.farads
-  const esr = capacitor.entry.specs.esrOhms
+  const { specs } = capacitor.entry
+  const farads = specs.farads
   if (farads === undefined) {
     reasons.push(`${cap} states no specs.farads, so it cannot be checked against ${reg}. Add it, with evidence.`)
-  }
-  if (esr === undefined) {
-    reasons.push(
-      `${cap} states no specs.esrOhms, so it cannot be checked against ${reg}'s ESR window. Add it, with ` +
-        "evidence; an unstated ESR is not assumed to pass.",
-    )
   }
   const minFarads = window.get("cout-min-farads")
   if (farads !== undefined && minFarads !== undefined && farads < minFarads) {
     reasons.push(`${cap} is ${farads} F, below ${reg}'s cout-min-farads ${minFarads} F.`)
   }
-  const minEsr = window.get("cout-esr-min-ohms")
-  if (esr !== undefined && minEsr !== undefined && esr < minEsr) {
-    reasons.push(`${cap} has ESR ${esr} ohm, below ${reg}'s cout-esr-min-ohms ${minEsr} ohm.`)
-  }
   const maxEsr = window.get("cout-esr-max-ohms")
-  if (esr !== undefined && maxEsr !== undefined && esr > maxEsr) {
-    reasons.push(`${cap} has ESR ${esr} ohm, above ${reg}'s cout-esr-max-ohms ${maxEsr} ohm.`)
+  const max = specs.esrMaxOhms
+  if (max === undefined) {
+    reasons.push(
+      `${cap} states no specs.esrMaxOhms, so it cannot be checked against ${reg}'s cout-esr-max-ohms. Add the ` +
+        "datasheet's maximum ESR, with evidence; an unstated ESR is not assumed to pass.",
+    )
+  } else if (maxEsr !== undefined && max > maxEsr) {
+    reasons.push(`${cap} has a maximum ESR of ${max} ohm, above ${reg}'s cout-esr-max-ohms ${maxEsr} ohm.`)
+  }
+  const minEsr = window.get("cout-esr-min-ohms")
+  const lower = esrLowerFigure(specs)
+  if (minEsr !== undefined && lower === undefined) {
+    reasons.push(
+      `${cap} cannot be shown to meet ${reg}'s cout-esr-min-ohms ${minEsr} ohm: ${noLowerFigure(specs)}. Add a ` +
+        "stated minimum or typical ESR (specs.esrMinOhms or specs.esrTypOhms), with evidence, or choose a capacitor that states one.",
+    )
+  } else if (minEsr !== undefined && lower !== undefined && lower.ohms < minEsr) {
+    reasons.push(`${cap} has ${lower.field} ${lower.ohms} ohm, below ${reg}'s cout-esr-min-ohms ${minEsr} ohm.`)
   }
   return reasons
 }

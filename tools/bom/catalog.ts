@@ -10,7 +10,7 @@ import path from "node:path"
 import fs from "node:fs"
 import { ALL_KINDS, isKnownKind } from "../../lib/model/index.ts"
 import type { ComponentKind } from "../../lib/model/types.ts"
-import { isRecord } from "../perfboard/guards.ts"
+import { requireFiniteNumber, requireNonEmptyString, requireRecord } from "./bom-json-fields.ts"
 import { parseSourceStatus, requireIsoDate } from "./status.ts"
 import type { SourceStatus } from "./status.ts"
 
@@ -93,8 +93,13 @@ export interface Specs {
   readonly device?: string
   /** A capacitor's dielectric. */
   readonly dielectric?: Dielectric
-  /** A capacitor's datasheet-stated maximum ESR, in ohms. */
-  readonly esrOhms?: number
+  /** A capacitor's ESR as its datasheet states it, in ohms: the stated MAXIMUM (a datasheet's ESR
+   * column is a limit the part stays below), and, only where the datasheet states one, the typical
+   * or the minimum. A maximum bounds ESR from above and so cannot show a lower bound is met; none of
+   * the three is ever derived from another (tools/bom/requirement-fit.ts, tools/bom/coupling.ts). */
+  readonly esrMaxOhms?: number
+  readonly esrTypOhms?: number
+  readonly esrMinOhms?: number
 }
 
 /** Every field `Specs` declares. `everySpecKey` below turns a field added to `Specs` and
@@ -103,7 +108,7 @@ export interface Specs {
 const SPEC_KEY_LIST = [
   "ohms", "farads", "tolerancePercent", "volts", "watts", "leadSpacingMm", "diameterMm", "polarised", "henries",
   "package", "pinout", "pins", "rows", "pitchMm", "poles", "throws", "rowSpacingMm", "taper",
-  "dielectric", "esrOhms", "device",
+  "dielectric", "esrMaxOhms", "esrTypOhms", "esrMinOhms", "device",
 ] as const
 
 function everySpecKey<T extends readonly (keyof Specs)[]>(
@@ -159,30 +164,9 @@ export interface CatalogEntry {
   readonly sources: readonly Source[]
 }
 
-function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
-  if (!isRecord(value)) {
-    throw new Error(`${where}: ${what} is a ${typeof value}, not an object.`)
-  }
-  return value
-}
-
-function requireNonEmptyString(value: unknown, what: string, where: string): string {
-  if (typeof value !== "string" || value.trim() === "") {
-    throw new Error(`${where}: ${what} is missing or not a non-empty string.`)
-  }
-  return value
-}
-
 function optionalNonEmptyString(value: unknown, what: string, where: string): string | undefined {
   if (value === undefined) return undefined
   return requireNonEmptyString(value, what, where)
-}
-
-function requireFiniteNumber(value: unknown, what: string, where: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error(`${where}: ${what} is missing or not a finite number.`)
-  }
-  return value
 }
 
 function optionalFiniteNumber(value: unknown, what: string, where: string): number | undefined {
@@ -262,7 +246,9 @@ function parseSpecs(value: unknown, where: string): Specs {
     rowSpacingMm: optionalFiniteNumber(record["rowSpacingMm"], "specs.rowSpacingMm", where),
     taper: optionalTaper(record["taper"], "specs.taper", where),
     dielectric: optionalDielectric(record["dielectric"], "specs.dielectric", where),
-    esrOhms: optionalNonNegative(record["esrOhms"], "specs.esrOhms", where),
+    esrMaxOhms: optionalNonNegative(record["esrMaxOhms"], "specs.esrMaxOhms", where),
+    esrTypOhms: optionalNonNegative(record["esrTypOhms"], "specs.esrTypOhms", where),
+    esrMinOhms: optionalNonNegative(record["esrMinOhms"], "specs.esrMinOhms", where),
     device: optionalNonEmptyString(record["device"], "specs.device", where),
   }
 }
@@ -409,7 +395,20 @@ function parseSources(value: unknown, where: string): readonly Source[] {
         "board. Add at least one source.",
     )
   }
-  return value.map((item, index) => parseSource(item, index, where))
+  const sources = value.map((item, index) => parseSource(item, index, where))
+  // Bought parts are keyed `<id>@<site>` (tools/bom/plan-cost.ts) and looked up live by one sku, so a
+  // second source at one site (cut tape beside a reel, say) would be merged or never checked.
+  sources.forEach((source, index) => {
+    const first = sources.findIndex((other) => other.supplier === source.supplier)
+    if (first !== index) {
+      throw new Error(
+        `${where}: sources[${first}] and sources[${index}] are both at ${source.supplier}. An entry has at most one ` +
+          `source per site: the order and the live check name a part by its id and site, so a second one could not be ` +
+          "told apart. Keep one, or make the other packaging its own entry.",
+      )
+    }
+  })
+  return sources
 }
 
 /**

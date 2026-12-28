@@ -8,7 +8,7 @@
     "farads": 0.0001,
     "volts": 50,
     "tolerancePercent": 20,
-    "esrOhms": 0.12,
+    "esrMaxOhms": 0.12,
     "leadSpacingMm": 3.5,
     "diameterMm": 8,
     "polarised": true,
@@ -39,7 +39,7 @@
       "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Part Number System on page 1: tolerance code 'M = +-20%' (the M in ESL107M050AGMAA). Digi-Key, 2026-12-27: 'Tolerance: +-20%'."
     },
     {
-      "spec": "esrOhms",
+      "spec": "esrMaxOhms",
       "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
       "note": "KEMET ESL datasheet A4074_ESL (2026-11-12), fetched 2026-12-27, Table 1: the column headed 'ESR (ohm), 100 kHz 20 C' (a separate column from DF, RC and LC; the table states ESR, not impedance) reads 0.12 in the row '50 V, 100 uF, 8x11.5, DF 10, RC 725 mA, ESR 0.120, LC 50.0, ESL107M050AGM(1)'. Digi-Key, 2026-12-27, lists 'ESR (Equivalent Series Resistance): 120mOhm @ 100kHz', the same figure. The figure is stated at 100 kHz and 20 C; the datasheet gives no ESR at other frequencies in this table."
     },

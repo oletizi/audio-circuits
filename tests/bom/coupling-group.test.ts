@@ -11,9 +11,11 @@ function regulator(id: string, esrMin: number, esrMax: number) {
   })
 }
 
-function capacitor(id: string, esrOhms: number, unitPrice: number) {
+// Each invented capacitor states its maximum and its typical ESR as one figure, so it is checked
+// against both ends of a window.
+function capacitor(id: string, esr: number, unitPrice: number) {
   return candidate(id, {
-    stock: false, kind: "capacitor", specs: { farads: 100e-6, esrOhms }, breaks: [{ quantity: 1, unitPrice }],
+    stock: false, kind: "capacitor", specs: { farads: 100e-6, esrMaxOhms: esr, esrTypOhms: esr }, breaks: [{ quantity: 1, unitPrice }],
   })
 }
 

@@ -57,7 +57,7 @@ test("a search error at one site propagates with the site named and the original
     parameters: { "cout-min-farads": 22e-6, "cout-esr-min-ohms": 0.1, "cout-esr-max-ohms": 1 },
   })
   const cap = candidate("cap", {
-    stock: false, kind: "capacitor", site: "S1", specs: { farads: 100e-6, esrOhms: 0.05 }, breaks: [{ quantity: 1, unitPrice: 0.1 }],
+    stock: false, kind: "capacitor", site: "S1", specs: { farads: 100e-6, esrMaxOhms: 0.05, esrTypOhms: 0.05 }, breaks: [{ quantity: 1, unitPrice: 0.1 }],
   })
   const lines = [line("p|u_reg", "p", 1, [regulator]), line("p|c_out", "p", 1, [cap])]
   const couplings = [{
