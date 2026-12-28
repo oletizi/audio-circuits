@@ -21,16 +21,17 @@
  * search returns several makers' listings (`digikey-keyword-2n3904.json`).
  *
  * The client ID, the secret and the token never reach an error: every request goes through
- * `requestJson` (tools/suppliers/http.ts) with all three as redacted secrets.
+ * `requestJson` (tools/suppliers/access/send.ts) with all three as redacted secrets.
  *
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
-import { redactSecrets, requestJson, type JsonRequest } from "./http.ts"
+import { redactSecrets, requestJson, type JsonRequest } from "./access/send.ts"
 import { isProductNotFound, parseDetails, parseKeyword, parseToken, problemDetail } from "./digikey-parse.ts"
 import { createWindowPacer } from "./pacing.ts"
 import type { RequestPacing } from "./pacing.ts"
 import type { DigikeyCredentials } from "./credentials.ts"
-import type { FetchLike, SupplierClient, SupplierOffer } from "./types.ts"
+import type { SupplierClient, SupplierOffer } from "./types.ts"
+import type { FetchLike } from "./access/types.ts"
 
 const HOST = "https://api.digikey.com"
 const TOKEN_PATH = "oauth2/token"

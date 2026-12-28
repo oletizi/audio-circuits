@@ -11,7 +11,8 @@
  * every string in `secrets` (a client ID, a client secret, a bearer token) is replaced by
  * `<redacted>` wherever such a body is quoted.
  */
-import type { FetchLike, SupplierName } from "./types.ts"
+import type { SupplierName } from "../types.ts"
+import type { FetchLike } from "./types.ts"
 
 function errorName(error: unknown): string {
   return error instanceof Error ? error.name : typeof error
@@ -99,23 +100,4 @@ export async function requestJson(fetch: FetchLike, supplier: SupplierName, requ
     throw new Error(`${supplier} ${endpointPath}${status}: response body was not valid JSON: ${detail}`)
   }
   return { status: response.status, json }
-}
-
-export async function postJson(
-  fetch: FetchLike,
-  supplier: SupplierName,
-  url: string,
-  endpointPath: string,
-  body: unknown,
-  secrets: readonly string[],
-): Promise<unknown> {
-  const response = await requestJson(fetch, supplier, {
-    method: "POST",
-    url,
-    endpointPath,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    secrets,
-  })
-  return response.json
 }

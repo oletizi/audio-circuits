@@ -6,7 +6,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { isRecord } from "../../tools/perfboard/guards.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 
 const FIXTURES_DIR = path.join(import.meta.dir, "../fixtures/suppliers")
 const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8")

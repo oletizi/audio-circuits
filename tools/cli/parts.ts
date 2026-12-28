@@ -9,7 +9,7 @@
  *
  * Every verb catches its own errors and exits 1 with a one-line message; nothing leaves
  * `runCli` as an uncaught rejection. No key, secret or token reaches that message: the HTTP
- * layer (tools/suppliers/http.ts) names only the supplier and endpoint path and redacts
+ * layer (tools/suppliers/access/send.ts) names only the supplier and endpoint path and redacts
  * the Digi-Key credentials and token from any quoted body, and `safeMessage` below also
  * redacts any `apiKey=` query value or bearer token, should some other error carry one.
  *
@@ -29,7 +29,8 @@ import { buildSupplierClient, safeErrorMessage, supplierClients, SUPPORTED_SUPPL
 import { dispatchCapture } from "../suppliers/capture.ts"
 import { offerToSource } from "../suppliers/source.ts"
 import { refreshCatalog } from "../suppliers/refresh.ts"
-import type { FetchLike, SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
+import type { SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
+import type { FetchLike } from "../suppliers/access/types.ts"
 import { isSourceUse, SOURCE_USE_LIST, type SourceUse } from "../bom/catalog.ts"
 import { localDate } from "../bom/local-date.ts"
 

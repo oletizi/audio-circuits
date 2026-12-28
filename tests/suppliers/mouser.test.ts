@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { mouserClient } from "../../tools/suppliers/mouser.ts"
 import { fakePacing } from "./pacing-helpers.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 
 const FIXTURES_DIR = path.join(import.meta.dir, "../fixtures/suppliers")
 const PARTNUMBER_FIXTURE = fs.readFileSync(path.join(FIXTURES_DIR, "mouser-partnumber-mfr-25fbf52-100k.json"), "utf8")

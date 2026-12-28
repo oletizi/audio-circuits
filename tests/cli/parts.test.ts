@@ -3,7 +3,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { runCli } from "../../tools/cli/parts.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import { isRecord } from "../../tools/perfboard/guards.ts"
 import {
   MOUSER_CREDENTIALS_PATH, baseOpts, collect, fakeFetch, neverFetch, neverWrite, readFileFrom,

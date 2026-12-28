@@ -5,7 +5,7 @@
  *
  * The lookup goes through the real client (`mouserClient`, `digikeyClient`) with a fetch
  * that records every exchange. Nothing is written until every recorded body has been passed
- * through `redactSecrets` (tools/suppliers/http.ts) with every credential and the issued
+ * through `redactSecrets` (tools/suppliers/access/send.ts) with every credential and the issued
  * token as secrets. Digi-Key's token exchange is not written at all: its body is the token.
  * A request URL (which for Mouser carries the apiKey in its query string) is recorded only
  * as its path. Before writing, the whole file is checked once more for every secret and for
@@ -17,9 +17,10 @@ import path from "node:path"
 import { isRecord } from "../perfboard/guards.ts"
 import { readDigikeyCredentials, readMouserCredentials } from "./credentials.ts"
 import { digikeyClient } from "./digikey.ts"
-import { redactSecrets } from "./http.ts"
+import { redactSecrets } from "./access/send.ts"
 import { mouserClient } from "./mouser.ts"
-import type { FetchLike, SupplierClient, SupplierName } from "./types.ts"
+import type { SupplierClient, SupplierName } from "./types.ts"
+import type { FetchLike } from "./access/types.ts"
 
 export interface CaptureDeps {
   readonly home: string

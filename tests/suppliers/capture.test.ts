@@ -4,7 +4,7 @@
  */
 import { test, expect } from "bun:test"
 import { captureLookup, dispatchCapture } from "../../tools/suppliers/capture.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 
 const HOME = "/home/fixture"
 const MOUSER_KEY = "FAKE-MOUSER-KEY-5e1d"

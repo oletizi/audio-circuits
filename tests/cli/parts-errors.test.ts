@@ -3,7 +3,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { runCli } from "../../tools/cli/parts.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import {
   BOTH_KEY_FILES, MOUSER_CREDENTIALS_PATH, baseOpts, collect, fakeFetch, listing, neverFetch, partnumberBody, readFileFrom,
 } from "./parts-test-helpers.ts"

@@ -16,11 +16,12 @@
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
 import { isRecord } from "../perfboard/guards.ts"
-import { postJson } from "./http.ts"
+import { requestJson } from "./access/send.ts"
 import { createWindowPacer } from "./pacing.ts"
 import type { RequestPacing } from "./pacing.ts"
 import { mapMouserStatus } from "./status-map.ts"
-import type { FetchLike, PriceBreak, SupplierClient, SupplierOffer } from "./types.ts"
+import type { PriceBreak, SupplierClient, SupplierOffer } from "./types.ts"
+import type { FetchLike } from "./access/types.ts"
 import type { MouserCredentials } from "./credentials.ts"
 
 const BASE_URL = "https://api.mouser.com/api/v1"
@@ -273,7 +274,15 @@ export function mouserClient(
     for (let attempt = 0; ; attempt += 1) {
       await acquire()
       try {
-        return await postJson(fetch, "Mouser", url, endpointPath, body, [credentials.apiKey])
+        const response = await requestJson(fetch, "Mouser", {
+          method: "POST",
+          url,
+          endpointPath,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          secrets: [credentials.apiKey],
+        })
+        return response.json
       } catch (error) {
         if (!isPerMinuteRefusal(error) || attempt >= MOUSER_MAX_RETRIES) throw error
         pacing.log(

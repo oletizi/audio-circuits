@@ -1,0 +1,125 @@
+/**
+ * The one door every supplier API request goes through. It writes no cache, expiry, persistence,
+ * merge or pacing logic: it configures cache-manager (read-through, expiry), Keyv with
+ * @keyv/sqlite (the persistent store, shared safely between processes by SQLite's busy timeout),
+ * p-queue (even spacing, one queue per site) and p-retry (rate-refusal retry).
+ *
+ * Nothing that fails is cached (a throw passes through `wrap` and stores nothing). A store that
+ * cannot be opened or reports an error refuses, because cache-manager's own default is to carry
+ * on uncached and silent.
+ */
+import { mkdirSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { createCache } from "cache-manager"
+import { Keyv } from "keyv"
+import KeyvSqlite from "@keyv/sqlite"
+import PQueue from "p-queue"
+import pRetry from "p-retry"
+import type { SupplierName } from "../types.ts"
+import { requestJson } from "./send.ts"
+import type { AccessConfig, AccessRequest, AccessResponse, Authorised, SiteDefinition, SupplierAccess } from "./types.ts"
+
+export const SUPPLIER_CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000
+const NAMESPACE = "suppliers-v1"
+const BUSY_TIMEOUT_MS = 10_000
+
+export function supplierCacheFile(home: string): string {
+  return join(home, ".cache", "audio-circuits", "suppliers", "cache.sqlite")
+}
+
+function reason(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+export async function createSupplierAccess(config: AccessConfig): Promise<SupplierAccess> {
+  const refusal = (why: string): Error =>
+    new Error(`supplier cache ${config.cacheFile} could not be opened: ${why}. Delete or repair it; requests are never sent uncached.`)
+
+  try {
+    mkdirSync(dirname(config.cacheFile), { recursive: true })
+  } catch (error) {
+    throw refusal(reason(error))
+  }
+
+  const keyv = new Keyv({
+    store: new KeyvSqlite({ uri: "sqlite://" + config.cacheFile, busyTimeout: BUSY_TIMEOUT_MS }),
+    namespace: NAMESPACE,
+  })
+  const storeErrors: unknown[] = []
+  keyv.on("error", (error: unknown) => {
+    storeErrors.push(error)
+  })
+  const cache = createCache({ stores: [keyv], ttl: config.ttlMs })
+
+  await keyv.get("probe")
+  if (storeErrors.length > 0) {
+    const why = reason(storeErrors[0])
+    await keyv.disconnect()
+    throw refusal(why)
+  }
+  const refuseIfStoreFailed = (): void => {
+    if (storeErrors.length > 0) throw refusal(reason(storeErrors[0]))
+  }
+
+  const queues = new Map<SupplierName, PQueue>()
+  function queueFor(site: SiteDefinition): PQueue {
+    const existing = queues.get(site.name)
+    if (existing !== undefined) return existing
+    const made = new PQueue({ concurrency: 1, intervalCap: 1, interval: site.minIntervalMs })
+    queues.set(site.name, made)
+    return made
+  }
+
+  function sendQueued(site: SiteDefinition, request: Authorised & AccessRequest): Promise<AccessResponse> {
+    return queueFor(site).add(() =>
+      requestJson(config.send, request.site, {
+        method: request.method,
+        url: request.url,
+        endpointPath: request.endpointPath,
+        headers: request.headers,
+        ...(request.body !== undefined ? { body: request.body } : {}),
+        secrets: request.secrets,
+        ...(request.passStatuses !== undefined ? { passStatuses: request.passStatuses } : {}),
+      }),
+    )
+  }
+
+  async function sendOnce(site: SiteDefinition, request: AccessRequest): Promise<AccessResponse> {
+    const authorised = await site.authorise(request, (auth) => sendQueued(site, auth))
+    config.log(`${site.name} ${request.endpointPath}: sent`)
+    return sendQueued(site, { ...request, ...authorised })
+  }
+
+  return {
+    async request(request) {
+      refuseIfStoreFailed()
+      const site = config.sites[request.site]
+      if (site === undefined) {
+        throw new Error(
+          `${request.site} ${request.endpointPath}: no ${request.site} site is configured, so its credentials are missing. ` +
+            "Install the credentials file for that supplier; the request was not sent.",
+        )
+      }
+      const key = JSON.stringify([request.site, request.method, request.endpointPath, request.body ?? null])
+      const response = await cache.wrap(key, () =>
+        pRetry(() => sendOnce(site, request), {
+          retries: site.retry.retries,
+          minTimeout: site.retry.minTimeoutMs,
+          factor: 1,
+          shouldRetry: ({ error }) => site.isRateRefusal(error),
+          onFailedAttempt: ({ error, attemptNumber, retriesLeft }) => {
+            if (retriesLeft > 0 && site.isRateRefusal(error)) {
+              config.log(`${site.name} ${request.endpointPath}: rate refusal, retry ${attemptNumber} of ${site.retry.retries}`)
+            }
+          },
+        }),
+      )
+      refuseIfStoreFailed()
+      config.observe?.(request, response)
+      return response
+    },
+    async close() {
+      await keyv.disconnect()
+    },
+  }
+}

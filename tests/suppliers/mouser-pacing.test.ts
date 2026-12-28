@@ -2,7 +2,7 @@ import { test, expect } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
 import { MOUSER_MAX_RETRIES, mouserClient } from "../../tools/suppliers/mouser.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import { fakePacing } from "./pacing-helpers.ts"
 
 const FIXTURE = fs.readFileSync(

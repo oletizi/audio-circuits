@@ -14,7 +14,8 @@ import { readDigikeyCredentials, readMouserCredentials } from "./credentials.ts"
 import { digikeyClient } from "./digikey.ts"
 import { mouserClient } from "./mouser.ts"
 import type { SupplierClients } from "./refresh.ts"
-import type { FetchLike, SupplierClient, SupplierName } from "./types.ts"
+import type { SupplierClient, SupplierName } from "./types.ts"
+import type { FetchLike } from "./access/types.ts"
 
 /** Every supplier this repository has a client for, in the order they are queried. */
 export const SUPPORTED_SUPPLIERS: readonly SupplierName[] = ["Mouser", "Digi-Key"]

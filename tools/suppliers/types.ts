@@ -62,10 +62,3 @@ export interface SupplierClient {
   lookupSku(sku: string): Promise<SupplierOffer | undefined>
   search(keywords: string, limit: number): Promise<readonly SupplierOffer[]>
 }
-
-/** The one shape a supplier client needs from `fetch`, so tests inject a fake and `bun test`
- * never touches the network. */
-export type FetchLike = (
-  url: string,
-  init: { method: string; headers: Record<string, string>; body?: string },
-) => Promise<{ status: number; text(): Promise<string> }>
