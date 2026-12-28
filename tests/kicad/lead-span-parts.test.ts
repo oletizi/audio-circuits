@@ -192,6 +192,74 @@ const DIVERGENT: ReadonlyMap<string, readonly RecordedDivergence[]> = new Map([
           "own. The order code's R5 is a 52mm taped reel pack and the entry records no lead length, so " +
           "the 28mm-lead ceiling is unverified.",
       },
+      {
+        catalogue: "Yageo",
+        series: "CFR-25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The carbon-film 5 percent second sources (parts/resistor-*-carbon-film-cfr-25jb-0207.json " +
+          "and ...-cfr-25jr-0207.json). Yageo CFR series datasheet (V.3, 3 Apr 2024) DIMENSIONS table, " +
+          "row CFR-25: L 6.3 +- 0.5mm, D 2.4 +- 0.2mm. The FLOOR does not move: worst-case body 6.8 + " +
+          "2 x 0.8 = 8.4mm, 5 holes, as for the MFR-25; worst-case D 2.6mm is 0.1mm over MBB/SMA's " +
+          "2.5mm. The entries record no lead length (the 52 in the order code is a taped pack), so the " +
+          "28mm-lead ceiling is unverified for them.",
+      },
+      {
+        catalogue: "Yageo",
+        series: "MF0207",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0.6 W 100 ohm second sources (parts/resistor-100r-metal-film-600mw-0207-mf0-fre52.json " +
+          "and ...-mf0-fte52.json). Yageo MF0 datasheet (V.4, 13-Jan-2026) Dimensions: MF0207 L 6.3 +- " +
+          "0.5mm, D 2.4 +- 0.2mm. The FLOOR does not move: 6.8 + 2 x 0.8 = 8.4mm, 5 holes; worst-case " +
+          "D 2.6mm is 0.1mm over MBB/SMA's 2.5mm. The entries record no lead length and the 52 order " +
+          "code is taped, so the 28mm-lead ceiling is unverified.",
+      },
+      {
+        catalogue: "Yageo",
+        series: "FMP100",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 1 W 10 ohm second sources (parts/resistor-10r-metal-film-1w-0207-fmp100-jr52.json and " +
+          "...-fmp100-jt52.json). Yageo FMP series datasheet (V.9, 13 Jan 2026) DIMENSIONS table, row " +
+          "FMP100: L 6.3 +- 0.5mm, D 2.4 +- 0.2mm. The FLOOR does not move: 6.8 + 2 x 0.8 = 8.4mm, 5 " +
+          "holes; worst-case D 2.6mm is 0.1mm over MBB/SMA's 2.5mm. The entries record no lead length " +
+          "and the 52 order code is taped, so the 28mm-lead ceiling is unverified.",
+      },
+      {
+        catalogue: "TE Connectivity",
+        series: "LR1F",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0.6 W 100 ohm TE LR1F100R (parts/resistor-100r-metal-film-600mw-0207-te-lr1f.json). " +
+          "TE LR series datasheet, Dimensions: LR1 L 6.2 +- 0.5mm, D 2.3 +- 0.2mm. The FLOOR does not " +
+          "move: worst-case body 6.7 + 2 x 0.8 = 8.3mm, 4 steps, 5 holes; worst-case D 2.5mm is " +
+          "MBB/SMA's own. The entry records no lead length, so the 28mm-lead ceiling is unverified.",
+      },
+      {
+        catalogue: "KOA Speer",
+        series: "MF1/4",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 1.5M 1 percent KOA MF1/4DCT52R1504F (parts/resistor-1m5-metal-film-koa-mf-0207.json). " +
+          "KOA MF/MFS/RK datasheet, dimensions table: MF1/4 L 6.3 +- 0.5mm, D 2.3 +- 0.3mm. The FLOOR " +
+          "does not move: 6.8 + 2 x 0.8 = 8.4mm, 5 holes; worst-case D 2.6mm is 0.1mm over MBB/SMA's " +
+          "2.5mm. The entry records no lead length and is taped (52), so the 28mm-lead ceiling is " +
+          "unverified.",
+      },
+      {
+        catalogue: "Stackpole Electronics",
+        series: "CF14",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The carbon-film 5 percent CF14JT parts (parts/resistor-*-carbon-film-cf14-0207.json). " +
+          "UNVERIFIED AGAINST A DATASHEET: Stackpole's datasheet (seielect.com SEI-CF_CFM.pdf) was " +
+          "not readable, so the only figures are Digi-Key's stated 2.30mm D x 6.00mm L, which are " +
+          "nominals with no tolerance. At that nominal the body is inside MBB/SMA's 6.5mm and 2.5mm, so " +
+          "the FLOOR is expected not to move, but the worst-case length is unsourced and this entry " +
+          "does not claim it. No lead length is recorded either, so the ceiling is unverified. " +
+          "Closing it means reading the tolerance off the Stackpole datasheet.",
+      },
     ],
   ],
 ])
