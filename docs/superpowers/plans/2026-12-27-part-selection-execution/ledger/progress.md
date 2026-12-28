@@ -190,3 +190,4 @@ Final fix wave: dispatched (opus, af48189d971fa86fd, fix base df61ce5a).
 Final fix wave: df61ce5..a269921 (I1-I4 + minors). Power C5 has no candidate after I4 (KEMET ESL states only max 0.12). Controller fixed part-researcher.md ESR wording (2dce2697). Re-review dispatched (opus, acbf523eda7c07b44). C5 research dispatched (part-researcher, a607ecaab87efcb21).
 Final re-review: Approved (all ruled findings fixed; no new C/I).
 Ruling: park re-review minors (stale chosenFor dead end when a set stops listing a board - latent, no set has changed; reportOnly untested; one malformed bom-set.json blocks all selects, loud; M10 test title) - no second fix wave per the process - cost if wrong: a hand edit of bom.json if a set is ever reorganised before it is fixed.
+Finish: record committed (dc52aa8e); workspace removed.
