@@ -128,6 +128,22 @@ rulings were applied as follows. Neither the shared `conditions.ts` nor the audi
    :246; at HEAD the posts sentence is line 245, with its datasheet input at 240. The tool's `equals`
    is a string compare, so each numeric value is stated as min and max at the same value.
 
+## Body height on the boards that are not rearmost
+
+The stack is in fabrication, so a taller part could hit the board above it. Power, audio-in, audio-out, bypass and io
+declare `bodyHeightMaxMm` (tools/bom/requirements.ts). The seed board declares none: it is `REARMOST`, and the height
+census sets it no limit (circuits/h7-seed-stack/layout/heights.ts:114, :133).
+
+- **Value: 13.6 mm.** It is not copied into the requirements. They import `heightLimit()` from
+  circuits/h7-seed-stack/layout/frame.ts:75-78 (`STACK_BODY_HEIGHT_MAX` in `circuits/h7-seed-stack/bom/conditions.ts`),
+  so the figure has one source.
+- **What it measures:** the tallest a part's body may stand above the back face it sits on, at its data sheet's
+  maximum. It is the standoff, 16.0, less the next board's trimmed lead protrusion, 1.4, less the clearance, 1.0.
+- **Why it is not reduced further:** `heightCensus` (heights.ts:133) compares each back-face part's `above` against
+  exactly this limit. `above` is the body's height above the face at the data sheet's maximum (heights.ts:5), and the
+  census subtracts nothing more, because the lead trim and the clearance are already inside the limit. So a
+  candidate's `parameters["body-height-mm"]` is held to 13.6 unchanged, and the parts check matches the census.
+
 ## The positions, board by board
 
 Designators are each board's own (its `DESIGNATORS` export). Bare test pads (`TestPoint_THTPad`) have nothing to buy and

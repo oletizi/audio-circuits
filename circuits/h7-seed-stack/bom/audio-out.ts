@@ -26,7 +26,7 @@ import type {
 } from "../../../tools/bom/requirements.ts"
 import {
   BLOCKS, G381_RATED_BASIS, VA_MAX_V, VREF_MAX_V, busPositions, constrained, envelope, footprintOnly, role, sig,
-  stackBomConditions, stackRequirements, tlc2272a,
+  stackBomConditions, boundedStackRequirements, tlc2272a,
 } from "./conditions.ts"
 
 /** TI SLOS190H p. 5 section 6.1 Absolute Maximum Ratings, output current IO +/-50 mA: the worst case, per G381. */
@@ -128,7 +128,7 @@ function channel(x: "l" | "r"): Readonly<Record<string, PositionRequirement>> {
 }
 
 export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
-  stackRequirements({
+  boundedStackRequirements({
     ...channel("l"),
     ...channel("r"),
     audio_out_u_olvl: tlc2272a(`${B}:135-137: the two Seed output level stages`),

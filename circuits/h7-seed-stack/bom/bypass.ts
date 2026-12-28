@@ -7,7 +7,7 @@
 import type { BomConditions, BomConditionsExport } from "../../../tools/bom/conditions.ts"
 import type { BoardRequirements, BoardRequirementsExport, Constraint } from "../../../tools/bom/requirements.ts"
 import {
-  BLOCKS, busPositions, constrained, diode1n4148, envelope, stackBomConditions, stackRequirements,
+  BLOCKS, busPositions, constrained, diode1n4148, envelope, stackBomConditions, boundedStackRequirements,
 } from "./conditions.ts"
 
 export const bomConditions: BomConditionsExport = (): BomConditions => stackBomConditions("bypass", {})
@@ -29,7 +29,7 @@ const RELAY = (side: string, lines: string): string =>
 const SUPPRESSOR = `the coil's flyback path, ${B}:21-22 (bypass-relay.md:102); the flyback peak is circuits/h7-seed-bench/bypass-drive.ts:102 flybackPeak`
 
 export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
-  stackRequirements({
+  boundedStackRequirements({
     bypass_k_byp_in: envelope("G6K-2P-Y-DC3", RELAY("IN", "65-67"), true),
     bypass_k_byp_out: envelope("G6K-2P-Y-DC3", RELAY("OUT", "68-70"), true),
     bypass_q_byp: envelope("TN0702",

@@ -17,7 +17,7 @@ import type { BomConditions, BomConditionsExport } from "../../../tools/bom/cond
 import type { BoardRequirements, BoardRequirementsExport, EnvelopeParameter } from "../../../tools/bom/requirements.ts"
 import {
   BLOCKS, V3_MAX_V, VIN_MAX_V, busPositions, constrained, envelope, envelopeWith, role, sig, stackBomConditions,
-  stackRequirements, tlc2272a,
+  boundedStackRequirements, tlc2272a,
 } from "./conditions.ts"
 
 /** 1 % metal film at its low end (CR-SEED-PASSIVES, MFR-25FBF52), as supplies.ts takes it. */
@@ -172,7 +172,7 @@ const SUPPLY_100N = (where: string): string => `${where}: 100 nF high-frequency 
 const SUPPLY_10U = (where: string): string => `${where}: 10 uF bulk`
 
 export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
-  stackRequirements({
+  boundedStackRequirements({
     power_c_vin: role("supply", SUPPLY_10U(`${P}:65 (VIN_9V input bulk, SNVS769J p. 15 Fig. 26 C1)`)),
     power_c_vin_hf: role("supply", SUPPLY_100N(`${P}:67 (VIN_9V, SNVS769J p. 15 Fig. 26)`)),
     power_c_3v3_hf: role("supply", SUPPLY_100N(`${P}:71 (the R-78E3.3's output, RECOM p. I-1 note 4)`)),

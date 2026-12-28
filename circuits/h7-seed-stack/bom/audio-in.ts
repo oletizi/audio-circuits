@@ -17,7 +17,7 @@ import type {
   BoardRequirements, BoardRequirementsExport, Constraint, PositionRequirement,
 } from "../../../tools/bom/requirements.ts"
 import {
-  BLOCKS, VA_MAX_V, busPositions, constrained, envelope, footprintOnly, role, sig, stackBomConditions, stackRequirements,
+  BLOCKS, VA_MAX_V, busPositions, constrained, envelope, footprintOnly, role, sig, stackBomConditions, boundedStackRequirements,
   tlc2272a,
 } from "./conditions.ts"
 
@@ -175,7 +175,7 @@ function channel(x: "l" | "r"): Readonly<Record<string, PositionRequirement>> {
 }
 
 export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
-  stackRequirements({
+  boundedStackRequirements({
     ...channel("l"),
     ...channel("r"),
     audio_in_u_in: tlc2272a(`${B}:121-123: U_IN, the two input followers (analog.md:172)`),

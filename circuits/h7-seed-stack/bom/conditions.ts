@@ -26,6 +26,7 @@
  */
 import { RAIL_MAX_V } from "../../h7-platform/rail-budget.ts"
 import { rail3v3MaxV, vaProtoMax, vaProtoTrackingMax } from "../../h7-seed-bench/supplies.ts"
+import { LEAD_PROTRUSION, PART_CLEARANCE, STANDOFF, heightLimit } from "../layout/frame.ts"
 import type { BomConditions } from "../../../tools/bom/conditions.ts"
 import type { PartBound } from "../../../tools/bom/rail-bound.ts"
 import type {
@@ -175,4 +176,31 @@ export function stackRequirements(
   couplings: BoardRequirements["couplings"],
 ): BoardRequirements {
   return { positions, couplings, operating: STACK_OPERATING }
+}
+
+/**
+ * The tallest body a part on a non-rearmost board's back face may have: the frame's `heightLimit()`
+ * (circuits/h7-seed-stack/layout/frame.ts:75-78), the standoff less the next board's lead protrusion and the clearance.
+ * It is the very figure `heightCensus` (circuits/h7-seed-stack/layout/heights.ts:133) compares each part's `above`
+ * against: `above` is the body's height above the face it sits on at the data sheet's maximum (heights.ts:5), and the
+ * census subtracts nothing further from the limit, because the next board's lead trim and the clearance are already
+ * inside it. So a candidate's `body-height-mm` is held to it unchanged. The rearmost board, the Seed's (`REARMOST`,
+ * heights.ts:114), has nothing behind it and takes no bound.
+ */
+export const STACK_BODY_HEIGHT_MAX: NonNullable<BoardRequirements["bodyHeightMaxMm"]> = {
+  value: heightLimit(),
+  source:
+    `circuits/h7-seed-stack/layout/frame.ts:75-78 heightLimit(): STANDOFF ${STANDOFF.value} (${STANDOFF.source}) less ` +
+    `LEAD_PROTRUSION ${LEAD_PROTRUSION.value} (the next board's trimmed leads, ${LEAD_PROTRUSION.source}) less ` +
+    `PART_CLEARANCE ${PART_CLEARANCE.value} (${PART_CLEARANCE.source}) = ${heightLimit()} mm; the limit ` +
+    "circuits/h7-seed-stack/layout/heights.ts:133 heightCensus compares every back-face part's `above` (the body's " +
+    "height above the face it sits on at its data sheet's maximum, heights.ts:5) against, with nothing subtracted",
+}
+
+/** A non-rearmost board's requirements: `stackRequirements` with the frame's body-height bound. */
+export function boundedStackRequirements(
+  positions: Readonly<Record<string, PositionRequirement>>,
+  couplings: BoardRequirements["couplings"],
+): BoardRequirements {
+  return { ...stackRequirements(positions, couplings), bodyHeightMaxMm: STACK_BODY_HEIGHT_MAX }
 }

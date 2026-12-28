@@ -20,7 +20,7 @@ import type { BomConditions, BomConditionsExport } from "../../../tools/bom/cond
 import type { BoardRequirements, BoardRequirementsExport } from "../../../tools/bom/requirements.ts"
 import {
   BLOCKS, G381_RATED_BASIS, V3_MAX_V, VREF_MAX_V, busPositions, constrained, diode1n4148, envelope, footprintOnly, role,
-  sig, stackBomConditions, stackRequirements,
+  sig, stackBomConditions, boundedStackRequirements,
 } from "./conditions.ts"
 
 /** docs/h7-platform/analog.md:331: "Ring external DC limit +/-5 V". */
@@ -157,7 +157,7 @@ const P21 = "circuits/h7-seed-bench/pin21.ts"
 const SUP = "circuits/h7-seed-bench/supplies.ts"
 
 export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
-  stackRequirements({
+  boundedStackRequirements({
     // The expression input (analog.md sections 9.6, 10): slow, ratiometric, calibrated by firmware (analog.md:331).
     io_d_refblk: envelope("BAT43", `${B}:98-99: U_REFBLK's stand-in, blocking back-feed from the ring into VREF_A (analog.md:307)`, false),
     io_d_rclamp: envelope("BAT43", `${B}:100: D_RCLAMP, the ring reference's clamp to GND (analog.md:310, :323)`, false),
