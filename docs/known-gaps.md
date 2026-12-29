@@ -6374,3 +6374,15 @@ Read as: on this one position, and on the u_va / C5 coupling, a capacitor's stat
 window's minimum counts as meeting the minimum. A stated maximum below the minimum still fails, since the part's ESR
 is then certainly under it. The 0.1-1 ohm window itself is unchanged, and no other position takes a maximum for a
 minimum.
+
+### G402 - OWNER DIRECTIVE, 2026-12-29: G401's acceptance is flagged for any proposed production PCB and BOM
+
+Told why C5's ESR matters (the LM2940 relies on its output capacitor's resistance to keep its regulation loop steady,
+and a part whose resistance is only stated as at most 0.12 ohm may sit under the 0.1 ohm floor, so the 12 V supply
+could oscillate), the owner said, verbatim:
+*"flag it as an issue for any proposed production pcb and bom so we don forget"*
+
+Read as: G401 holds for the prototype. Any production PCB or BOM proposed from the h7 Seed stack power board must
+resolve C5's ESR minimum with a stated minimum or typical figure (or the owner's fresh decision) rather than inherit
+the acceptance. Every BOM.md whose pick is met only through `minShownByStatedMax` carries a "prototype only" flag
+naming it (tools/bom/render-selection.ts), and a GitHub issue tracks it.

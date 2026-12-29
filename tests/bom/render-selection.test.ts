@@ -299,3 +299,21 @@ test("an nrnd pick whose line is missing from the offline selection throws inste
   const partial = offlineOf([{ key: "resistor 1k", candidates: [R1_MOUSER] }])
   expect(() => flagRows(boards, false, partial)).toThrow(/line ".*disc laid" is not in the offline selection/)
 })
+
+test("a line met only on a declared minShownByStatedMax is flagged prototype only, naming the acceptance and G402", () => {
+  const picked = Object.keys(BOM.lines)[0]
+  if (picked === undefined) throw new Error("fixture: BOM has no picked line")
+  const accepting: PositionRequirement = {
+    kind: "role", role: "supply", why: "invented fixture",
+    constraints: [{ kind: "esr", minOhms: 0.1, maxOhms: 1, source: "invented fixture", minShownByStatedMax: "invented acceptance" }],
+  }
+  const lines = LINES.map((line) => (line.key === picked ? { ...line, requirement: accepting } : line))
+  const rows = flagRows([{ board: BOARD, lines, bom: BOM, catalog: CATALOG }], false, offline())
+  const flagged = rows.filter((row) => row.flag === "prototype only")
+  expect(flagged).toHaveLength(1)
+  expect(flagged[0]?.why).toContain("invented acceptance")
+  expect(flagged[0]?.why).toContain("before any production PCB or BOM")
+  expect(flagged[0]?.why).toContain("G402")
+  expect(flagRows([{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], false, offline())
+    .filter((row) => row.flag === "prototype only")).toEqual([])
+})

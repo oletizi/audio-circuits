@@ -83,6 +83,11 @@ with a different footprint can still be picked. Once a board is fabricated, its
 footprints are fixed (`docs/known-gaps.md` **G385**). **G386** records this
 directive.
 
+**A pick met only on a prototype acceptance is not inherited by production.** A
+requirement carrying `minShownByStatedMax` (G401, the h7 Seed stack power
+board's C5) puts a "prototype only" row in its `BOM.md` Flags table; any
+production PCB or BOM proposed from that board resolves it first (**G402**).
+
 **This section is longer than the sentence it replaces because the narrow
 reading cost a day.** Until 2026-10-21 it said only that the repository exists
 to carry *a* circuit to *something* buildable. An agent read that as the eleven

@@ -1,7 +1,8 @@
 /**
  * The sections of a BOM.md that say what was chosen and why (spec section 5 and 6): the site the
  * order goes to and each line sent to the other, what a split order would save, the search guarantee,
- * the last live check, the flags (an nrnd pick; every pin with its why), and the operating
+ * the last live check, the flags (an nrnd pick; every pin with its why; every line met only on an owner
+ * acceptance that holds for a prototype and not for production, G402), and the operating
  * conditions the requirements hold under. Plus the requirement a line states, and where the board's
  * height bound applies to it.
  *
@@ -54,7 +55,7 @@ export type OrderSiteNotes =
     }
 
 export interface FlagRow {
-  readonly flag: "nrnd" | "pin"
+  readonly flag: "nrnd" | "pin" | "prototype only"
   readonly line: string
   readonly part: string
   readonly site: string
@@ -174,7 +175,10 @@ const NRND_WHY = "not recommended for new designs (NRND)"
 const ACTIVE_NOW = "an active part now qualifies (run make select)"
 
 /** An nrnd pick, and every pin with its why, across the boards of one order. */
-export function flagRows(boards: readonly PickedBoard[], withBoard: boolean, offline: OfflineSitePlan): readonly FlagRow[] {
+/** A picked board whose lines carry their requirements, which the prototype-only flag reads. */
+export type FlaggedBoard = Omit<PickedBoard, "lines"> & { readonly lines: readonly RequiredLine[] }
+
+export function flagRows(boards: readonly FlaggedBoard[], withBoard: boolean, offline: OfflineSitePlan): readonly FlagRow[] {
   const rows: FlagRow[] = []
   const nrndWhy = (id: string): string => {
     if (!offline.ok) return `${NRND_WHY}; whether an active part now qualifies was not checked: ${offline.reason}`
@@ -189,6 +193,10 @@ export function flagRows(boards: readonly PickedBoard[], withBoard: boolean, off
       const label = line.designators.join(", ")
       const at = withBoard ? `${board}: ${label}` : label
       if (pick.by === "pin") rows.push({ flag: "pin", line: at, part: pick.part, site: pick.site, why: pick.why })
+      const acceptance = prototypeAcceptance(line)
+      if (acceptance !== undefined) {
+        rows.push({ flag: "prototype only", line: at, part: pick.part, site: pick.site, why: acceptance })
+      }
       if (isNrnd(catalog, pick)) {
         rows.push({ flag: "nrnd", line: at, part: pick.part, site: pick.site, why: nrndWhy(lineSelectionId(board, line.key)) })
       }
@@ -202,6 +210,20 @@ export function flagRows(boards: readonly PickedBoard[], withBoard: boolean, off
     })
   }
   return rows
+}
+
+/** Why a line's pick is met only on an owner acceptance that a production PCB or BOM must not inherit
+ * (G402): an esr constraint whose minimum a stated maximum is allowed to show (minShownByStatedMax).
+ * Undefined for every other line. */
+function prototypeAcceptance(line: RequiredLine): string | undefined {
+  if (line.requirement.kind !== "role") return undefined
+  for (const constraint of line.requirement.constraints) {
+    if (constraint.kind === "esr" && constraint.minShownByStatedMax !== undefined) {
+      return `the ESR minimum (>= ${String(constraint.minOhms)} ohm) is taken on the stated maximum alone: ` +
+        `${constraint.minShownByStatedMax}. Resolve before any production PCB or BOM (docs/known-gaps.md G402)`
+    }
+  }
+  return undefined
 }
 
 function isNrnd(catalog: ReadonlyMap<string, CatalogEntry>, pick: { readonly part: string; readonly site: string }): boolean {

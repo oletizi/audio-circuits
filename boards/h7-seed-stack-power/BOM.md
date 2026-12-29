@@ -88,7 +88,9 @@ Mouser states no regularly-stocked flag: a Mouser part counts as regularly stock
 
 ## Flags
 
-No nrnd pick and no pin.
+| Flag | Line | Part | Site | Why |
+| --- | --- | --- | --- | --- |
+| prototype only | C5 | electrolytic-100uf-50v-radial-8x11.5mm-3.5mm-esl-esr | Mouser | the ESR minimum (>= 0.1 ohm) is taken on the stated maximum alone: docs/known-gaps.md G401: the owner accepts C5's stated maximum ESR as showing the LM2940's minimum. Resolve before any production PCB or BOM (docs/known-gaps.md G402) |
 
 ## Operating conditions
 
