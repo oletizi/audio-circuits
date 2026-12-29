@@ -35,14 +35,19 @@ export interface Authorised {
 
 export interface SiteDefinition {
   readonly name: SupplierName
+  /** At most one request per this many milliseconds, shared by every process (limiter.ts). */
   readonly minIntervalMs: number
+  /** Requests a day the site publishes as its cap, shared by every process; spent, a request is
+   * refused unsent. null only where the site publishes no fixed figure, with the reason stated
+   * where the site is defined. */
+  readonly dailyCap: number | null
   readonly retry: { readonly retries: number; readonly minTimeoutMs: number }
   readonly isRateRefusal: (error: unknown) => boolean
   /** Why the site refused a request it answered with a success status (Mouser's non-empty
    * `Errors` array on an HTTP 200), or undefined when the answer stands. The layer throws on a
    * refusal, so it is retried when it is a rate refusal and is never cached. */
   readonly refusal: (response: AccessResponse) => string | undefined
-  /** `sendUncached` is the site's queued sender with no cache - only a site's own auth exchange may use it. */
+  /** `sendUncached` is the site's rate-limited sender with no cache - only a site's own auth exchange may use it. */
   readonly authorise: (
     request: AccessRequest,
     sendUncached: (request: Authorised & AccessRequest) => Promise<AccessResponse>,
@@ -51,6 +56,8 @@ export interface SiteDefinition {
 
 export interface AccessConfig {
   readonly cacheFile: string
+  /** The SQLite file holding every site's shared rate-limit budget. */
+  readonly limiterFile: string
   readonly ttlMs: number
   readonly send: FetchLike
   readonly sites: Partial<Record<SupplierName, SiteDefinition>>

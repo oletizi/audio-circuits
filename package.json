@@ -23,11 +23,12 @@
   "dependencies": {
     "@keyv/sqlite": "6.2.0",
     "cache-manager": "7.2.12",
+    "drizzle-orm": "0.45.4",
     "eecircuit-engine": "1.5.8",
     "elkjs": "0.9.3",
     "keyv": "6.2.0",
-    "p-queue": "10.0.0",
-    "p-retry": "9.0.0"
+    "p-retry": "9.0.0",
+    "rate-limiter-flexible": "11.10.0"
   },
   "overrides": {
     "keyv": "6.2.0"

@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { cleanUpTempScratch, freshTempScratch } from "../../support/temp-scratch.ts"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import type { AccessRequest, FetchLike, SiteDefinition } from "../../../tools/suppliers/access/types.ts"
+import { limiterFileBeside } from "./test-access.ts"
 
 function tempFile(): string {
   const dir = freshTempScratch("access-engines-")
@@ -15,6 +16,7 @@ function testSite(over: Partial<SiteDefinition> = {}): SiteDefinition {
   return {
     name: "Mouser",
     minIntervalMs: 10,
+    dailyCap: null,
     retry: { retries: 2, minTimeoutMs: 10 },
     isRateRefusal: () => false,
     refusal: () => undefined,
@@ -37,7 +39,7 @@ function scripted(steps: readonly Step[]): { send: FetchLike; starts: number[] }
 const ok: Step = { status: 200, body: JSON.stringify({ ok: true }) }
 
 async function open(file: string, send: FetchLike, site: SiteDefinition, ttlMs = 60_000) {
-  return createSupplierAccess({ cacheFile: file, ttlMs, send, sites: { Mouser: site }, log: () => {} })
+  return createSupplierAccess({ cacheFile: file, limiterFile: limiterFileBeside(file), ttlMs, send, sites: { Mouser: site }, log: () => {} })
 }
 const get = (endpointPath: string, extra: Partial<AccessRequest> = {}): AccessRequest => ({
   site: "Mouser",
@@ -230,26 +232,7 @@ describe("supplier access engines", () => {
     expect(starts.length).toBe(before)
   })
 
-  test("a rate backoff holds the site's queue", async () => {
-    const refusal = { status: 429, body: "slow down" }
-    const { send, starts } = scripted([refusal, ok, ok])
-    const paths: string[] = []
-    const recording: FetchLike = async (url, init) => {
-      paths.push(url)
-      return send(url, init)
-    }
-    const site = testSite({
-      minIntervalMs: 1,
-      retry: { retries: 2, minTimeoutMs: 300 },
-      isRateRefusal: (e) => e instanceof Error && e.message.includes("HTTP 429"),
-    })
-    const access = await open(tempFile(), recording, site)
-    const first = access.request(get("/first"))
-    await Bun.sleep(50)
-    const second = access.request(get("/second"))
-    await Promise.all([first, second])
-    await access.close()
-    expect(paths).toEqual(["https://test.example/first", "https://test.example/first", "https://test.example/second"])
-    expect(starts[2]! - starts[0]!).toBeGreaterThanOrEqual(290)
-  })
+  // "a rate backoff holds the site's queue" stood here and is deleted with the per-process queue it
+  // tested: each attempt now takes its own slot in the shared limit just before it is sent, which
+  // limiter.test.ts's "a retry attempt waits for a slot" pins.
 })

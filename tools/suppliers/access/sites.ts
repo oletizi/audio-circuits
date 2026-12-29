@@ -14,15 +14,26 @@ import type { AccessRequest, AccessResponse, Authorised, SiteDefinition } from "
 export interface SiteTiming {
   readonly minIntervalMs: number
   readonly retryMinTimeoutMs: number
+  /** Overrides the site's own daily cap (a test sets a small one); left out, the site's stands. */
+  readonly dailyCap?: number | null
 }
 
 export const MOUSER_MIN_INTERVAL_MS = 2_000
 export const DIGIKEY_MIN_INTERVAL_MS = 500
+/** Mouser publishes 1,000 calls a day per key (https://www.mouser.com/apihome). */
+export const MOUSER_DAILY_CAP = 1_000
+/** Digi-Key publishes no fixed daily figure: its quota is assigned per key and reported in
+ * response headers, so no daily cap is configured. A Digi-Key refusal still surfaces loudly. */
+export const DIGIKEY_DAILY_CAP = null
 export const RATE_RETRIES = 2
 export const RATE_RETRY_MS = 60_000
 
 const DEFAULT_MOUSER: SiteTiming = { minIntervalMs: MOUSER_MIN_INTERVAL_MS, retryMinTimeoutMs: RATE_RETRY_MS }
 const DEFAULT_DIGIKEY: SiteTiming = { minIntervalMs: DIGIKEY_MIN_INTERVAL_MS, retryMinTimeoutMs: RATE_RETRY_MS }
+
+function dailyCapOf(timing: SiteTiming, siteCap: number | null): number | null {
+  return timing.dailyCap === undefined ? siteCap : timing.dailyCap
+}
 
 const MOUSER_BASE = "https://api.mouser.com/api/v1/"
 const DIGIKEY_HOST = "https://api.digikey.com"
@@ -70,6 +81,7 @@ export function mouserSite(credentials: MouserCredentials, timing: SiteTiming = 
   return {
     name: "Mouser",
     minIntervalMs: timing.minIntervalMs,
+    dailyCap: dailyCapOf(timing, MOUSER_DAILY_CAP),
     retry: { retries: RATE_RETRIES, minTimeoutMs: timing.retryMinTimeoutMs },
     isRateRefusal: isPerMinuteRefusal,
     refusal: mouserRefusal,
@@ -140,6 +152,7 @@ export function digikeySite(
   return {
     name: "Digi-Key",
     minIntervalMs: timing.minIntervalMs,
+    dailyCap: dailyCapOf(timing, DIGIKEY_DAILY_CAP),
     retry: { retries: RATE_RETRIES, minTimeoutMs: timing.retryMinTimeoutMs },
     isRateRefusal: isHttp429,
     refusal: () => undefined,

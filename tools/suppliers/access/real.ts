@@ -1,5 +1,6 @@
 /**
- * The real access layer: the global `fetch`, the persistent store under the home directory,
+ * The real access layer: the global `fetch`, the persistent store and the shared rate-limit file
+ * under the home directory,
  * and each site whose key file can be read. This is the only file in the repository that
  * references the global `fetch`.
  *
@@ -10,7 +11,7 @@
 import { safeErrorMessage } from "../clients.ts"
 import { readDigikeyCredentials, readMouserCredentials } from "../credentials.ts"
 import type { SupplierName } from "../types.ts"
-import { SUPPLIER_CACHE_TTL_MS, createSupplierAccess, supplierCacheFile } from "./access.ts"
+import { SUPPLIER_CACHE_TTL_MS, createSupplierAccess, supplierCacheFile, supplierLimiterFile } from "./access.ts"
 import { digikeySite, mouserSite } from "./sites.ts"
 import type { AccessConfig, FetchLike, SiteDefinition, SupplierAccess } from "./types.ts"
 
@@ -42,6 +43,7 @@ export async function realSupplierAccess(
 
   const inner = await createSupplierAccess({
     cacheFile: supplierCacheFile(options.home),
+    limiterFile: supplierLimiterFile(options.home),
     ttlMs: SUPPLIER_CACHE_TTL_MS,
     send: globalFetch,
     sites,

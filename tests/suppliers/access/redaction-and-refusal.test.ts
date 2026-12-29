@@ -11,11 +11,11 @@ import { digikeyClient } from "../../../tools/suppliers/digikey.ts"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import { digikeySite, mouserSite } from "../../../tools/suppliers/access/sites.ts"
 import type { AccessResponse, FetchLike } from "../../../tools/suppliers/access/types.ts"
-import { freshCacheFile } from "./test-access.ts"
+import { freshCacheFile, limiterFileBeside } from "./test-access.ts"
 
 afterAll(cleanUpTempScratch)
 
-const FAST = { minIntervalMs: 0, retryMinTimeoutMs: 0 }
+const FAST = { minIntervalMs: 1, retryMinTimeoutMs: 0 }
 const KEY = "mouser-key-5d2"
 const DK = { clientId: "dk-client-id-9f3", clientSecret: "dk-client-secret-7c1" }
 const TOKEN = "issued-token-abc123"
@@ -53,7 +53,7 @@ describe("response bodies are redacted before they are parsed, stored or observe
     ])
     const observed: AccessResponse[] = []
     const access = await createSupplierAccess({
-      cacheFile: file, ttlMs: 60_000, send, log: () => {},
+      cacheFile: file, limiterFile: limiterFileBeside(file), ttlMs: 60_000, send, log: () => {},
       sites: { "Digi-Key": digikeySite(DK, () => Date.now(), FAST) },
       observe: (_request, response) => observed.push(response),
     })
@@ -77,8 +77,9 @@ describe("a refused 200 is thrown, never cached", () => {
   const good = { status: 200, body: JSON.stringify({ Errors: [], SearchResults: { NumberOfResult: 0, Parts: [] } }) }
 
   async function layer(send: FetchLike) {
+    const file = freshCacheFile()
     return createSupplierAccess({
-      cacheFile: freshCacheFile(), ttlMs: 60_000, send, log: () => {},
+      cacheFile: file, limiterFile: limiterFileBeside(file), ttlMs: 60_000, send, log: () => {},
       sites: { Mouser: mouserSite({ apiKey: KEY }, FAST) },
     })
   }

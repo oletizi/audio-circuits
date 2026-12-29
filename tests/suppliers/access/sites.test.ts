@@ -6,6 +6,7 @@ import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import { realSupplierAccess } from "../../../tools/suppliers/access/real.ts"
 import { digikeySite, mouserSite } from "../../../tools/suppliers/access/sites.ts"
 import type { FetchLike } from "../../../tools/suppliers/access/types.ts"
+import { limiterFileBeside } from "./test-access.ts"
 
 function tempDir(): string {
   const dir = freshTempScratch("access-sites-")
@@ -52,12 +53,12 @@ const dkPost = (body: string) => ({
 
 async function mouserLayer(file: string, send: FetchLike) {
   return createSupplierAccess({
-    cacheFile: file, ttlMs: 60_000, send, log: () => {}, sites: { Mouser: mouserSite({ apiKey: MOUSER_KEY }, FAST) },
+    cacheFile: file, limiterFile: limiterFileBeside(file), ttlMs: 60_000, send, log: () => {}, sites: { Mouser: mouserSite({ apiKey: MOUSER_KEY }, FAST) },
   })
 }
 async function dkLayer(file: string, send: FetchLike) {
   return createSupplierAccess({
-    cacheFile: file, ttlMs: 60_000, send, log: () => {}, sites: { "Digi-Key": digikeySite(DK, () => Date.now(), FAST) },
+    cacheFile: file, limiterFile: limiterFileBeside(file), ttlMs: 60_000, send, log: () => {}, sites: { "Digi-Key": digikeySite(DK, () => Date.now(), FAST) },
   })
 }
 
@@ -177,6 +178,9 @@ describe("supplier sites", () => {
     expect(d.minIntervalMs).toBe(500)
     expect(m.retry).toEqual({ retries: 2, minTimeoutMs: 60_000 })
     expect(d.retry).toEqual({ retries: 2, minTimeoutMs: 60_000 })
+    expect(m.dailyCap).toBe(1000)
+    expect(d.dailyCap).toBeNull()
+    expect(mouserSite({ apiKey: "k" }, { minIntervalMs: 5, retryMinTimeoutMs: 5, dailyCap: 2 }).dailyCap).toBe(2)
   })
 
   test("missing credentials", async () => {
@@ -189,5 +193,6 @@ describe("supplier sites", () => {
     await expect(access.request(dkPost("{}"))).rejects.toThrow("digikey-credentials.txt")
     await access.close()
     expect(existsSync(join(home, ".cache", "audio-circuits", "suppliers", "cache.sqlite"))).toBe(true)
+    expect(existsSync(join(home, ".cache", "audio-circuits", "suppliers", "ratelimit.sqlite"))).toBe(true)
   })
 })

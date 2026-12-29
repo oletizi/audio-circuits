@@ -2,11 +2,13 @@
  * The one door every supplier API request goes through. It writes no cache, expiry, persistence,
  * merge or pacing logic: it configures cache-manager (read-through, expiry), Keyv with
  * @keyv/sqlite (the persistent store, shared safely between processes by SQLite's busy timeout),
- * p-queue (even spacing, one queue per site) and p-retry (rate-refusal retry).
+ * rate-limiter-flexible over drizzle-orm (the shared rate limit, limiter.ts) and p-retry
+ * (rate-refusal retry).
  *
- * The rate limit holds within ONE process: each command that opens the layer starts its own
- * spacing, whether commands run at the same time or one after another, so many short commands in a
- * row can still reach a site's limit. p-retry then waits the refusal out. The limiter is not shared.
+ * The rate limit is one budget per site, shared by every process through the limiter file
+ * (`supplierLimiterFile`; deleting it resets the budgets). Every request actually sent takes an
+ * interval slot immediately before it goes: each p-retry attempt and the Digi-Key token exchange
+ * included. A site's published daily cap, once spent, refuses the request unsent and unwaited.
  *
  * Nothing that fails is cached (a throw passes through `wrap` and stores nothing). A store that
  * cannot be opened or reports an error refuses, because cache-manager's own default is to carry
@@ -17,9 +19,8 @@ import { dirname, join } from "node:path"
 import { createCache } from "cache-manager"
 import { Keyv } from "keyv"
 import KeyvSqlite from "@keyv/sqlite"
-import PQueue from "p-queue"
-import pRetry from "p-retry"
-import type { SupplierName } from "../types.ts"
+import pRetry, { AbortError } from "p-retry"
+import { openSiteLimiters, type SiteLimiters } from "./limiter.ts"
 import { redactSecrets, requestJson } from "./send.ts"
 import type { AccessConfig, AccessRequest, AccessResponse, Authorised, SiteDefinition, SupplierAccess } from "./types.ts"
 
@@ -32,6 +33,10 @@ const BUSY_TIMEOUT_MS = 10_000
 
 export function supplierCacheFile(home: string): string {
   return join(home, ".cache", "audio-circuits", "suppliers", "cache.sqlite")
+}
+
+export function supplierLimiterFile(home: string): string {
+  return join(home, ".cache", "audio-circuits", "suppliers", "ratelimit.sqlite")
 }
 
 function reason(error: unknown): string {
@@ -79,13 +84,13 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
     if (storeErrors.length > 0) throw storeFailure(reason(storeErrors[0]))
   }
 
-  const queues = new Map<SupplierName, PQueue>()
-  function queueFor(site: SiteDefinition): PQueue {
-    const existing = queues.get(site.name)
-    if (existing !== undefined) return existing
-    const made = new PQueue({ concurrency: 1, intervalCap: 1, interval: site.minIntervalMs })
-    queues.set(site.name, made)
-    return made
+  const configured = Object.values(config.sites).filter((site): site is SiteDefinition => site !== undefined)
+  let limiters: SiteLimiters
+  try {
+    limiters = await openSiteLimiters(config.limiterFile, configured)
+  } catch (error) {
+    await keyv.disconnect()
+    throw error
   }
 
   function sendRaw(request: Authorised & AccessRequest): Promise<AccessResponse> {
@@ -100,39 +105,43 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
     })
   }
 
-  function sendQueued(site: SiteDefinition, request: Authorised & AccessRequest): Promise<AccessResponse> {
-    return queueFor(site).add(() => sendRaw(request))
+  async function sendLimited(site: SiteDefinition, request: Authorised & AccessRequest): Promise<AccessResponse> {
+    await limiters.take(site)
+    return sendRaw(request)
   }
 
   async function sendOnce(site: SiteDefinition, request: AccessRequest): Promise<AccessResponse> {
-    const authorised = await site.authorise(request, (auth) => sendQueued(site, auth))
+    const authorised = await site.authorise(request, (auth) => sendLimited(site, auth))
     const full: Authorised & AccessRequest = { ...request, ...authorised }
-    // The retry sits inside the queue slot, so a rate backoff holds this site's queue.
-    return queueFor(site).add(() =>
-      pRetry(
-        () => {
-          config.log(`${site.name} ${request.endpointPath}: sent`)
-          return sendRaw(full).then((response) => {
-            const why = site.refusal(response)
-            if (why !== undefined) {
-              const quoted = redactSecrets(why, full.secrets, full.url, request.endpointPath)
-              throw new Error(`${site.name} ${request.endpointPath} refused the request (HTTP ${response.status}): ${quoted}`)
-            }
-            return response
-          })
+    // Each attempt takes its own slot just before it is sent, so a retry waits its turn in the
+    // shared budget like any other request, and a backoff holds nothing else up.
+    return pRetry(
+      async () => {
+        // A spent daily budget or a failed limiter store is final: AbortError tells p-retry not to
+        // retry it, whatever the site's rate-refusal matcher would say about its message.
+        await limiters.take(site).catch((error: unknown) => {
+          throw error instanceof Error ? new AbortError(error) : new AbortError(String(error))
+        })
+        config.log(`${site.name} ${request.endpointPath}: sent`)
+        const response = await sendRaw(full)
+        const why = site.refusal(response)
+        if (why !== undefined) {
+          const quoted = redactSecrets(why, full.secrets, full.url, request.endpointPath)
+          throw new Error(`${site.name} ${request.endpointPath} refused the request (HTTP ${response.status}): ${quoted}`)
+        }
+        return response
+      },
+      {
+        retries: site.retry.retries,
+        minTimeout: site.retry.minTimeoutMs,
+        factor: 1,
+        shouldRetry: ({ error }) => site.isRateRefusal(error),
+        onFailedAttempt: ({ error, attemptNumber, retriesLeft }) => {
+          if (retriesLeft > 0 && site.isRateRefusal(error)) {
+            config.log(`${site.name} ${request.endpointPath}: rate refusal, retry ${attemptNumber} of ${site.retry.retries}`)
+          }
         },
-        {
-          retries: site.retry.retries,
-          minTimeout: site.retry.minTimeoutMs,
-          factor: 1,
-          shouldRetry: ({ error }) => site.isRateRefusal(error),
-          onFailedAttempt: ({ error, attemptNumber, retriesLeft }) => {
-            if (retriesLeft > 0 && site.isRateRefusal(error)) {
-              config.log(`${site.name} ${request.endpointPath}: rate refusal, retry ${attemptNumber} of ${site.retry.retries}`)
-            }
-          },
-        },
-      ),
+      },
     )
   }
 
@@ -157,6 +166,7 @@ export async function createSupplierAccess(config: AccessConfig): Promise<Suppli
       return response
     },
     async close() {
+      limiters.close()
       await keyv.disconnect()
     },
   }

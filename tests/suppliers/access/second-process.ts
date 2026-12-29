@@ -6,6 +6,7 @@
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
 import type { SiteDefinition } from "../../../tools/suppliers/access/types.ts"
 import type { FetchLike } from "../../../tools/suppliers/access/types.ts"
+import { limiterFileBeside } from "./test-access.ts"
 
 const [cacheFile, mode, a, b] = process.argv.slice(2)
 if (cacheFile === undefined || mode === undefined || a === undefined) {
@@ -15,6 +16,7 @@ if (cacheFile === undefined || mode === undefined || a === undefined) {
 const site: SiteDefinition = {
   name: "Mouser",
   minIntervalMs: 1,
+  dailyCap: null,
   retry: { retries: 0, minTimeoutMs: 1 },
   isRateRefusal: () => false,
   refusal: () => undefined,
@@ -30,6 +32,7 @@ const send: FetchLike =
 
 const access = await createSupplierAccess({
   cacheFile,
+  limiterFile: limiterFileBeside(cacheFile),
   ttlMs: 60_000,
   send,
   sites: { Mouser: site },
