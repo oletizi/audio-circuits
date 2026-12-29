@@ -68,9 +68,13 @@ Lines of this order bought at the other site:
 
 | Line | Part | Site | Why |
 | --- | --- | --- | --- |
-| U2 | ic-lm2940t-12-0-nopb-to220 | Digi-Key | Mouser was not checked for this line: the list is incomplete (see above) |
+| U2 | ic-lm2940t-12-0-nopb-to220 | Digi-Key | no qualifying part at Mouser |
 
-Saving if every line could go to either site not computed: the list is incomplete (see above).
+This order is priced from the recorded picks. The other column is the offline search run with every line free to go to either site:
+
+| Currency | This order | If every line could go to either site | Saving |
+| --- | --- | --- | --- |
+| USD | 43.60 USD | 39.39 USD | 4.21 USD |
 
 ## Search note
 
@@ -94,4 +98,4 @@ low-voltage, low-power, indoor
 
 ## Upload files
 
-Withheld until the list is complete: 1 picked part(s) that no longer fit or qualify. A partial or unchecked order is not written as an upload file; make bom writes the files once nothing is missing and make select has recorded its live check.
+Withheld until make select has run its live stock check: no live check is recorded, so stock and status were never confirmed for these buy quantities. A partial or unchecked order is not written as an upload file; make bom writes the files once nothing is missing and make select has recorded its live check.
