@@ -6360,3 +6360,17 @@ in circuits/h7-seed-stack/bus.ts, the owner said, verbatim:
 
 Read as: the agent chooses. Main's three moved to G397, G398 and G399 (each carries the note), so nothing frozen
 changed and no citation on the branch changed its meaning.
+
+### G401 - OWNER DECISION, 2026-12-29: for the h7 Seed stack power board's C5, a stated maximum ESR is accepted as showing the LM2940's 0.1 ohm minimum
+
+Part selection's question 4: no 100 uF part fitting C5 (power_c_va_out, the LM2940's output capacitor) states a
+minimum or typical ESR, and the picked KEMET ESL107M050AGMAA states only a maximum, 0.12 ohm at 100 kHz, which
+cannot show the regulator's 0.1 ohm stability floor is met. Offered three choices (a part stating a typical or
+minimum ESR in the window; accepting the stated maximum as good enough; dropping the lower bound), the owner said,
+verbatim:
+*"accept the max esr as good enough"*
+
+Read as: on this one position, and on the u_va / C5 coupling, a capacitor's stated maximum ESR at or above the
+window's minimum counts as meeting the minimum. A stated maximum below the minimum still fails, since the part's ESR
+is then certainly under it. The 0.1-1 ohm window itself is unchanged, and no other position takes a maximum for a
+minimum.
