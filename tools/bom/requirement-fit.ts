@@ -49,7 +49,7 @@ function capacitorMisfits(requirement: RoleRequirementOf, entry: CatalogEntry): 
   for (const constraint of requirement.constraints) {
     if (constraint.kind === "esr") {
       // An upper bound is shown by the stated maximum; a lower bound only by a stated minimum or
-      // typical, never by the maximum (tools/bom/esr.ts).
+      // typical, and by the maximum only where the constraint declares minShownByStatedMax (tools/bom/esr.ts).
       const max = entry.specs.esrMaxOhms
       if (constraint.maxOhms !== undefined && (max === undefined || max > constraint.maxOhms)) {
         out.push({ field: "esrMaxOhms", needed: `<= ${constraint.maxOhms}`, found: max === undefined ? UNSTATED : String(max) })
