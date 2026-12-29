@@ -546,7 +546,7 @@ layer's cache and rate limit are cache-manager, Keyv/SQLite, rate-limiter-flexib
 never written (G390); do not hand-write expiry, storage or pacing.
 The rate limit is one budget per site shared by every process (G395), kept in
 `~/.cache/audio-circuits/suppliers/ratelimit.sqlite`; deleting that file resets the
-budgets. Mouser's published daily cap refuses a request once it is spent rather than waiting.
+local count (not the site's own). Mouser's published daily cap refuses a request once it is spent rather than waiting.
 Answers are cached in `~/.cache/audio-circuits/suppliers/cache.sqlite`; deleting
 that file clears the cache.
 

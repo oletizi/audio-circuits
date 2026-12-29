@@ -1,15 +1,17 @@
 /**
  * The shared rate limit (G395): one budget per site, shared by every process through the limiter
- * file. Spacing holds across processes started together, a spent daily cap refuses without
- * sending (in this process and the next), an unopenable limiter file refuses at creation, a
- * limiter store that fails afterwards refuses unsent, an interval the engine cannot honour is
- * refused, and every retry attempt takes its own slot.
+ * file. A spent daily cap refuses without sending (in this process and the next), an unopenable
+ * limiter file refuses at creation, a limiter store that fails afterwards refuses unsent, an
+ * interval the engine cannot honour is refused, every retry attempt takes its own slot, the
+ * Digi-Key token exchange takes a slot, and a limiter refusal is never retried. Spacing across
+ * processes started together is in integration/suppliers/limiter-cross-process.test.ts.
  */
 import { afterAll, describe, expect, test } from "bun:test"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { cleanUpTempScratch, freshTempScratch } from "../../support/temp-scratch.ts"
 import { createSupplierAccess } from "../../../tools/suppliers/access/access.ts"
+import { digikeySite } from "../../../tools/suppliers/access/sites.ts"
 import type { AccessRequest, FetchLike, SiteDefinition } from "../../../tools/suppliers/access/types.ts"
 
 afterAll(cleanUpTempScratch)
@@ -62,24 +64,6 @@ async function messageOf(promise: Promise<unknown>): Promise<string> {
 const CHILD = "tests/suppliers/access/limiter-process.ts"
 
 describe("shared supplier rate limit", () => {
-  test("shares spacing across processes", async () => {
-    const { limiterFile } = scratch()
-    const spawn = () => Bun.spawn(["bun", CHILD, "slots", limiterFile, "150", "3"], { stdout: "pipe", stderr: "pipe" })
-    const children = [spawn(), spawn(), spawn()]
-    const codes = await Promise.all(children.map((child) => child.exited))
-    const errors = await Promise.all(children.map((child) => new Response(child.stderr).text()))
-    const outputs = await Promise.all(children.map((child) => new Response(child.stdout).text()))
-    expect(errors).toEqual(["", "", ""])
-    expect(codes).toEqual([0, 0, 0])
-    const slots = outputs
-      .flatMap((text) => text.split("\n"))
-      .filter((line) => line !== "")
-      .map(Number)
-      .sort((a, b) => a - b)
-    expect(slots).toHaveLength(9)
-    for (let i = 1; i < slots.length; i += 1) expect(slots[i]! - slots[i - 1]!).toBeGreaterThanOrEqual(140)
-  }, 20_000)
-
   test("refuses a spent daily cap without sending", async () => {
     const { send, starts } = scripted([ok])
     const access = await layer(scratch(), send, testSite({ dailyCap: 2 }))
@@ -105,7 +89,7 @@ describe("shared supplier rate limit", () => {
     await access.close()
     expect(message).toContain("Mouser")
     expect(starts.length).toBe(0)
-  }, 20_000)
+  })
 
   test("refuses a limiter file it cannot open", async () => {
     const files = scratch()
@@ -152,5 +136,37 @@ describe("shared supplier rate limit", () => {
     expect(response.json).toEqual({ ok: true })
     expect(starts.length).toBe(2)
     expect(starts[1]! - starts[0]!).toBeGreaterThanOrEqual(190)
+  })
+
+  test("a limiter refusal is final even when the site would call it a rate refusal", async () => {
+    const { send, starts } = scripted([ok])
+    const site = testSite({ dailyCap: 1, retry: { retries: 2, minTimeoutMs: 0 }, isRateRefusal: () => true })
+    const access = await layer(scratch(), send, site)
+    await access.request(get("/1"))
+    const message = await messageOf(access.request(get("/2")))
+    await access.close()
+    expect(message).toContain("daily")
+    expect(starts.length).toBe(1)
+  })
+
+  test("the Digi-Key token exchange takes a slot", async () => {
+    const stamps: { url: string; at: number }[] = []
+    const send: FetchLike = async (url) => {
+      stamps.push({ url, at: Date.now() })
+      const body = url.endsWith("/v1/oauth2/token")
+        ? JSON.stringify({ access_token: "issued-token", token_type: "Bearer", expires_in: 600 })
+        : JSON.stringify({ ok: true })
+      return { status: 200, text: async () => body }
+    }
+    const site = digikeySite({ clientId: "test-client", clientSecret: "test-secret" }, () => Date.now(), {
+      minIntervalMs: 200,
+      retryMinTimeoutMs: 5,
+    })
+    const files = scratch()
+    const access = await createSupplierAccess({ ...files, ttlMs: 60_000, send, sites: { "Digi-Key": site }, log: () => {} })
+    await access.request({ site: "Digi-Key", method: "GET", endpointPath: "products/v4/search/X/productdetails" })
+    await access.close()
+    expect(stamps.map((s) => s.url.endsWith("/v1/oauth2/token"))).toEqual([true, false])
+    expect(stamps[1]!.at - stamps[0]!.at).toBeGreaterThanOrEqual(190)
   })
 })

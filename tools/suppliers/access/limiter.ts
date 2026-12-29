@@ -103,7 +103,7 @@ export async function openSiteLimiters(file: string, sites: readonly SiteDefinit
     sqlite.exec(CREATE_TABLE)
     // Switching a file to WAL needs an exclusive lock, and when several processes open one new
     // file at once SQLite answers SQLITE_BUSY at once instead of waiting out the busy timeout
-    // (measured: 1 in 400 children, and 38 in 120 when the switch came before the table existed).
+    // (the stress measurement is in docs/superpowers/plans/2026-12-28-shared-rate-limit-execution/).
     // p-retry waits that out; any other error, or a busy file that stays busy, still refuses.
     await pRetry(() => sqlite.exec("PRAGMA journal_mode = WAL"), {
       retries: WAL_SWITCH_RETRIES,

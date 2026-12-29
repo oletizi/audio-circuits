@@ -68,3 +68,11 @@ Known imprecision
 - The daily window starts at the first request and runs 24 hours; Mouser does not say when its day resets, so
   the two can disagree and Mouser can still refuse. That refusal is loud (isPerMinuteRefusal excludes
   MaxCallPerDay, so it is not retried).
+- A request interrupted or killed while queued for its interval slot has already spent one daily point
+  (the daily point is taken before the wait). This errs towards the cap, never past it.
+- A per-minute refusal retried by p-retry no longer holds the site's other requests during the backoff (the
+  per-process queue that did is gone). This matters only if the key is used outside this layer or by
+  concurrent same-site requests; neither happens today. rate-limiter-flexible's `block(key, secDuration)`
+  on the site's interval key would hold every process if it ever does.
+- A clock stepped backwards can make queued commands wait out the difference. The engine's own deadline
+  argument does not help: its expiry sweep only runs when the wait timer fires, which is after that wait.

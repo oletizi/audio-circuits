@@ -233,6 +233,8 @@ describe("supplier access engines", () => {
   })
 
   // "a rate backoff holds the site's queue" stood here and is deleted with the per-process queue it
-  // tested: each attempt now takes its own slot in the shared limit just before it is sent, which
-  // limiter.test.ts's "a retry attempt waits for a slot" pins.
+  // tested. The hold is dropped, not replaced: "a retry attempt waits for a slot" in limiter.test.ts pins
+  // a different property (a retry takes its own slot). The hold only mattered for concurrent same-site
+  // requests, which no caller makes (the clients await sequentially), and across processes there was
+  // never a hold. See the spec's Known imprecision.
 })
