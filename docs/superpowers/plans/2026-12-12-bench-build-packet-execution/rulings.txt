@@ -1,0 +1,39 @@
+79:### Rulings
+159:- Ruling: the reviewer's second-h1 finding (`markdown.ts:229-241`) is re-classified from
+218:- Ruling: ACCEPT the implementer's extra export `assertPrintedMatches(printedText, intent)`,
+247:- Ruling on the routed C10 question: the reviewer's verdict is that a pin-number note is NOT
+278:  (a) verify the MARKING-CONVENTION RULING was obeyed, not merely that the note changed - a
+337:- Ruling on the reviewer's ⚠️ (it said "the brief decides"; the brief does not, so I did):
+367:- MY OWN RULING MAY HAVE INTRODUCED A COLLISION, raised to the re-review as FINDING 5 rather
+386:- Ruling (deviation from the brief, recorded): the rail assertions' MECHANISM changes, the
+402:  circuits only pt2399-core has a J1, so J1 is unambiguous today - I ruled it gets qualified
+481:  MY RULING R4's RESIDUAL HAZARD IS REALISED ON A COMMITTED ROW. `BENCH.md:27` of the drive
+491:- The implementer declined to edit BENCH.md (not its task) or to put a word heuristic in the
+494:- RULING: NEITHER. Resolve it by asking the MODEL which reading is consistent, which is what
+543:     a valid shared "10K". SO MY OWN TRACE OF THE RULING WAS WRONG IN ONE STEP - I wrote that
+567:  RULING: add the test, KEEP the const, rather than the reviewer's alternative of deleting the
+581:  and a single-designator `10K, 22K` rejected. Declined to handle the bare-number tail
+588:- Declined to change, with the reviewer's reasoning accepted: the hard-coded per-rule counts
+675:- A SIGNATURE CHANGE MY RULING DID NOT SPECIFY: I ruled a bare predicate
+704:- Ruling: close it anyway, round 3 of 5, for the SHAPE rather than the risk. This repository's
+733:- PRE-FLIGHT RULING R6, FOUND BEFORE DISPATCH, AND IT WOULD HAVE BLOCKED THE TASK ON ITS FIRST
+743:- RULING: both quotes resolve WITHIN THE BENCH ENTRY'S SLICE, never the whole file, and both use
+802:      a `###`. THIS WAS MY OWN RULING POINT 3, and an unpinned ruling evaporates the first time
+813:  Declined to change, with the reviewer concurring: the hard-coded 4 and its "two circuits"
+819:  I declined to change confirmed untouched. The `###` placement reasoning was checked rather
+906:- Ruling: add the per-page font CharProcs hashing, compared in BOTH directions (source vs
+920:  dir. Declined to change the "Measured 2026-12-12" comment - normally a dated figure in prose
+1005:  names run g1, g2, ... The implementer declined to build a colliding fixture and said why: the
+1061:  - Ruled: add "set RANGE fully up before attaching" with the reason stated as the power-on
+1111:  Ruled: assert adjacency, built from the function's return value rather than a literal, and
+1117:- Declined to fix, ruled Minor and sufficient: step 5 switches the rail on with the drive
+1120:- OWNER QUESTION RAISED (3), the lead-in contradiction. BENCH.md:89-90 says "Nothing is forced
+1145:- PRE-FLIGHT RULING R7, and it is the one that decides whether the packet is usable on paper.
+1156:  Ruled: Task 8 must add a `.writable` rule with a real print height, and must add a test that
+1159:- PRE-FLIGHT RULING R8. The brief tells Task 8 to consume `defaultPrintGuidePdf` from
+1163:  FILE and report success. Ruled: consume the function as the brief says, but do not rely on its
+1170:  would have had to duplicate them and recreate the two-notions-of-consistency defect I ruled
+1219:- OWNER QUESTION RAISED (4): the cover's "Names", "Two sources" and "Exported with" paragraphs
+1285:- MY CALL, recorded as mine: add `table { margin: 0 0 10pt; }` to PACKET_RULES. The reviewer
+1294:  produce is at a table JUNCTION. The reviewer explicitly declined to assert the paper read
+1299:- OWNER QUESTION (4) enlarged by the reviewer, same paragraph of the cover: it noted that the

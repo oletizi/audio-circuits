@@ -1,7 +1,23 @@
 # route-fab-floor.txt - the standing fabrication floor for the router on this board.
 #
-# DRAFT. Not approved. Drafted by Task 7 of
-# docs/superpowers/plans/2026-11-12-agent-pcb-place-and-route-phase-1.md.
+# APPROVED BY THE OWNER, 2026-11-13, as part of the placement and routing
+# criteria set drafted by Task 7 of
+# docs/superpowers/plans/2026-11-12-agent-pcb-place-and-route-phase-1.md and
+# independently reviewed before it reached him. He was put the one deliberate
+# judgement in the set - the extent of U1's zone - and ruled "loosen to 80%. The
+# chip should be near the middle of the drawing, but perfect alignment is not
+# critical". Nothing in THIS file changed under that ruling; every value here is
+# read from docs/standards/pcbway-fab-rules.md, and the independent review of
+# Task 7 verified all eight keys against it, including the annular 0.2 that is
+# not a transcription slip ((0.8-0.4)/2 exactly).
+#
+# CORRECTED 2026-11-14: this header read "DRAFT. Not approved." until today,
+# while the APPROVED placement-policy.json already made passing this file
+# mandatory on every route run - so an approved policy depended on a file that
+# announced itself as unapproved, and Task 10 routed six candidates under it in
+# that state. The controller flipped three of the set's four files to approved
+# on 2026-11-13 and missed the fourth. Found by Task 10, which read the header
+# rather than assuming the set was consistent.
 #
 # WHAT THIS FILE IS. The routing engine models fabrication limits as a tier
 # ladder sourced from a DIFFERENT vendor's capability page, and by default it

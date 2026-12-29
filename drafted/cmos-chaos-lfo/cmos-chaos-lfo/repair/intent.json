@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "U1",
+      "libId": "4xxx:40106",
+      "value": "CD40106B",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "RV1",
+      "libId": "Device:R_Potentiometer",
+      "value": "500K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "R1",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "C1",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "C2",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "C3",
+      "libId": "Device:C",
+      "value": ".01uF",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "SW1",
+      "libId": "Switch:SW_SP3T",
+      "value": "10u / 100n / 10n",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "RV2",
+      "libId": "Device:R_Potentiometer",
+      "value": "500K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "R2",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "C4",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "RV3",
+      "libId": "Device:R_Potentiometer",
+      "value": "500K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "R3",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "C5",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "RV4",
+      "libId": "Device:R_Potentiometer",
+      "value": "100K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "R12",
+      "libId": "Device:R",
+      "value": "4.7M",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "R4",
+      "libId": "Device:R",
+      "value": "4.7M",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "R13",
+      "libId": "Device:R",
+      "value": "4.7M",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "SW2",
+      "libId": "Switch:SW_SPDT",
+      "value": "SHAPE",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "R5",
+      "libId": "Device:R",
+      "value": "10K",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "C6",
+      "libId": "Device:C",
+      "value": "10uF",
+      "group": "CMOS chaos LFO"
+    },
+    {
+      "ref": "C7",
+      "libId": "Device:C",
+      "value": ".1uF",
+      "group": "CMOS chaos LFO"
+    }
+  ],
+  "nets": [
+    {
+      "name": "CHAOS_W",
+      "pins": [
+        "R12.1",
+        "RV4.2"
+      ]
+    },
+    {
+      "name": "CV_SMOOTH",
+      "pins": [
+        "C6.1",
+        "R5.2",
+        "SW2.3"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "pins": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "RV4.1",
+        "U1.11",
+        "U1.13",
+        "U1.7",
+        "U1.9"
+      ]
+    },
+    {
+      "name": "OSC_A_C1",
+      "pins": [
+        "C1.1",
+        "SW1.1"
+      ]
+    },
+    {
+      "name": "OSC_A_C2",
+      "pins": [
+        "C2.1",
+        "SW1.2"
+      ]
+    },
+    {
+      "name": "OSC_A_C3",
+      "pins": [
+        "C3.1",
+        "SW1.4"
+      ]
+    },
+    {
+      "name": "OSC_A_OUT",
+      "pins": [
+        "R1.1",
+        "R13.1",
+        "R5.1",
+        "SW2.1",
+        "U1.2"
+      ]
+    },
+    {
+      "name": "OSC_A_T",
+      "pins": [
+        "R12.2",
+        "RV1.2",
+        "RV1.3",
+        "SW1.3",
+        "U1.1"
+      ]
+    },
+    {
+      "name": "OSC_B_OUT",
+      "pins": [
+        "R2.1",
+        "RV4.3",
+        "U1.4"
+      ]
+    },
+    {
+      "name": "OSC_B_T",
+      "pins": [
+        "C4.1",
+        "R4.2",
+        "RV2.2",
+        "RV2.3",
+        "U1.3"
+      ]
+    },
+    {
+      "name": "OSC_C_OUT",
+      "pins": [
+        "R3.1",
+        "R4.1",
+        "U1.6"
+      ]
+    },
+    {
+      "name": "OSC_C_T",
+      "pins": [
+        "C5.1",
+        "R13.2",
+        "RV3.2",
+        "RV3.3",
+        "U1.5"
+      ]
+    },
+    {
+      "name": "RATE_A",
+      "pins": [
+        "R1.2",
+        "RV1.1"
+      ]
+    },
+    {
+      "name": "RATE_B",
+      "pins": [
+        "R2.2",
+        "RV2.1"
+      ]
+    },
+    {
+      "name": "RATE_C",
+      "pins": [
+        "R3.2",
+        "RV3.1"
+      ]
+    },
+    {
+      "name": "VCC",
+      "kind": "power",
+      "pins": [
+        "C7.1",
+        "U1.14"
+      ]
+    }
+  ],
+  "noConnect": [
+    "U1.10",
+    "U1.12",
+    "U1.8"
+  ],
+  "hints": {
+    "groupOrder": [
+      "CMOS chaos LFO"
+    ]
+  }
+}
