@@ -541,11 +541,12 @@ info committed. That's important work we shouldn't lose."*
 `tools/suppliers/access/` (G388).** No other code may call one, and
 `tests/suppliers/access/no-direct-calls.test.ts` fails on any bare `fetch(`, any
 supplier API host, or any import of the layer's internals from outside it. The
-layer's cache and rate limit are cache-manager, Keyv/SQLite, p-queue and p-retry,
-configured and never written (G390); do not hand-write expiry, storage or pacing.
-The rate limit holds within one process: separate commands, whether simultaneous or one after
-another, each start their own spacing, so many short commands in a row can still reach a site's
-limit, and then p-retry waits it out.
+layer's cache and rate limit are cache-manager, Keyv/SQLite, rate-limiter-flexible
+(its Drizzle store over drizzle-orm's bun-sqlite driver) and p-retry, configured and
+never written (G390); do not hand-write expiry, storage or pacing.
+The rate limit is one budget per site shared by every process (G395), kept in
+`~/.cache/audio-circuits/suppliers/ratelimit.sqlite`; deleting that file resets the
+budgets. Mouser's published daily cap refuses a request once it is spent rather than waiting.
 Answers are cached in `~/.cache/audio-circuits/suppliers/cache.sqlite`; deleting
 that file clears the cache.
 
