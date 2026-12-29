@@ -9,7 +9,8 @@
  * its datasheet's maximum ESR `specs.esrMaxOhms` (checked against the window's maximum), and -
  * for the window's minimum - a stated minimum or typical ESR (`esrMinOhms`, `esrTypOhms`;
  * tools/bom/esr.ts). A maximum cannot show the minimum is met, so a capacitor with only a maximum
- * fails the minimum, saying so. A value the check needs and the entry does not state fails the
+ * fails the minimum, saying so - unless the coupling declares the owner's `minShownByStatedMax`
+ * (tools/bom/esr.ts, G401). A value the check needs and the entry does not state fails the
  * coupling, naming what is missing: an unstated window or ESR is not assumed to pass.
  */
 import type { Candidate } from "./candidates.ts"
@@ -77,7 +78,7 @@ function pairReasons(check: CouplingCheck, regulator: Candidate, capacitor: Cand
     reasons.push(`${cap} has a maximum ESR of ${max} ohm, above ${reg}'s cout-esr-max-ohms ${maxEsr} ohm.`)
   }
   const minEsr = window.get("cout-esr-min-ohms")
-  const lower = esrLowerFigure(specs)
+  const lower = esrLowerFigure(specs, check.coupling.minShownByStatedMax)
   if (minEsr !== undefined && lower === undefined) {
     reasons.push(
       `${cap} cannot be shown to meet ${reg}'s cout-esr-min-ohms ${minEsr} ohm: ${noLowerFigure(specs)}. Add a ` +

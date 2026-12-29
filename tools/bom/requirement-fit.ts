@@ -54,7 +54,7 @@ function capacitorMisfits(requirement: RoleRequirementOf, entry: CatalogEntry): 
       if (constraint.maxOhms !== undefined && (max === undefined || max > constraint.maxOhms)) {
         out.push({ field: "esrMaxOhms", needed: `<= ${constraint.maxOhms}`, found: max === undefined ? UNSTATED : String(max) })
       }
-      const lower = esrLowerFigure(entry.specs)
+      const lower = esrLowerFigure(entry.specs, constraint.minShownByStatedMax)
       if (constraint.minOhms !== undefined && lower === undefined) {
         out.push({ field: "esrMinOhms or esrTypOhms", needed: `>= ${constraint.minOhms}`, found: noLowerFigure(entry.specs) })
       } else if (constraint.minOhms !== undefined && lower !== undefined && lower.ohms < constraint.minOhms) {

@@ -20,7 +20,15 @@ import type { Role } from "./roles.ts"
 export type Constraint =
   | { readonly kind: "tolerance"; readonly maxPercent: number; readonly source: string }
   | { readonly kind: "dielectric"; readonly allowed: readonly Dielectric[]; readonly source: string }
-  | { readonly kind: "esr"; readonly minOhms?: number; readonly maxOhms?: number; readonly source: string }
+  | {
+      readonly kind: "esr"
+      readonly minOhms?: number
+      readonly maxOhms?: number
+      readonly source: string
+      /** The owner's acceptance, with its source, that a stated maximum ESR shows minOhms is met
+       * where no minimum or typical is stated (tools/bom/esr.ts). Never defaulted. */
+      readonly minShownByStatedMax?: string
+    }
   | { readonly kind: "volts"; readonly min: number; readonly source: string }
 
 /** The order a label lists constraint kinds in. */
@@ -62,6 +70,9 @@ export interface Coupling {
   /** Component id. */
   readonly capacitor: string
   readonly source: string
+  /** As the esr constraint's: the owner's acceptance that the capacitor's stated maximum ESR shows
+   * the regulator's cout-esr-min-ohms is met where no minimum or typical is stated. */
+  readonly minShownByStatedMax?: string
 }
 
 export interface BoardRequirements {
@@ -151,11 +162,16 @@ function validateConstraint(value: unknown, what: string, where: string): Constr
       if (minOhms !== undefined && maxOhms !== undefined && minOhms > maxOhms) {
         throw new Error(`${where}: ${what} has minOhms ${minOhms} above maxOhms ${maxOhms}, which no part can meet.`)
       }
+      const accepted = optionalAcceptance(record, what, where)
+      if (accepted !== undefined && minOhms === undefined) {
+        throw new Error(`${where}: ${what} has minShownByStatedMax but no minOhms, so there is no minimum for it to show.`)
+      }
       return {
         kind: "esr",
         ...(minOhms === undefined ? {} : { minOhms }),
         ...(maxOhms === undefined ? {} : { maxOhms }),
         source,
+        ...(accepted === undefined ? {} : { minShownByStatedMax: accepted }),
       }
     }
     case "volts": {
@@ -271,12 +287,20 @@ function validateCoupling(value: unknown, index: number, where: string): Couplin
         "A new coupling is a deliberate edit with a test beside it.",
     )
   }
+  const accepted = optionalAcceptance(record, what, where)
   return {
     kind: "output-capacitor-stability",
     regulator: requireString(record["regulator"], `${what}.regulator`, where),
     capacitor: requireString(record["capacitor"], `${what}.capacitor`, where),
     source: requireSource(record, what, where),
+    ...(accepted === undefined ? {} : { minShownByStatedMax: accepted }),
   }
+}
+
+/** `minShownByStatedMax`, when present, is the owner's acceptance and its source: a non-empty string. */
+function optionalAcceptance(record: Record<string, unknown>, what: string, where: string): string | undefined {
+  if (record["minShownByStatedMax"] === undefined) return undefined
+  return requireString(record["minShownByStatedMax"], `${what}.minShownByStatedMax`, where)
 }
 
 function validateOperating(value: unknown, where: string): BoardRequirements["operating"] {

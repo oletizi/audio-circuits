@@ -255,6 +255,11 @@ describe("unsatisfiable bounds are refused", () => {
     await expect(declare(withConstraint({ kind: "esr", minOhms: 2, maxOhms: 1 }))).rejects.toThrow(/minOhms 2 above maxOhms 1/)
   })
 
+  test("an esr minShownByStatedMax with no minOhms, or that is not a string", async () => {
+    await expect(declare(withConstraint({ kind: "esr", maxOhms: 1, minShownByStatedMax: "a" }))).rejects.toThrow(/no minOhms/)
+    await expect(declare(withConstraint({ kind: "esr", minOhms: 0.1, minShownByStatedMax: 3 }))).rejects.toThrow(/minShownByStatedMax/)
+  })
+
   test("an envelope parameter whose min is above its max", async () => {
     await expect(declare(withParameter({ name: "ic", min: 5, max: 1 }))).rejects.toThrow(/min 5 above max 1/)
   })

@@ -100,6 +100,9 @@ const COUT_WINDOW = `${P}:80-81 (TI SNVS769J p. 15 section 8.1: COUT >= 22 uF, E
 const COUT_MIN_F = LM2940_12.coutMinF.value
 const COUT_ESR_MIN_OHMS = 0.1
 const COUT_ESR_MAX_OHMS = 1
+/** G401, the owner on part selection's question 4: no 100 uF part fitting C5 states a minimum or typical ESR, and
+ * he accepted the stated maximum as showing the LM2940's 100 mOhm floor is met ("accept the max esr as good enough"). */
+const COUT_MIN_ESR_BY_MAX = "docs/known-gaps.md G401: the owner accepts C5's stated maximum ESR as showing the LM2940's minimum"
 
 const VA_BUDGET = railVaBudget()
 
@@ -181,7 +184,10 @@ export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
       `${P}:80-81: the LM2940's COUT on VA_PROTO, its stability capacitor. COUT >= 22 uF is held by the fitted 100 uF at ` +
         "the supply role's 20 % (80 uF at least) and checked by the u_va coupling against the regulator's own " +
         "cout-min-farads; the constraint vocabulary has no capacitance minimum to state it here", [
-        { kind: "esr", minOhms: COUT_ESR_MIN_OHMS, maxOhms: COUT_ESR_MAX_OHMS, source: COUT_WINDOW },
+        {
+          kind: "esr", minOhms: COUT_ESR_MIN_OHMS, maxOhms: COUT_ESR_MAX_OHMS, source: COUT_WINDOW,
+          minShownByStatedMax: COUT_MIN_ESR_BY_MAX,
+        },
       ]),
     power_c_vmid: role("supply", `${P}:89: the VMID divider node's 10 uF filter (analog.md:148, corner 0.32 Hz)`),
     power_c_vmid_hf: role("supply", SUPPLY_100N(`${P}:97 (u_vmid's V+, PWR-11)`)),
@@ -225,6 +231,7 @@ export const bomRequirements: BoardRequirementsExport = (): BoardRequirements =>
       kind: "output-capacitor-stability", regulator: "power_u_va", capacitor: "power_c_va_out",
       source: `${COUT_WINDOW}: the selected regulator's stated output-capacitor window against the selected capacitor's ` +
         "capacitance and ESR (spec section 2c)",
+      minShownByStatedMax: COUT_MIN_ESR_BY_MAX,
     },
   ])
 

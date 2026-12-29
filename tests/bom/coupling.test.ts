@@ -114,3 +114,20 @@ test("the window's maximum is checked against the stated maximum ESR", () => {
   })
   expect(checkCouplings(COUPLINGS, withCapacitor(highMax))[0]?.reason).toContain("maximum ESR of 1.5 ohm, above")
 })
+
+test("a coupling declaring minShownByStatedMax takes the capacitor's stated maximum for the window's minimum", () => {
+  // Invented prices.
+  const accepting: readonly CouplingCheck[] = [{
+    ...COUPLINGS[0]!,
+    coupling: { ...COUPLINGS[0]!.coupling, minShownByStatedMax: "owner acceptance, test" },
+  }]
+  const maxOnly = candidate("cap-max-only", {
+    stock: false, kind: "capacitor", specs: { farads: 100e-6, esrMaxOhms: 0.12 }, breaks: [{ quantity: 1, unitPrice: 0.1 }],
+  })
+  expect(checkCouplings(accepting, withCapacitor(maxOnly))).toEqual([])
+  expect(checkCouplings(COUPLINGS, withCapacitor(maxOnly))).toHaveLength(1)
+  const lowMax = candidate("cap-low-max", {
+    stock: false, kind: "capacitor", specs: { farads: 100e-6, esrMaxOhms: 0.05 }, breaks: [{ quantity: 1, unitPrice: 0.1 }],
+  })
+  expect(checkCouplings(accepting, withCapacitor(lowMax))[0]?.reason).toContain("has esrMaxOhms 0.05 ohm, below")
+})

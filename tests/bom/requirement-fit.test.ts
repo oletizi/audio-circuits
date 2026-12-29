@@ -250,3 +250,18 @@ test("under a body-height bound a candidate must state its height at or below it
     .toEqual([{ field: "param:body-height-mm", needed: "<= 6 mm (board height bound)", found: "unstated" }])
   expect(requiredMisfits(capLine(PLAIN_PRECISION), entry({ ...fits, parameters: {} }), undefined, NEVER)).toEqual([])
 })
+
+test("a declared minShownByStatedMax lets a stated maximum show the minimum, and a maximum under it still fails", () => {
+  const line = capLine({
+    kind: "role", role: "supply", why: "test",
+    constraints: [{ kind: "esr", minOhms: 0.1, maxOhms: 1, source: "x", minShownByStatedMax: "owner acceptance, test" }],
+  })
+  const specs = { dielectric: "X7R" as const, tolerancePercent: 10 }
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrMaxOhms: 0.12 } }), NEVER)).toEqual([])
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrMaxOhms: 0.05 } }), NEVER))
+    .toEqual([{ field: "esrMaxOhms", needed: ">= 0.1", found: "0.05" }])
+  // A stated typical still binds ahead of the maximum.
+  expect(requirementMisfits(line, entry({ specs: { ...specs, esrMaxOhms: 0.5, esrTypOhms: 0.05 } }), NEVER))
+    .toEqual([{ field: "esrTypOhms", needed: ">= 0.1", found: "0.05" }])
+  expect(requirementMisfits(line, entry({ specs }), NEVER).map((m) => m.found)).toContain("no ESR is stated")
+})
