@@ -11,7 +11,7 @@
       "part": "socket-strip-1x20-samtec-ssw-120-01-t-s",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     }
   },
   "extras": [],
@@ -24,5 +24,6 @@
       "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
-  ]
+  ],
+  "chosenFor": "boards/h7-seed-stack-set"
 }

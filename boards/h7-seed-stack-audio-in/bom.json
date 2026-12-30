@@ -8,112 +8,112 @@
   },
   "lines": {
     "capacitor 100pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision dielectric=C0G]": {
-      "part": "ceramic-100pf-100v-c0g-radial-2.54mm-c315",
+      "part": "ceramic-100pf-50v-c0g-radial-2.5mm-tdk-fg18",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor .047uF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-coupling tol<=5% dielectric=C0G volts>=25]": {
       "part": "ceramic-47nf-25v-c0g-radial-2.54mm-c315",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor 110pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]": {
       "part": "ceramic-110pf-25v-c0g-radial-2.54mm-c320",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor 160pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]": {
       "part": "ceramic-160pf-250v-c0g-radial-2.54mm-c326",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor 10uF C_Radial_D8.0mm_H11.5mm_P3.50mm [audio-coupling dielectric=C0G|film|bipolar-electrolytic]": {
       "part": "electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]": {
       "part": "ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]": {
       "part": "electrolytic-10uf-35v-radial-5x11mm-2mm-esh",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical [footprint]": {
-      "part": "pin-header-3position-2.54mm",
+      "part": "pin-header-3position-2.54mm-amphenol-g800w",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
-      "part": "resistor-1k-metal-film-0207",
+      "part": "resistor-1k-carbon-film-cf14-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 22M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
-      "part": "resistor-22m-metal-film-vr25-0207",
+      "part": "resistor-22m-carbon-film-cf14-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 1.5M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
       "part": "resistor-1m5-metal-film-koa-mf-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
       "part": "resistor-1m-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
       "part": "resistor-1m-carbon-film-cfr-25jr-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
       "part": "resistor-22k-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
       "part": "resistor-15k-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 2.2K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
-      "part": "resistor-2k2-metal-film-0207",
+      "part": "resistor-2k2-carbon-film-cf14-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "potentiometer 10K linear PT6KV-103A2020 Potentiometer_Runtron_RM-065_Vertical [envelope:PT6KV-103A2020]": {
       "part": "trimmer-10k-linear-rm065",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]": {
       "part": "opamp-tlc2272acp-dip8",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     }
   },
   "extras": [
@@ -131,7 +131,7 @@
       },
       "part": "socket-dip8-open-frame-tin-7.62mm",
       "site": "Mouser",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     }
   ],
   "excluded": [
@@ -153,5 +153,6 @@
       "diameterMm": 5.08,
       "why": "KEMET C1049 C326 body 5.08 mm long (lead axis) x 3.18 mm thick, as a rectangle centred between the pads along the footprint's axis, on drafted/h7-seed-stack/h7-seed-stack-audio-in/runs/8/final/h7-seed-stack-audio-in.kicad_pcb: smallest gap to any other footprint's courtyard 1.315 mm (C17 to R12); C12's least is 1.715 mm (to C17); C12 and C17 bodies 1.620 mm apart. Measured by docs/superpowers/plans/2026-12-25-bom-every-board-execution/allowances/measure-body-clearance.py."
     }
-  }
+  },
+  "chosenFor": "boards/h7-seed-stack-set"
 }

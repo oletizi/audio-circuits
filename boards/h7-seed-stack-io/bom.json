@@ -11,169 +11,169 @@
       "part": "ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor 1000pF C_Disc_D5.0mm_W2.5mm_P2.50mm [control]": {
       "part": "ceramic-1000pf-50v-x7r-radial-2.5mm-k102-size10",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]": {
       "part": "ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "capacitor 4700pF C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown [supply volts>=2000]": {
       "part": "ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472",
       "site": "Digi-Key",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "diode BAT43-TAP D_DO-35_SOD27_P7.62mm_Horizontal [envelope:BAT43]": {
       "part": "diode-bat43-tap-schottky-do35",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "diode 1N4148-TAP D_DO-35_SOD27_P7.62mm_Horizontal [envelope:1N4148]": {
       "part": "diode-1n4148-onsemi-bulk-do35",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "connector TSW-102-07-G-D PinHeader_2x02_P2.54mm_Vertical [footprint]": {
       "part": "pin-header-2x02-2.54mm-amphenol-77313",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "connector TSW-107-07-G-S PinHeader_1x07_P2.54mm_Vertical [footprint]": {
-      "part": "pin-header-1x07-2.54mm-amphenol-77311",
+      "part": "pin-header-1x07-2.54mm-harwin-m20-977",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "ic LP0701N3-G TO-92_Inline [envelope:LP0701]": {
       "part": "mosfet-lp0701n3-g-p-channel-to92",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 3.3K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
       "part": "resistor-3k3-metal-film-frf52-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]": {
       "part": "resistor-22k-carbon-film-cfr-25jr-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 10M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]": {
       "part": "resistor-10m-carbon-film-cfr-25jb-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 2.2M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]": {
       "part": "resistor-2m2-carbon-film-cfr-25jb-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
       "part": "resistor-1k-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
-      "part": "resistor-100k-metal-film-frf52-0207",
+      "part": "resistor-100k-metal-film-fte52-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 2.49K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]": {
       "part": "resistor-2k49-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 20K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]": {
       "part": "resistor-20k-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 18K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
       "part": "resistor-18k-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 130R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
       "part": "resistor-130r-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 10R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]": {
       "part": "resistor-10r-metal-film-1w-0207-fmp100-jt52",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 220R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
       "part": "resistor-220r-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 270R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
       "part": "resistor-270r-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 5.1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]": {
       "part": "resistor-5k1-carbon-film-cfr-25jb-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]": {
       "part": "resistor-1m-carbon-film-cfr-25jr-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "resistor 12K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]": {
       "part": "resistor-12k-metal-film-0207",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "opamp MCP6002-I/P DIP-8_W7.62mm [envelope:MCP6002]": {
       "part": "opamp-mcp6002-i-p-dip8",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "ic SN74HC125N DIP-14_W7.62mm [envelope:74HC125]": {
       "part": "ic-cd74hc125e-dip14",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     "ic H11L1M DIP-6_W7.62mm [envelope:H11L1]": {
       "part": "ic-h11l1vm-optocoupler-dip6",
       "site": "Mouser",
       "by": "rule",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     }
   },
   "extras": [
@@ -191,7 +191,7 @@
       },
       "part": "socket-dip8-open-frame-tin-7.62mm",
       "site": "Mouser",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     {
       "quantity": 1,
@@ -207,7 +207,7 @@
       },
       "part": "socket-dip14-open-frame-tin-7.62mm",
       "site": "Mouser",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     },
     {
       "quantity": 1,
@@ -223,7 +223,7 @@
       },
       "part": "socket-dip6-open-frame-tin-7.62mm",
       "site": "Mouser",
-      "selected": "2026-12-27"
+      "selected": "2026-12-30"
     }
   ],
   "excluded": [
@@ -235,5 +235,6 @@
       "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
       "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
     }
-  ]
+  ],
+  "chosenFor": "boards/h7-seed-stack-set"
 }

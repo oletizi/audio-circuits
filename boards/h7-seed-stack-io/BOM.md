@@ -11,7 +11,7 @@ h7 Seed stack io board on the stack's rails at their highest: power_VIN_JACK and
 | C80, C83, C84, C88 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | control; height bound (<= 13.6 mm) waived for the prototype | 4 | 8 | 0.1 uF, 50 V, X7R, 10 %, radial multilayer ceramic, 2.5 mm lead spacing, TDK FG18X7R1H104KNT00 | TDK FG18X7R1H104KNT00 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/TDK/FG18X7R1H104KNT00?qs=vNwBHymccZ8DAL0xQXLV6w%3D%3D) (checked 2026-12-27) | 0.25 USD | 2.00 USD |
 | C82, C85, C86 | .1uF, K104K15X7RF53L2, non-polarised, <= 5 mm dia, 2.5 mm leads, min 16 V | supply; height bound (<= 13.6 mm) waived for the prototype | 3 | bought with C80, C83, C84, C88 (this line needs 3 of 7) | 0.1 uF, 50 V, X7R, 10 %, radial multilayer ceramic, 2.5 mm lead spacing, TDK FG18X7R1H104KNT00 | TDK FG18X7R1H104KNT00 | bought with C80, C83, C84, C88 (this line needs 3 of 7) | bought with C80, C83, C84, C88 (this line needs 3 of 7) | bought with C80, C83, C84, C88 (this line needs 3 of 7) |
 | J20 | TSW-102-07-G-D, 2x2 (4-pin) 2.54 mm header | footprint; height bound (<= 13.6 mm) waived for the prototype | 1 | 2 | 4-position, double-row, 2.54 mm male pin header, through hole, Amphenol ICC (FCI) 77313-118-04LF | Amphenol ICC (FCI) 77313-118-04LF | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Amphenol-FCI/77313-118-04LF?qs=xJiur%252Bgubk1nQHPUJ4eErg%3D%3D) (checked 2026-12-27) | 0.26 USD | 0.52 USD |
-| J21 | TSW-107-07-G-S, 7-pin 2.54 mm header | footprint; height bound (<= 13.6 mm) waived for the prototype | 1 | 2 | 7-position, single-row, 2.54 mm male pin header, through hole, Amphenol ICC (FCI) 77311-118-07LF | Amphenol ICC (FCI) 77311-118-07LF | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Amphenol-FCI/77311-118-07LF?qs=5xI8GKdkXll7Gz9QHJfLUg%3D%3D) (checked 2026-12-27) | 0.53 USD | 1.06 USD |
+| J21 | TSW-107-07-G-S, 7-pin 2.54 mm header | footprint; height bound (<= 13.6 mm) waived for the prototype | 1 | 2 | 7-position, single-row, 2.54 mm male pin header, through hole, Harwin M20-9770746 | Harwin M20-9770746 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Harwin/M20-9770746?qs=Jph8NoUxIfW4IDi91nhySw%3D%3D) (checked 2026-12-30) | 0.29 USD | 0.58 USD |
 | D12 | 1N4148-TAP, DO-35 axial, 7.62 mm leads, min 12.600000000000001 V | envelope:1N4148; height bound not applied (axial, lies flat) | 1 | 2 | 1N4148 small-signal switching diode, DO-35, onsemi bulk | onsemi 1N4148 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/onsemi/1N4148?qs=i4Fj9T%2FoRm8RMUhj5DeFQg%3D%3D) (checked 2026-12-27) | 0.10 USD | 0.20 USD |
 | D10, D11 | BAT43-TAP, DO-35 axial, 7.62 mm leads, min 12.600000000000001 V | envelope:BAT43; height bound not applied (axial, lies flat) | 2 | 3 | BAT43 small-signal Schottky diode, 30 V, DO-35, Vishay ammo-pack order code BAT43-TAP | Vishay Semiconductors BAT43-TAP | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/BAT43-TAP?qs=yIvl1B2wDi7KtOi%2F1D87Xg%3D%3D) (checked 2026-12-27) | 0.50 USD | 1.50 USD |
 | U19 | H11L1M, DIP-6, 7.62 mm rows, 2.54 mm pitch | envelope:H11L1; height bound (<= 13.6 mm) waived for the prototype | 1 | 2 | H11L1VM Schmitt-trigger logic-output optocoupler (VDE option), 6-pin DIP (300 mil), onsemi | onsemi H11L1VM | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/onsemi/H11L1VM?qs=d5ZuEcIWXBrc13xyr3hkXA%3D%3D) (checked 2026-12-27) | 1.14 USD | 2.28 USD |
@@ -30,7 +30,7 @@ h7 Seed stack io board on the stack's rails at their highest: power_VIN_JACK and
 | R121 | 18K, MFR-25FBF52-18K, 0207 axial, 10.16 mm leads, min 0.25 W | control tol<=1%; height bound not applied (axial, lies flat) | 1 | 2 | 18k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-18K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-18K?qs=oAGoVhmvjhwQreU%252Bt6VUVQ%3D%3D) (checked 2026-12-27) | 0.10 USD | 0.20 USD |
 | R119, R134 | 20K, MFR-25FBF52-20K, 0207 axial, 10.16 mm leads, min 0.25 W | precision-reference; height bound not applied (axial, lies flat) | 2 | 3 | 20k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body | Yageo MFR-25FBF52-20K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-20K?qs=oAGoVhmvjhz7wOoO1lnEYg%3D%3D) (checked 2026-12-27) | 0.10 USD | 0.30 USD |
 | R112 | 22K, MFR-25FBF52-22K, 0207 axial, 10.16 mm leads, min 0.25 W | control; height bound not applied (axial, lies flat) | 1 | 100 | 22k ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JR-52-22K | Yageo CFR-25JR-52-22K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JR-52-22K?qs=19cKSROHwrApzdKsE4xJgA%3D%3D) (checked 2026-12-27) | 0.024 USD | 2.40 USD |
-| R117 | 100K, MFR-25FBF52-100K, 0207 axial, 10.16 mm leads, min 0.25 W | control tol<=1%; height bound not applied (axial, lies flat) | 1 | 2 | 100k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body, Yageo MFR-25FRF52-100K | Yageo MFR-25FRF52-100K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-100K?qs=5furm%2FeQHzRFPw%252B0Jam4HA%3D%3D) (checked 2026-12-27) | 0.11 USD | 0.22 USD |
+| R117 | 100K, MFR-25FBF52-100K, 0207 axial, 10.16 mm leads, min 0.25 W | control tol<=1%; height bound not applied (axial, lies flat) | 1 | 2 | 100k ohm, 1%, 1/4 W metal-film axial resistor, 0207 body, Yageo MFR-25FTE52-100K | Yageo MFR-25FTE52-100K | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FTE52-100K?qs=oAGoVhmvjhwR6%252B9HMeoFJQ%3D%3D) (checked 2026-12-30) | 0.10 USD | 0.20 USD |
 | R132 | 1M, MFR-25FBF52-1M, 0207 axial, 10.16 mm leads, min 0.25 W | control; height bound not applied (axial, lies flat) | 1 | 100 | 1M ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JR-52-1M | Yageo CFR-25JR-52-1M | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JR-52-1M?qs=19cKSROHwrDv1LccBOiIeg%3D%3D) (checked 2026-12-27) | 0.024 USD | 2.40 USD |
 | R114 | 2.2M, MFR-25FBF52-2M2, 0207 axial, 10.16 mm leads, min 0.25 W | control; height bound not applied (axial, lies flat) | 1 | 2 | 2.2M ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JB-52-2M2 | Yageo CFR-25JB-52-2M2 | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JB-52-2M2?qs=oypCK0zG324lPVSb88wHmg%3D%3D) (checked 2026-12-27) | 0.10 USD | 0.20 USD |
 | R113 | 10M, VR25000001005JA100, 0207 axial, 10.16 mm leads, min 0.25 W | control; height bound not applied (axial, lies flat) | 1 | 2 | 10M ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JB-52-10M | Yageo CFR-25JB-52-10M | [Mouser (standard)](https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JB-52-10M?qs=oypCK0zG325pMwBY3q%2FVxg%3D%3D) (checked 2026-12-27) | 0.10 USD | 0.20 USD |
@@ -55,7 +55,7 @@ h7 Seed stack io board on the stack's rails at their highest: power_VIN_JACK and
 | Supplier | Currency | Total |
 | --- | --- | --- |
 | Digi-Key | USD | 1.08 |
-| Mouser | USD | 29.72 |
+| Mouser | USD | 29.22 |
 
 ## Bulk buys
 
@@ -72,9 +72,9 @@ Not bought in bulk:
 - h7-seed-stack-io: C80, C83, C84, C88; h7-seed-stack-io: C82, C85, C86 (ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 8
 - h7-seed-stack-io: D12 (diode-1n4148-onsemi-bulk-do35) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - h7-seed-stack-io: D10, D11 (diode-bat43-tap-schottky-do35) at Mouser: not 100 - its unit price 0.194 USD is over the 0.15 USD bulk cap; buying 3
-- h7-seed-stack-io: J21 (pin-header-1x07-2.54mm-amphenol-77311) at Mouser: not 100 - its unit price 0.388 USD is over the 0.15 USD bulk cap; buying 2
+- h7-seed-stack-io: J21 (pin-header-1x07-2.54mm-harwin-m20-977) at Mouser: not 100 - its unit price 0.207 USD is over the 0.15 USD bulk cap; buying 2
 - h7-seed-stack-io: J20 (pin-header-2x02-2.54mm-amphenol-77313) at Mouser: not 100 - its unit price 0.192 USD is over the 0.15 USD bulk cap; buying 2
-- h7-seed-stack-io: R117 (resistor-100k-metal-film-frf52-0207) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
+- h7-seed-stack-io: R117 (resistor-100k-metal-film-fte52-0207) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - h7-seed-stack-io: R113 (resistor-10m-carbon-film-cfr-25jb-0207) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - h7-seed-stack-io: R127 (resistor-10r-metal-film-1w-0207-fmp100-jt52) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
 - h7-seed-stack-io: R133 (resistor-12k-metal-film-0207) at Mouser: not 100 - dropped to keep the Mouser USD order within 50% over its total at covered quantities; buying 2
@@ -89,29 +89,15 @@ Not bought in bulk:
 
 ## Order site
 
-Primary site: Mouser, the site most of this order's recorded picks are at.
-
-Lines of this order bought at the other site:
-
-| Line | Part | Site | Why |
-| --- | --- | --- | --- |
-| C87 | ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472 | Digi-Key | no qualifying part at Mouser |
-
-This order is priced from the recorded picks. The other column is the offline search run with every line free to go to either site:
-
-| Currency | This order | If every line could go to either site | Saving |
-| --- | --- | --- | --- |
-| USD | 30.80 USD | 27.21 USD | 3.59 USD |
+This board's parts were chosen for the order in boards/h7-seed-stack-set, at that set's quantities, not for this board alone. That set's BOM.md says which site the order goes to, which lines are bought at the other site, and what a split order would save.
 
 ## Search note
 
-No single line change and no consolidation lowers this order's cost. This is not a claim that it is the cheapest possible order among the catalog's candidates.
+The search ran on the order in boards/h7-seed-stack-set; that set's BOM.md states what it guarantees.
 
 ## Live check
 
-no live check yet
-
-Mouser states no regularly-stocked flag: a Mouser part counts as regularly stocked when Mouser shows stock of it at the check, so this is inferred from current stock; Digi-Key's is its own normally-stocking flag.
+The live check is recorded for the order in boards/h7-seed-stack-set; that set's BOM.md states it.
 
 ## Flags
 
@@ -125,4 +111,4 @@ low-voltage, low-power, indoor
 
 ## Upload files
 
-Withheld until make select has run its live stock check: no live check is recorded, so stock and status were never confirmed for these buy quantities. A partial or unchecked order is not written as an upload file; make bom writes the files once nothing is missing and make select has recorded its live check.
+Withheld until the order is placed from boards/h7-seed-stack-set: this board's parts were chosen for the order in boards/h7-seed-stack-set, whose upload files are that order. Order this board's parts from the set's upload files; a file for this board alone would be a second order that no live check covered.

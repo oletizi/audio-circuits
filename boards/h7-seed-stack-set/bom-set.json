@@ -16,10 +16,17 @@
     "maxStockOverage": 0.5
   },
   "liveCheck": {
-    "date": "2026-12-27",
+    "date": "2026-12-30",
     "sites": [
       "Digi-Key",
       "Mouser"
+    ],
+    "struck": [
+      {
+        "entry": "ic-lm2940ct-12-nopb-to220",
+        "site": "Digi-Key",
+        "reason": "Digi-Key stock 0 is below the buy quantity 2 for LM2940CT-12/NOPB-ND"
+      }
     ]
   }
 }

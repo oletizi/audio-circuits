@@ -29,25 +29,15 @@ h7 Seed stack seed board on the stack's rails at their highest: power_VIN_JACK a
 
 ## Order site
 
-Primary site: Mouser, the site most of this order's recorded picks are at.
-
-Every line of this order is bought at the primary site.
-
-This order is priced from the recorded picks. The other column is the offline search run with every line free to go to either site:
-
-| Currency | This order | If every line could go to either site | Saving |
-| --- | --- | --- | --- |
-| USD | 6.39 USD | 6.39 USD | none |
+This board's parts were chosen for the order in boards/h7-seed-stack-set, at that set's quantities, not for this board alone. That set's BOM.md says which site the order goes to, which lines are bought at the other site, and what a split order would save.
 
 ## Search note
 
-No single line change and no consolidation lowers this order's cost. This is not a claim that it is the cheapest possible order among the catalog's candidates.
+The search ran on the order in boards/h7-seed-stack-set; that set's BOM.md states what it guarantees.
 
 ## Live check
 
-no live check yet
-
-Mouser states no regularly-stocked flag: a Mouser part counts as regularly stocked when Mouser shows stock of it at the check, so this is inferred from current stock; Digi-Key's is its own normally-stocking flag.
+The live check is recorded for the order in boards/h7-seed-stack-set; that set's BOM.md states it.
 
 ## Flags
 
@@ -61,4 +51,4 @@ low-voltage, low-power, indoor
 
 ## Upload files
 
-Withheld until make select has run its live stock check: no live check is recorded, so stock and status were never confirmed for these buy quantities. A partial or unchecked order is not written as an upload file; make bom writes the files once nothing is missing and make select has recorded its live check.
+Withheld until the order is placed from boards/h7-seed-stack-set: this board's parts were chosen for the order in boards/h7-seed-stack-set, whose upload files are that order. Order this board's parts from the set's upload files; a file for this board alone would be a second order that no live check covered.
