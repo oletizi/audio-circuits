@@ -108,6 +108,9 @@ export type RequiredLine = BomLine & {
   /** The board's body-height bound (BoardRequirements `bodyHeightMaxMm`), on a line whose body stands
    * upright; absent where the board declares none or the body lies flat. */
   readonly bodyHeightMaxMm?: number
+  /** The board's body-height bound where the owner waived it for a prototype (G403), on a line whose body
+   * stands upright: not checked, and a pick over it is flagged "prototype only". `acceptance` is the waiver. */
+  readonly prototypeHeightBound?: { readonly maxMm: number; readonly acceptance: string }
 }
 
 /**

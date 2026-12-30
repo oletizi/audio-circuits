@@ -10,7 +10,7 @@ import type { CatalogEntry, Source } from "../../tools/bom/catalog.ts"
 import type { OfflineSitePlan } from "../../tools/bom/order-notes.ts"
 import { pickedOrder } from "../../tools/bom/picked.ts"
 import { renderBomMarkdown } from "../../tools/bom/render.ts"
-import { flagRows, orderSiteNotes, SEARCH_GUARANTEE } from "../../tools/bom/render-selection.ts"
+import { flagRows, orderSiteNotes, requirementCell, SEARCH_GUARANTEE } from "../../tools/bom/render-selection.ts"
 import { renderSetMarkdown } from "../../tools/bom/render-set.ts"
 import type { PositionRequirement } from "../../tools/bom/requirements.ts"
 import { lineSelectionId } from "../../tools/bom/selection.ts"
@@ -316,4 +316,49 @@ test("a line met only on a declared minShownByStatedMax is flagged prototype onl
   expect(flagged[0]?.why).toContain("G402")
   expect(flagRows([{ board: BOARD, lines: LINES, bom: BOM, catalog: CATALOG }], false, offline())
     .filter((row) => row.flag === "prototype only")).toEqual([])
+})
+
+test("under a waived height bound (G403), a pick taller than the bound or stating no height is flagged prototype only", () => {
+  const waiver = { maxMm: 11, acceptance: "invented waiver" }
+  const lines = LINES.map((line) => {
+    if (line.key !== "disc upright") return line
+    const { bodyHeightMaxMm: _dropped, ...rest } = line
+    return { ...rest, prototypeHeightBound: waiver }
+  })
+  const withHeight = (mm: number): ReadonlyMap<string, CatalogEntry> =>
+    new Map([...CATALOG].map(([id, item]) => [id, id === C_UP.id ? { ...item, parameters: { "body-height-mm": mm } } : item]))
+  const flagged = (catalog: ReadonlyMap<string, CatalogEntry>) =>
+    flagRows([{ board: BOARD, lines, bom: BOM, catalog, heightWaiver: waiver }], false, offline())
+      .filter((row) => row.flag === "prototype only")
+
+  const unstated = flagged(CATALOG)
+  expect(unstated).toHaveLength(1)
+  expect(unstated[0]?.part).toBe(C_UP.id)
+  expect(unstated[0]?.why).toContain("states no body height")
+  expect(unstated[0]?.why).toContain("invented waiver")
+  expect(unstated[0]?.why).toContain("before any production PCB or BOM")
+
+  const tall = flagged(withHeight(12.5))
+  expect(tall).toHaveLength(1)
+  expect(tall[0]?.why).toContain("12.5 mm against the 11 mm bound")
+
+  expect(flagged(withHeight(11))).toEqual([])
+  expect(requirementCell(lines.find((line) => line.key === "disc upright") ?? LINES[0]!, true))
+    .toContain("height bound (<= 11 mm) waived for the prototype")
+})
+
+test("under a waived height bound (G403), an upright extra taller than the bound is flagged; a fixed extra is not", () => {
+  const socket = { ...entry("socket_dip8", "accessory", [source("Mouser", 0.2)]), parameters: { "body-height-mm": 14 } }
+  const catalog: ReadonlyMap<string, CatalogEntry> = new Map([...CATALOG, [socket.id, socket]])
+  const bom: BoardBom = {
+    ...BOM,
+    extras: [
+      { part: socket.id, site: "Mouser", quantity: 1, spares: false, why: "dip8 socket", requirement: { kind: "accessory", specs: { pins: 8 }, why: "invented fixture" } },
+      { part: socket.id, site: "Mouser", quantity: 1, spares: false, why: "fixed socket" },
+    ],
+  }
+  const rows = flagRows([{ board: BOARD, lines: LINES, bom, catalog, heightWaiver: { maxMm: 11, acceptance: "invented waiver" } }], false, offline())
+    .filter((row) => row.flag === "prototype only")
+  expect(rows.map((row) => row.line)).toEqual(["dip8 socket"])
+  expect(rows[0]?.why).toContain("14 mm against the 11 mm bound")
 })

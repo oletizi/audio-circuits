@@ -17,7 +17,7 @@ import type { CouplingCheck } from "./coupling.ts"
 import { extraCandidates, requirementMismatches } from "./extra-candidates.ts"
 import type { SelectionLine } from "./plan-cost.ts"
 import { requiredMisfits } from "./requirement-fit.ts"
-import type { BoardRequirements } from "./requirements.ts"
+import { enforcedHeightMaxMm, type BoardRequirements } from "./requirements.ts"
 import type { RequiredLine } from "./types.ts"
 
 /** One board's part of the problem. `board` is its name, which prefixes every line id. */
@@ -171,7 +171,7 @@ export function buildSelection(
     }
     input.extras.forEach((extra, index) => {
       const id = extraSelectionId(input.board, index)
-      const heightMaxMm = input.requirements.bodyHeightMaxMm?.value
+      const heightMaxMm = enforcedHeightMaxMm(input.requirements)
       const candidates = extraCandidates(extra, catalog, struck, heightMaxMm)
       if (candidates.length === 0) empty.push({ lineId: id, why: extraWhy(extra, context, heightMaxMm) })
       lines.push({ id, board: input.board, label: extra.why, need: extra.quantity, spares: extra.spares, candidates })

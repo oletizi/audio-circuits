@@ -22,7 +22,7 @@ import { staleArtifacts, writeArtifacts } from "./artifacts.ts"
 import { cheaperNote, liveCheckNote, offlineSitePlan, type CheaperInput } from "./order-notes.ts"
 import { pickedOrder, type PickedBoard, type PickedOrder } from "./picked.ts"
 import { renderSetMarkdown, type RenderedMember } from "./render-set.ts"
-import { flagRows, orderSiteNotes, type FlaggedBoard } from "./render-selection.ts"
+import { flagRows, heightWaiver, orderSiteNotes, type FlaggedBoard } from "./render-selection.ts"
 import { isComplete, reportText } from "./report.ts"
 import { evaluate, readJson, REAL_BOM_FS, type BomDeps, type BomRun, type Evaluation } from "./run.ts"
 import { selectionInputFromBom } from "./selection.ts"
@@ -108,7 +108,7 @@ async function evaluateMembers(dir: string, deps: BomDeps): Promise<{
   for (const boardDir of set.boards) evaluated.push(await evaluateMember(boardDir, file, deps))
   const members = evaluated.map((entry) => entry.member)
   const pickedBoards: readonly FlaggedBoard[] = evaluated.map(({ member, evaluation }) =>
-    ({ board: member.name, lines: evaluation.lines, bom: member.bom, catalog: member.catalog }))
+    ({ board: member.name, lines: evaluation.lines, bom: member.bom, catalog: member.catalog, heightWaiver: heightWaiver(evaluation.inputs.requirements) }))
   return { set, evaluated, members, pickedBoards, order: pickedOrder(pickedBoards, set.purchasing, set.sets) }
 }
 

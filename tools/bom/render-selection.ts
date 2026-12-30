@@ -12,6 +12,7 @@
  */
 import type { LiveCheck, Purchasing } from "./board-bom.ts"
 import type { CatalogEntry } from "./catalog.ts"
+import { isUprightRequirement } from "./extra-candidates.ts"
 import { isUpright } from "./needs.ts"
 import { liveCheckNote, type OfflineSitePlan } from "./order-notes.ts"
 import type { PickedBoard, PickedOrder } from "./picked.ts"
@@ -175,8 +176,34 @@ const NRND_WHY = "not recommended for new designs (NRND)"
 const ACTIVE_NOW = "an active part now qualifies (run make select)"
 
 /** An nrnd pick, and every pin with its why, across the boards of one order. */
-/** A picked board whose lines carry their requirements, which the prototype-only flag reads. */
-export type FlaggedBoard = Omit<PickedBoard, "lines"> & { readonly lines: readonly RequiredLine[] }
+/** A picked board whose lines carry their requirements, which the prototype-only flag reads, and the
+ * board's height bound where the owner waived it for a prototype (G403), which its upright extras read. */
+export type FlaggedBoard = Omit<PickedBoard, "lines"> & {
+  readonly lines: readonly RequiredLine[]
+  readonly heightWaiver?: HeightWaiver
+}
+
+export interface HeightWaiver {
+  readonly maxMm: number
+  readonly acceptance: string
+}
+
+/** The board's height bound, when the owner waived it for a prototype (G403); undefined otherwise. */
+export function heightWaiver(requirements: BoardRequirements): HeightWaiver | undefined {
+  const bound = requirements.bodyHeightMaxMm
+  if (bound?.waivedForPrototype === undefined) return undefined
+  return { maxMm: bound.value, acceptance: bound.waivedForPrototype }
+}
+
+/** Why a pick under a waived height bound is prototype only: it is taller than the bound, or states no
+ * height. Undefined when its stated height is within the bound. */
+function heightOverWaiver(waiver: HeightWaiver, entry: CatalogEntry | undefined): string | undefined {
+  const found = entry?.parameters["body-height-mm"]
+  const tail = `taller than the stack's height bound would allow is accepted for the prototype only: ${waiver.acceptance}. ` +
+    "A board built with it may not fit in the stack; resolve before any production PCB or BOM"
+  if (typeof found !== "number") return `the part states no body height, so a body ${tail}`
+  return found > waiver.maxMm ? `its body is ${found} mm against the ${waiver.maxMm} mm bound; a body ${tail}` : undefined
+}
 
 export function flagRows(boards: readonly FlaggedBoard[], withBoard: boolean, offline: OfflineSitePlan): readonly FlagRow[] {
   const rows: FlagRow[] = []
@@ -186,7 +213,7 @@ export function flagRows(boards: readonly FlaggedBoard[], withBoard: boolean, of
     if (offlineLine === undefined) throw new Error(`flagRows: line "${id}" is not in the offline selection - a bug in selection.ts.`)
     return offlineLine.candidates.some((candidate) => !candidate.nrnd) ? `${NRND_WHY}; ${ACTIVE_NOW}` : NRND_WHY
   }
-  for (const { board, lines, bom, catalog } of boards) {
+  for (const { board, lines, bom, catalog, heightWaiver: waiver } of boards) {
     for (const line of lines) {
       const pick = bom.lines[line.key]
       if (pick === undefined || bom.excluded.some((exclusion) => exclusion.line === line.key)) continue
@@ -197,11 +224,18 @@ export function flagRows(boards: readonly FlaggedBoard[], withBoard: boolean, of
       if (acceptance !== undefined) {
         rows.push({ flag: "prototype only", line: at, part: pick.part, site: pick.site, why: acceptance })
       }
+      const tall = line.prototypeHeightBound === undefined ? undefined : heightOverWaiver(line.prototypeHeightBound, catalog.get(pick.part))
+      if (tall !== undefined) rows.push({ flag: "prototype only", line: at, part: pick.part, site: pick.site, why: tall })
       if (isNrnd(catalog, pick)) {
         rows.push({ flag: "nrnd", line: at, part: pick.part, site: pick.site, why: nrndWhy(lineSelectionId(board, line.key)) })
       }
     }
     bom.extras.forEach((extra, index) => {
+      const upright = extra.requirement !== undefined && isUprightRequirement(extra.requirement)
+      const tall = waiver === undefined || !upright ? undefined : heightOverWaiver(waiver, catalog.get(extra.part))
+      if (tall !== undefined) {
+        rows.push({ flag: "prototype only", line: withBoard ? `${board}: ${extra.why}` : extra.why, part: extra.part, site: extra.site, why: tall })
+      }
       if (!isNrnd(catalog, extra)) return
       rows.push({
         flag: "nrnd", line: withBoard ? `${board}: ${extra.why}` : extra.why, part: extra.part, site: extra.site,
@@ -235,6 +269,7 @@ function isNrnd(catalog: ReadonlyMap<string, CatalogEntry>, pick: { readonly par
 export function requirementCell(line: RequiredLine, boardHasBound: boolean): string {
   const label = requirementLabel(line.requirement)
   if (line.bodyHeightMaxMm !== undefined) return `${label}; height <= ${line.bodyHeightMaxMm} mm`
+  if (line.prototypeHeightBound !== undefined) return `${label}; height bound (<= ${line.prototypeHeightBound.maxMm} mm) waived for the prototype`
   if (!boardHasBound || isUpright(line.physical)) return label
   const { physical } = line
   if ("mounting" in physical && physical.mounting === "laid-down") return `${label}; height bound not applied (laid down)`

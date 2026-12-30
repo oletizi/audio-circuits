@@ -4,6 +4,7 @@ import { ROLE_LIST, ROLES } from "../../tools/bom/roles.ts"
 import {
   canonicalRequirementsJson,
   declaredRequirements,
+  enforcedHeightMaxMm,
   requirementLabel,
 } from "../../tools/bom/requirements.ts"
 import type { BoardRequirements, PositionRequirement } from "../../tools/bom/requirements.ts"
@@ -271,5 +272,24 @@ describe("unsatisfiable bounds are refused", () => {
 
   test("a negative volts min", async () => {
     await expect(declare(withConstraint({ kind: "volts", min: -5 }))).rejects.toThrow(/min is -5/)
+  })
+})
+
+describe("bodyHeightMaxMm.waivedForPrototype (G403)", () => {
+  const height = (extra: Record<string, unknown>): Record<string, unknown> =>
+    ({ ...board({}), bodyHeightMaxMm: { value: 11, source: "invented census", ...extra } })
+
+  test("a waived bound is read, and the fit check enforces no bound", async () => {
+    const waived = await declare(height({ waivedForPrototype: "invented waiver" }))
+    expect(waived.bodyHeightMaxMm?.waivedForPrototype).toBe("invented waiver")
+    expect(enforcedHeightMaxMm(waived)).toBeUndefined()
+    const kept = await declare(height({}))
+    expect(kept.bodyHeightMaxMm?.waivedForPrototype).toBeUndefined()
+    expect(enforcedHeightMaxMm(kept)).toBe(11)
+    expect(enforcedHeightMaxMm(await declare(board({})))).toBeUndefined()
+  })
+
+  test("a waiver that is not a string is refused", async () => {
+    await expect(declare(height({ waivedForPrototype: true }))).rejects.toThrow(/waivedForPrototype/)
   })
 })

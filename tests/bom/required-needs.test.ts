@@ -228,3 +228,18 @@ test("an upright TO-220 and an upright disc still are height-checked", () => {
   expect(lines).toHaveLength(2)
   for (const line of lines) expect(line.bodyHeightMaxMm).toBe(13.6)
 })
+
+test("a waived body-height bound (G403) puts no bound on an upright line, and carries the waiver instead", () => {
+  const circuit = boardCircuitFrom(
+    { blocks: [], components: [capacitor("c_x", 1e-7), resistor("r_x")], ports: {} }, { c_x: "C1", r_x: "R1" }, {},
+  )
+  const requirements: BoardRequirements = {
+    ...requirementsOf({ c_x: ROLE("supply"), r_x: ROLE("supply") }),
+    bodyHeightMaxMm: { value: 11, source: "layout/heights.ts heightLimit()", waivedForPrototype: "invented waiver" },
+  }
+  const lines = deriveRequiredNeeds(circuit, 24, new Map([["r_x", 0.01]]), requirements, "m.ts")
+  const cap = lines.find((line) => line.kind === "capacitor")
+  expect(cap?.bodyHeightMaxMm).toBeUndefined()
+  expect(cap?.prototypeHeightBound).toEqual({ maxMm: 11, acceptance: "invented waiver" })
+  expect(lines.find((line) => line.kind === "resistor")?.prototypeHeightBound).toBeUndefined()
+})

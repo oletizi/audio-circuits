@@ -335,13 +335,15 @@ export function deriveRequiredNeeds(
       if (earlier === undefined) requirementByKey.set(key, { requirement, id: component.id })
     }
   }
-  const height = requirements.bodyHeightMaxMm?.value
+  const bound = requirements.bodyHeightMaxMm
   return [...groups.entries()].map(([key, group]) => {
     const requirement = requirementByKey.get(key)?.requirement
     if (requirement === undefined) throw new Error(`deriveRequiredNeeds: no requirement recorded for line "${key}". This is a defect in the walk.`)
     const line = lineFrom(key, group)
-    const bounded = height !== undefined && isUpright(line.physical)
-    return { ...line, componentIds: [...group.componentIds].sort(), requirement, ...(bounded ? { bodyHeightMaxMm: height } : {}) }
+    const base = { ...line, componentIds: [...group.componentIds].sort(), requirement }
+    if (bound === undefined || !isUpright(line.physical)) return base
+    if (bound.waivedForPrototype === undefined) return { ...base, bodyHeightMaxMm: bound.value }
+    return { ...base, prototypeHeightBound: { maxMm: bound.value, acceptance: bound.waivedForPrototype } }
   })
 }
 

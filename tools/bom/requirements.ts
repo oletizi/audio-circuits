@@ -88,8 +88,19 @@ export interface BoardRequirements {
    * stating `parameters["body-height-mm"]` (its datasheet MAXIMUM height above the face it sits on, as
    * circuits/h7-seed-stack/layout/heights.ts `above` measures it) at or below `value`
    * (tools/bom/requirement-fit.ts). Absent, no height is checked. `source` cites the census.
+   *
+   * `waivedForPrototype`, when declared, carries the owner's decision that the bound is not checked for a
+   * prototype (G403): no part is refused for its height, and a pick taller than `value`, or stating no
+   * height, is flagged "prototype only" in BOM.md instead (tools/bom/render-selection.ts), because the bound
+   * still binds any production PCB or BOM. `enforcedHeightMaxMm` is the bound the fit check applies.
    */
-  readonly bodyHeightMaxMm?: { readonly value: number; readonly source: string }
+  readonly bodyHeightMaxMm?: { readonly value: number; readonly source: string; readonly waivedForPrototype?: string }
+}
+
+/** The height bound the fit check applies: the board's, unless the owner waived it for a prototype (G403). */
+export function enforcedHeightMaxMm(requirements: BoardRequirements): number | undefined {
+  const bound = requirements.bodyHeightMaxMm
+  return bound === undefined || bound.waivedForPrototype !== undefined ? undefined : bound.value
 }
 
 export type BoardRequirementsExport = () => Promise<BoardRequirements> | BoardRequirements
@@ -317,7 +328,9 @@ function validateHeight(value: unknown, where: string): BoardRequirements["bodyH
   const record = requireRecord(value, "bodyHeightMaxMm", where)
   const height = requireNumber(record["value"], "bodyHeightMaxMm.value", where)
   if (!(height > 0)) throw new Error(`${where}: bodyHeightMaxMm.value (${height}) must be a positive number of mm.`)
-  return { value: height, source: requireSource(record, "bodyHeightMaxMm", where) }
+  const source = requireSource(record, "bodyHeightMaxMm", where)
+  if (record["waivedForPrototype"] === undefined) return { value: height, source }
+  return { value: height, source, waivedForPrototype: requireString(record["waivedForPrototype"], "bodyHeightMaxMm.waivedForPrototype", where) }
 }
 
 function validateRequirements(value: unknown, where: string): BoardRequirements {

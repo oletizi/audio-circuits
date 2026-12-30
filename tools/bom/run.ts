@@ -35,7 +35,8 @@ import { isRecord } from "../perfboard/guards.ts"
 import { cheaperNote, liveCheckNote, offlineSitePlan, type CheaperInput, type OfflineSitePlan } from "./order-notes.ts"
 import { pickedOrder, type PickedOrder } from "./picked.ts"
 import { renderBomMarkdown } from "./render.ts"
-import { flagRows, orderSiteNotes } from "./render-selection.ts"
+import { flagRows, heightWaiver, orderSiteNotes } from "./render-selection.ts"
+import { enforcedHeightMaxMm } from "./requirements.ts"
 import { checkAllowances, compareBom, isComplete, reportText, unmetText, type BomReport } from "./report.ts"
 import { selectionInputFromBom } from "./selection.ts"
 import type { NothingToBuy, RequiredLine } from "./types.ts"
@@ -135,7 +136,7 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
   const order = pickedOrder([{ board: name, lines, bom, catalog }], bom.purchasing, 1)
   const report = compareBom(lines, bom, catalog, {
     today: inputs.today, staleDays: STALE_PRICE_DAYS, bulkDecisions: order.cost.plan.decisions, exists: inputs.exists,
-    heightMaxMm: inputs.requirements.bodyHeightMaxMm?.value,
+    heightMaxMm: enforcedHeightMaxMm(inputs.requirements),
   })
   const cheaper: CheaperInput = {
     inputs: [selectionInputFromBom(name, lines, inputs.requirements, bom, inputs.where)],
@@ -155,7 +156,7 @@ export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps)
       boundDeclared: inputs.requirements.bodyHeightMaxMm !== undefined,
       selection: {
         liveCheck: bom.liveCheck, chosenFor, orderSite: orderSiteNotes({ order, offline, boards: [{ board: name, lines, bom, catalog }], purchasing: bom.purchasing, sets: 1 }),
-        flags: flagRows([{ board: name, lines, bom, catalog }], false, offline),
+        flags: flagRows([{ board: name, lines, bom, catalog, heightWaiver: heightWaiver(inputs.requirements) }], false, offline),
         operating: [{ board: name, operating: inputs.requirements.operating }],
       },
     }),
