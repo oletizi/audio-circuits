@@ -186,6 +186,9 @@ export function stackRequirements(
  * census subtracts nothing further from the limit, because the next board's lead trim and the clearance are already
  * inside it. So a candidate's `body-height-mm` is held to it unchanged. The rearmost board, the Seed's (`REARMOST`,
  * heights.ts:114), has nothing behind it and takes no bound.
+ *
+ * Waived for the prototype (G403): no part is refused for its height, and a pick over the bound is flagged
+ * "prototype only" in BOM.md (tools/bom/render-selection.ts).
  */
 export const STACK_BODY_HEIGHT_MAX: NonNullable<BoardRequirements["bodyHeightMaxMm"]> = {
   value: heightLimit(),
@@ -195,6 +198,8 @@ export const STACK_BODY_HEIGHT_MAX: NonNullable<BoardRequirements["bodyHeightMax
     `PART_CLEARANCE ${PART_CLEARANCE.value} (${PART_CLEARANCE.source}) = ${heightLimit()} mm; the limit ` +
     "circuits/h7-seed-stack/layout/heights.ts:133 heightCensus compares every back-face part's `above` (the body's " +
     "height above the face it sits on at its data sheet's maximum, heights.ts:5) against, with nothing subtracted",
+  waivedForPrototype:
+    'docs/known-gaps.md G403: the owner, "for the prototype, ignore stacking"; the bound still binds any production PCB or BOM',
 }
 
 /** A non-rearmost board's requirements: `stackRequirements` with the frame's body-height bound. */
