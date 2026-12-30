@@ -1,0 +1,224 @@
+{
+  "comment": "A live Mouser lookup of \"K17\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "K17",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 2,
+          "Parts": [
+            {
+              "Availability": "None",
+              "DataSheetUrl": "",
+              "Description": "Switch Hardware SHOCK ABSORB BENT KEY PS21S/PS42S",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/carlogavazzi/images/ITP_225-K17_t.jpg",
+              "Category": "Switch Hardware",
+              "LeadTime": "0 Days",
+              "LifecycleStatus": null,
+              "LifecycleDefinition": null,
+              "Manufacturer": "Carlo Gavazzi",
+              "ManufacturerPartNumber": "K17",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "225-K17",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "1"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$13.87",
+                  "RawPrice": 13.87,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 5,
+                  "Price": "$13.86",
+                  "RawPrice": 13.86,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$12.92",
+                  "RawPrice": 12.92,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 25,
+                  "Price": "$12.80",
+                  "RawPrice": 12.8,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 50,
+                  "Price": "$12.74",
+                  "RawPrice": 12.74,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$12.29",
+                  "RawPrice": 12.29,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 250,
+                  "Price": "$12.18",
+                  "RawPrice": 12.18,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$12.12",
+                  "RawPrice": 12.12,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$11.94",
+                  "RawPrice": 11.94,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/Carlo-Gavazzi/K17?qs=xZ%2FP%252Ba9zWqa9OstbQYl%252Biw%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "AvailabilityInStock": "0",
+              "AvailabilityOnOrder": [],
+              "InfoMessages": [],
+              "SurchargeMessages": null,
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8538908180"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "853890000"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Italy",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            },
+            {
+              "Availability": "None",
+              "DataSheetUrl": "",
+              "Description": "Crimpers / Crimping Tools Positioner",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/daniels/images/k17_spl.jpg",
+              "Category": "Crimpers / Crimping Tools",
+              "LeadTime": "192 Days",
+              "LifecycleStatus": "Factory Special Order",
+              "LifecycleDefinition": "Obtain a quote to verify the current price, lead-time and ordering requirements of the manufacturer.",
+              "Manufacturer": "DMC Tools",
+              "ManufacturerPartNumber": "K17",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "654-K17",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "1"
+                }
+              ],
+              "PriceBreaks": [],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/DMC-Tools/K17?qs=UfUFg%2FkmHHHFXlL8azLQ4g%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "AvailabilityInStock": "0",
+              "AvailabilityOnOrder": [],
+              "InfoMessages": [],
+              "SurchargeMessages": null,
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8203208000"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8203200090"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "820320000"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8203209000"
+                },
+                {
+                  "ComplianceName": "TARIC",
+                  "ComplianceValue": "8203200000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "8203209900"
+                },
+                {
+                  "ComplianceName": "BRHTS",
+                  "ComplianceValue": "82032090"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "United States",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

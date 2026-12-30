@@ -72,7 +72,7 @@ test("four M3 holes sit at the derived corners, locked, not in the schematic", (
   // Locked, because the seeder treats a file-locked ref as already placed and
   // that is what holds the holes still while everything else is re-seeded.
   // board_only, because parity otherwise reports an extra footprint - measured
-  // in tests/pcb/mounting-envelope-drc.test.ts.
+  // in integration/pcb/mounting-envelope-drc.test.ts.
   const text = boardText()
   for (const ref of REFERENCES) {
     const i = text.indexOf(`"Reference" "${ref}"`)

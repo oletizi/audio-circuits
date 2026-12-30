@@ -5,7 +5,7 @@
  *
  * THE SCAN (`isolationFindings`), run over the real tree and, by the negative control, over a scratch tree:
  * 1. EVERY file under the bench's directories (`circuits/`, `drafted/`, `boards/` under the bench's name) and every
- *    `tests/circuits/h7-seed-bench*` file, whatever its type, is read.
+ *    `tests/circuits/h7-seed-bench*` or `integration/circuits/h7-seed-bench*` file, whatever its type, is read.
  * 2. ANY occurrence of a prototype prefix, or of the prototype's name in an import specifier, that is not inside a comment
  *    is a finding, whether or not a file read is near it. A comment citing a prototype document is allowed, so a copied
  *    module can say where a figure came from. `.md` files are prose and are all comment, except that nothing reads them.
@@ -51,11 +51,13 @@ function filesUnder(dir: string): string[] {
   return out
 }
 
-/** Every file the scan reads: the bench's directories, whatever the type, and the bench's tests. */
+/** Every file the scan reads: the bench's directories, whatever the type, and the bench's tests in both tiers (G352). */
 function benchFiles(root: string): string[] {
   const dirs = ["circuits", "drafted", "boards"].map((d) => path.join(root, d, BENCH))
-  const tests = path.join(root, "tests/circuits")
-  const own = fs.existsSync(tests) ? fs.readdirSync(tests).filter((f) => f.startsWith(BENCH)).map((f) => path.join(tests, f)) : []
+  const own = ["tests/circuits", "integration/circuits"].flatMap((rel) => {
+    const tests = path.join(root, rel)
+    return fs.existsSync(tests) ? fs.readdirSync(tests).filter((f) => f.startsWith(BENCH)).map((f) => path.join(tests, f)) : []
+  })
   return [...dirs.flatMap(filesUnder), ...own]
 }
 

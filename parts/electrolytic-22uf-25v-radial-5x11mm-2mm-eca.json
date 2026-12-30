@@ -1,0 +1,146 @@
+{
+  "id": "electrolytic-22uf-25v-radial-5x11mm-2mm-eca",
+  "kind": "capacitor",
+  "description": "22uF, 25V, radial aluminum electrolytic, 5x11mm body, 2mm lead spacing, Panasonic Industry ECA-1EM220",
+  "manufacturer": "Panasonic Industry",
+  "mpn": "ECA-1EM220",
+  "specs": {
+    "farads": 0.000022,
+    "volts": 25,
+    "leadSpacingMm": 2,
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic",
+    "tolerancePercent": 20
+  },
+  "parameters": {
+    "body-height-mm": 12
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1EM220?qs=V3TIYibAGd6AP2Z7qDDf2A%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for ECA-1EM220 (Panasonic Industry), 22 uF 25 V radial aluminium electrolytic, bulk."
+    },
+    {
+      "spec": "farads",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25): 22 uF; Digi-Key Product Information API, 2026-12-27: 'Capacitance: 22 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25): rated voltage 25 V; Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 25 V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218), characteristics list header 'Capacitance (+-20 %)'; Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25): the characteristics list does NOT print a 25 V, 22 uF row (its 25 V section has no 22 uF row; the same 5.0 x 11.0 mm, 2.0 mm straight-lead size is printed for the series' neighbouring 5 mm cans, e.g. ECA1VM100 and ECA1VM470). The case and pitch for ECA-1EM220 rest on Digi-Key Product Information API, 2026-12-27: 'Size / Dimension 5.00mm dia', 'Lead Spacing 2.00mm', and on Mouser's listing 'Radial Leaded 22uF 25V'. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.079 in (2.00mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet ABA0000C1218 (01-Sep-25): the characteristics list does NOT print a 25 V, 22 uF row (its 25 V section has no 22 uF row; the same 5.0 x 11.0 mm, 2.0 mm straight-lead size is printed for the series' neighbouring 5 mm cans, e.g. ECA1VM100 and ECA1VM470). The case and pitch for ECA-1EM220 rest on Digi-Key Product Information API, 2026-12-27: 'Size / Dimension 5.00mm dia', 'Lead Spacing 2.00mm', and on Mouser's listing 'Radial Leaded 22uF 25V'. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.197 in Dia (5.00mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25): page 1 is 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series', and its Dimensions drawing marks the two leads + and - - a polarised part."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25), page 1 heading: 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf",
+      "note": "CORRECTED from the nominal 11 to the datasheet maximum. Panasonic ECA-xxM Series Type A datasheet (Digi-Key copy, fetched 2026-12-27), Dimensions: note 'L < 16 : L+-1.0'; case size 5.0 x 11.0 mm, so 12.0 mm at most. Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472\" (12.00mm)'."
+    }
+  ],
+  "why": "Panasonic Industry ECA-1EM220: a 22 uF 25 V +-20% radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads, the CP_Radial_D5.0mm_P2.00mm footprint's size, a replacement for the Nichicon UPJ1V220MDD the audio-out C_DC line was written around (End of Life per Mouser's API, so its source no longer qualifies). Meets the line's >= 16 V and tolerance <= 20 % and is the same 5x11 size, so it needs no layout change. Panasonic's M-A is the 85 C, 2000 h family the other lines use. The datasheet's characteristics list has no row for this voltage and value, so its case and lead spacing come from the suppliers' stated parameters (see the evidence notes). ",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-1EM220?qs=V3TIYibAGd6AP2Z7qDDf2A%3D%3D",
+      "sku": "667-ECA-1EM220",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.23
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.099
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.077
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 18201 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/panasonic-industry/ECA-1EM220/245008",
+      "sku": "P5149-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.23
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.137
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.099
+        },
+        {
+          "quantity": 200,
+          "unitPrice": 0.07655
+        },
+        {
+          "quantity": 600,
+          "unitPrice": 0.06375
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.05894
+        },
+        {
+          "quantity": 2600,
+          "unitPrice": 0.05151
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.04741
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

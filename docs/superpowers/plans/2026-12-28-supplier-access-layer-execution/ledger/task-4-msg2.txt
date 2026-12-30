@@ -1,0 +1,7 @@
+Access test doubles register their scratch directories instead of leaking them
+
+freshCacheFile now uses freshTempScratch, the exit handler (which removed
+nothing under bun test) is gone, test-access.ts is declared in the temp-scratch
+guard's registering table, and every test file that reaches it arms
+afterAll(cleanUpTempScratch). The namespace-import change that only satisfied
+the guard is reverted; engines and sites tests register through the same helper.

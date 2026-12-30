@@ -9,7 +9,7 @@
  *
  * Every verb catches its own errors and exits 1 with a one-line message; nothing leaves
  * `runCli` as an uncaught rejection. No key, secret or token reaches that message: the HTTP
- * layer (tools/suppliers/http.ts) names only the supplier and endpoint path and redacts
+ * layer (tools/suppliers/access/send.ts) names only the supplier and endpoint path and redacts
  * the Digi-Key credentials and token from any quoted body, and `safeMessage` below also
  * redacts any `apiKey=` query value or bearer token, should some other error carry one.
  *
@@ -25,38 +25,31 @@ import path from "node:path"
 import { isMain } from "./entrypoint.ts"
 import { formatOffer, formatReport } from "./parts-format.ts"
 import { moduleRepoRoot } from "../perfboard/repo-root.ts"
-import { readDigikeyCredentials, readMouserCredentials } from "../suppliers/credentials.ts"
-import { digikeyClient } from "../suppliers/digikey.ts"
-import { mouserClient } from "../suppliers/mouser.ts"
+import {
+  buildSupplierClient, realClientDeps, safeErrorMessage, supplierClients, SUPPORTED_SUPPLIERS,
+  type ClientDeps, type OpenAccess,
+} from "../suppliers/clients.ts"
+import { dispatchCapture } from "../suppliers/capture.ts"
 import { offerToSource } from "../suppliers/source.ts"
-import { refreshCatalog, type SupplierClients } from "../suppliers/refresh.ts"
-import type { FetchLike, SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
+import { refreshCatalog } from "../suppliers/refresh.ts"
+import type { SupplierClient, SupplierName, SupplierOffer } from "../suppliers/types.ts"
 import { isSourceUse, SOURCE_USE_LIST, type SourceUse } from "../bom/catalog.ts"
 import { localDate } from "../bom/local-date.ts"
 
-/** Every supplier this tool has a client for, in the order they are queried. */
-const SUPPORTED_SUPPLIERS: readonly SupplierName[] = ["Mouser", "Digi-Key"]
-
 const SUPPLIER_NAME_BY_FLAG: Record<string, SupplierName> = { mouser: "Mouser", digikey: "Digi-Key" }
 
-/** An error's message, with the value of any `apiKey=` query parameter and any bearer token
- * redacted - a second guard behind the HTTP layer's own, so no error path can print a key. */
-function safeMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error)
-  return message
-    .replace(/(apiKey=)[^&\s"'<>]*/gi, "$1<redacted>")
-    .replace(/(Bearer\s+)[^\s"'<>]+/gi, "$1<redacted>")
-}
+/** tools/suppliers/clients.ts `safeErrorMessage`: no error path prints a key. */
+const safeMessage = safeErrorMessage
 
 export interface PartsDeps {
   readonly repoRoot: string
   readonly home: string
   readonly readFile: (filePath: string) => string
   readonly writeFile: (filePath: string, contents: string) => void
-  readonly fetch: FetchLike
   readonly today: () => string
-  /** Milliseconds; drives the Digi-Key token's expiry. */
-  readonly now: () => number
+  /** Opens the access layer, only for a verb that has validated its arguments and needs a
+   * supplier; that verb closes it when it finishes. */
+  readonly openAccess: OpenAccess
 }
 
 export interface PartsCliOptions {
@@ -66,9 +59,8 @@ export interface PartsCliOptions {
   readonly home?: string
   readonly readFile?: (filePath: string) => string
   readonly writeFile?: (filePath: string, contents: string) => void
-  readonly fetch?: FetchLike
   readonly today?: () => string
-  readonly now?: () => number
+  readonly openAccess?: OpenAccess
 }
 
 const USAGE = [
@@ -91,7 +83,10 @@ const USAGE = [
   "                          <use>: " + SOURCE_USE_LIST.join(", ") + ".",
   "  refresh [<id>...]      re-read every Mouser/Digi-Key source of the named catalog",
   "                          entries (all of them, when none are named) and rewrite their",
-  "                          price breaks and checked date in place.",
+  "                          price breaks, status and checked date in place.",
+  "  capture <mpn> --supplier mouser|digikey --out <path>",
+  "                          write one lookup's raw responses, redacted of every key",
+  "                          and token, to <path> (to make a test fixture).",
   "",
   "Flags:",
   "  --supplier mouser|digikey   narrow to one supplier (lookup, search, source).",
@@ -113,9 +108,18 @@ function defaultDeps(opts: PartsCliOptions): PartsDeps {
     home: opts.home ?? os.homedir(),
     readFile: opts.readFile ?? ((filePath: string) => fs.readFileSync(filePath, "utf8")),
     writeFile: opts.writeFile ?? ((filePath: string, contents: string) => fs.writeFileSync(filePath, contents)),
-    fetch: opts.fetch ?? ((url: string, init) => fetch(url, init)),
     today: opts.today ?? (() => localDate(new Date())),
-    now: opts.now ?? (() => Date.now()),
+    openAccess: opts.openAccess ?? realClientDeps,
+  }
+}
+
+/** Opens the access layer for one verb and closes it when the verb finishes, on error too. */
+async function withClientDeps<T>(deps: PartsDeps, run: (clientDeps: ClientDeps) => Promise<T>): Promise<T> {
+  const clientDeps = await deps.openAccess()
+  try {
+    return await run(clientDeps)
+  } finally {
+    await clientDeps.access.close()
   }
 }
 
@@ -202,16 +206,8 @@ function resolveSuppliers(
   return [name]
 }
 
-/** Throws naming the key file when that supplier's credentials cannot be read. */
-function buildSupplierClient(supplier: SupplierName, deps: PartsDeps): SupplierClient {
-  if (supplier === "Mouser") {
-    return mouserClient(readMouserCredentials(deps.readFile, deps.home), deps.fetch, deps.today)
-  }
-  return digikeyClient(readDigikeyCredentials(deps.readFile, deps.home), deps.fetch, deps.today, deps.now)
-}
-
 /** Refuses (never throws) when a supplier's credentials cannot be read, naming the reason. */
-function buildClient(supplier: SupplierName, deps: PartsDeps, error: (line: string) => void): SupplierClient | null {
+function buildClient(supplier: SupplierName, deps: ClientDeps, error: (line: string) => void): SupplierClient | null {
   try {
     return buildSupplierClient(supplier, deps)
   } catch (caught) {
@@ -231,23 +227,25 @@ async function queryEach(
   error: (line: string) => void,
   run: (client: SupplierClient) => Promise<readonly SupplierOffer[]>,
 ): Promise<SupplierResults | null> {
-  const clients: SupplierClient[] = []
-  for (const supplier of suppliers) {
-    const client = buildClient(supplier, deps, error)
-    if (client === null) return null
-    clients.push(client)
-  }
-  const results: { supplier: SupplierName; offers: readonly SupplierOffer[] }[] = []
-  for (const client of clients) {
-    const supplier = client.name
-    try {
-      results.push({ supplier, offers: await run(client) })
-    } catch (caught) {
-      error(safeMessage(caught))
-      return null
+  return withClientDeps(deps, async (clientDeps) => {
+    const clients: SupplierClient[] = []
+    for (const supplier of suppliers) {
+      const client = buildClient(supplier, clientDeps, error)
+      if (client === null) return null
+      clients.push(client)
     }
-  }
-  return results
+    const results: { supplier: SupplierName; offers: readonly SupplierOffer[] }[] = []
+    for (const client of clients) {
+      const supplier = client.name
+      try {
+        results.push({ supplier, offers: await run(client) })
+      } catch (caught) {
+        error(safeMessage(caught))
+        return null
+      }
+    }
+    return results
+  })
 }
 
 function printOffers(results: SupplierResults, subject: string, json: boolean, log: (line: string) => void): void {
@@ -367,9 +365,11 @@ async function dispatchSource(
   }
   const suppliers = resolveSuppliers(parsed.supplier, error)
   if (suppliers === null) return 1
-  const client = buildClient(suppliers[0], deps, error)
-  if (client === null) return 1
-  return printSource(client, mpn, parsed.sku, use, log, error)
+  return withClientDeps(deps, async (clientDeps) => {
+    const client = buildClient(suppliers[0], clientDeps, error)
+    if (client === null) return 1
+    return printSource(client, mpn, parsed.sku, use, deps.today(), log, error)
+  })
 }
 
 async function printSource(
@@ -377,12 +377,13 @@ async function printSource(
   mpn: string,
   sku: string | undefined,
   use: SourceUse,
+  today: string,
   log: (line: string) => void,
   error: (line: string) => void,
 ): Promise<number> {
   try {
     const offer = await chooseOffer(client, mpn, sku)
-    log(JSON.stringify(offerToSource(offer, use), null, 2))
+    log(JSON.stringify(offerToSource(offer, use, today), null, 2))
     return 0
   } catch (caught) {
     for (const line of safeMessage(caught).split("\n")) error(line)
@@ -402,25 +403,19 @@ async function dispatchRefresh(
 
   // A missing key file refuses the run only when a selected entry has a source from that
   // supplier (tools/suppliers/refresh.ts), so both are resolved here and neither is required.
-  const clients: SupplierClients = {}
-  for (const supplier of SUPPORTED_SUPPLIERS) {
+  return withClientDeps(deps, async (clientDeps) => {
+    const clients = supplierClients(clientDeps)
+    const dir = path.join(deps.repoRoot, "parts")
     try {
-      clients[supplier] = { kind: "ready", client: buildSupplierClient(supplier, deps) }
+      const result = await refreshCatalog(dir, ids, clients, deps.readFile, deps.writeFile, deps.today)
+      for (const report of result.reports) log(formatReport(report))
+      log(result.writtenIds.length === 0 ? "no files changed." : `wrote: ${result.writtenIds.join(", ")}`)
+      return 0
     } catch (caught) {
-      clients[supplier] = { kind: "missing-credentials", message: safeMessage(caught) }
+      error(safeMessage(caught))
+      return 1
     }
-  }
-
-  const dir = path.join(deps.repoRoot, "parts")
-  try {
-    const result = await refreshCatalog(dir, ids, clients, deps.readFile, deps.writeFile)
-    for (const report of result.reports) log(formatReport(report))
-    log(result.writtenIds.length === 0 ? "no files changed." : `wrote: ${result.writtenIds.join(", ")}`)
-    return 0
-  } catch (caught) {
-    error(safeMessage(caught))
-    return 1
-  }
+  })
 }
 
 async function dispatch(
@@ -438,6 +433,7 @@ async function dispatch(
   if (verb === "search") return dispatchSearch(argv.slice(1), deps, log, error)
   if (verb === "source") return dispatchSource(argv.slice(1), deps, log, error)
   if (verb === "refresh") return dispatchRefresh(argv.slice(1), deps, log, error)
+  if (verb === "capture") return dispatchCapture(argv.slice(1), deps, log, error)
 
   error(`unknown verb "${verb}". Run with --help to see the verbs.`)
   return 1

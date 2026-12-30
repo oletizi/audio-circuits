@@ -36,7 +36,7 @@ import { defaultKicadCli } from "./install.ts"
  * **It still duplicates the `KICAD_CLI ?=` default
  * in `make/board.mk`**, because Make cannot import TypeScript - that one
  * remaining duplicate is deliberate (the Makefile's own comment explains why)
- * and `tests/kicad/install.test.ts` checks the two literals agree rather than
+ * and `integration/kicad/install.test.ts` checks the two literals agree rather than
  * letting them drift silently. An explicitly set `KICAD_CLI` always wins,
  * here and there.
  */

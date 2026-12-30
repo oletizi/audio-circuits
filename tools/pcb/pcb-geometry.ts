@@ -12,7 +12,7 @@
  *    (`./place-keepouts.ts`), and the board-only footprints, locked (`./place-board-only.ts`).
  * The anchors are re-checked after the text edits of 2 and 3 before the board is written. Running it again on its own
  * output writes the same bytes, and a changed anchor moves only that footprint
- * (`tests/circuits/h7-seed-prototype-geometry.test.ts` holds both on the h7 Seed prototype's board).
+ * (`integration/circuits/h7-seed-prototype-geometry.test.ts` holds both on the h7 Seed prototype's board).
  *
  * THE PARKED BLOCK IS NOT A PLACEMENT. It puts the footprints nobody has placed yet where a person can pick them
  * from: 10 mm right of `parkOrigin`, level with it, in rows 150 mm wide, 2 mm apart. Those figures are

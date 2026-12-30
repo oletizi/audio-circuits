@@ -1,0 +1,151 @@
+{
+  "comment": "A live Mouser lookup of \"MKS4-1/63/10P10\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "MKS4-1/63/10P10",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 1,
+          "Parts": [
+            {
+              "Availability": "4763 In Stock",
+              "DataSheetUrl": "https://www.mouser.com/datasheet/3/558/1/e_WIMA_MKS_4.pdf",
+              "Description": "Film Capacitors 1uF 63 Volts 10%",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/wima/images/MKS_4.jpg",
+              "Category": "Film Capacitors",
+              "LeadTime": "0 Days",
+              "LifecycleStatus": "Factory Special Order",
+              "LifecycleDefinition": "Obtain a quote to verify the current price, lead-time and ordering requirements of the manufacturer.",
+              "Manufacturer": "WIMA",
+              "ManufacturerPartNumber": "MKS4-1/63/10P10",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "505-MKS4-1/63/10P10",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Bulk"
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "3000"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$0.97",
+                  "RawPrice": 0.97,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$0.643",
+                  "RawPrice": 0.643,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$0.464",
+                  "RawPrice": 0.464,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$0.382",
+                  "RawPrice": 0.382,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$0.355",
+                  "RawPrice": 0.355,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 3000,
+                  "Price": "$0.323",
+                  "RawPrice": 0.323,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/WIMA/MKS4-1-63-10P10?qs=POlrG28IfGSiIXSYWpaiJg%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "AvailabilityInStock": "4763",
+              "AvailabilityOnOrder": [],
+              "InfoMessages": [],
+              "SurchargeMessages": [
+                {
+                  "code": "TARIFF_US",
+                  "message": "A tariff of 8% may be applied if shipping to the United States."
+                }
+              ],
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8532250070"
+                },
+                {
+                  "ComplianceName": "CNHTS",
+                  "ComplianceValue": "8532259000"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8532250000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "853225000"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8532250000"
+                },
+                {
+                  "ComplianceName": "TARIC",
+                  "ComplianceValue": "8532250000"
+                },
+                {
+                  "ComplianceName": "BRHTS",
+                  "ComplianceValue": "85322590"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Germany",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

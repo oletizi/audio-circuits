@@ -1,0 +1,112 @@
+{
+  "purchasing": {
+    "mode": "prototype",
+    "shrinkage": 0.1,
+    "stockQuantity": 100,
+    "maxStockUnitPrice": 0.15,
+    "maxStockOverage": 0.5
+  },
+  "lines": {
+    "capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]": {
+      "part": "electrolytic-10uf-35v-radial-5x11mm-2mm-esh",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]": {
+      "part": "ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "capacitor 100uF CP_Radial_D8.0mm_P3.50mm [supply esr>=0.1,<=1]": {
+      "part": "electrolytic-100uf-50v-radial-8x11.5mm-3.5mm-esl-esr",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "diode 1N5819RLG D_DO-41_SOD81_P10.16mm_Horizontal [envelope:1N5819]": {
+      "part": "diode-1n5819-taiwan-semi-schottky-do41",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 0R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [supply]": {
+      "part": "resistor-0r-jumper-cd14-carbon-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 2.2K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [supply tol<=1%]": {
+      "part": "resistor-2k2-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]": {
+      "part": "resistor-100k-metal-film-fte52-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 10K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [supply]": {
+      "part": "resistor-10k-carbon-film-cf14-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm [envelope:5001]": {
+      "part": "test-loop-keystone-5001",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "ic R-78E3.3-0.5 Converter_DCDC_RECOM_R-78E-0.5_THT [envelope:R-78E3.3-0.5]": {
+      "part": "ic-r-78e3-3-0-5-sip3",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown [envelope:LM2940-12+alt]": {
+      "part": "ic-lm2940t-12-0-nopb-to220",
+      "site": "Digi-Key",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]": {
+      "part": "opamp-tlc2272acp-dip8",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    }
+  },
+  "extras": [
+    {
+      "quantity": 1,
+      "why": "DIP-8 socket (7.62 mm rows) under U3 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 8,
+          "rowSpacingMm": 7.62,
+          "pitchMm": 2.54
+        },
+        "why": "a DIP-8 socket at 7.62 mm row spacing, to hold the DIP-8 part on its footprint"
+      },
+      "part": "socket-dip8-open-frame-tin-7.62mm",
+      "site": "Mouser",
+      "selected": "2026-12-30"
+    }
+  ],
+  "excluded": [
+    {
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    },
+    {
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    }
+  ],
+  "chosenFor": "boards/h7-seed-stack-set"
+}

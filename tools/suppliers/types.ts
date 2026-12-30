@@ -7,7 +7,12 @@
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
 
+import type { SourceStatus } from "../bom/status.ts"
+
 export type SupplierName = "Mouser" | "Digi-Key"
+
+/** A supplier's statement about a listing, without the date a catalog entry records it on. */
+export type OfferStatus = Omit<SourceStatus, "seen">
 
 export interface PriceBreak {
   readonly quantity: number
@@ -44,8 +49,11 @@ export interface SupplierOffer {
    * (a factory-order or discontinued part). */
   readonly breaks: readonly PriceBreak[]
   readonly parameters: Readonly<Record<string, string>>
-  /** YYYY-MM-DD. */
-  readonly fetched: string
+  /** The site's own lifecycle and stocking statement for this listing (tools/suppliers/status-map.ts).
+   * Always present: a status the site does not state is `unknown`/`unknown`, with `text: ""`.
+   * It carries no date: a client knows nothing of when the site said it, and the command that
+   * writes a catalog entry adds the date it wrote it. */
+  readonly status: OfferStatus
 }
 
 export interface SupplierClient {
@@ -56,10 +64,3 @@ export interface SupplierClient {
   lookupSku(sku: string): Promise<SupplierOffer | undefined>
   search(keywords: string, limit: number): Promise<readonly SupplierOffer[]>
 }
-
-/** The one shape a supplier client needs from `fetch`, so tests inject a fake and `bun test`
- * never touches the network. */
-export type FetchLike = (
-  url: string,
-  init: { method: string; headers: Record<string, string>; body?: string },
-) => Promise<{ status: number; text(): Promise<string> }>

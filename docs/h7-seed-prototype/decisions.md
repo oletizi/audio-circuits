@@ -1344,7 +1344,7 @@ been neither budgeted nor carried to bring-up.
 
 The board is `circuits/h7-seed-prototype/board.ts` (`h7SeedPrototype()`), its manifest and audio paths
 `circuits/h7-seed-prototype/manifest.ts`, its designators `circuits/h7-seed-prototype/designators.ts`, its declaration
-`boards/h7-seed-prototype/`, and its test `tests/circuits/h7-seed-prototype.test.ts`.
+`boards/h7-seed-prototype/`, and its test `integration/circuits/h7-seed-prototype.test.ts`.
 
 ### CR-SEED-BOARD
 
@@ -1388,7 +1388,7 @@ Controller ruling (the owner may override).
 - **The declaration names no `sch`/`netlist` pair yet**, as `boards/h7-pedal/perfboard.json` named none until its pages
   were drawn: `sch` and `netlist` come as a pair (`tools/perfboard/declaration.ts`), and a declared `sch` that does not
   exist fails `make check`. Task 11 adds the pair with the drawn root. The board test is
-  `tests/circuits/h7-seed-prototype.test.ts`, the name `make check` runs for a pcb board (`make/board.mk`
+  `integration/circuits/h7-seed-prototype.test.ts`, the name `make check` runs for a pcb board (`make/board.mk`
   `NETLIST_TEST`), where the plan named `-board.test.ts`.
 - **CR-SEED-PF-TRIP, amended.** PF_TRIP was tied to GND by binding codec_sup's PF_TRIP port to GND. With the block
   included in a board that draws one page per block, both the PF_TRIP and the GND port would bind to GND, and
@@ -1407,7 +1407,7 @@ Controller ruling (the owner may override).
 ## Symbols (plan Task 10b)
 
 Every part carries a KiCad symbol (`circuits/h7-seed-prototype/parts.ts`), and `drawingPages()` lowers all thirteen
-pages. The test is `tests/circuits/h7-seed-prototype-symbols.test.ts`; the non-generic parts' data sheet tables are
+pages. The test is `integration/circuits/h7-seed-prototype-symbols.test.ts`; the non-generic parts' data sheet tables are
 `circuits/h7-seed-prototype/symbol-pin-tables.ts`.
 
 ### CR-SEED-SYMBOLS
@@ -1417,7 +1417,7 @@ Controller ruling (the owner may override).
 - **The order of choice is the h7-pedal's** (spec C4, `circuits/h7-platform/pedal-parts.ts`): the part's own stock
   symbol where one is installed; otherwise a stock symbol with the same pin numbers, named here; generic `Device` and
   `Connector_Generic` symbols for passives and headers. No project symbol is added. Every name was read from
-  `/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols`, and `tests/kicad/symbol-names.test.ts` sweeps them.
+  `/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols`, and `integration/kicad/symbol-names.test.ts` sweeps them.
   Parts kept from the full design keep its symbols, and the codec path's parts are the h7-pedal's, unchanged.
 - **Own stock symbols:** MCP6002-I/P `Amplifier_Operational:MCP6002-xP`; R-78E3.3-0.5 `Converter_DCDC:R-78E3.3-0.5`;
   G6K-2P-Y-DC3 `Relay:G6K-2` (the h7-pedal's relay symbol; K106-E1-11 p. 6 gives the through-hole G6K-2P-Y the same
@@ -1886,7 +1886,7 @@ Controller ruling (the owner may override); plan 2 ruling R12, Task 5 fix round 
 class (0.5 mm against `Default`'s 0.3 mm, docs/standards/pcbway-fab-rules.md) when it carries a supply or load
 current of tens of mA or more: ground, the DC input, regulator inputs and outputs, link rails, and the relay coil
 path.** `POWER_NETS` in `circuits/h7-seed-prototype/layout/net-classes.ts` is this list in code; each board's
-`.kicad_pro` names exactly the listed nets it carries, and tests/circuits/h7-seed-prototype-board.test.ts holds
+`.kicad_pro` names exactly the listed nets it carries, and integration/circuits/h7-seed-prototype-board.test.ts holds
 both and measures the assignment through `pcbnew`. **Since Task 6d** the one board carries the SCHEMATIC's net names,
 so the `.kicad_pro` patterns are these nets' schematic names (`/GND`, `Net-(D1-A)` for `power_VIN_JACK`, and so on),
 found by the model check's net correspondence; the list below stays in the model's names. **And the schematic's own
@@ -1990,7 +1990,7 @@ jack at the board edge). No other footprint on the three boards carries any.
   `kicad-cli pcb drc` reported `invalid_outline` ("Board has malformed outline (not a closed shape)", 3 items on the
   populated board). `MAIN_OUTLINE` already carries the SJ1-3523N nose notches (CR-SEED-REAR-EDGE-TABS), so the
   footprint's own lines say nothing the outline does not.
-- **Held by:** `tests/circuits/h7-seed-prototype-geometry.test.ts`: each board has exactly one Edge.Cuts polygon,
+- **Held by:** `integration/circuits/h7-seed-prototype-geometry.test.ts`: each board has exactly one Edge.Cuts polygon,
   equal to its declared outline, no footprint carries Edge.Cuts, and DRC on the main board reports no
   `invalid_outline` and no "malformed".
 - **Cost if wrong:** none to the copper; the notch is in the outline. `make pcb-geometry` strips them again on every
@@ -2172,7 +2172,7 @@ tolerance, ±0.05; a milled Edge.Cuts circle gets only the routing tolerance (re
   - the rule area no longer forbids OTHER parts' pads (it must allow the hole's own). Fix round 1 restores that with
     a scoped custom rule in the board's `.kicad_dru` (`layout/drc-rules.ts`): `disallow pad` for every pad that
     intersects the standoff's copper keep-out and is not a pad of that hole's footprint (`memberOfFootprint`).
-    Control (tests/circuits/h7-seed-prototype-drc-rules.test.ts): R1's pad placed inside MH1's area fails with
+    Control (integration/circuits/h7-seed-prototype-drc-rules.test.ts): R1's pad placed inside MH1's area fails with
     `items_not_allowed` naming the rule, and no MH pad is flagged;
   - on the top side, other parts' BODIES are kept out by the washer courtyard alone, through `courtyards_overlap`.
     That is why the pot/button and wall-jack allowances (R18, R19) are pair-scoped: a global negative
@@ -2661,7 +2661,7 @@ CR-SEED-OWNER-PLACED) is treated exactly as an anchor: checked at its recorded p
 - **Evidence (2026-12-03, the committed board):** 311 footprints before and after; lock changed on J1 and J2 only
   (false to true); J1 at (80.137, 71.983054) 90 bottom and J2 at (31.877, 56.743054) 270 bottom, unchanged; every
   other footprint's position, rotation and side unchanged except the 95 underside-block parts R33 flips, each at its
-  own position. Held by tests/pcb/run-layout.test.ts ("the seed input locks J1 and J2 ...", and "a run refuses to start
+  own position. Held by integration/pcb/run-layout.test.ts ("the seed input locks J1 and J2 ...", and "a run refuses to start
   from a board on which an owner-placed part is unlocked", which fails on the committed board as it stands).
 - **Cost if wrong:** one extra lock flag on two parts, on a staged copy.
 
@@ -2681,7 +2681,7 @@ on the final routed board and record their real result; each check plan 2 Task 9
   `pcb-board.json` declares no `pourSubject`, which the h7 board does not yet), the route and pour logs free of FAB
   FLOOR RELAXED, the engine's own project files equal to the fabrication standard (placement-policy.json's
   post-conditions), the engine's connectivity check, and the routed survey (no copper below the fab floor, no part
-  moved by routing). `PORTED_PROBE_CHECKS` names them and tests/pcb/run-layout.test.ts fails if one is dropped.
+  moved by routing). `PORTED_PROBE_CHECKS` names them and integration/pcb/run-layout.test.ts fails if one is dropped.
 - **Not ported, deliberately:** the probe's courtyard-rule check, which held pt2399-core's `.kicad_dru` to the 2 mm
   rule. The owner withdrew that rule on pt2399-core's board (G316), and on this board G326/R25 replaced it with KiCad's
   `courtyards_overlap`, which `drc-routed` already carries.
@@ -2718,7 +2718,7 @@ so the runner flips every unlocked part of a side-declaring block to that side b
   own position, through `tools/pcb/footprint-poses.py`). A LOCKED part on the wrong side refuses: it is an anchor, and
   the intent and the anchor disagreeing is the owner's to settle. No list of parts is written anywhere.
 - **Evidence:** on the committed board, 95 parts are flipped (underside_tall, codec_path and underside_jumpers; J1 and
-  J2 are already on the underside), each at its own position; tests/pcb/run-layout.test.ts ("place_seed leaves the
+  J2 are already on the underside), each at its own position; integration/pcb/run-layout.test.ts ("place_seed leaves the
   underside block's parts on B.Cu") declares one pt2399-core block side B and finds both its parts on B.Cu after
   `place_seed.py`.
 - **Cost if wrong:** a re-seed.
@@ -2740,7 +2740,7 @@ are kept as controls of the mechanism, on a synthetic elevated volume in a test 
 low part under it, clear in z, pass; a tall part reaching up into it is refused.
 
 - **How:** the layout data (`circuits/h7-seed-prototype/layout/layout-data.ts`) carries no plug volume, as Task 8 left
-  it; tests/pcb/volume-check.test.ts holds that none of `OWNER_USB_PLUG_OPTIONS`' volumes is among the board's, and runs
+  it; integration/pcb/volume-check.test.ts holds that none of `OWNER_USB_PLUG_OPTIONS`' volumes is among the board's, and runs
   the two controls on pt2399-core's routed fixture.
 - **Cost if wrong:** a plug clash found at the bench, which the owner has accepted (the box is open for USB, G321).
 
@@ -2751,7 +2751,7 @@ brief says "module outline", read the Seed's own volumes at the owner's pose (`O
 `layout/owner-placement.ts`).** The controls become: J1 and J2 inside the Seed's footprint pass, and an unrelated
 underside body inside the Seed's volume is refused.
 
-- **Evidence:** tests/pcb/volume-check.test.ts: on the committed board, no finding names J1 or J2; on a scratch copy
+- **Evidence:** integration/pcb/volume-check.test.ts: on the committed board, no finding names J1 or J2; on a scratch copy
   with C5 (the 8 mm electrolytic, 13.0) moved to the underside at (56, 64), the check refuses C5 in "Seed underside"
   and "Seed body".
 - **Cost if wrong:** a different module would need a new volume.
@@ -2783,7 +2783,7 @@ finding, never by widening a room.**
   G322 binds "a pot leg and an underside jack ... where the lead's trimmed end is above the jack body in z", and is
   applied only where that condition holds (Task 9b, review M4, below). A lead pair no decision names is a finding that
   fails.
-- **Evidence:** tests/pcb/height-check.test.ts: on the committed board R1 (the axial resistor, open) is `open`; J1/J2
+- **Evidence:** integration/pcb/height-check.test.ts: on the committed board R1 (the axial resistor, open) is `open`; J1/J2
   under the front-row pots cite G319; RV7 over J5 cites G322.
 - **Cost if wrong:** a candidate fails until a height is recorded.
 
@@ -2824,7 +2824,7 @@ figures. A part designed to pass through a panel hole is judged as through-panel
   size NOT in the repo". So D8 and D9 (9.85) fail at 9.7, and the finding is reported.
 - **Also failing under it:** J13 and J15, the solder-wire lead's bend under each hung board (6.8 below its underside,
   to z -16.5, against the lip at z -17.3: 0.8 nominal, -0.2 net).
-- **Evidence:** tests/pcb/height-check.test.ts ("every room is net of the 1 mm tolerance, both figures printed (R39)").
+- **Evidence:** integration/pcb/height-check.test.ts ("every room is net of the 1 mm tolerance, both figures printed (R39)").
 - **Cost if wrong:** a part refused that fits by 1 mm or less.
 
 ### CR-SEED-PARITY-PER-FINDING (ruling R40)
@@ -2839,10 +2839,10 @@ pad disagrees with the model, fails. Never a blanket ignore by type or count.
   the findings left standing, and each run writes the excuses to `parity-excused.txt`. A net named in the report with
   "/" is read against the board's "{slash}" token (KiCad writes one and prints the other).
 - **Where the false class was first measured on this branch:** commit b71235a4 (plan 2 Task 6d, 2026-12-03), whose
-  tests/circuits/h7-seed-prototype-board.test.ts pins "No corresponding pin found in schematic" on auto-named nets, and
+  integration/circuits/h7-seed-prototype-board.test.ts pins "No corresponding pin found in schematic" on auto-named nets, and
   commit 6e4b0439, which recorded it in this file ("KiCad 10.0.5's false `net_conflict` occurs on this board: 407
   items, recorded, not suppressed").
-- **Evidence:** tests/pcb/parity-excuse.test.ts: one false net_conflict excused and one real one (the same pad under a
+- **Evidence:** integration/pcb/parity-excuse.test.ts: one false net_conflict excused and one real one (the same pad under a
   model that disagrees, a net the pad is not on, another type) failing; on the committed h7 board every finding KiCad
   reports is excused pad by pad. KiCad caps each type at 199, so the findings past the cap are never seen; the model
   check, uncapped, covers them.
@@ -2876,7 +2876,7 @@ spec and mechanical docs give, so their parts are judged for heights and volumes
   parts; the volumes in the box's plan at the hung board's z.
 - **Measured on the committed board:** SW7 and SW8 (B3F-1000, 4.5) reach z -3.6, 2.0 under the main board's
   underside (1.0 net): fit. J13 and J15 fail (R39 above).
-- **Evidence:** tests/pcb/height-check.test.ts and tests/pcb/volume-check.test.ts (R42 tests).
+- **Evidence:** integration/pcb/height-check.test.ts and integration/pcb/volume-check.test.ts (R42 tests).
 - **Cost if wrong:** a hung-board clash found at the bench.
 
 ### CR-SEED-HEIGHT-CITED-EXCEPTIONS (ruling R43)
@@ -2899,7 +2899,7 @@ How it is applied:
 
 Task 9b first recorded both exceptions under R39 as the implementer's reading. This ruling replaces that.
 
-- **Evidence:** tests/pcb/height-check.test.ts:
+- **Evidence:** integration/pcb/height-check.test.ts:
   - J4 moved to (56, 30), over the back plate, fits net.
   - J4 left out of `refs` fails over the lip.
 - **Cost if wrong:** a pot or a jack passed that does not fit, found at the first build (ENCLOSURE-FIRST-BUILD).
@@ -2938,7 +2938,7 @@ Controller ruling (the owner may override). **G322's z condition is held net of 
 is when no decision names it: the trimmed lead's end must clear the jack body by the 1 mm tolerance.
 
 - **How:** tools/pcb/height-pairs.ts `leadOverBody`.
-- **Evidence:** tests/pcb/height-check.test.ts. With the rear tab given as starting 2.0 off the face, the 1.4 tail
+- **Evidence:** integration/pcb/height-check.test.ts. With the rear tab given as starting 2.0 off the face, the 1.4 tail
   clears by 0.6 nominal and fails ("NOT met"). On the committed board RV7 over J5 clears by 1.525 net and stays
   exempt.
 - **Cost if wrong:** a lead refused that clears the body by less than 1 mm.
@@ -2960,7 +2960,7 @@ The volume check now judges each hung board's own body against every volume. On 
 name ("FSW1 hung board" and "FSW2 hung board" in "Seed underside", with these figures). The height check already
 judged a main-board underside part over a hung board. Nothing in this task moves the Seed or reshapes a hung board.
 
-- **Evidence:** tests/pcb/volume-check.test.ts ("each hung board's own body is judged against every volume ...").
+- **Evidence:** integration/pcb/volume-check.test.ts ("each hung board's own body is judged against every volume ...").
   The control: the same boards given a test z clear of every volume produce no finding.
 
 ### Review M1 and M4, fixed
@@ -2969,7 +2969,7 @@ judged a main-board underside part over a hung board. Nothing in this task moves
 
 - **M1:** the kept-parts and height checks excuse a pair only when the two parts are in DIFFERENT options of one
   alternative. Two parts of one option are fitted together and are held apart like any two parts (the button's
-  pull-up over its own button is refused). Tests in tests/pcb/kept-parts-check.test.ts and height-check.test.ts.
+  pull-up over its own button is refused). Tests in integration/pcb/kept-parts-check.test.ts and height-check.test.ts.
 - **M4: G322 is applied with its condition.** Its binding text is "a pot leg and an underside jack is not a defect where
   the lead's trimmed end is above the jack body in z". The NMJ6 is held as its two blocks (main body on the board face;
   rear tab from 3.925 off it, NMJ6_REAR_TAB), and a lead over a block is judged in z. **G322 binds RV7 over J5:** RV7's
@@ -3169,7 +3169,7 @@ Each is a controller ruling (the owner may override); each superseded entry abov
 The owner, docs/known-gaps.md **G332**: *"I want to do as much of industry standard practice as possible. Place the
 parts accordingly, choosing the top or the bottom side of the pcb as necessary considering physical constraints"*. It
 replaces both options drawn in `docs/h7-seed-prototype/criteria-amendment-2/` (neither was chosen). The data is
-`circuits/h7-seed-prototype/layout/tall-parts.ts`, held by `tests/circuits/h7-seed-prototype-tall-parts.test.ts`; the
+`circuits/h7-seed-prototype/layout/tall-parts.ts`, held by `integration/circuits/h7-seed-prototype-tall-parts.test.ts`; the
 packing is `docs/h7-seed-prototype/g332-placement/pack.ts`; the criteria text is revision 4 of
 `docs/h7-seed-prototype/criteria-amendment-2/proposal.md`. Nothing here edits the board or the approved criteria.
 
@@ -3292,7 +3292,7 @@ cannot place is "not shown to place", not "proven impossible". Its controls: cod
 
 - **The whole board, with the seventeen where G332 puts them and the approved zones (revision 2's I-4/I-5 bounds): 146
   of 268 placed, 122 not**: audio_in 28, audio_out 23, power 6, underside_tall 1 (C5), the seventeen 12, panel 22, io
-  26, bypass 4. `tests/circuits/h7-seed-prototype-tall-parts.test.ts` "THE BOARD PLACES" fails naming each.
+  26, bypass 4. `integration/circuits/h7-seed-prototype-tall-parts.test.ts` "THE BOARD PLACES" fails naming each.
 - **The approved top-face zones do not hold their own parts:** each packed alone, less the parts G332 moves, audio_in
   places 9 of 32, audio_out 5 of 26, power 10 of 14. Their outer thirds lie over the underside wall jacks, whose bodies sit on the underside, so no
   through-hole part's lead may come through there; the pots, buttons and their pads take most of the rest.

@@ -1,0 +1,154 @@
+{
+  "id": "resistor-270k-carbon-film-cfr-25jb-0207",
+  "kind": "resistor",
+  "description": "270k ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JB-52-270K",
+  "manufacturer": "Yageo",
+  "mpn": "CFR-25JB-52-270K",
+  "specs": {
+    "ohms": 270000,
+    "tolerancePercent": 5,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-270K/1385",
+      "note": "Digi-Key Product Information API, 2026-12-27: exact match for CFR-25JB-52-270K (YAGEO)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-270K/1385",
+      "note": "Digi-Key Product Information API, 2026-12-27: resistance 270k ohm; the order code's value field is the datasheet's RKM coding (22R = 22 ohm, 5K6 = 5,600 ohm, 820K = 820,000 ohm)."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), Ordering Information: (3) TOLERANCE J = +-5%, the J after CFR-25. Digi-Key Product Information API, 2026-12-27: Tolerance +-5%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), Ordering Information: (2) POWER RATING -25 = 1/4W, and the ELECTRICAL CHARACTERISTICS table's Power Rating at 70 C gives CFR-25 1/4W. Digi-Key Product Information API, 2026-12-27: Power 0.25W, 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row CFR-25: L 6.3 +-0.5 mm, D 2.4 +-0.2 mm - the DIN 0207 body size. Digi-Key Product Information API, 2026-12-27: Size / Dimension 2.40mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row CFR-25: D 2.4 +-0.2 mm; recorded at the nominal as the other Yageo entries do."
+    }
+  ],
+  "why": "Yageo CFR-25JB-52-270K: a 5% 1/4 W carbon-film 0207 resistor of 270k ohm for an audio-coupling position (5 % floor, no film type declared, so film type is not a requirement). About 0.0233 USD at 100 against 0.027 for the 1% metal-film parts. Order code decoded from the Yageo CFR datasheet's Ordering Information: tolerance J (5%), packing B (bulk), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-270K/1385",
+      "sku": "270KQBK-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.036
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0304
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0266
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0233
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.01976
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0175
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.0156
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.0122
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JB-52-270K?qs=oypCK0zG326PWqwZMgdz%2FQ%3D%3D",
+      "sku": "603-CFR-25JB-52-270K",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.036
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.024
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.018
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.016
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.013
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.012
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 10337 In Stock"
+      }
+    }
+  ]
+}

@@ -68,6 +68,16 @@ interface DeclarationCommon {
    * let `make` catch.
    */
   readonly netlistPath?: string
+  /**
+   * Absolute path to a module exporting `bomConditions()`, resolved from `dir`,
+   * when declared. Present, the parts-list derivation reads the board's operating
+   * conditions from it INSTEAD of the circuit module (`tools/bom/run.ts`); absent,
+   * the circuit module holds them, exactly as before the field existed. Not
+   * defaulted to a sibling file: a board keeps its conditions beside its circuit
+   * only by saying so, which is what lets a board whose circuit module is frozen
+   * still declare them.
+   */
+  readonly bomConditionsPath?: string
 }
 
 export interface PerfboardBoardDeclaration extends DeclarationCommon {
@@ -205,6 +215,8 @@ export function loadDeclaration(file: string): PerfboardDeclaration {
     )
   }
 
+  const bomConditions = readOptionalString(parsed, "bomConditions", abs)
+
   const common = {
     file: abs,
     dir,
@@ -212,6 +224,7 @@ export function loadDeclaration(file: string): PerfboardDeclaration {
     exportName: readString(parsed, "export", abs),
     ...(sch !== undefined ? { schPath: path.resolve(dir, sch) } : {}),
     ...(netlist !== undefined ? { netlistPath: path.resolve(dir, netlist) } : {}),
+    ...(bomConditions !== undefined ? { bomConditionsPath: path.resolve(dir, bomConditions) } : {}),
   }
 
   if (kind === "pcb") {
@@ -244,14 +257,24 @@ export function boardName(declaration: PerfboardDeclaration): string {
  * declaration, and picking one up would check a board nobody declared.
  */
 export function discoverDeclarations(root: string): string[] {
+  return discoverNamedFiles(root, "perfboard.json")
+}
+
+/**
+ * Every file whose basename is exactly `fileName` under `root`, as absolute
+ * sorted paths: the one walk behind both board discovery (perfboard.json) and
+ * set discovery (bom-set.json, tools/cli/perfboard-bom-verb.ts `--set-paths`),
+ * so the two can never skip different directories.
+ */
+export function discoverNamedFiles(root: string, fileName: string): string[] {
   const found: string[] = []
   const walk = (dir: string): void => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const fullPath = path.join(dir, entry.name)
       if (entry.isSymbolicLink()) {
         // A symlinked directory is neither `entry.isDirectory()` (that reflects the
-        // link itself, not its target) nor named "perfboard.json", so the loop below
-        // would silently step over it: a board reachable only through the symlink
+        // link itself, not its target) nor named `fileName`, so the loop below
+        // would silently step over it: a declaration reachable only through the symlink
         // would be neither descended into nor reported, and the run would exit 0
         // having checked fewer boards than exist. A skipped check must never look
         // like a passing one, so this refuses rather than following - following
@@ -266,19 +289,19 @@ export function discoverDeclarations(root: string): string[] {
         }
         if (resolvesToDirectory) {
           throw new Error(
-            `${fullPath}: is a symlink to a directory. discoverDeclarations does not follow ` +
-              "symlinked board directories, because a perfboard.json reachable only through one " +
+            `${fullPath}: is a symlink to a directory. Discovery does not follow ` +
+              `symlinked directories, because a ${fileName} reachable only through one ` +
               "would otherwise be silently skipped. Replace the symlink with a real directory if " +
               "this board needs to live there.",
           )
         }
-        if (entry.name === "perfboard.json") found.push(fullPath)
+        if (entry.name === fileName) found.push(fullPath)
         continue
       }
       if (entry.isDirectory()) {
         if (SKIP_DIRECTORIES.has(entry.name) || entry.name.endsWith("-backups")) continue
         walk(fullPath)
-      } else if (entry.name === "perfboard.json") {
+      } else if (entry.name === fileName) {
         found.push(fullPath)
       }
     }

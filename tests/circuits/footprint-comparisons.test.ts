@@ -16,3 +16,12 @@ test("footprintComparisons some: needs a non-empty footprints list", () => {
   expect(() => assertFootprintComparisons("some", { footprints: [], footprintsUndeclared: ["A"] }, ["A"], ["A"])).toThrow()
   expect(() => assertFootprintComparisons("some", { footprints: ['A: footprint "<none>"'], footprintsUndeclared: ["B"] }, ["B"], ["A", "B"])).not.toThrow()
 })
+
+test("footprintComparisons all: passes when every component's footprint is on the page and agrees", () => {
+  expect(() => assertFootprintComparisons("all", { footprints: [], footprintsUndeclared: [] }, [], ["A", "B"])).not.toThrow()
+})
+
+test("footprintComparisons all: a disagreeing, missing or undeclared footprint fails", () => {
+  expect(() => assertFootprintComparisons("all", { footprints: ['A: footprint "<none>"'], footprintsUndeclared: [] }, [], ["A", "B"])).toThrow()
+  expect(() => assertFootprintComparisons("all", { footprints: [], footprintsUndeclared: ["B"] }, ["B"], ["A", "B"])).toThrow()
+})

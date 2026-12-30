@@ -27,6 +27,6 @@ describe("records that need the hung boards' z refuse at board depth 8.4", () =>
       const r = run(script, ...args)
       expect(r.status).not.toBe(0)
       expect(`${r.stdout}${r.stderr}`).toContain("OPEN OWNER QUESTION, the hung footswitch boards at board depth 8.4")
-    }, 130_000)
+    })
   }
 })

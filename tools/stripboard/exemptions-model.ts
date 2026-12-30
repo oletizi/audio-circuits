@@ -240,7 +240,7 @@ export const EDGES_REQUIRED = 2
  * not.
  *
  * **IT IS NOT CALLED `..._SYMBOL`, AND THAT IS NOT A STYLE CHOICE.**
- * `tests/kicad/symbol-names.test.ts` sweeps every `.ts` file for a constant
+ * `integration/kicad/symbol-names.test.ts` sweeps every `.ts` file for a constant
  * whose name ends in `SYMBOL` assigned a quoted string and resolves the value
  * against the installed KiCad symbol libraries - so the first spelling of this
  * constant made that sweep report `violationsOf` as a symbol in no library.

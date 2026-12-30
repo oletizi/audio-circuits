@@ -73871,7 +73871,7 @@
 			)
 		)
 	)
-	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
+	(footprint "h7_platform:Relay_DPDT_Omron_G6K-2P-Y"
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "63bb5d02-3da5-4655-82f1-6a231d8994da")
@@ -74260,7 +74260,7 @@
 			)
 		)
 	)
-	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
+	(footprint "h7_platform:Relay_DPDT_Omron_G6K-2P-Y"
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "846f85e1-0fa0-4bff-98f2-0bbbf9ade45f")

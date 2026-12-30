@@ -1,0 +1,24 @@
+// Re-runs tools/pcb/run-checks.ts runChecks on an existing driver variant dir's final board (read-only repo imports).
+// Usage: bun checks-only.ts <seed> <variant>
+import fs from "node:fs"
+import path from "node:path"
+const REPO = "/home/orion/work/audio-circuits-work/digital-pedal-platform"
+const S = "/tmp/claude-1000/s/287322337281/scratchpad/seedvias"
+const { loadPcbBoardConfig } = await import(`${REPO}/tools/pcb/board-config.ts`)
+const { loadEngine } = await import(`${REPO}/tools/pcb/engine-invocations.ts`)
+const { runChecks } = await import(`${REPO}/tools/pcb/run-checks.ts`)
+const { panelFor } = await import(`${REPO}/tools/pcb/run-stage.ts`)
+const [seed, variant] = process.argv.slice(2)
+const dir = path.join(S, "out", seed!, variant!)
+const config = loadPcbBoardConfig(`${REPO}/drafted/h7-seed-stack/h7-seed-stack-seed`)
+const engine = loadEngine(REPO)
+const runDir = path.join(REPO, "drafted/h7-seed-stack/h7-seed-stack-seed/runs", seed!)
+const final = path.join(dir, "final", `${config.basename}.kicad_pcb`)
+const logDir = path.join(dir, "logs-checks-only"); fs.mkdirSync(logDir, { recursive: true })
+const steps = path.join(dir, "steps")
+const projects = fs.readdirSync(steps).filter((f) => f.endsWith(".kicad_pro")).map((f) => ({ label: f, project: path.join(steps, f) }))
+const logs = fs.readdirSync(path.join(dir, "logs")).filter((f) => f.startsWith("route-")).map((f) => ({ label: f, output: fs.readFileSync(path.join(dir, "logs", f), "utf8") }))
+logs.push({ label: "pour", output: fs.readFileSync(path.join(runDir, "logs", "pour.log"), "utf8") })
+const t = Date.now()
+const checks = await runChecks({ config, repoRoot: engine.repoRoot, final, placement: path.join(runDir, "placement", `${config.basename}.kicad_pcb`), panel: await panelFor(config, final), logDir, engineProjects: projects, engineLogs: logs, enginePython: engine.python, engineDir: engine.dir, routeKeepouts: [] })
+console.log(JSON.stringify({ seconds: (Date.now() - t) / 1000, failing: checks.filter((c: any) => c.status !== "pass").map((c: any) => `${c.name}:${c.status}:${String(c.detail).slice(0, 200)}`) }))

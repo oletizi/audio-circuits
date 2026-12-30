@@ -1,0 +1,39 @@
+Task 11d review (4823bb3b..fcb8672c)
+
+Verdicts
+- Spec compliance: PASS WITH GAPS. Requirements 1 (source weakly met), 2, 3, 6 are met; 4 is arguably not met; 5 is met except "show each test failing".
+- Code quality: GOOD. No any, no `as`, no ts-ignore, relative .ts imports, all files under 500 lines (mouser.ts 313, parts.ts 446), no clock or wait defaults inside the client.
+
+Counts: Critical 0, Important 3, Minor 6.
+
+Checks you asked for
+- Pacing bounds calls per rolling minute: yes. tools/suppliers/pacing.ts:19-30 keeps start times, evicts those at least windowMs old, and blocks while 30 remain, waiting until the oldest expires plus 1 s. Any 60 s interval, so any calendar minute, holds at most 30 starts. The check and push have no await between them, so concurrent callers cannot overshoot. A retry goes back through acquire() (mouser.ts:943), so retried calls are counted.
+- Shared by every request: yes within one client. lookup, lookupSku and search all go through send() (mouser.ts:941-955), and one pacer is created per mouserClient() call (mouser.ts:936). State is per client instance, not per process. The CLI builds one client per supplier per verb and the select verb builds once (tools/cli/perfboard-select-verb.ts:56), so the paths in question share it. A second process or verb run within the minute starts with an empty window. The retry covers that case (see Minor 4).
+- Retry bound: mouser.ts:947 rethrows when attempt >= 2, which gives 3 fetches and 2 retries. The test at mouser-pacing.test.ts:176-182 asserts exactly that. MaxCallPerDay is excluded in mouser.ts:905 and refused with 1 fetch, no wait and no log (test :167-174). The bound's reason is in a comment (mouser.ts:891-897).
+- No fallback clock or wait in the client: confirmed. mouserClient takes `pacing` as a required parameter. The only `??` defaults are in tools/cli/parts.ts:109-123, which is wiring and follows the file's existing fetch/today/now pattern.
+- Out-of-brief edits: necessary. tools/cli/parts.ts passes PartsDeps structurally to buildSupplierClient(ClientDeps), and tools/suppliers/capture.ts constructs mouserClient directly. Without the new `wait` and `log` fields, neither typechecks. The edits are minimal. I'd approve both, and the report states them.
+
+Important
+1. tests/suppliers/mouser-pacing.test.ts:135-145 (and 184-193): the rolling-window behaviour is untested. In all window tests every call happens at one fake instant, since the clock moves only on wait. Nothing tests staggered calls, such as 30 calls spread over 40 s with the 31st waiting only the remainder. Nothing checks the `>=` eviction edge, that calls 32 to 60 proceed after the first wait, or that retries count against the window. The suite would still pass if the pacer were changed to "wait a full minute every 30th call", so the requirement that it bounds a rolling minute, not just spacing, is untested. Add a test with a clock-advancing fetch, or a direct createWindowPacer unit test.
+2. Report, "Red / green": red evidence is only "file did not load" (0 pass, 1 fail, 1 error). Brief requirement 5 says "show each test failing before the code". The tests can fail as written, because the 31st-wait, retry, day and bound assertions would each break against a no-pacing or no-retry client. But that was not demonstrated, so the TDD evidence requirement is unmet. It is cheap to close: stub send() to a pass-through and record the per-test failures.
+3. Requirement 4 (Digi-Key), report and tools/suppliers/digikey.ts unchanged: the brief's criterion is to pace if the documented limit could be hit by a set-sized check of about 150 lookups. The report says 120 per minute could in principle be exceeded by 150, then declines on two grounds that are not evidence. One is that sets are ordered at the Mouser primary site. The other is that the daily cap is the binding limit. The 120 and 1,000 figures were read from search summaries, not the portal. By the brief's own test this should have been paced with createWindowPacer(120, ...), which is a one-line wiring change. At minimum, escalate it as an open decision rather than closing it.
+
+Minor
+1. tools/suppliers/mouser.ts:879-886: the comment puts "Up to 30 calls per minute" in quotation marks as if read from Mouser's page. By the report's own account, the page was never fetched and the text came via web-search results. The caveat is disclosed in the comment, but the quotes overstate it. The live 403 confirms a per-minute cap exists, not the figure of 30. Drop the quotation marks or say "as summarised by".
+2. mouser.ts:902-906: isPerMinuteRefusal parses the error text for "(HTTP 403|429)" and "MaxCallPerMinute". That ties it to the message format in http.ts:96, which changes only in a place that has no test pinning this coupling. A message that mentions both keys is never retried, which fails safe. The test fixtures do exercise the real format, so this is acceptable. A Mouser refusal returned as HTTP 200 with an Errors array naming MaxCallPerMinute goes through parseParts and is not retried. The 11c run saw 403, so this is acceptable too, but note it.
+3. mouser-pacing.test.ts:156: `expect(logged[0]).toContain("60")` is a weak assertion. It would pass on any 60 in the line, for example in the sku.
+4. pacing.ts:19-30: the timestamp is recorded when the request starts, not when the server receives it. Serial calls make that jitter small, and the 1 s margin covers it. Pacing is not shared across processes, so back-to-back verb runs rely on the retry.
+5. tools/cli/parts.ts:112 duplicates the setTimeout wait that clients.ts:46 already has in realClientDeps. This is acceptable because the CLI injects its own deps.
+6. Style: tests/suppliers/mouser.test.ts has `TODAY, fakePacing().pacing,` joined onto one line at about 20 sites. mouser-pacing.test.ts:98-99 imports from mouser.ts twice. Each Mouser test builds its own fakePacing, which is fine.
+
+Re-review 1 (fix round 1, fcb8672c..fd816570)
+
+Verdict: APPROVED. No new Critical or Important defects in the changed lines. Read-only; tests were not re-run, I read the diff and the report's mutation evidence.
+
+- Important 1 (rolling window untested): addressed. tests/suppliers/pacing.test.ts adds staggered calls (31st waits 31 s, the exact remainder plus margin), freed slots after a wait, and the +60000 / +59999 ms expiry edge. mouser-pacing.test.ts adds a retry-counts-against-the-window test. The report's mutations (whole-minute-every-30th, `>=` to `>`, retry bypassing the pacer) each fail at least one named test.
+- Important 2 (red evidence): addressed. Per-test failures are listed for nine source mutations, including MaxCallPerDay retried, bound 2 to 3 and no retry. Mutation red evidence is stronger than the original ask.
+- Important 3 (Digi-Key): addressed. digikey.ts paces at 120 per minute through the same createWindowPacer. The token exchange and every product request call acquire() (digikey.ts token() and productRequest()), so paging is counted. Wiring is injected via clients.ts and capture.ts, with no default in the client. The 120-per-minute test (1 token + 119 lookups, the 121st waits at least a minute) is sound. The comment honestly says the figures came from search summaries, not the portal.
+- Minor (Mouser comment): addressed. The quotation marks are gone, and the comment says the page was not read and that the 403 confirms only that a cap exists.
+- Minor 3 (weak "60" assertion): fixed ("waiting 60 s"). The bound test now asserts literal 3 fetches and 2 logs. That does not track MOUSER_MAX_RETRIES, but it also asserts the constant equals 2, so that is acceptable.
+
+Open items (all Minor, none blocking): Digi-Key 429 is paced but not retried, which the brief did not ask for. The Digi-Key test's expiry bookkeeping depends on the fake clock moving only on wait, which holds. Style: long one-line digikeyClient(..., fakePacing().pacing) calls in the tests.

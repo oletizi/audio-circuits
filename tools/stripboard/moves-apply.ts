@@ -28,7 +28,7 @@ import type { SpawnVeroroute } from "./seed.ts"
  * *"It bounds the LAUNCH saving only ... And it widens how much of the search
  * space a run can cover, NOT whether the answers are right."* So the transport
  * is an optimisation and never a correctness question, which is exactly what
- * `tests/stripboard/climb.test.ts` asserts by running one climb each way.
+ * `integration/stripboard/climb.test.ts` asserts by running one climb each way.
  */
 export type GestureTransport = "one-gesture-per-launch" | "batched"
 

@@ -1,0 +1,144 @@
+{
+  "id": "pin-header-3position-2.54mm-amphenol-g800l",
+  "kind": "connector",
+  "description": "3-position, single-row, 2.54 mm male pin header, through hole, Amphenol ICC (Commercial Products) G800LR305018EU",
+  "manufacturer": "Amphenol ICC (Commercial Products)",
+  "mpn": "G800LR305018EU",
+  "specs": {
+    "package": "pin-header",
+    "pins": 3,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 10.62
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Commercial-Products/G800LR305018EU?qs=PzGy0jfpSMsZaVkTJmYyRA%3D%3D",
+      "note": "Digi-Key Product Information API, 2026-12-27 / Mouser Search API: exact match for G800LR305018EU (Amphenol ICC (Commercial Products))."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Commercial-Products/G800LR305018EU?qs=PzGy0jfpSMsZaVkTJmYyRA%3D%3D",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 3', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Commercial-Products/G800LR305018EU?qs=PzGy0jfpSMsZaVkTJmYyRA%3D%3D",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Commercial-Products/G800LR305018EU?qs=PzGy0jfpSMsZaVkTJmYyRA%3D%3D",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Commercial-Products/G800LR305018EU?qs=PzGy0jfpSMsZaVkTJmYyRA%3D%3D",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Connector Type: Header', 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-icc-commercial-products/G800LR305018EU/",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 0.100\" (2.54mm)' plus 'Contact Length - Mating: 0.318\" (8.08mm)' = 10.62 mm above the board. Amphenol's datasheet (cdn.amphenol-cs.com ... bwb_agilbrick_2_54mm_btb_header_g800.pdf) answered HTTP 403, so this rests on the supplier's stated parameters and no tolerance is known."
+    }
+  ],
+  "why": "Amphenol ICC (Commercial Products) G800LR305018EU: a native 3-position single-row 2.54 mm through-hole pin header, so the fit check's exact pin-count equality holds (docs/parts/sourcing-notes.md, 2026-09-30). Digi-Key lists it as 'Header', 3 positions, 1 row, 0.100 in (2.54mm) pitch, Contact Length - Post 0.125 in (3.18mm); Mouser describes it 'Pin Header 2.54mm Pitch STR DIP, 1x3Pin'. The line is footprint-only (PinHeader_1x03_P2.54mm_Vertical: pins, rows, pitch).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Amphenol-Commercial-Products/G800LR305018EU?qs=PzGy0jfpSMsZaVkTJmYyRA%3D%3D",
+      "sku": "523-G800LR305018EU",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.156
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.133
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.119
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.113
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.102
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.096
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.09
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 15461 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/amphenol-cs-commercial-products/G800LR305018EU/13683105",
+      "sku": "664-G800LR305018EU-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.18
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.156
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1328
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.11848
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.11282
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.1007
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.09589
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

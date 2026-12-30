@@ -129,9 +129,9 @@ F. TESTS (order 1-5, beside each change)
 
 Files with codec references, by count: h7-seed-bench-codec-path.test.ts (56; deleted), h7-seed-bench.test.ts (42),
 -audio-in (36), -population (33), -audio-out (30), -test-points (20), -parts (19), -intent (12), -geometry (6),
--panel-io (4), -board (3), -equivalence, -exemptions, -fork-point, -page-notes (1 each); tests/pcb/face-check.test.ts
+-panel-io (4), -board (3), -equivalence, -exemptions, -fork-point, -page-notes (1 each); integration/pcb/face-check.test.ts
 (20) and kept-parts-check.test.ts (1) use tests/fixtures/pcb/layout-checks/bench-layout-data.json, which carries a
-board-codec configuration (Q9). Also tests/circuits/drafted-kicad-round-trip.test.ts (the h7-seed-bench entry, through
+board-codec configuration (Q9). Also integration/circuits/drafted-kicad-round-trip.test.ts (the h7-seed-bench entry, through
 the regenerated pages) and -zone-fit.test.ts (the floor and first fit figures).
 
 G. SPEC AND DOCS (order 0 for the spec: G343 says the spec is amended citing it)

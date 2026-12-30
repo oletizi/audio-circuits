@@ -1,0 +1,142 @@
+{
+  "id": "pin-header-1x05-2.54mm",
+  "kind": "connector",
+  "description": "5-position, single-row, 2.54 mm male pin header, through hole, Samtec TSW-105-07-G-S",
+  "manufacturer": "Samtec",
+  "mpn": "TSW-105-07-G-S",
+  "specs": {
+    "package": "pin-header",
+    "pins": 5,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 8.38,
+    "contact-length-post-mm": 2.54
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for TSW-105-07-G-S (Samtec)."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 5', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.54 mm' plus 'Contact Length - Mating: 5.84 mm' = 8.38 mm above the board. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:contact-length-post-mm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Contact Length - Post: 2.54 mm'. The manufacturer's datasheet was not fetched (distributor and maker drawing pages answered HTML, not a PDF); this rests on the supplier's stated parameters."
+    }
+  ],
+  "why": "Samtec TSW-105-07-G-S: a native 5-position 1 x 5 2.54 mm through-hole male pin header (Samtec TSW-1xx-07 family, as the other boards' headers), so the fit check's exact pin-count and row equality holds, for J1 (PinHeader_1x05_P2.54mm_Vertical; the line is footprint-only: pins, rows, pitch). About 0.34 USD each at 100 at both sites. Height above the board 8.38 mm; tail 2.54 mm.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Samtec/TSW-105-07-G-S?qs=NxGO64s6WXgX3ambHrFfzQ%3D%3D",
+      "sku": "200-TSW10507GS",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.34
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.309
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.295
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.253
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.25
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.23
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 12964 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-105-07-G-S/1101322",
+      "sku": "612-TSW-105-07-G-S-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.48
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.408
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.3466
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.30932
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.29455
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.26292
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.25038
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

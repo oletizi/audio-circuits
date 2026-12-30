@@ -2,7 +2,7 @@ import { test, expect } from "bun:test"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { loadCatalog, parseCatalogEntry } from "../../tools/bom/catalog.ts"
+import { isDielectric, loadCatalog, parseCatalogEntry } from "../../tools/bom/catalog.ts"
 import type { CatalogEntry } from "../../tools/bom/catalog.ts"
 
 const FILE = "parts/r_100k_0207.json"
@@ -110,16 +110,41 @@ test("parseCatalogEntry accepts kind \"accessory\"", () => {
   expect(entry.kind).toBe("accessory")
 })
 
-test("parseCatalogEntry reads specs.type, and requires evidence for it like every spec", () => {
-  const typed = parseCatalogEntry(valid({
-    kind: "bjt",
-    specs: { type: "2N3904" },
-    evidence: [...VALID_EVIDENCE, { spec: "type", url: "https://example.com/2n3904.pdf", note: "datasheet title" }],
+test("parseCatalogEntry refuses specs.type: the device is specs.device, and a retired field is not read silently", () => {
+  expect(() => parseCatalogEntry(valid({ kind: "bjt", specs: { type: "2N3904" } }), FILE)).toThrow(/unknown field "type"/)
+})
+
+test("parseCatalogEntry reads specs.device, and requires evidence for it like every spec", () => {
+  const entry = parseCatalogEntry(valid({
+    kind: "opamp",
+    specs: { device: "TLC2272A" },
+    evidence: [...VALID_EVIDENCE, { spec: "device", url: "https://example.com/tlc2272.pdf", note: "datasheet title" }],
   }), FILE)
-  expect(typed.specs.type).toBe("2N3904")
-  expect(() => parseCatalogEntry(valid({ kind: "bjt", specs: { type: "2N3904" } }), FILE)).toThrow(
-    /specs.type is present but no evidence entry names it/,
+  expect(entry.specs.device).toBe("TLC2272A")
+  expect(() => parseCatalogEntry(valid({ kind: "opamp", specs: { device: "TLC2272A" } }), FILE)).toThrow(
+    /specs.device is present but no evidence entry names it/,
   )
+  expect(() => parseCatalogEntry(valid({ kind: "opamp", specs: { device: "" } }), FILE)).toThrow(/specs.device/)
+})
+
+test("parseCatalogEntry reads specs.polarised as a boolean, requiring evidence for it", () => {
+  const polarityEvidence = { spec: "polarised", url: "https://example.com/cap.pdf", note: "datasheet title" }
+  const entry = parseCatalogEntry(valid({
+    kind: "capacitor", specs: { polarised: true }, evidence: [...VALID_EVIDENCE, polarityEvidence],
+  }), FILE)
+  expect(entry.specs.polarised).toBe(true)
+  expect(() => parseCatalogEntry(valid({ kind: "capacitor", specs: { polarised: true } }), FILE))
+    .toThrow(/specs.polarised is present but no evidence entry names it/)
+  expect(() => parseCatalogEntry(valid({
+    kind: "capacitor", specs: { polarised: "yes" }, evidence: [...VALID_EVIDENCE, polarityEvidence],
+  }), FILE)).toThrow(/specs.polarised/)
+})
+
+test("every capacitor entry in the shared catalog states its polarity", () => {
+  const catalog = loadCatalog(path.join(import.meta.dir, "../../parts"))
+  const capacitors = [...catalog.values()].filter((entry) => entry.kind === "capacitor")
+  expect(capacitors.length).toBeGreaterThan(0)
+  for (const entry of capacitors) expect(typeof entry.specs.polarised, entry.id).toBe("boolean")
 })
 
 test("parseCatalogEntry throws when a spec is present with no evidence entry naming it", () => {
@@ -217,4 +242,95 @@ test("loadCatalog throws naming the directory when it cannot be read", () => {
   expect(() => loadCatalog("/definitely/not/a/real/directory")).toThrow(
     /could not read catalog directory/,
   )
+})
+
+const DS = "https://example.com/datasheet.pdf"
+const BASE_SPECS = { ohms: 100_000, tolerancePercent: 5, watts: 0.25, leadSpacingMm: 10.16, package: "0207" }
+
+test("parses dielectric and the maximum, typical and minimum ESR, each with evidence", () => {
+  const entry = parseCatalogEntry(
+    valid({
+      specs: { ...BASE_SPECS, dielectric: "C0G", esrMaxOhms: 0.3, esrTypOhms: 0.2, esrMinOhms: 0.1 },
+      evidence: [
+        ...VALID_EVIDENCE,
+        { spec: "dielectric", url: DS, note: "C0G per table 1" },
+        { spec: "esrMaxOhms", url: DS, note: "ESR max 0.3 ohm" },
+        { spec: "esrTypOhms", url: DS, note: "ESR typ 0.2 ohm" },
+        { spec: "esrMinOhms", url: DS, note: "ESR min 0.1 ohm" },
+      ],
+    }),
+    FILE,
+  )
+  expect(entry.specs.dielectric).toBe("C0G")
+  expect([entry.specs.esrMaxOhms, entry.specs.esrTypOhms, entry.specs.esrMinOhms]).toEqual([0.3, 0.2, 0.1])
+})
+
+test("refuses a typical ESR with no evidence naming it, and the old esrOhms field", () => {
+  expect(() => parseCatalogEntry(valid({ specs: { ...BASE_SPECS, esrTypOhms: 0.2 } }), FILE))
+    .toThrow(/specs.esrTypOhms is present but no evidence entry names it/)
+  expect(() => parseCatalogEntry(valid({ specs: { ...BASE_SPECS, esrOhms: 0.2 } }), FILE))
+    .toThrow(/specs has an unknown field "esrOhms"/)
+})
+
+test("refuses an entry with two sources at one site, naming both", () => {
+  const json = valid()
+  const sources = json["sources"]
+  if (!Array.isArray(sources) || sources[0] === undefined) throw new Error("fixture: valid() has a first source")
+  expect(() => parseCatalogEntry({ ...json, sources: [sources[0], { ...sources[0], sku: "OTHER-SKU" }] }, FILE))
+    .toThrow(/sources\[0\] and sources\[1\] are both at Mouser/)
+})
+
+test("refuses an unknown dielectric", () => {
+  expect(() =>
+    parseCatalogEntry(
+      valid({
+        specs: { ...BASE_SPECS, dielectric: "NP0" },
+        evidence: [...VALID_EVIDENCE, { spec: "dielectric", url: DS, note: "x" }],
+      }),
+      FILE,
+    ),
+  ).toThrow(/C0G, X7R, X5R, Y5V, Z5U, film, electrolytic, bipolar-electrolytic[\s\S]*C0G covers NP0/)
+})
+
+test("refuses a parameter without evidence", () => {
+  expect(() => parseCatalogEntry(valid({ parameters: { "gbw-hz": 2.2e6 } }), FILE)).toThrow(/param:gbw-hz/)
+})
+
+test("parses a parameter with evidence, and absent parameters are empty", () => {
+  const entry = parseCatalogEntry(
+    valid({
+      parameters: { "gbw-hz": 2.2e6 },
+      evidence: [...VALID_EVIDENCE, { spec: "param:gbw-hz", url: DS, note: "GBW typ" }],
+    }),
+    FILE,
+  )
+  expect(entry.parameters["gbw-hz"]).toBe(2.2e6)
+  expect(parseCatalogEntry(valid(), FILE).parameters).toEqual({})
+})
+
+test("parses a source status and leaves an absent one absent", () => {
+  const status: Record<string, unknown> = { lifecycle: "active", stocking: "normally-stocked", seen: "2026-12-27", text: "Active" }
+  const entry = parseCatalogEntry(valid({ sources: [{ ...VALID_SOURCE, status }] }), FILE)
+  expect(entry.sources[0].status?.lifecycle).toBe("active")
+  expect(entry.sources[0].status?.stocking).toBe("normally-stocked")
+  expect(entry.sources[0].status?.seen).toBe("2026-12-27")
+  expect(entry.sources[0].status?.text).toBe("Active")
+  expect(parseCatalogEntry(valid(), FILE).sources[0].status).toBeUndefined()
+})
+
+test("parseCatalogEntry refuses a param: evidence entry with no matching parameter, naming both", () => {
+  const entry = valid({
+    evidence: [...VALID_EVIDENCE, { spec: "param:gbw-hz", url: "https://example.com/datasheet.pdf", note: "table 3" }],
+  })
+  expect(() => parseCatalogEntry(entry, FILE)).toThrow(/evidence entry "param:gbw-hz".*parameters\.gbw-hz is not present/)
+})
+
+test("isDielectric accepts a listed dielectric and refuses any other value", () => {
+  expect(isDielectric("C0G")).toBe(true)
+  expect(isDielectric("NP0")).toBe(false)
+  expect(isDielectric(5)).toBe(false)
+})
+
+test("every real catalog entry loads under the param evidence rule", () => {
+  expect(loadCatalog(path.join(import.meta.dir, "../../parts")).size).toBeGreaterThan(0)
 })

@@ -1,0 +1,92 @@
+{
+  "id": "resistor-0r-jumper-cdm14-carbon-film-0207",
+  "kind": "resistor",
+  "description": "0 ohm jumper, 1/4 W carbon-film axial, 2.3 x 6.0 mm body (Stackpole CDM14ZA0R00)",
+  "manufacturer": "Stackpole Electronics",
+  "mpn": "CDM14ZA0R00",
+  "specs": {
+    "ohms": 0,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CDM14ZA0R00/9770682",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for CDM14ZA0R00 (Stackpole Electronics). Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CDM14ZA0R00/9770682",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Resistance: 0 Ohms', 'Tolerance: Jumper', description 'RES 0 OHM JUMPER 1/4W AXIAL'. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CDM14ZA0R00/9770682",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Power (Watts): 0.25W, 1/4W'. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CDM14ZA0R00/9770682",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Package / Case: Axial', 'Size / Dimension: 0.091 in Dia x 0.236 in L (2.30mm x 6.00mm)' - inside the 0207 maximum of the R_Axial_DIN0207_L6.3mm_D2.5mm footprint name. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CDM14ZA0R00/9770682",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Size / Dimension: 2.30mm x 6.00mm' - body diameter 2.30 mm. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "Stackpole CDM14ZA0R00 (the -ZA ammo/bulk-pack sibling of CD14ZT0R00): a 0 ohm carbon-film jumper rated 1/4 W in a 2.3 x 6.0 mm axial body, the cheapest 0 ohm link found (Digi-Key cut tape 738-CDM14ZA0R00CT-ND, stock 3141). No tolerance is recorded (a jumper has none; Digi-Key reads 'Jumper'). NOT CONFIRMED: current rating - Stackpole's datasheet was not readable here, so nothing backs the amps bound in circuits/h7-seed-stack/bom/power.ts; a reviewer must check it. DIGI-KEY ONLY: Mouser does not list this order code.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CDM14ZA0R00/9770682",
+      "sku": "738-CDM14ZA0R00CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.028
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0228
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.02
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0176
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.01488
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.01316
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01169
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

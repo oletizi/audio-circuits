@@ -1,0 +1,20 @@
+h7-seed-stack-bypass fabrication package: bare boards (no paste layers, no position file, no BOM)
+board: runs/1/final/h7-seed-stack-bypass.kicad_pcb (the kicad-pcb row of LAYOUT-APPROVAL.md), sha256 d74af4ab313024ae8605d5e31a559ea8266191c01f51cf1b05ffe9c75bfaf9c0
+approval: LAYOUT-APPROVAL.md, every row verified unchanged before export
+run: runs/1/run.json (the run.json row of LAYOUT-APPROVAL.md), verdict pass
+run checks (read from that run.json, not re-run): grade pass, drc-routed pass, drc-unrouted pass, schematic-parity pass, engine-drc pass, isolated-copper pass, pour pass, model pass, fab-floor-not-relaxed pass, engine-project-fab-standard pass, engine-connected pass, routed-survey pass, anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+profile checks (re-run on the approved board for this export): anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+size: 60 x 86 mm (width x height, kicad-cli pcb export stats)
+100 x 100 mm price break: within
+
+files (sha256  name  what):
+561ed31bb802b83b6432ce0f3c99ab3e599d46252d3ea5de04c173db654f9efe  h7-seed-stack-bypass-F_Cu.gtl  Gerber F.Cu
+fb65c8f102eb13523bf297ced07ed94e104f7a0de3c20e52893b13d3c2c270cc  h7-seed-stack-bypass-B_Cu.gbl  Gerber B.Cu
+6a407de7182688644551ddba0f72376f0bb75c6d1e3f9db0ba79e0e82633b961  h7-seed-stack-bypass-F_Mask.gts  Gerber F.Mask
+738f34d132d6329a2eaf12a35f897a842fcee39397ea8082aa6d50905ebc0112  h7-seed-stack-bypass-B_Mask.gbs  Gerber B.Mask
+36ff4bf23f1f54714ed155e58e602144d6eec02041bffee4cff0c679b40cb5e5  h7-seed-stack-bypass-F_Silkscreen.gto  Gerber F.SilkS
+bc4597e852e902ba9cf69299d07525976c4e0c2d5bfb4d62e5e0234468481688  h7-seed-stack-bypass-B_Silkscreen.gbo  Gerber B.SilkS
+2652f9b580818e8be8d781ae63171869376409f3e44c63bebcec47d89f09c803  h7-seed-stack-bypass-Edge_Cuts.gm1  Gerber Edge.Cuts
+0dffdb9c7205667680c5188e75ebee5bd3cf2da0e6cff84a7d47205942cc77df  h7-seed-stack-bypass-PTH.drl  Excellon, plated holes
+c31bcbef2930ee6be295862393094cdddb06047e3f3b73c13bebc94abfde1dea  h7-seed-stack-bypass-NPTH.drl  Excellon, non-plated holes
+d0e9bdd15ea72cc175747faabf62962fd34e342068032ac14d4103d9070f0b8b  h7-seed-stack-bypass.d356  IPC-D-356 netlist

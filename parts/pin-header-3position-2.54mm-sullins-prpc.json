@@ -1,0 +1,96 @@
+{
+  "id": "pin-header-3position-2.54mm-sullins-prpc",
+  "kind": "connector",
+  "description": "3-position, single-row, 2.54 mm male pin header, through hole, Sullins Connector Solutions PRPC003SAAN-RC",
+  "manufacturer": "Sullins Connector Solutions",
+  "mpn": "PRPC003SAAN-RC",
+  "specs": {
+    "package": "pin-header",
+    "pins": 3,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 8.74
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC003SAAN-RC/2775251",
+      "note": "Digi-Key Product Information API, 2026-12-27 / Mouser Search API: exact match for PRPC003SAAN-RC (Sullins Connector Solutions)."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC003SAAN-RC/2775251",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 3', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC003SAAN-RC/2775251",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC003SAAN-RC/2775251",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC003SAAN-RC/2775251",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Connector Type: Header', 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not fetched; this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/386/xRxCzzzSxxN-RC_ST_11635-B.pdf",
+      "note": "CORRECTED from the nominal 8.34 to the datasheet maximum. Sullins drawing 11635 rev B (fetched 2026-12-27): head dim 0.230 [5.84] (termination AA) on top of the insulator .098 [2.50]; 'UNLESS OTHERWISE SPECIFIED ... .XXX= +-.008 [.20]', so 2.50 + 0.20 + 5.84 + 0.20 = 8.74 mm at most. Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 2.5 mm' + 'Contact Length - Mating: 5.84 mm'."
+    }
+  ],
+  "why": "Sullins Connector Solutions PRPC003SAAN-RC: a native 3-position single-row 2.54 mm through-hole pin header, so the fit check's exact pin-count equality holds (docs/parts/sourcing-notes.md, 2026-09-30). Digi-Key lists it as 'Header, Breakaway', 3 positions, 1 row, 0.100 in (2.54mm) pitch, Contact Length - Post 0.120 in (3.05mm); Mouser has no listing for this order code, so it has a Digi-Key source only. The line is footprint-only (PinHeader_1x03_P2.54mm_Vertical: pins, rows, pitch).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PRPC003SAAN-RC/2775251",
+      "sku": "35-PRPC003SAAN-RC-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.051
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0433
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0386
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.03674
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.03279
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.03122
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

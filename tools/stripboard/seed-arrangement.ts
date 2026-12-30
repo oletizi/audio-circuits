@@ -251,7 +251,7 @@ export function junctionNets(
  * `OFF_BOARD_IDS = BOARD.offBoardIds` and `PIN_NUMBERS = PASSIVE_PIN_NUMBERS`.
  * What it skips is only the dynamic `import()` of the circuit module, which is
  * the one thing that makes `exportNetlistFor` async, and `seedCandidate` is
- * synchronous. `tests/stripboard/seed-geometry.test.ts` holds the two against
+ * synchronous. `integration/stripboard/seed-geometry.test.ts` holds the two against
  * each other on a real board, so the claim that they agree is checked rather
  * than asserted.
  *
@@ -308,7 +308,7 @@ export function referenceNetsFor(targets: BoardTargets): ReferenceNets {
  * 6 and 6 on hi-boost, hi-cut, low-cut, low-boost and mid at seed 0, against
  * the RCM ordering's own 4, 9, 11, 9 and 5 - so it is not worse on four boards
  * and one wider on mid, and every figure is inside `TOOL_MAX_SPAN_HOLES - 1`.
- * `tests/stripboard/seed.test.ts` holds that bound on all five boards.
+ * `integration/stripboard/seed.test.ts` holds that bound on all five boards.
  *
  * THE PERTURBATION IS DELIBERATELY MILD AND THAT IS A LIMITATION, not a
  * subtlety: `seed` adjacent-block transpositions means seed 0 is the

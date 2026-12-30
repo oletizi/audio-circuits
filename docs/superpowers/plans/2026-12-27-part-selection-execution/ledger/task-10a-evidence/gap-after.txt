@@ -1,0 +1,317 @@
+
+=== h7-seed-stack-power (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/bom/power.ts) couplings: [{"kind":"output-capacitor-stability","regulator":"power_u_va","capacitor":"power_c_va_out","source":"circuits/h7-seed-bench/blocks/power.ts:80-81 (TI SNVS769J p. 15 section 8.1: COUT >= 22 uF, ESR 100 mOhm to 1 ohm; p. 16 Fig. 27): the selected regulator's stated output-capacitor window against the selected capacitor's capacitance and ESR (spec section 2c)"}]
+- capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]  designators=C1,C4,C6,C8 ids=power_c_3v3_bulk,power_c_vin,power_c_vmid,power_c_vmid_bulk
+    electrolytic-10uf-35v-radial-5x11mm: FITS
+- capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]  designators=C2,C3,C7 ids=power_c_3v3_hf,power_c_vin_hf,power_c_vmid_hf
+    ceramic-100nf-50v-x7r-radial-2.5mm: FITS
+- capacitor 100uF CP_Radial_D8.0mm_P3.50mm [supply esr>=0.1,<=1]  designators=C5 ids=power_c_va_out
+    electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj: [{"field":"esrOhms","needed":"<= 1","found":"unstated"},{"field":"esrOhms","needed":">= 0.1","found":"unstated"}]
+- diode 1N5819RLG D_DO-41_SOD81_P10.16mm_Horizontal [envelope:1N5819]  designators=D1,D2 ids=power_d_9v,power_d_mod
+    envelope {"named":"1N5819","parameters":[],"audioPath":false,"checks":{}}
+    diode-1n5819rlg-schottky-do41: FITS
+- connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]  designators=J38 ids=bus_power_1
+    envelope {"named":"ESQ-114-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]  designators=J39 ids=bus_power_2
+    envelope {"named":"ESQ-132-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- resistor 0R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [supply]  designators=R1,R2,R3,R4 ids=power_r_link_coil,power_r_link_led,power_r_link_midi,power_r_link_pu
+    resistor-0r-jumper-zor-25-0207: [{"field":"tolerancePercent","needed":"<= 5","found":"unstated"}]
+- resistor 2.2K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [supply tol<=1%]  designators=R5 ids=power_r_va_load
+    resistor-2k2-metal-film-0207: FITS
+- resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]  designators=R6,R7 ids=power_r_vmid_bottom,power_r_vmid_top
+    resistor-100k-metal-film-0207: FITS
+- resistor 10K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [supply]  designators=R8 ids=power_r_vmid_in
+    resistor-10k-metal-film-0207: FITS
+- connector 5001 TestPoint_Loop_D2.50mm_Drill1.0mm [envelope:5001]  designators=TP10,TP11,TP12,TP13 ids=power_tp_gnd1,power_tp_gnd2,power_tp_gnd3,power_tp_gnd4
+    envelope {"named":"5001","parameters":[],"audioPath":false,"checks":{}}
+    test-loop-keystone-5001: FITS
+- ic R-78E3.3-0.5 Converter_DCDC_RECOM_R-78E-0.5_THT [envelope:R-78E3.3-0.5]  designators=U1 ids=power_u_3v3
+    envelope {"named":"R-78E3.3-0.5","parameters":[],"audioPath":false,"checks":{}}
+    ic-r-78e3-3-0-5-sip3: FITS
+- ic LM2940CT-12/NOPB TO-220-3_Horizontal_TabDown [envelope:LM2940-12+alt]  designators=U2 ids=power_u_va
+    envelope {"named":"LM2940-12","parameters":[{"name":"vout-nominal-volts","unit":"V","equals":"12","source":"circuits/h7-seed-bench/blocks/power.ts:17-18 and :78-79 (VA_PROTO, the LM2940CT-12; CR-SEED-VA-PROTO) and circuits/h7-seed-bench/supplies.ts:39-44 (LM2940CT-12/NOPB): the fixed 12 V device"},{"name":"pinout","unit":"","equals":"IN-GND-OUT","source":"circuits/h7-seed-bench/blocks/power.ts:79 (TI SNVS769J p. 3, TO-220 NDE: 1 IN, 2 GND, 3 OUT): pads 1, 2, 3 of the footprint are wired VIN_9V, GND, VA_PROTO, so a substitute in the same TO-220 must take the same order"},{"name":"dropout-ground-current-amps","unit":"A","max":0.05,"source":"circuits/h7-seed-bench/supplies.ts:45-54 LM2940_12.dropoutQuiescentAllowanceA (TI SNVS769J (LM2940, Mar 2000, rev. Dec 2014) p. 9 Fig. 5 (typical), 500 mA trace dropout peak ~48 mA at VIN ~6 V: an allowance, not a maximum): the regulator's own draw in dropout, which vin9vCurrent (supplies.ts:225-234) adds to the VIN_9V diode current and vaProtoMin (:237-240) takes through the diode's drop; a larger ground current lowers VA_PROTO under the headroom figures"},{"name":"vout-min-volts","unit":"V","min":11.4,"source":"circuits/h7-seed-bench/supplies.ts:42 LM2940_12.voutMin (TI SNVS769J (LM2940, Mar 2000, rev. Dec 2014) p. 7 section 6.7, 12 V output min, 5 mA <= IOUT <= 1 A, full range): VA_PROTO's least regulated value, which the minimum-load check (supplies.ts:195) and the stages' headroom take"},{"name":"vout-max-volts","unit":"V","max":12.6,"source":"circuits/h7-seed-bench/supplies.ts:41 LM2940_12.voutMax (TI SNVS769J (LM2940, Mar 2000, rev. Dec 2014) p. 7 section 6.7, 12 V output max, 5 mA <= IOUT <= 1 A, full range): VA_PROTO never above 12.6 V, under the TLC2272's 16 V (circuits/h7-seed-bench/blocks/power.ts:17-18, CR-SEED-VA-PROTO), and the 12.6 V every stack rating is taken at (vaProtoMax)"},{"name":"dropout-max-volts","unit":"V","max":0.2,"source":"circuits/h7-seed-bench/supplies.ts:44 LM2940_12.dropoutMax (TI SNVS769J (LM2940, Mar 2000, rev. Dec 2014) p. 7 section 6.7, dropout max at IOUT = 100 mA, full range (p. 8 Fig. 1: lower at lower current)): VA_PROTO's lowest value in dropout (vaProtoMin, supplies.ts:237-239) takes it"},{"name":"iout-max-amps","unit":"A","min":0.029072045817021892,"source":"circuits/h7-seed-bench/supplies.ts:188 railVaBudget().totalA, VA_PROTO's whole load at its highest voltage, 29.07 mA"},{"name":"vin-max-volts","unit":"V","min":12.600000000000001,"source":"circuits/h7-seed-stack/bom/conditions.ts VIN_MAX_V: VIN_9V follows the adapter, at most 12.6 V (vaProtoTrackingMax, circuits/h7-seed-bench/supplies.ts:208)"},{"name":"min-load-amps","unit":"A","max":0.005130513051305131,"source":"circuits/h7-seed-bench/supplies.ts:195 railVaBudget().minLoadResistorA: r_va_load's least current while regulating, 5.131 mA (VA_PROTO 11.40 V into 2.2 kOhm +1 %), the load the board guarantees (circuits/h7-seed-bench/blocks/power.ts:82-83, SNVS769J p. 7 section 6.7: the output row is stated for 5 mA <= IOUT)"},{"name":"cout-min-farads","unit":"F","max":0.000022,"source":"circuits/h7-seed-bench/blocks/power.ts:80-81 (TI SNVS769J p. 15 section 8.1: COUT >= 22 uF, ESR 100 mOhm to 1 ohm; p. 16 Fig. 27); circuits/h7-seed-bench/supplies.ts:57 coutMinF: a regulator needing no more than the LM2940's 22 uF"},{"name":"cout-esr-min-ohms","unit":"ohm","max":0.1,"source":"circuits/h7-seed-bench/blocks/power.ts:80-81 (TI SNVS769J p. 15 section 8.1: COUT >= 22 uF, ESR 100 mOhm to 1 ohm; p. 16 Fig. 27): a regulator whose stable ESR floor is no higher than the LM2940's 100 mOhm"},{"name":"cout-esr-max-ohms","unit":"ohm","min":1,"source":"circuits/h7-seed-bench/blocks/power.ts:80-81 (TI SNVS769J p. 15 section 8.1: COUT >= 22 uF, ESR 100 mOhm to 1 ohm; p. 16 Fig. 27): a regulator stable up to at least the LM2940's 1 ohm"}],"audioPath":false,"checks":{}}
+    ic-lm2940ct-12-to220: FITS
+- opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]  designators=U3 ids=power_u_vmid
+    envelope {"named":"TLC2272A","parameters":[],"audioPath":true,"checks":{}}
+    opamp-tlc2272acp-dip8: FITS
+  extra: socket-dip8-open-frame-tin-7.62mm
+
+=== h7-seed-stack-audio-in (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/bom/audio-in.ts) couplings: []
+- capacitor 100pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision dielectric=C0G]  designators=C9,C14 ids=audio_in_c_rf_l,audio_in_c_rf_r
+    ceramic-100pf-100v-c0g-radial-2.54mm-c315: FITS
+- capacitor .047uF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-coupling tol<=5% dielectric=C0G volts>=25]  designators=C10,C15 ids=audio_in_c_in_l,audio_in_c_in_r
+    ceramic-47nf-25v-c0g-radial-2.54mm-c315: FITS
+- capacitor 110pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]  designators=C11,C16 ids=audio_in_c_div_top_l,audio_in_c_div_top_r
+    ceramic-110pf-25v-c0g-radial-2.54mm-c320: [{"field":"diameterMm","needed":"<= 5","found":"5.08"}]
+- capacitor 160pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision tol<=2% dielectric=C0G]  designators=C12,C17 ids=audio_in_c_t_l,audio_in_c_t_r
+    ceramic-160pf-250v-c0g-radial-2.54mm-c326: [{"field":"diameterMm","needed":"<= 5","found":"5.08"}]
+- capacitor 10uF C_Radial_D8.0mm_H11.5mm_P3.50mm [audio-coupling dielectric=C0G|film|bipolar-electrolytic]  designators=C13,C18 ids=audio_in_c_seed_l,audio_in_c_seed_r
+    electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues: FITS
+- capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]  designators=C19,C21 ids=audio_in_c_uin_hf,audio_in_c_ulvl_hf
+    ceramic-100nf-50v-x7r-radial-2.5mm: FITS
+- capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]  designators=C20,C22 ids=audio_in_c_uin_bulk,audio_in_c_ulvl_bulk
+    electrolytic-10uf-35v-radial-5x11mm: FITS
+- connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical [footprint]  designators=J8,J9 ids=audio_in_sel_in_l,audio_in_sel_in_r
+    pin-header-3position-2.54mm: FITS
+- connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]  designators=J38 ids=bus_audio_in_1
+    envelope {"named":"ESQ-114-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]  designators=J39 ids=bus_audio_in_2
+    envelope {"named":"ESQ-132-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- resistor 1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R11,R20 ids=audio_in_r_rf_l,audio_in_r_rf_r
+    resistor-1k-metal-film-0207: FITS
+- resistor 22M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R12,R21 ids=audio_in_r_pd_l,audio_in_r_pd_r
+    resistor-22m-metal-film-vr25-0207: FITS
+- resistor 1.5M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R13,R22 ids=audio_in_r_div_top_l,audio_in_r_div_top_r
+    resistor-1m5-metal-film-0207: FITS
+- resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R14,R23 ids=audio_in_r_div_bot_l,audio_in_r_div_bot_r
+    resistor-1m-metal-film-0207: FITS
+- resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R15,R19,R24,R28 ids=audio_in_r_cbias_l,audio_in_r_cbias_r,audio_in_r_seed_bleed_l,audio_in_r_seed_bleed_r
+    resistor-1m-metal-film-0207: FITS
+- resistor 22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R16,R25 ids=audio_in_r_lin_l,audio_in_r_lin_r
+    resistor-22k-metal-film-0207: FITS
+- resistor 15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R17,R26 ids=audio_in_r_lf_l,audio_in_r_lf_r
+    resistor-15k-metal-film-0207: FITS
+- resistor 2.2K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R18,R27 ids=audio_in_r_s_l,audio_in_r_s_r
+    resistor-2k2-metal-film-0207: FITS
+- potentiometer 10K linear PT6KV-103A2020 Potentiometer_Runtron_RM-065_Vertical [envelope:PT6KV-103A2020]  designators=RV1,RV2 ids=audio_in_rv_lvl_l,audio_in_rv_lvl_r
+    envelope {"named":"PT6KV-103A2020","parameters":[],"audioPath":true,"checks":{}}
+    trimmer-10k-linear-rm065: FITS
+- opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]  designators=U4,U5 ids=audio_in_u_in,audio_in_u_lvl
+    envelope {"named":"TLC2272A","parameters":[],"audioPath":true,"checks":{}}
+    opamp-tlc2272acp-dip8: FITS
+  extra: socket-dip8-open-frame-tin-7.62mm
+
+=== h7-seed-stack-audio-out (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/bom/audio-out.ts) couplings: []
+- capacitor 10uF C_Radial_D8.0mm_H11.5mm_P3.50mm [audio-coupling dielectric=C0G|film|bipolar-electrolytic]  designators=C23,C24,C27,C28 ids=audio_out_c_oin_l,audio_out_c_oin_r,audio_out_c_so_l,audio_out_c_so_r
+    electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues: FITS
+- capacitor 220pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision dielectric=C0G]  designators=C25,C29 ids=audio_out_c_o_l,audio_out_c_o_r
+    ceramic-220pf-100v-c0g-radial-2.5mm-k221: FITS
+- capacitor 22uF CP_Radial_D5.0mm_P2.00mm [audio-coupling tol<=20%]  designators=C26,C30 ids=audio_out_c_dc_l,audio_out_c_dc_r
+    electrolytic-22uf-35v-radial-5x11mm: FITS
+- capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]  designators=C31,C33 ids=audio_out_c_uocom_hf,audio_out_c_uolvl_hf
+    ceramic-100nf-50v-x7r-radial-2.5mm: FITS
+- capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]  designators=C32,C34,C35 ids=audio_out_c_uocom_bulk,audio_out_c_uolvl_bulk,audio_out_c_vbo
+    electrolytic-10uf-35v-radial-5x11mm: FITS
+- connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical [footprint]  designators=J10,J11 ids=audio_out_sel_out_l,audio_out_sel_out_r
+    pin-header-3position-2.54mm: FITS
+- connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]  designators=J38 ids=bus_audio_out_1
+    envelope {"named":"ESQ-114-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]  designators=J39 ids=bus_audio_out_2
+    envelope {"named":"ESQ-132-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R29,R32,R33,R37,R40,R41 ids=audio_out_r_cobias_l,audio_out_r_cobias_r,audio_out_r_obias_l,audio_out_r_obias_r,audio_out_r_so_bleed_l,audio_out_r_so_bleed_r
+    resistor-1m-metal-film-0207: FITS
+- resistor 20K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R30,R38 ids=audio_out_r_olin_l,audio_out_r_olin_r
+    resistor-20k-metal-film-0207: FITS
+- resistor 36K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R31,R39 ids=audio_out_r_olf_l,audio_out_r_olf_r
+    resistor-36k-metal-film-0207: FITS
+- resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R34,R36,R42,R44 ids=audio_out_r_b_l,audio_out_r_b_r,audio_out_r_ocbias_l,audio_out_r_ocbias_r
+    resistor-100k-metal-film-0207: FITS
+- resistor 100R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R35,R43 ids=audio_out_r_s_l,audio_out_r_s_r
+    resistor-100r-metal-film-600mw-0207-mbb: FITS
+- resistor 33K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]  designators=R45 ids=audio_out_r_vbo_top
+    resistor-33k-metal-film-0207: FITS
+- resistor 24K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]  designators=R46 ids=audio_out_r_vbo_bot
+    resistor-24k-metal-film-0207: FITS
+- potentiometer 20K linear PT6KV-203A2020 Potentiometer_Runtron_RM-065_Vertical [envelope:PT6KV-203A2020]  designators=RV3,RV4 ids=audio_out_rv_olvl_l,audio_out_rv_olvl_r
+    envelope {"named":"PT6KV-203A2020","parameters":[],"audioPath":true,"checks":{}}
+    trimmer-20k-linear-rm065: FITS
+- opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]  designators=U6,U7 ids=audio_out_u_ocom,audio_out_u_olvl
+    envelope {"named":"TLC2272A","parameters":[],"audioPath":true,"checks":{}}
+    opamp-tlc2272acp-dip8: FITS
+  extra: socket-dip8-open-frame-tin-7.62mm
+
+=== h7-seed-stack-bypass (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/bom/bypass.ts) couplings: []
+- diode 1N4148-TAP D_DO-35_SOD27_P7.62mm_Horizontal [envelope:1N4148]  designators=D3,D5 ids=bypass_d_bf_in,bypass_d_bf_out
+    envelope {"named":"1N4148","parameters":[],"audioPath":false,"checks":{}}
+    diode-1n4148-tap-do35: FITS
+- diode 1N5242B D_DO-35_SOD27_P7.62mm_Horizontal [envelope:1N5242B]  designators=D4,D6 ids=bypass_d_bz_in,bypass_d_bz_out
+    envelope {"named":"1N5242B","parameters":[],"audioPath":false,"checks":{}}
+    zener-1n5242b-12v-do35: FITS
+- connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]  designators=J38 ids=bus_bypass_1
+    envelope {"named":"ESQ-114-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]  designators=J39 ids=bus_bypass_2
+    envelope {"named":"ESQ-132-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y [envelope:G6K-2P-Y-DC3]  designators=K1,K2 ids=bypass_k_byp_in,bypass_k_byp_out
+    envelope {"named":"G6K-2P-Y-DC3","parameters":[],"audioPath":true,"checks":{}}
+    relay-g6k-2p-y-dc3-dpdt: FITS
+- ic TN0702N3-G TO-92_Inline [envelope:TN0702]  designators=Q1 ids=bypass_q_byp
+    envelope {"named":"TN0702","parameters":[],"audioPath":false,"checks":{}}
+    mosfet-tn0702n3-g-n-channel-to92: FITS
+- resistor 3.9K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R9 ids=bypass_r_relay_en
+    resistor-3k9-metal-film-0207: FITS
+- resistor 15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R10 ids=bypass_r_bpd
+    resistor-15k-metal-film-0207: FITS
+
+=== h7-seed-stack-io (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/bom/io.ts) couplings: []
+- capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [control]  designators=C80,C83,C84,C88 ids=io_c_exp_out,io_c_hwrev,io_c_ring,io_c_vbus_sense
+    ceramic-100nf-50v-x7r-radial-2.5mm: FITS
+- capacitor 1000pF C_Disc_D5.0mm_W2.5mm_P2.50mm [control]  designators=C81 ids=io_c_tip
+    ceramic-1000pf-50v-c0g-radial-2.5mm-k102: FITS
+- capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]  designators=C82,C85,C86 ids=io_c_exp,io_c_mididrv,io_c_midiin
+    ceramic-100nf-50v-x7r-radial-2.5mm: FITS
+- capacitor 4700pF C_Disc_D12.0mm_W4.5mm_P7.50mm_LaidDown [supply volts>=2000]  designators=C87 ids=io_c_shld
+    ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472: FITS
+- diode BAT43-TAP D_DO-35_SOD27_P7.62mm_Horizontal [envelope:BAT43]  designators=D10,D11 ids=io_d_rclamp,io_d_refblk
+    envelope {"named":"BAT43","parameters":[],"audioPath":false,"checks":{}}
+    diode-bat43-tap-schottky-do35: FITS
+- diode 1N4148-TAP D_DO-35_SOD27_P7.62mm_Horizontal [envelope:1N4148]  designators=D12 ids=io_d_midiin
+    envelope {"named":"1N4148","parameters":[],"audioPath":false,"checks":{}}
+    diode-1n4148-tap-do35: FITS
+- connector TSW-102-07-G-D PinHeader_2x02_P2.54mm_Vertical [footprint]  designators=J20 ids=io_usb_links
+    pin-header-2x02-2.54mm: FITS
+- connector TSW-107-07-G-S PinHeader_1x07_P2.54mm_Vertical [footprint]  designators=J21 ids=io_j_spare
+    pin-header-1x07-2.54mm: FITS
+- connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]  designators=J38 ids=bus_io_1
+    envelope {"named":"ESQ-114-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]  designators=J39 ids=bus_io_2
+    envelope {"named":"ESQ-132-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- ic LP0701N3-G TO-92_Inline [envelope:LP0701]  designators=Q5 ids=io_q_midi
+    envelope {"named":"LP0701","parameters":[],"audioPath":false,"checks":{}}
+    mosfet-lp0701n3-g-p-channel-to92: FITS
+- resistor 3.3K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R111 ids=io_r_ref
+    resistor-3k3-metal-film-0207: FITS
+- resistor 22K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]  designators=R112 ids=io_r_tip
+    resistor-22k-metal-film-0207: FITS
+- resistor 10M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]  designators=R113 ids=io_r_tip_pd
+    resistor-10m-metal-glaze-0207-vr25: FITS
+- resistor 2.2M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]  designators=R114 ids=io_r_expin
+    resistor-2m2-metal-film-0207: FITS
+- resistor 1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R115,R116,R120,R122 ids=io_r_det,io_r_exp_out,io_r_mgp,io_r_txs
+    resistor-1k-metal-film-0207: FITS
+- resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R117 ids=io_r_det_pd
+    resistor-100k-metal-film-0207: FITS
+- resistor 2.49K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]  designators=R118 ids=io_r_hwrev_top
+    resistor-2k49-metal-film-0207: FITS
+- resistor 20K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]  designators=R119,R134 ids=io_r_hwrev_bottom,io_r_vbus_bot
+    resistor-20k-metal-film-0207: FITS
+- resistor 18K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R121 ids=io_r_txpu
+    resistor-18k-metal-film-0207: FITS
+- resistor 130R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R123,R124,R125,R126 ids=io_r_ra1,io_r_ra2,io_r_ra3,io_r_ra4
+    resistor-130r-metal-film-0207: FITS
+- resistor 10R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]  designators=R127 ids=io_r_rc
+    resistor-10r-metal-film-1w-0207-pr01: FITS
+- resistor 220R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R128 ids=io_r_rb
+    resistor-220r-metal-film-0207: FITS
+- resistor 270R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]  designators=R129 ids=io_r_rd
+    resistor-270r-metal-film-0207: FITS
+- resistor 5.1K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]  designators=R130,R131 ids=io_r_cc1,io_r_cc2
+    resistor-5k1-metal-film-0207: FITS
+- resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control]  designators=R132 ids=io_r_shld
+    resistor-1m-metal-film-0207: FITS
+- resistor 12K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]  designators=R133 ids=io_r_vbus_top
+    resistor-12k-metal-film-0207: FITS
+- opamp MCP6002-I/P DIP-8_W7.62mm [envelope:MCP6002]  designators=U17 ids=io_u_exp
+    envelope {"named":"MCP6002","parameters":[],"audioPath":false,"checks":{}}
+    opamp-mcp6002-i-p-dip8: FITS
+- ic SN74HC125N DIP-14_W7.62mm [envelope:74HC125]  designators=U18 ids=io_u_mididrv
+    envelope {"named":"74HC125","parameters":[],"audioPath":false,"checks":{}}
+    ic-sn74hc125n-dip14: FITS
+- ic H11L1M DIP-6_W7.62mm [envelope:H11L1]  designators=U19 ids=io_u_midiin
+    envelope {"named":"H11L1","parameters":[],"audioPath":false,"checks":{}}
+    ic-h11l1m-optocoupler-dip6: FITS
+  extra: socket-dip8-open-frame-tin-7.62mm
+  extra: socket-dip14-open-frame-tin-7.62mm
+  extra: socket-dip6-open-frame-tin-7.62mm
+
+=== h7-seed-stack-seed (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/h7-seed-stack/bom/seed.ts) couplings: []
+- connector 801-43-020-10-012000 PinSocket_1x20_P2.54mm_Vertical [envelope:801-43-020-10-012000+alt]  designators=J1,J2 ids=seed_j_seed_a,seed_j_seed_b
+    envelope {"named":"801-43-020-10-012000","parameters":[{"name":"pitch-mm","unit":"mm","min":2.54,"max":2.54,"source":"circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical): the Seed's 0.1 in pin rows"},{"name":"pins","unit":"","min":20,"max":20,"source":"circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical); circuits/h7-seed-bench/blocks/seed.ts:1-6 (two 1 x 20 female sockets)"},{"name":"rows","unit":"","min":1,"max":1,"source":"circuits/h7-seed-bench/parts.ts:101-102 (SEED_SOCKET on Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical); circuits/h7-seed-bench/blocks/seed.ts:1-6"},{"name":"accepts-square-lead-mm","unit":"mm","min":0.64,"source":"docs/h7-platform/mechanical-and-controls.md:216 (the 801-43 \"accepts 0.64 square pins\", catalogue p. 53 FIG. 4); docs/h7-seed-prototype/decisions.md:207-208: the largest square lead the contacts accept must cover the Seed's 0.64 mm square header pins"}],"audioPath":false,"checks":{}}
+    socket-strip-1x20-mill-max-801-43-020: FITS
+- connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]  designators=J38 ids=bus_seed_1
+    envelope {"named":"ESQ-114-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+- connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]  designators=J39 ids=bus_seed_2
+    envelope {"named":"ESQ-132-14-G-D","parameters":[],"audioPath":false,"checks":{}}
+    EXCLUDED in bom.json
+
+=== pt2399-core (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/pt2399-core/pt2399-core.ts) couplings: []
+- capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]  designators=C1,C4,C5 ids=oscillator_cc0_bypass,oscillator_cc1_bypass,supply_bypass_local
+    ceramic-100nf-50v-x7r-radial-2.5mm: FITS
+- capacitor 100uF CP_Radial_D5.0mm_P2.00mm [supply]  designators=C2 ids=supply_bulk
+    (no current pick)
+- capacitor 47uF CP_Radial_D6.3mm_P2.50mm [supply]  designators=C3 ids=reference_bypass
+    (no current pick)
+- capacitor 560pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision]  designators=C6,C11 ids=lpf1_feedback_cap,lpf2_feedback_cap
+    (no current pick)
+- capacitor 4.7uF CP_Radial_D5.0mm_P2.50mm [audio-coupling]  designators=C7 ids=input_coupling_cap
+    (no current pick)
+- capacitor 5600pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision]  designators=C8,C12 ids=lpf1_node_filter_cap,regen_node_filter_cap
+    (no current pick)
+- capacitor .01uF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision]  designators=C9 ids=output_node_filter_cap
+    (no current pick)
+- capacitor 10uF CP_Radial_D5.0mm_P2.50mm [audio-coupling]  designators=C10 ids=output_coupling_cap
+    (no current pick)
+- capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision]  designators=C13,C14 ids=op1_feedback_cap,op2_feedback_cap
+    ceramic-100nf-50v-x7r-radial-2.5mm: [{"field":"dielectric","needed":"C0G|film","found":"X7R"},{"field":"tolerancePercent","needed":"<= 5","found":"10"}]
+- connector Conn_01x05 PinHeader_1x05_P2.54mm_Vertical [footprint]  designators=J1 ids=power_signal_header
+    (no current pick)
+- resistor 10K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R1,R7 ids=lpf1_input_resistor,regen_input_resistor
+    (no current pick)
+- resistor 15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R2,R3,R6,R8 ids=input_mix_resistor,lpf1_feedback_resistor,op2_mix_resistor,regen_feedback_resistor
+    (no current pick)
+- resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R4 ids=input_bias_resistor
+    (no current pick)
+- resistor 2.7K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R5 ids=output_mix_resistor
+    (no current pick)
+- ic PT2399 DIP-16_W7.62mm [envelope:PT2399]  designators=U1 ids=delay_ic
+    envelope {"named":"PT2399","parameters":[],"audioPath":true,"checks":{}}
+    ic-pt2399-dip16: FITS
+  extra: socket-dip16-open-frame-tin-7.62mm
+
+=== transistor-preamp-staged (/Users/orion/work/audio-circuits-work/digital-pedal-platform/circuits/transistor-preamp/staged-board.ts) couplings: []
+- capacitor 220uF CP_Radial_D8.0mm_P3.50mm [audio-coupling]  designators=C1 ids=emitter_bypass_cap
+    electrolytic-220uf-35v-radial-8x11.5mm: FITS
+- capacitor 10uF CP_Radial_D5.0mm_P2.00mm [audio-coupling]  designators=C2,C3,C5,C8,C9 ids=buffer_input_cap,buffer_output_cap,input_coupling_cap,output_coupling_cap,q3_output_cap
+    electrolytic-10uf-35v-radial-5x11mm: FITS
+- capacitor 100uF CP_Radial_D6.3mm_P2.50mm [supply]  designators=C4 ids=supply_decoupling_cap
+    electrolytic-100uf-35v-radial-6.3x11.2mm: FITS
+- capacitor 22uF CP_Radial_D5.0mm_P2.00mm [audio-coupling]  designators=C6 ids=drive_coupling_cap
+    electrolytic-22uf-35v-radial-5x11mm: FITS
+- capacitor 470uF CP_Radial_D10.0mm_P5.00mm [audio-coupling]  designators=C7 ids=character_bypass_cap
+    electrolytic-470uf-35v-radial-10x16mm: FITS
+- connector Conn_01x02 PinHeader_1x02_P2.54mm_Vertical [footprint]  designators=J1,J2,J3 ids=input_header,output_header,power_header
+    pin-header-2position-2.54mm: FITS
+- bjt 2N3904 TO-92_Inline [envelope:2N3904]  designators=Q1,Q2,Q3 ids=buffer_transistor,gain_transistor,second_gain_transistor
+    envelope {"named":"2N3904","parameters":[],"audioPath":true,"checks":{}}
+    bjt-2n3904-to-92: FITS
+- resistor 820K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R1 ids=feedback_resistor
+    resistor-820k-metal-film-0207: FITS
+- resistor 270K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R2 ids=base_ground_resistor
+    resistor-270k-metal-film-0207: FITS
+- resistor 2.7K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R3 ids=collector_resistor
+    resistor-2k7-metal-film-0207: FITS
+- resistor 1.5K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R4,R7 ids=buffer_emitter_resistor,emitter_dc_resistor
+    resistor-1k5-metal-film-0207: FITS
+- resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R5,R6,R8 ids=buffer_bias_lower,buffer_bias_upper,q3_bias_upper
+    resistor-100k-metal-film-0207: FITS
+- resistor 15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]  designators=R9 ids=q3_bias_lower
+    resistor-15k-metal-film-0207: FITS
+- resistor 5.6K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R10 ids=q3_collector_resistor
+    resistor-5k6-metal-film-0207: FITS
+- resistor 1.2K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R11 ids=q3_emitter_resistor
+    resistor-1k2-metal-film-0207: FITS
+- resistor 22R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]  designators=R12 ids=character_floor
+    resistor-22r-metal-film-0207: FITS
+- potentiometer 25K linear panel-pot [envelope:25K linear panel potentiometer, 6.35 mm solid round shaft+alt]  designators=RV5,RV7 ids=drive_pot,transformer_drive_pot
+    envelope {"named":"25K linear panel potentiometer, 6.35 mm solid round shaft","parameters":[{"name":"shaft-diameter-mm","unit":"mm","min":6.35,"max":6.35,"source":"boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, \"knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots\"); parts/knob-19mm-set-screw-6.35mm-shaft.json (\"bored for a 6.35mm (0.25in) round solid potentiometer shaft\"; its why: a set-screw round bore does not fit a knurled or D/split shaft); docs/parts/sourcing-notes.md:36 (panel-pot default \"solid shaft\")"},{"name":"shaft-type","unit":"","equals":"solid round","source":"boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, \"knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots\"); parts/knob-19mm-set-screw-6.35mm-shaft.json (\"bored for a 6.35mm (0.25in) round solid potentiometer shaft\"; its why: a set-screw round bore does not fit a knurled or D/split shaft); docs/parts/sourcing-notes.md:36 (panel-pot default \"solid shaft\")"}],"audioPath":true,"checks":{"25K linear panel potentiometer, 6.35 mm solid round shaft":{"kind":"no-model","why":"the shaft is mechanical and changes nothing in the circuit; element and taper are the line's own value and taper, which every candidate already meets"}}}
+    potentiometer-25k-linear-panel-pot: FITS
+- connector Conn_01x03 PinHeader_1x03_P2.54mm_Vertical [footprint]  designators=RV5,RV6,RV7 ids=character_pot,drive_pot,transformer_drive_pot
+    pin-header-3position-2.54mm: FITS
+- potentiometer 1K linear panel-pot [envelope:1K linear panel potentiometer, 6.35 mm solid round shaft+alt]  designators=RV6 ids=character_pot
+    envelope {"named":"1K linear panel potentiometer, 6.35 mm solid round shaft","parameters":[{"name":"shaft-diameter-mm","unit":"mm","min":6.35,"max":6.35,"source":"boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, \"knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots\"); parts/knob-19mm-set-screw-6.35mm-shaft.json (\"bored for a 6.35mm (0.25in) round solid potentiometer shaft\"; its why: a set-screw round bore does not fit a knurled or D/split shaft); docs/parts/sourcing-notes.md:36 (panel-pot default \"solid shaft\")"},{"name":"shaft-type","unit":"","equals":"solid round","source":"boards/transistor-preamp-staged/bom.json extras (knob-19mm-set-screw-6.35mm-shaft x 3, \"knobs for the DRIVE, CHARACTER and TRANSFORMER DRIVE panel pots\"); parts/knob-19mm-set-screw-6.35mm-shaft.json (\"bored for a 6.35mm (0.25in) round solid potentiometer shaft\"; its why: a set-screw round bore does not fit a knurled or D/split shaft); docs/parts/sourcing-notes.md:36 (panel-pot default \"solid shaft\")"}],"audioPath":true,"checks":{"1K linear panel potentiometer, 6.35 mm solid round shaft":{"kind":"no-model","why":"the shaft is mechanical and changes nothing in the circuit; element and taper are the line's own value and taper, which every candidate already meets"}}}
+    potentiometer-1k-linear-panel-pot: FITS
+  extra: socket-to92-3position-machined-2.54mm
+  extra: hookup-wire-22awg-solid-assortment
+  extra: knob-19mm-set-screw-6.35mm-shaft
+
+ENTRIES: bjt-2n3904-to-92 ceramic-1000pf-50v-c0g-radial-2.5mm-k102 ceramic-100nf-50v-x7r-radial-2.5mm ceramic-100pf-100v-c0g-radial-2.54mm-c315 ceramic-110pf-25v-c0g-radial-2.54mm-c320 ceramic-160pf-250v-c0g-radial-2.54mm-c326 ceramic-220pf-100v-c0g-radial-2.5mm-k221 ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472 ceramic-47nf-25v-c0g-radial-2.54mm-c315 diode-1n4148-tap-do35 diode-1n5819rlg-schottky-do41 diode-bat43-tap-schottky-do35 electrolytic-100uf-35v-radial-6.3x11.2mm electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj electrolytic-10uf-35v-radial-5x11mm electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues electrolytic-220uf-35v-radial-8x11.5mm electrolytic-22uf-35v-radial-5x11mm electrolytic-470uf-35v-radial-10x16mm ic-h11l1m-optocoupler-dip6 ic-lm2940ct-12-to220 ic-pt2399-dip16 ic-r-78e3-3-0-5-sip3 ic-sn74hc125n-dip14 mosfet-lp0701n3-g-p-channel-to92 mosfet-tn0702n3-g-n-channel-to92 opamp-mcp6002-i-p-dip8 opamp-tlc2272acp-dip8 pin-header-1x07-2.54mm pin-header-2position-2.54mm pin-header-2x02-2.54mm pin-header-3position-2.54mm potentiometer-1k-linear-panel-pot potentiometer-25k-linear-panel-pot relay-g6k-2p-y-dc3-dpdt resistor-0r-jumper-zor-25-0207 resistor-100k-metal-film-0207 resistor-100r-metal-film-600mw-0207-mbb resistor-10k-metal-film-0207 resistor-10m-metal-glaze-0207-vr25 resistor-10r-metal-film-1w-0207-pr01 resistor-12k-metal-film-0207 resistor-130r-metal-film-0207 resistor-15k-metal-film-0207 resistor-18k-metal-film-0207 resistor-1k-metal-film-0207 resistor-1k2-metal-film-0207 resistor-1k5-metal-film-0207 resistor-1m-metal-film-0207 resistor-1m5-metal-film-0207 resistor-20k-metal-film-0207 resistor-220r-metal-film-0207 resistor-22k-metal-film-0207 resistor-22m-metal-film-vr25-0207 resistor-22r-metal-film-0207 resistor-24k-metal-film-0207 resistor-270k-metal-film-0207 resistor-270r-metal-film-0207 resistor-2k2-metal-film-0207 resistor-2k49-metal-film-0207 resistor-2k7-metal-film-0207 resistor-2m2-metal-film-0207 resistor-33k-metal-film-0207 resistor-36k-metal-film-0207 resistor-3k3-metal-film-0207 resistor-3k9-metal-film-0207 resistor-5k1-metal-film-0207 resistor-5k6-metal-film-0207 resistor-820k-metal-film-0207 socket-strip-1x20-mill-max-801-43-020 test-loop-keystone-5001 trimmer-10k-linear-rm065 trimmer-20k-linear-rm065 zener-1n5242b-12v-do35
+COUNT: 74

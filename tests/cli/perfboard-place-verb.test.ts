@@ -3,8 +3,8 @@
  * is dispatched from `runCli`.
  *
  * **EVERY TEST HERE INJECTS, so none of them spawns the fork or runs a
- * search.** What the real run does is `tests/stripboard/benchmark.test.ts`'s
- * and `tests/stripboard/checkpoint-2.test.ts`'s; what is checked here is the
+ * search.** What the real run does is `integration/stripboard/benchmark.test.ts`'s
+ * and `integration/stripboard/checkpoint-2.test.ts`'s; what is checked here is the
  * verb: which flags it accepts, what it refuses, where its exit code comes
  * from, and that a refusal from the chain is printed whole rather than
  * swallowed.

@@ -1,0 +1,1370 @@
+{
+  "comment": "A live Digi-Key lookup of \"TL074CDRG4\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Digi-Key",
+  "mpn": "TL074CDRG4",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "products/v4/search/keyword",
+      "status": 200,
+      "body": {
+        "Products": [
+          {
+            "Description": {
+              "ProductDescription": "IC OP AMP 4CH 14-SOIC",
+              "DetailedDescription": "J-FET Amplifier 4 Circuit 14-SOIC"
+            },
+            "Manufacturer": {
+              "Id": 296,
+              "Name": "Texas Instruments"
+            },
+            "ManufacturerProductNumber": "TL074CDR",
+            "UnitPrice": 0.61,
+            "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TL074CDR/276926",
+            "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tl071.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721694323530",
+            "PhotoUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/8457/MFG_296%7E4040047-5%7ED%7E14.jpg",
+            "ProductVariations": [
+              {
+                "DigiKeyProductNumber": "296-1283-2-ND",
+                "PackageType": {
+                  "Id": 1,
+                  "Name": "Tape & Reel (TR)"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 2500,
+                    "UnitPrice": 0.2745,
+                    "TotalPrice": 686.25
+                  },
+                  {
+                    "BreakQuantity": 5000,
+                    "UnitPrice": 0.26706,
+                    "TotalPrice": 1335.3
+                  },
+                  {
+                    "BreakQuantity": 7500,
+                    "UnitPrice": 0.26333,
+                    "TotalPrice": 1974.975
+                  },
+                  {
+                    "BreakQuantity": 12500,
+                    "UnitPrice": 0.2592,
+                    "TotalPrice": 3240
+                  },
+                  {
+                    "BreakQuantity": 17500,
+                    "UnitPrice": 0.25679,
+                    "TotalPrice": 4493.825
+                  },
+                  {
+                    "BreakQuantity": 25000,
+                    "UnitPrice": 0.25447,
+                    "TotalPrice": 6361.75
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 2500,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 2500,
+                "StandardPackage": 2500,
+                "DigiReelFee": 0
+              },
+              {
+                "DigiKeyProductNumber": "296-1283-1-ND",
+                "PackageType": {
+                  "Id": 2,
+                  "Name": "Cut Tape (CT)"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 0.61,
+                    "TotalPrice": 0.61
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 0.431,
+                    "TotalPrice": 4.31
+                  },
+                  {
+                    "BreakQuantity": 25,
+                    "UnitPrice": 0.3856,
+                    "TotalPrice": 9.64
+                  },
+                  {
+                    "BreakQuantity": 100,
+                    "UnitPrice": 0.3363,
+                    "TotalPrice": 33.63
+                  },
+                  {
+                    "BreakQuantity": 250,
+                    "UnitPrice": 0.31276,
+                    "TotalPrice": 78.19
+                  },
+                  {
+                    "BreakQuantity": 500,
+                    "UnitPrice": 0.29854,
+                    "TotalPrice": 149.27
+                  },
+                  {
+                    "BreakQuantity": 1000,
+                    "UnitPrice": 0.28685,
+                    "TotalPrice": 286.85
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 2621,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "DigiReelFee": 0
+              },
+              {
+                "DigiKeyProductNumber": "296-1283-6-ND",
+                "PackageType": {
+                  "Id": 243,
+                  "Name": "Digi-Reel®"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 0.61,
+                    "TotalPrice": 0.61
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 0.431,
+                    "TotalPrice": 4.31
+                  },
+                  {
+                    "BreakQuantity": 25,
+                    "UnitPrice": 0.3856,
+                    "TotalPrice": 9.64
+                  },
+                  {
+                    "BreakQuantity": 100,
+                    "UnitPrice": 0.3363,
+                    "TotalPrice": 33.63
+                  },
+                  {
+                    "BreakQuantity": 250,
+                    "UnitPrice": 0.31276,
+                    "TotalPrice": 78.19
+                  },
+                  {
+                    "BreakQuantity": 500,
+                    "UnitPrice": 0.29854,
+                    "TotalPrice": 149.27
+                  },
+                  {
+                    "BreakQuantity": 1000,
+                    "UnitPrice": 0.28685,
+                    "TotalPrice": 286.85
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 2621,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "StandardPackage": 1,
+                "DigiReelFee": 7
+              }
+            ],
+            "QuantityAvailable": 2621,
+            "ProductStatus": {
+              "Id": 0,
+              "Status": "Active"
+            },
+            "BackOrderNotAllowed": false,
+            "NormallyStocking": true,
+            "Discontinued": false,
+            "EndOfLife": false,
+            "Ncnr": false,
+            "PrimaryVideoUrl": "",
+            "Parameters": [
+              {
+                "ParameterId": 161,
+                "ParameterText": "Amplifier Type",
+                "ParameterType": "String",
+                "ValueId": "362007",
+                "ValueText": "J-FET"
+              },
+              {
+                "ParameterId": 2094,
+                "ParameterText": "Number of Circuits",
+                "ParameterType": "Double",
+                "ValueId": "4",
+                "ValueText": "4"
+              },
+              {
+                "ParameterId": 41,
+                "ParameterText": "Output Type",
+                "ParameterType": "String",
+                "ValueId": "1",
+                "ValueText": "-"
+              },
+              {
+                "ParameterId": 511,
+                "ParameterText": "Slew Rate",
+                "ParameterType": "String",
+                "ValueId": "92568",
+                "ValueText": "13V/µs"
+              },
+              {
+                "ParameterId": 658,
+                "ParameterText": "Gain Bandwidth Product",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "5.25 MHz",
+                "ValueText": "5.25 MHz"
+              },
+              {
+                "ParameterId": 974,
+                "ParameterText": "Current - Input Bias",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "65 pA",
+                "ValueText": "65 pA"
+              },
+              {
+                "ParameterId": 975,
+                "ParameterText": "Voltage - Input Offset",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "3 mV",
+                "ValueText": "3 mV"
+              },
+              {
+                "ParameterId": 449,
+                "ParameterText": "Current - Supply",
+                "ParameterType": "String",
+                "ValueId": "483726",
+                "ValueText": "1.4mA (x4 Channels)"
+              },
+              {
+                "ParameterId": 2609,
+                "ParameterText": "Voltage - Supply Span (Min)",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "10 V",
+                "ValueText": "10 V"
+              },
+              {
+                "ParameterId": 2610,
+                "ParameterText": "Voltage - Supply Span (Max)",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "30 V",
+                "ValueText": "30 V"
+              },
+              {
+                "ParameterId": 252,
+                "ParameterText": "Operating Temperature",
+                "ParameterType": "String",
+                "ValueId": "38985",
+                "ValueText": "0°C ~ 70°C (TA)"
+              },
+              {
+                "ParameterId": 69,
+                "ParameterText": "Mounting Type",
+                "ParameterType": "String",
+                "ValueId": "409393",
+                "ValueText": "Surface Mount"
+              },
+              {
+                "ParameterId": 16,
+                "ParameterText": "Package / Case",
+                "ParameterType": "String",
+                "ValueId": "97323",
+                "ValueText": "14-SOIC (0.154\", 3.90mm Width)"
+              },
+              {
+                "ParameterId": 1291,
+                "ParameterText": "Supplier Device Package",
+                "ParameterType": "String",
+                "ValueId": "97322",
+                "ValueText": "14-SOIC"
+              }
+            ],
+            "BaseProductNumber": {
+              "Id": 6562,
+              "Name": "TL074"
+            },
+            "Category": {
+              "CategoryId": 32,
+              "ParentId": 0,
+              "Name": "Integrated Circuits (ICs)",
+              "ProductCount": 0,
+              "NewProductCount": 0,
+              "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/010/153/598/8-SOIC%2CM8_tmb.jpg",
+              "SeoDescription": "Integrated circuits combine a large number of transistors and other elementary electronic components in miniaturized form into a single physical device, that is designed for a specific purpose or function and characterized by its performance of that function rather than by the behavior of its component pieces. Examples include microcontrollers, battery monitors and charge controllers, analog to digital converters, operational amplifiers, logic gates, voltage regulators, gate drivers, motro controllers, and others.",
+              "ChildCategories": [
+                {
+                  "CategoryId": 2018,
+                  "ParentId": 32,
+                  "Name": "Linear",
+                  "ProductCount": 0,
+                  "NewProductCount": 0,
+                  "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/030/156/264~11-10C4~~8_tmb.jpg",
+                  "SeoDescription": "Linear circuits and component parameters remain unchanged in regard to voltage and current levels. Included in this category are amplifiers, OP Amps, video amps and modules, analog multipliers, dividers, comparators, video processing, and more.",
+                  "ChildCategories": [
+                    {
+                      "CategoryId": 2034,
+                      "ParentId": 2018,
+                      "Name": "Amplifiers",
+                      "ProductCount": 0,
+                      "NewProductCount": 0,
+                      "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/003/125/945/488~846A-02~DM%2C-CUA%2C-DMR2%2C-RM~8_tmb%2864x64%29.jpg",
+                      "SeoDescription": "",
+                      "ChildCategories": [
+                        {
+                          "CategoryId": 687,
+                          "ParentId": 2034,
+                          "Name": "Instrumentation, Op Amps, Buffer Amps",
+                          "ProductCount": 0,
+                          "NewProductCount": 0,
+                          "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/200/280/629/296%3B-4040047-5%3B-D%3B-14_tmb.jpg",
+                          "SeoDescription": "Products in this family are used for the reproduction of analog signals with an attendant increase in amplitude, reduction of source impedance, and/or isolation of a signal source from a driven load, as well as performing mathematical operations on analog signals such as summation, negation, integration, etc. Instrumentation amplifiers, chopper stabilized/auto-zero/zero-drift amplifiers, and current feedback types are included.",
+                          "ChildCategories": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "ManufacturerLeadWeeks": "26",
+            "ManufacturerPublicQuantity": 0,
+            "Series": {
+              "Id": 818,
+              "Name": "-"
+            },
+            "Classifications": {
+              "ReachStatus": "REACH Unaffected",
+              "RohsStatus": "ROHS3 Compliant",
+              "MoistureSensitivityLevel": "1  (Unlimited)",
+              "ExportControlClassNumber": "EAR99",
+              "HtsusCode": "8542.33.0001"
+            },
+            "OtherNames": [
+              "-TL074CDRE4",
+              "296-1283-1-NDR",
+              "-TL074CDRE4-NDR",
+              "296-1283-6",
+              "-296-1283-1-ND",
+              "-TL074CDR-NDR",
+              "-TL074CDRG4-NDR",
+              "TL074CDRE4-ND",
+              "TEXTISTL074CDR",
+              "TL074CDRE4",
+              "-TL074CDRG4",
+              "-296-1283-1",
+              "2156-TL074CDR",
+              "296-1283-2-NDR",
+              "296-1283-1",
+              "296-1283-2"
+            ]
+          },
+          {
+            "Description": {
+              "ProductDescription": "IC OP AMP 4CH 14-SOIC",
+              "DetailedDescription": "J-FET Amplifier 4 Circuit 14-SOIC"
+            },
+            "Manufacturer": {
+              "Id": 296,
+              "Name": "Texas Instruments"
+            },
+            "ManufacturerProductNumber": "TL074CDRG4",
+            "UnitPrice": 0.66,
+            "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TL074CDRG4/1674503",
+            "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tl071.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721694323530",
+            "PhotoUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/8457/MFG_296%7E4040047-5%7ED%7E14.jpg",
+            "ProductVariations": [
+              {
+                "DigiKeyProductNumber": "296-31941-2-ND",
+                "PackageType": {
+                  "Id": 1,
+                  "Name": "Tape & Reel (TR)"
+                },
+                "StandardPricing": [],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 0,
+                "MaxQuantityForDistribution": 999999999,
+                "StandardPackage": 2500,
+                "DigiReelFee": 0
+              },
+              {
+                "DigiKeyProductNumber": "296-31941-1-ND",
+                "PackageType": {
+                  "Id": 2,
+                  "Name": "Cut Tape (CT)"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 0.66,
+                    "TotalPrice": 0.66
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 0.464,
+                    "TotalPrice": 4.64
+                  },
+                  {
+                    "BreakQuantity": 25,
+                    "UnitPrice": 0.4164,
+                    "TotalPrice": 10.41
+                  },
+                  {
+                    "BreakQuantity": 100,
+                    "UnitPrice": 0.3635,
+                    "TotalPrice": 36.35
+                  },
+                  {
+                    "BreakQuantity": 250,
+                    "UnitPrice": 0.33836,
+                    "TotalPrice": 84.59
+                  },
+                  {
+                    "BreakQuantity": 500,
+                    "UnitPrice": 0.32318,
+                    "TotalPrice": 161.59
+                  },
+                  {
+                    "BreakQuantity": 1000,
+                    "UnitPrice": 0.31068,
+                    "TotalPrice": 310.68
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 2040,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "DigiReelFee": 0
+              },
+              {
+                "DigiKeyProductNumber": "296-31941-6-ND",
+                "PackageType": {
+                  "Id": 243,
+                  "Name": "Digi-Reel®"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 0.66,
+                    "TotalPrice": 0.66
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 0.464,
+                    "TotalPrice": 4.64
+                  },
+                  {
+                    "BreakQuantity": 25,
+                    "UnitPrice": 0.4164,
+                    "TotalPrice": 10.41
+                  },
+                  {
+                    "BreakQuantity": 100,
+                    "UnitPrice": 0.3635,
+                    "TotalPrice": 36.35
+                  },
+                  {
+                    "BreakQuantity": 250,
+                    "UnitPrice": 0.33836,
+                    "TotalPrice": 84.59
+                  },
+                  {
+                    "BreakQuantity": 500,
+                    "UnitPrice": 0.32318,
+                    "TotalPrice": 161.59
+                  },
+                  {
+                    "BreakQuantity": 1000,
+                    "UnitPrice": 0.31068,
+                    "TotalPrice": 310.68
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 2040,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "DigiReelFee": 7
+              },
+              {
+                "DigiKeyProductNumber": "2156-TL074CDRG4-ND",
+                "PackageType": {
+                  "Id": 3,
+                  "Name": "Bulk"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 842,
+                    "UnitPrice": 0.36,
+                    "TotalPrice": 303.12
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": true,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 2156,
+                  "Name": "Rochester Electronics, LLC"
+                },
+                "QuantityAvailableforPackageType": 239508,
+                "MaxQuantityForDistribution": 239508,
+                "MinimumOrderQuantity": 842,
+                "DigiReelFee": 0
+              }
+            ],
+            "QuantityAvailable": 241548,
+            "ProductStatus": {
+              "Id": 2,
+              "Status": "Discontinued at DigiKey"
+            },
+            "BackOrderNotAllowed": false,
+            "NormallyStocking": false,
+            "Discontinued": false,
+            "EndOfLife": false,
+            "Ncnr": false,
+            "PrimaryVideoUrl": "",
+            "Parameters": [
+              {
+                "ParameterId": 161,
+                "ParameterText": "Amplifier Type",
+                "ParameterType": "String",
+                "ValueId": "362007",
+                "ValueText": "J-FET"
+              },
+              {
+                "ParameterId": 2094,
+                "ParameterText": "Number of Circuits",
+                "ParameterType": "Double",
+                "ValueId": "4",
+                "ValueText": "4"
+              },
+              {
+                "ParameterId": 41,
+                "ParameterText": "Output Type",
+                "ParameterType": "String",
+                "ValueId": "1",
+                "ValueText": "-"
+              },
+              {
+                "ParameterId": 511,
+                "ParameterText": "Slew Rate",
+                "ParameterType": "String",
+                "ValueId": "92568",
+                "ValueText": "13V/µs"
+              },
+              {
+                "ParameterId": 658,
+                "ParameterText": "Gain Bandwidth Product",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "5.25 MHz",
+                "ValueText": "5.25 MHz"
+              },
+              {
+                "ParameterId": 974,
+                "ParameterText": "Current - Input Bias",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "65 pA",
+                "ValueText": "65 pA"
+              },
+              {
+                "ParameterId": 975,
+                "ParameterText": "Voltage - Input Offset",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "3 mV",
+                "ValueText": "3 mV"
+              },
+              {
+                "ParameterId": 449,
+                "ParameterText": "Current - Supply",
+                "ParameterType": "String",
+                "ValueId": "483726",
+                "ValueText": "1.4mA (x4 Channels)"
+              },
+              {
+                "ParameterId": 2609,
+                "ParameterText": "Voltage - Supply Span (Min)",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "10 V",
+                "ValueText": "10 V"
+              },
+              {
+                "ParameterId": 2610,
+                "ParameterText": "Voltage - Supply Span (Max)",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "30 V",
+                "ValueText": "30 V"
+              },
+              {
+                "ParameterId": 252,
+                "ParameterText": "Operating Temperature",
+                "ParameterType": "String",
+                "ValueId": "38985",
+                "ValueText": "0°C ~ 70°C (TA)"
+              },
+              {
+                "ParameterId": 69,
+                "ParameterText": "Mounting Type",
+                "ParameterType": "String",
+                "ValueId": "409393",
+                "ValueText": "Surface Mount"
+              },
+              {
+                "ParameterId": 16,
+                "ParameterText": "Package / Case",
+                "ParameterType": "String",
+                "ValueId": "97323",
+                "ValueText": "14-SOIC (0.154\", 3.90mm Width)"
+              },
+              {
+                "ParameterId": 1291,
+                "ParameterText": "Supplier Device Package",
+                "ParameterType": "String",
+                "ValueId": "97322",
+                "ValueText": "14-SOIC"
+              }
+            ],
+            "BaseProductNumber": {
+              "Id": 6562,
+              "Name": "TL074"
+            },
+            "Category": {
+              "CategoryId": 32,
+              "ParentId": 0,
+              "Name": "Integrated Circuits (ICs)",
+              "ProductCount": 0,
+              "NewProductCount": 0,
+              "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/010/153/598/8-SOIC%2CM8_tmb.jpg",
+              "SeoDescription": "Integrated circuits combine a large number of transistors and other elementary electronic components in miniaturized form into a single physical device, that is designed for a specific purpose or function and characterized by its performance of that function rather than by the behavior of its component pieces. Examples include microcontrollers, battery monitors and charge controllers, analog to digital converters, operational amplifiers, logic gates, voltage regulators, gate drivers, motro controllers, and others.",
+              "ChildCategories": [
+                {
+                  "CategoryId": 2018,
+                  "ParentId": 32,
+                  "Name": "Linear",
+                  "ProductCount": 0,
+                  "NewProductCount": 0,
+                  "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/030/156/264~11-10C4~~8_tmb.jpg",
+                  "SeoDescription": "Linear circuits and component parameters remain unchanged in regard to voltage and current levels. Included in this category are amplifiers, OP Amps, video amps and modules, analog multipliers, dividers, comparators, video processing, and more.",
+                  "ChildCategories": [
+                    {
+                      "CategoryId": 2034,
+                      "ParentId": 2018,
+                      "Name": "Amplifiers",
+                      "ProductCount": 0,
+                      "NewProductCount": 0,
+                      "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/003/125/945/488~846A-02~DM%2C-CUA%2C-DMR2%2C-RM~8_tmb%2864x64%29.jpg",
+                      "SeoDescription": "",
+                      "ChildCategories": [
+                        {
+                          "CategoryId": 687,
+                          "ParentId": 2034,
+                          "Name": "Instrumentation, Op Amps, Buffer Amps",
+                          "ProductCount": 0,
+                          "NewProductCount": 0,
+                          "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/200/280/629/296%3B-4040047-5%3B-D%3B-14_tmb.jpg",
+                          "SeoDescription": "Products in this family are used for the reproduction of analog signals with an attendant increase in amplitude, reduction of source impedance, and/or isolation of a signal source from a driven load, as well as performing mathematical operations on analog signals such as summation, negation, integration, etc. Instrumentation amplifiers, chopper stabilized/auto-zero/zero-drift amplifiers, and current feedback types are included.",
+                          "ChildCategories": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "ManufacturerLeadWeeks": "26",
+            "ManufacturerPublicQuantity": 0,
+            "Series": {
+              "Id": 818,
+              "Name": "-"
+            },
+            "Classifications": {
+              "ReachStatus": "REACH Unaffected",
+              "RohsStatus": "ROHS3 Compliant",
+              "MoistureSensitivityLevel": "1  (Unlimited)",
+              "ExportControlClassNumber": "EAR99",
+              "HtsusCode": "8542.33.0001"
+            },
+            "OtherNames": [
+              "296-31941-6",
+              "TL074CDRG4-ND",
+              "2156-TL074CDRG4",
+              "296-31941-1",
+              "TEXTISTL074CDRG4",
+              "296-31941-2"
+            ]
+          }
+        ],
+        "ProductsCount": 2,
+        "ExactMatches": [
+          {
+            "Description": {
+              "ProductDescription": "IC OP AMP 4CH 14-SOIC",
+              "DetailedDescription": "J-FET Amplifier 4 Circuit 14-SOIC"
+            },
+            "Manufacturer": {
+              "Id": 296,
+              "Name": "Texas Instruments"
+            },
+            "ManufacturerProductNumber": "TL074CDRG4",
+            "UnitPrice": 0.66,
+            "ProductUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TL074CDRG4/1674503",
+            "DatasheetUrl": "https://www.ti.com/lit/ds/symlink/tl071.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721694323530",
+            "PhotoUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/8457/MFG_296%7E4040047-5%7ED%7E14.jpg",
+            "ProductVariations": [
+              {
+                "DigiKeyProductNumber": "296-31941-2-ND",
+                "PackageType": {
+                  "Id": 1,
+                  "Name": "Tape & Reel (TR)"
+                },
+                "StandardPricing": [],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 0,
+                "MaxQuantityForDistribution": 999999999,
+                "StandardPackage": 2500,
+                "DigiReelFee": 0
+              },
+              {
+                "DigiKeyProductNumber": "296-31941-1-ND",
+                "PackageType": {
+                  "Id": 2,
+                  "Name": "Cut Tape (CT)"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 0.66,
+                    "TotalPrice": 0.66
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 0.464,
+                    "TotalPrice": 4.64
+                  },
+                  {
+                    "BreakQuantity": 25,
+                    "UnitPrice": 0.4164,
+                    "TotalPrice": 10.41
+                  },
+                  {
+                    "BreakQuantity": 100,
+                    "UnitPrice": 0.3635,
+                    "TotalPrice": 36.35
+                  },
+                  {
+                    "BreakQuantity": 250,
+                    "UnitPrice": 0.33836,
+                    "TotalPrice": 84.59
+                  },
+                  {
+                    "BreakQuantity": 500,
+                    "UnitPrice": 0.32318,
+                    "TotalPrice": 161.59
+                  },
+                  {
+                    "BreakQuantity": 1000,
+                    "UnitPrice": 0.31068,
+                    "TotalPrice": 310.68
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 2040,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "DigiReelFee": 0
+              },
+              {
+                "DigiKeyProductNumber": "296-31941-6-ND",
+                "PackageType": {
+                  "Id": 243,
+                  "Name": "Digi-Reel®"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 1,
+                    "UnitPrice": 0.66,
+                    "TotalPrice": 0.66
+                  },
+                  {
+                    "BreakQuantity": 10,
+                    "UnitPrice": 0.464,
+                    "TotalPrice": 4.64
+                  },
+                  {
+                    "BreakQuantity": 25,
+                    "UnitPrice": 0.4164,
+                    "TotalPrice": 10.41
+                  },
+                  {
+                    "BreakQuantity": 100,
+                    "UnitPrice": 0.3635,
+                    "TotalPrice": 36.35
+                  },
+                  {
+                    "BreakQuantity": 250,
+                    "UnitPrice": 0.33836,
+                    "TotalPrice": 84.59
+                  },
+                  {
+                    "BreakQuantity": 500,
+                    "UnitPrice": 0.32318,
+                    "TotalPrice": 161.59
+                  },
+                  {
+                    "BreakQuantity": 1000,
+                    "UnitPrice": 0.31068,
+                    "TotalPrice": 310.68
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": false,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 296,
+                  "Name": "Texas Instruments"
+                },
+                "QuantityAvailableforPackageType": 2040,
+                "MaxQuantityForDistribution": 999999999,
+                "MinimumOrderQuantity": 1,
+                "DigiReelFee": 7
+              },
+              {
+                "DigiKeyProductNumber": "2156-TL074CDRG4-ND",
+                "PackageType": {
+                  "Id": 3,
+                  "Name": "Bulk"
+                },
+                "StandardPricing": [
+                  {
+                    "BreakQuantity": 842,
+                    "UnitPrice": 0.36,
+                    "TotalPrice": 303.12
+                  }
+                ],
+                "MyPricing": [],
+                "MarketPlace": true,
+                "TariffActive": false,
+                "Supplier": {
+                  "Id": 2156,
+                  "Name": "Rochester Electronics, LLC"
+                },
+                "QuantityAvailableforPackageType": 239508,
+                "MaxQuantityForDistribution": 239508,
+                "MinimumOrderQuantity": 842,
+                "DigiReelFee": 0
+              }
+            ],
+            "QuantityAvailable": 241548,
+            "ProductStatus": {
+              "Id": 2,
+              "Status": "Discontinued at DigiKey"
+            },
+            "BackOrderNotAllowed": false,
+            "NormallyStocking": false,
+            "Discontinued": false,
+            "EndOfLife": false,
+            "Ncnr": false,
+            "PrimaryVideoUrl": "",
+            "Parameters": [
+              {
+                "ParameterId": 161,
+                "ParameterText": "Amplifier Type",
+                "ParameterType": "String",
+                "ValueId": "362007",
+                "ValueText": "J-FET"
+              },
+              {
+                "ParameterId": 2094,
+                "ParameterText": "Number of Circuits",
+                "ParameterType": "Double",
+                "ValueId": "4",
+                "ValueText": "4"
+              },
+              {
+                "ParameterId": 41,
+                "ParameterText": "Output Type",
+                "ParameterType": "String",
+                "ValueId": "1",
+                "ValueText": "-"
+              },
+              {
+                "ParameterId": 511,
+                "ParameterText": "Slew Rate",
+                "ParameterType": "String",
+                "ValueId": "92568",
+                "ValueText": "13V/µs"
+              },
+              {
+                "ParameterId": 658,
+                "ParameterText": "Gain Bandwidth Product",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "5.25 MHz",
+                "ValueText": "5.25 MHz"
+              },
+              {
+                "ParameterId": 974,
+                "ParameterText": "Current - Input Bias",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "65 pA",
+                "ValueText": "65 pA"
+              },
+              {
+                "ParameterId": 975,
+                "ParameterText": "Voltage - Input Offset",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "3 mV",
+                "ValueText": "3 mV"
+              },
+              {
+                "ParameterId": 449,
+                "ParameterText": "Current - Supply",
+                "ParameterType": "String",
+                "ValueId": "483726",
+                "ValueText": "1.4mA (x4 Channels)"
+              },
+              {
+                "ParameterId": 2609,
+                "ParameterText": "Voltage - Supply Span (Min)",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "10 V",
+                "ValueText": "10 V"
+              },
+              {
+                "ParameterId": 2610,
+                "ParameterText": "Voltage - Supply Span (Max)",
+                "ParameterType": "UnitOfMeasure",
+                "ValueId": "30 V",
+                "ValueText": "30 V"
+              },
+              {
+                "ParameterId": 252,
+                "ParameterText": "Operating Temperature",
+                "ParameterType": "String",
+                "ValueId": "38985",
+                "ValueText": "0°C ~ 70°C (TA)"
+              },
+              {
+                "ParameterId": 69,
+                "ParameterText": "Mounting Type",
+                "ParameterType": "String",
+                "ValueId": "409393",
+                "ValueText": "Surface Mount"
+              },
+              {
+                "ParameterId": 16,
+                "ParameterText": "Package / Case",
+                "ParameterType": "String",
+                "ValueId": "97323",
+                "ValueText": "14-SOIC (0.154\", 3.90mm Width)"
+              },
+              {
+                "ParameterId": 1291,
+                "ParameterText": "Supplier Device Package",
+                "ParameterType": "String",
+                "ValueId": "97322",
+                "ValueText": "14-SOIC"
+              }
+            ],
+            "BaseProductNumber": {
+              "Id": 6562,
+              "Name": "TL074"
+            },
+            "Category": {
+              "CategoryId": 32,
+              "ParentId": 0,
+              "Name": "Integrated Circuits (ICs)",
+              "ProductCount": 0,
+              "NewProductCount": 0,
+              "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/010/153/598/8-SOIC%2CM8_tmb.jpg",
+              "SeoDescription": "Integrated circuits combine a large number of transistors and other elementary electronic components in miniaturized form into a single physical device, that is designed for a specific purpose or function and characterized by its performance of that function rather than by the behavior of its component pieces. Examples include microcontrollers, battery monitors and charge controllers, analog to digital converters, operational amplifiers, logic gates, voltage regulators, gate drivers, motro controllers, and others.",
+              "ChildCategories": [
+                {
+                  "CategoryId": 2018,
+                  "ParentId": 32,
+                  "Name": "Linear",
+                  "ProductCount": 0,
+                  "NewProductCount": 0,
+                  "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/030/156/264~11-10C4~~8_tmb.jpg",
+                  "SeoDescription": "Linear circuits and component parameters remain unchanged in regard to voltage and current levels. Included in this category are amplifiers, OP Amps, video amps and modules, analog multipliers, dividers, comparators, video processing, and more.",
+                  "ChildCategories": [
+                    {
+                      "CategoryId": 2034,
+                      "ParentId": 2018,
+                      "Name": "Amplifiers",
+                      "ProductCount": 0,
+                      "NewProductCount": 0,
+                      "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/003/125/945/488~846A-02~DM%2C-CUA%2C-DMR2%2C-RM~8_tmb%2864x64%29.jpg",
+                      "SeoDescription": "",
+                      "ChildCategories": [
+                        {
+                          "CategoryId": 687,
+                          "ParentId": 2034,
+                          "Name": "Instrumentation, Op Amps, Buffer Amps",
+                          "ProductCount": 0,
+                          "NewProductCount": 0,
+                          "ImageUrl": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/3/200/280/629/296%3B-4040047-5%3B-D%3B-14_tmb.jpg",
+                          "SeoDescription": "Products in this family are used for the reproduction of analog signals with an attendant increase in amplitude, reduction of source impedance, and/or isolation of a signal source from a driven load, as well as performing mathematical operations on analog signals such as summation, negation, integration, etc. Instrumentation amplifiers, chopper stabilized/auto-zero/zero-drift amplifiers, and current feedback types are included.",
+                          "ChildCategories": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "ManufacturerLeadWeeks": "26",
+            "ManufacturerPublicQuantity": 0,
+            "Series": {
+              "Id": 818,
+              "Name": "-"
+            },
+            "Classifications": {
+              "ReachStatus": "REACH Unaffected",
+              "RohsStatus": "ROHS3 Compliant",
+              "MoistureSensitivityLevel": "1  (Unlimited)",
+              "ExportControlClassNumber": "EAR99",
+              "HtsusCode": "8542.33.0001"
+            },
+            "OtherNames": [
+              "296-31941-6",
+              "TL074CDRG4-ND",
+              "2156-TL074CDRG4",
+              "296-31941-1",
+              "TEXTISTL074CDRG4",
+              "296-31941-2"
+            ]
+          }
+        ],
+        "FilterOptions": {
+          "Manufacturers": [
+            {
+              "Id": 296,
+              "Value": "Texas Instruments",
+              "ProductCount": 2
+            }
+          ],
+          "Packaging": [
+            {
+              "Id": 3,
+              "Value": "Bulk",
+              "ProductCount": 1
+            },
+            {
+              "Id": 2,
+              "Value": "Cut Tape (CT)",
+              "ProductCount": 2
+            },
+            {
+              "Id": 243,
+              "Value": "Digi-Reel®",
+              "ProductCount": 2
+            },
+            {
+              "Id": 1,
+              "Value": "Tape & Reel (TR)",
+              "ProductCount": 2
+            }
+          ],
+          "Status": [
+            {
+              "Id": 0,
+              "Value": "Active",
+              "ProductCount": 1
+            },
+            {
+              "Id": 2,
+              "Value": "Discontinued at DigiKey",
+              "ProductCount": 1
+            }
+          ],
+          "Series": [
+            {
+              "Id": 818,
+              "Value": "-",
+              "ProductCount": 2
+            }
+          ],
+          "ParametricFilters": [
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 161,
+              "ParameterName": "Amplifier Type",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "362007",
+                  "ValueName": "J-FET"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 2094,
+              "ParameterName": "Number of Circuits",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "4",
+                  "ValueName": "4"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 41,
+              "ParameterName": "Output Type",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "1",
+                  "ValueName": "-"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 511,
+              "ParameterName": "Slew Rate",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "92568",
+                  "ValueName": "13V/µs"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "UnitOfMeasure",
+              "ParameterId": 658,
+              "ParameterName": "Gain Bandwidth Product",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "5.25 MHz",
+                  "ValueName": "5.25 MHz"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "UnitOfMeasure",
+              "ParameterId": 974,
+              "ParameterName": "Current - Input Bias",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "65 pA",
+                  "ValueName": "65 pA"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "UnitOfMeasure",
+              "ParameterId": 975,
+              "ParameterName": "Voltage - Input Offset",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "3 mV",
+                  "ValueName": "3 mV"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 449,
+              "ParameterName": "Current - Supply",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "483726",
+                  "ValueName": "1.4mA (x4 Channels)"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "UnitOfMeasure",
+              "ParameterId": 2609,
+              "ParameterName": "Voltage - Supply Span (Min)",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "10 V",
+                  "ValueName": "10 V"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "UnitOfMeasure",
+              "ParameterId": 2610,
+              "ParameterName": "Voltage - Supply Span (Max)",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "30 V",
+                  "ValueName": "30 V"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 252,
+              "ParameterName": "Operating Temperature",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "38985",
+                  "ValueName": "0°C ~ 70°C (TA)"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 69,
+              "ParameterName": "Mounting Type",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "409393",
+                  "ValueName": "Surface Mount"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 16,
+              "ParameterName": "Package / Case",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "97323",
+                  "ValueName": "14-SOIC (0.154\", 3.90mm Width)"
+                }
+              ]
+            },
+            {
+              "Category": {
+                "Id": 687,
+                "Value": "Instrumentation, Op Amps, Buffer Amps"
+              },
+              "ParameterType": "String",
+              "ParameterId": 1291,
+              "ParameterName": "Supplier Device Package",
+              "FilterValues": [
+                {
+                  "ProductCount": 2,
+                  "ValueId": "97322",
+                  "ValueName": "14-SOIC"
+                }
+              ]
+            }
+          ]
+        },
+        "SearchLocaleUsed": {
+          "Site": "US",
+          "Language": "en",
+          "Currency": "USD"
+        },
+        "AppliedParametricFiltersDto": []
+      }
+    }
+  ]
+}

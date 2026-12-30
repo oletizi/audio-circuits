@@ -64,6 +64,25 @@ The toolchain
 **CONFIRMED by running each one**, not read off a lockfile: every version string
 above came from `--version` or `git rev-parse` on the actual installed artifact.
 
+**These are the versions the approved pages were made with, not the versions
+required.** `draughting/tools.lock.json` declares each tool as an npm range
+(`^10.0.5`, `^0.22.0`, `*`), and `make draught-doctor` accepts any installed
+version inside it - owner decision `docs/known-gaps.md` G351: *"use npm-style
+dependency declaration where you specify a minimum version or range, not an
+exact version."* **A newer version inside the range is not thereby known to
+reproduce a committed page.** Measured 2026-12-14 on KiCad 10.0.9: KiCad's
+libraries renamed `Relay:G6K-2` to `Relay:Omron_G6K-2` and renumbered the
+G6K-2P-Y footprint's pads between tags 10.0.5 and 10.0.9 (checked in KiCad's
+own repositories), so a fresh `make draw` of a board with the bypass relay
+stopped at copperhead's intent validation; the owner then had both copied
+from 10.0.5 into the h7-platform libraries (`h7-platform:G6K-2`,
+`h7_platform:Relay_DPDT_Omron_G6K-2P-Y`; G351), and those boards draw on
+either version. Its SVGs also order and group their
+elements differently and draw a bus over a wire where 10.0.5 drew the wire
+over the bus, so `drafted-render-binding.test.ts` compared bytes more
+precisely than it needed to; it now compares what the two renders draw, in
+any order (`tests/circuits/svg-drawn-elements.ts` says what that leaves out).
+
 **Two entries are corrections, and both were found by a third board being drawn
 by an agent that had not drawn the first two:**
 
@@ -84,7 +103,7 @@ by an agent that had not drawn the first two:**
   draught-doctor`. `tools/draught/copperhead-install.ts`'s
   `defaultCopperheadTsx` now resolves the checkout's own
   `node_modules/.bin/tsx` by path, and
-  `tests/draught/toolchain.test.ts` checks the version it reports against
+  `integration/draught/toolchain.test.ts` checks the version it reports against
   copperhead's own `package-lock.json` rather than against the row above -
   because a version in a table is a transcription with a date on it, and this
   one was wrong for the whole of this branch.
@@ -110,7 +129,7 @@ git -C copperhead checkout 476cc15965f0d1eeda70afb9e806936f6bb15c5c
 cd copperhead && npm ci
 
 python3 -m venv venv-akcli
-./venv-akcli/bin/pip install 'akcli-kicad==0.22.0' 'numpy==2.5.4' 'pillow==13.0.0'
+./venv-akcli/bin/pip install 'akcli-kicad>=0.22.0,<0.23.0' 'numpy>=2.5.4,<3.0.0' 'pillow>=13.0.0,<14.0.0'
 ./venv-akcli/bin/akcli doctor
 ```
 
@@ -153,8 +172,9 @@ CI. **Run it first.** It is the one command that tells you whether the rest of
 this procedure can work on the machine you are on.
 
 **`draughting/install.sh` runs the reproduction above for you**, into
-`draughting/copperhead` and `draughting/venv-akcli`, pinned to the exact commit
-and pypi versions `draughting/tools.lock.json` names - and `make draught-doctor`
+`draughting/copperhead` and `draughting/venv-akcli`: copperhead at the commit
+`draughting/tools.lock.json` names, and each pypi package at the newest release
+inside its range there - and `make draught-doctor`
 checks the result against that same lock. **The accepted risk, taken over
 vendoring:** this script fetches from `github.com/copperheadhq/copperhead` and
 PyPI, so it depends on both staying reachable and on the pinned commit and
@@ -212,10 +232,10 @@ count.
 > This struck text is the decision those three things made, left in place as
 > the record of why they exist rather than removed once they existed.
 
-**Pinning is `draughting/tools.lock.json`, enforced by `make
+**The toolchain's ranges are `draughting/tools.lock.json`, enforced by `make
 draught-doctor`.** Run `make draught-doctor` before anything else in this
 procedure - see "The loop" below - and do not proceed past a disagreement it
-reports. `draughting/install.sh` installs copperhead and akcli pinned to
+reports. `draughting/install.sh` installs copperhead and akcli inside
 that same lock, into the two locations the table above already names; the
 accepted risk in choosing that install path over vendoring is recorded
 above it, not repeated here.
@@ -846,10 +866,13 @@ decide something this file does not answer:
   a GNU recutils register and a staleness check. **The status vocabulary is
   unnamed** and is the owner's to name - an agent may not author the words its
   own output is judged in.
-- **SVG stability across machines, KiCad versions and font sets is unmeasured.**
-  `sha256(svg minus the generation-title line)` is byte-stable on one machine,
-  measured; whether it survives a font substitution is not known, and an
-  approval bound to it would read as a withdrawn signature if it drifted.
+- **SVG stability across machines and font sets is unmeasured; across KiCad
+  versions it does not hold byte for byte.** `sha256(svg minus the
+  generation-title line)` is byte-stable on one machine, measured; KiCad 10.0.9
+  re-rendering 10.0.5's pages changes element order, grouping, draw order at
+  crossings and the version stamp (measured 2026-12-14, G351), so an approval
+  bound to it would read as a withdrawn signature on a newer KiCad. Whether a
+  font substitution changes what is drawn is not known.
 - **`tools/draught/gate.ts` IS DELETED, and nothing replaced it.** This entry
   said it was *"committed and known inadequate"* - it matched a netlist exactly
   on the A5-overflowed page, so it was structurally incapable of the class of
@@ -949,7 +972,11 @@ a missing or unknown kind naming the field.
   usual notice when no schematic is declared) and then `bun test
   tests/circuits/<board>.test.ts`. **That test file is required for a `pcb` board
   whether or not `sch` is declared**, and `make check` fails naming it when it
-  is absent. A `pcb` board never runs `veroroute`, `wiring`,
+  is absent. Last it runs `pcb-bom` (`tools/cli/perfboard.ts bom --check`), the
+  parts-list hook a `perfboard` board's `tools/cli/perfboard.ts check` carries:
+  for a board with a `bom.json` it fails on a stale `BOM.md` or upload file, an
+  unmet choice or an unknown catalog id (never on an unchosen line), and a board
+  with no `bom.json` passes untouched. A `pcb` board never runs `veroroute`, `wiring`,
   `scaffold-membership` or `tools/cli/perfboard.ts check`; each of the verbs
   that act on a layout (`cuts`, `import`, `update`, `stripboard`, `edit`,
   `guide`, `place`, `adopt`, `scaffold-membership`, `check`) refuses on a
@@ -957,7 +984,7 @@ a missing or unknown kind naming the field.
 
 `make/board.mk` reads the kind through the declaration loader
 (`bun tools/cli/perfboard.ts board-info --field kind`), never by grepping JSON.
-The routing is tested by `tests/perfboard/board-kind-make.test.ts`.
+The routing is tested by `integration/perfboard/board-kind-make.test.ts`.
 
 ---
 
@@ -971,12 +998,12 @@ verb SKIPS that step, continues to draft and render, and prints a block starting
 `NO INDEPENDENT NETLIST:` saying the pre-draft partition check did not run, that
 there is no schematic to export one from, and that the binding check is the
 drafted page's own `kicad-cli` export compared with the model
-(`tests/circuits/drafted-kicad-round-trip.test.ts`) once the page is committed.
+(`integration/circuits/drafted-kicad-round-trip.test.ts`) once the page is committed.
 It does NOT write a netlist derived from the model to stand in: a check that
 compares the model with a copy of itself cannot fail. A perfboard board with no
 `netlist` still refuses, and a `pcb` board that declares one still runs the check.
 The step lives in `tools/draught/draw-partition.ts`; the tests are
-`tests/draught/draw-board-kind.test.ts`.
+`integration/draught/draw-board-kind.test.ts`.
 
 **When the model has legitimately changed (a `pcb` board with a bound page).**
 Once a `pcb` board declares `"sch"`/`"netlist"` as the previous drafted page and
@@ -989,7 +1016,7 @@ spec or datasheet). If the model change is the intended one, draft again with th
 declaration's `netlist` pointed at nothing to compare (remove `sch`/`netlist` for
 that draft, so the NO INDEPENDENT NETLIST block prints), repair and commit the
 new page, then re-declare `sch`/`netlist` as an export of the new page. The
-registered page tests (`tests/circuits/drafted-kicad-round-trip.test.ts`) are off
+registered page tests (`integration/circuits/drafted-kicad-round-trip.test.ts`) are off
 while the declaration is removed, so run them by hand before committing.
 
 Two notices follow from the same rule, that a skipped check must never look like a
@@ -1093,7 +1120,7 @@ re-exported from `drafted-sheet.ts`): it exports the ROOT with `kicad-cli` and r
 once across the sheets under its designator and on its own block's sheet, and checks every
 sheet's sha256 against `RECORD.md`. `drafted-kicad-round-trip.test.ts`'s `PROJECTS` list asserts
 the committed root export says what a fresh one says. **The three negative controls**
-(`tests/circuits/two-block-project.test.ts`) edit a copy of the assembled fixture and each must
+(`integration/circuits/two-block-project.test.ts`) edit a copy of the assembled fixture and each must
 fail the round trip: deleting one sheet pin's wire at the root; swapping two sheet pins' wires;
 and drawing both blocks' private `FB` as a GLOBAL label of the same text `FB`, which merges
 `a_FB` and `b_FB`. The positive controls: the unedited copy passes, and the two LOCAL `FB` labels
@@ -1101,7 +1128,7 @@ stay two nets.
 
 **What a block page shares with a one-page board** is everything after the intent: the same
 draft, re-paper, render and measurement sequence (`tools/draught/draw-sheet.ts`, moved out of
-`tools/cli/draw.ts` unchanged - `tests/draught/draw-pages.test.ts` holds a one-page draft, the
+`tools/cli/draw.ts` unchanged - `integration/draught/draw-pages.test.ts` holds a one-page draft, the
 transistor-preamp staged board's since the h7 carrier became block-composed, to its measured
 sha256), the same
 repair loop and repair classes, the same project symbol libraries (C4), US Letter, and the same
@@ -1183,7 +1210,7 @@ file name without `.kicad_sym`.
   path, so there is one copy of each symbol. The repair's `replay.sh` makes that
   table and requires it byte-identical to the committed one.
 - Every symbol is also embedded in the sheet. Proved end to end by
-  `tests/circuits/h7-project-symbol.test.ts`.
+  `integration/circuits/h7-project-symbol.test.ts`.
 
 ---
 

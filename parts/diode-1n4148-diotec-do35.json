@@ -1,0 +1,118 @@
+{
+  "id": "diode-1n4148-diotec-do35",
+  "kind": "diode",
+  "description": "1N4148 small-signal switching diode, DO-35, Diotec Semiconductor",
+  "manufacturer": "Diotec Semiconductor",
+  "mpn": "1N4148",
+  "specs": {
+    "volts": 75,
+    "package": "DO-35",
+    "device": "1N4148"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Diotec-Semiconductor/1N4148?qs=OlC7AqGiEDmWf1%2FPHy84oA%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: exact match for 1N4148 (Diotec Semiconductor), Mouser part 637-1N4148, 'Small Signal Diode, DO-35, 100V, 0.2A, 175C'; Digi-Key 4878-1N4148CT-ND (Diotec, cut tape)."
+    },
+    {
+      "spec": "volts",
+      "url": "https://diotec.com/request/datasheet/1n4148.pdf",
+      "note": "Diotec datasheet (Version 2023-08-17), Maximum ratings table: 1N4148 reverse voltage VR = 75 V, repetitive peak reverse voltage VRRM = 100 V; the lower, continuous value is recorded."
+    },
+    {
+      "spec": "package",
+      "url": "https://diotec.com/request/datasheet/1n4148.pdf",
+      "note": "Diotec datasheet (Version 2023-08-17), page 1 package marks '~DO-35 ~SOD-27'; Digi-Key 2026-12-27: Package / Case DO-204AH, DO-35, Axial."
+    },
+    {
+      "spec": "device",
+      "url": "https://diotec.com/request/datasheet/1n4148.pdf",
+      "note": "Diotec datasheet 1N4148, 1N4150, 1N4151, 1N4448 (Version 2023-08-17): type 1N4148, VR 75 V, VRRM 100 V, IFAV 200 mA, 'Taped in ammo pack 5000'."
+    }
+  ],
+  "why": "Diotec's 1N4148 in DO-35, the cheapest at Digi-Key's 100-piece cut tape (4878-1N4148CT-ND) and the same device as the envelope names. Diotec states VR 75 V (the same figure the fitted Vishay part records).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Diotec-Semiconductor/1N4148?qs=OlC7AqGiEDmWf1%2FPHy84oA%3D%3D",
+      "sku": "637-1N4148",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.12
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.05
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.03
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.015
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.011
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.01
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 208700 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/diotec-semiconductor/1N4148/13164514",
+      "sku": "4878-1N4148CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.05
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0354
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0306
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0219
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

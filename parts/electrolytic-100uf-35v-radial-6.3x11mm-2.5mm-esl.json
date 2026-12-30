@@ -1,0 +1,166 @@
+{
+  "id": "electrolytic-100uf-35v-radial-6.3x11mm-2.5mm-esl",
+  "kind": "capacitor",
+  "description": "100 uF 35 V +-20% radial aluminium electrolytic, 6.3 x 11 mm can, 2.5 mm lead spacing, KEMET ESL107M035AE3AA",
+  "manufacturer": "KEMET",
+  "mpn": "ESL107M035AE3AA",
+  "specs": {
+    "farads": 0.0001,
+    "volts": 35,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 6.3,
+    "polarised": true,
+    "dielectric": "electrolytic"
+  },
+  "parameters": {
+    "body-height-mm": 12.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESL107M035AE3AA/7427056",
+      "note": "Digi-Key Product Information API, 2026-12-27: exact match for ESL107M035AE3AA (KEMET), 100 uF 35 V radial aluminium electrolytic."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27): ratings row '35 V, 100 uF, 6.3 x 11, ... ESL107M035AE3(1)'; Digi-Key Product Information API, 2026-12-27: 'Capacitance: 100 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27): ratings row '35 V, 100 uF, 6.3 x 11, ... ESL107M035AE3(1)', rated voltage 35 VDC (surge 44 V); Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 35 V'. The board's 24 V rail needs 35 V."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27), Part Number System: tolerance M = +-20 %, and Performance Characteristics 'Capacitance Tolerance +-20% at 120 Hz/20C'. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27): ratings row '35 V, 100 uF, 6.3 x 11, ... ESL107M035AE3(1)'. Dimensions table, size code E3: D 6.3 +-0.5, L 11 +-1.5, P 2.5 +-0.5; packaging AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 2.50mm'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27): ratings row '35 V, 100 uF, 6.3 x 11, ... ESL107M035AE3(1)'. Dimensions table, size code E3: D 6.3 +-0.5, L 11 +-1.5, P 2.5 +-0.5; packaging AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 6.30mm Dia'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27): heading 'Radial Aluminum Electrolytic Capacitors'; usage notes on verifying polarization; the marking drawing shows a 'Polarity Stripe (-)'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27), page 1 heading: 'Radial Aluminum Electrolytic Capacitors'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4074_ESL",
+      "note": "KEMET ESL datasheet (A4074_ESL, 2026-11-12, fetched 2026-12-27), Dimensions table, size code E3: D 6.3 +-0.5, L 11 +-1.5, P 2.5 +-0.5; packaging AA = bulk, straight leads, so 12.5 mm at most; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 12.50mm'."
+    }
+  ],
+  "why": "KEMET ESL107M035AE3AA: 100 uF 35 V +-20 % radial aluminium electrolytic in a 6.3 x 11 mm can with 2.5 mm straight leads (size E3), the CP_Radial_D6.3mm_P2.50mm footprint's size, for the 24 V rail's decoupling (supply role: any dielectric, 20 % tolerance). 105 C long-life family. About 0.1025 USD at 100 at Digi-Key (bulk, stock 45845) against 0.1291 for the existing Panasonic part there. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESL107M035AE3AA/7427056",
+      "sku": "399-15741-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.27
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.161
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1168
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1025
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.07794
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.07015
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.06181
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.05673
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESL107M035AE3AA?qs=HXFqYaX1Q2wt%252B2QjS23hUA%3D%3D",
+      "sku": "80-ESL107M035AE3AA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.27
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.117
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.099
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.078
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.067
+        },
+        {
+          "quantity": 3000,
+          "unitPrice": 0.062
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.057
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.055
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 76666 In Stock"
+      }
+    }
+  ]
+}

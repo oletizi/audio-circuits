@@ -15,7 +15,7 @@ schematic generator's `lib/schgen/render/stock-symbols.ts`, which took over as
 the one consumer (Task 9 of the same plan). **Nothing embeds these files any
 more, and no program here writes a schematic at all.**
 
-What reads them is `tests/kicad/symbol-names.test.ts`, which compares every
+What reads them is `integration/kicad/symbol-names.test.ts`, which compares every
 vendored symbol byte for byte against the installed library's own flattened
 text - the comparison the deleted `stock-symbols.ts` made as a refusal, ported
 so the claim did not lapse with the generator. **So the purpose of this

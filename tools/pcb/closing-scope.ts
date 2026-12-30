@@ -19,7 +19,7 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import { PINNED_KICAD_VERSION, runKicadCli, type KicadInvoker } from "./drc.ts"
+import { kicadVersionAccepted, kicadVersionRange, runKicadCli, type KicadInvoker } from "./drc.ts"
 import { unconnectedIgnored } from "./drc-policy.ts"
 import { DrcRefusal } from "./drc-refusal.ts"
 import { parseReport, type ParsedReport } from "./drc-report.ts"
@@ -98,12 +98,12 @@ export function drcOpenNets(board: string, allNets: readonly string[], invoke: K
   }
   if (!fs.existsSync(reportPath)) throw new DrcRefusal("report-unreadable", `kicad-cli exited 0 but wrote no report at ${reportPath}. ${WHY}`)
   const parsed = parseReport(fs.readFileSync(reportPath, "utf8"), reportPath)
-  if (parsed.kicadVersion !== PINNED_KICAD_VERSION) {
+  if (!kicadVersionAccepted(parsed.kicadVersion)) {
     throw new DrcRefusal(
       "kicad-version",
-      `${reportPath} was written by KiCad ${parsed.kicadVersion}, not the pinned ${PINNED_KICAD_VERSION} on which the ` +
-        "closing scope's reading of item descriptions was measured (\"Pad 6 [<net>] of U15\", \"Zone [<net>] on B.Cu\", " +
-        `the {slash} escape printed as "/"). Re-measure that format on the new KiCad, then update PINNED_KICAD_VERSION in tools/pcb/drc.ts. ${WHY}`,
+      `${reportPath} was written by KiCad ${parsed.kicadVersion}, outside draughting/tools.lock.json's ${kicadVersionRange()} ` +
+        "for kicad-cli; the closing scope's reading of item descriptions was measured on 10.0.5 (\"Pad 6 [<net>] of U15\", " +
+        `"Zone [<net>] on B.Cu", the {slash} escape printed as "/"). Re-measure that format on the new KiCad, then widen the range. ${WHY}`,
     )
   }
   const ignored = unconnectedIgnored(parsed)

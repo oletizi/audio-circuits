@@ -1,0 +1,164 @@
+{
+  "comment": "A live Mouser lookup of \"MFR-25FBF52-1M5\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "MFR-25FBF52-1M5",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 1,
+          "Parts": [
+            {
+              "Availability": "None",
+              "DataSheetUrl": "https://www.mouser.com/datasheet/3/508/1/YAGEO_MFR_DATASHEET.pdf",
+              "Description": "Metal Film Resistors - Through Hole YAGEO,MFR,Thin Film,Axial,1.5 MOhms,1%",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/yageo/images/MFR100FRF73-10K_SPL.jpg",
+              "Category": "Metal Film Resistors - Through Hole",
+              "LeadTime": "70 Days",
+              "LifecycleStatus": "New Product",
+              "LifecycleDefinition": "New from this manufacturer.",
+              "Manufacturer": "YAGEO",
+              "ManufacturerPartNumber": "MFR-25FBF52-1M5",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "603-MFR-25FBF52-1M5",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "10000"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$0.16",
+                  "RawPrice": 0.16,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$0.135",
+                  "RawPrice": 0.135,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 25,
+                  "Price": "$0.098",
+                  "RawPrice": 0.098,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$0.052",
+                  "RawPrice": 0.052,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 250,
+                  "Price": "$0.04",
+                  "RawPrice": 0.04,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$0.034",
+                  "RawPrice": 0.034,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$0.029",
+                  "RawPrice": 0.029,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 5000,
+                  "Price": "$0.023",
+                  "RawPrice": 0.023,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10000,
+                  "Price": "$0.021",
+                  "RawPrice": 0.021,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FBF52-1M5?qs=gt1LBUVyoHnnfjl4svOyNg%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.00025972
+              },
+              "AvailabilityInStock": "0",
+              "AvailabilityOnOrder": [],
+              "InfoMessages": [],
+              "SurchargeMessages": [
+                {
+                  "code": "TARIFF_US",
+                  "message": "A tariff of 30% may be applied if shipping to the United States."
+                }
+              ],
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8533210090"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8533210000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "853321000"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8533219000"
+                },
+                {
+                  "ComplianceName": "TARIC",
+                  "ComplianceValue": "8533210000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "8533210100"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "China",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -40,18 +40,51 @@
       "sku": "571-2485264-3",
       "currency": "USD",
       "breaks": [
-        { "quantity": 1, "unitPrice": 2.16 },
-        { "quantity": 10, "unitPrice": 1.86 },
-        { "quantity": 28, "unitPrice": 1.71 },
-        { "quantity": 112, "unitPrice": 1.61 },
-        { "quantity": 252, "unitPrice": 1.49 },
-        { "quantity": 504, "unitPrice": 1.39 },
-        { "quantity": 1008, "unitPrice": 1.28 },
-        { "quantity": 2520, "unitPrice": 1.2 },
-        { "quantity": 5012, "unitPrice": 1.09 }
+        {
+          "quantity": 1,
+          "unitPrice": 2.16
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.86
+        },
+        {
+          "quantity": 28,
+          "unitPrice": 1.71
+        },
+        {
+          "quantity": 112,
+          "unitPrice": 1.61
+        },
+        {
+          "quantity": 252,
+          "unitPrice": 1.49
+        },
+        {
+          "quantity": 504,
+          "unitPrice": 1.39
+        },
+        {
+          "quantity": 1008,
+          "unitPrice": 1.28
+        },
+        {
+          "quantity": 2520,
+          "unitPrice": 1.2
+        },
+        {
+          "quantity": 5012,
+          "unitPrice": 1.09
+        }
       ],
-      "checked": "2026-11-13",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 5145 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -59,18 +92,51 @@
       "sku": "17-2485264-3-ND",
       "currency": "USD",
       "breaks": [
-        { "quantity": 1, "unitPrice": 2.27 },
-        { "quantity": 10, "unitPrice": 1.93 },
-        { "quantity": 28, "unitPrice": 1.79429 },
-        { "quantity": 56, "unitPrice": 1.70857 },
-        { "quantity": 112, "unitPrice": 1.62696 },
-        { "quantity": 252, "unitPrice": 1.53647 },
-        { "quantity": 504, "unitPrice": 1.4631 },
-        { "quantity": 1008, "unitPrice": 1.39328 },
-        { "quantity": 2520, "unitPrice": 1.30611 }
+        {
+          "quantity": 1,
+          "unitPrice": 2.27
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 1.93
+        },
+        {
+          "quantity": 28,
+          "unitPrice": 1.79429
+        },
+        {
+          "quantity": 56,
+          "unitPrice": 1.70857
+        },
+        {
+          "quantity": 112,
+          "unitPrice": 1.62696
+        },
+        {
+          "quantity": 252,
+          "unitPrice": 1.53647
+        },
+        {
+          "quantity": 504,
+          "unitPrice": 1.4631
+        },
+        {
+          "quantity": 1008,
+          "unitPrice": 1.39328
+        },
+        {
+          "quantity": 2520,
+          "unitPrice": 1.30611
+        }
       ],
-      "checked": "2026-11-13",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

@@ -1,0 +1,322 @@
+{
+  "comment": "A live Mouser lookup of \"LM358ST\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "LM358ST",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 2,
+          "Parts": [
+            {
+              "Availability": "2533 In Stock",
+              "DataSheetUrl": "",
+              "Description": "Operational Amplifiers - Op Amps OP AMP DUAL GP +/-16V/32V 8PIN",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/rohmsemiconductor/images/Rohm_TSSOP_B8J_8_DSL.jpg",
+              "Category": "Operational Amplifiers - Op Amps",
+              "LeadTime": "42 Days",
+              "LifecycleStatus": "NRND",
+              "LifecycleDefinition": "Not recommended for new designs.",
+              "Manufacturer": "ROHM Semiconductor",
+              "ManufacturerPartNumber": "LM358ST",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "755-LM358ST",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Reel"
+                },
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Cut Tape"
+                },
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "MouseReel",
+                  "AttributeCost": "$7.00 MouseReel™ fee will be added and calculated in your shopping cart. All MouseReel™ orders are non-cancellable and non-returnable."
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "2500"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$0.69",
+                  "RawPrice": 0.69,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$0.481",
+                  "RawPrice": 0.481,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 25,
+                  "Price": "$0.431",
+                  "RawPrice": 0.431,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$0.377",
+                  "RawPrice": 0.377,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 250,
+                  "Price": "$0.351",
+                  "RawPrice": 0.351,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$0.335",
+                  "RawPrice": 0.335,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$0.322",
+                  "RawPrice": 0.322,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 2500,
+                  "Price": "$0.261",
+                  "RawPrice": 0.261,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/ROHM-Semiconductor/LM358ST?qs=LU7oW20kJpNPwIGrkYkHgg%3D%3D",
+              "Reeling": true,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "755-LM358FVM-GTR",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.0005066
+              },
+              "AvailabilityInStock": "2533",
+              "AvailabilityOnOrder": [],
+              "InfoMessages": [],
+              "SurchargeMessages": null,
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8542330001"
+                },
+                {
+                  "ComplianceName": "CNHTS",
+                  "ComplianceValue": "8542339000"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8542330000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "8542330996"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8532331000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "8542330201"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Thailand",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            },
+            {
+              "Availability": "11494 In Stock",
+              "DataSheetUrl": "",
+              "Description": "Operational Amplifiers - Op Amps Dual Low Power",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/stmicroelectronics/images/MiniSO-8_SPL.JPG",
+              "Category": "Operational Amplifiers - Op Amps",
+              "LeadTime": "210 Days",
+              "LifecycleStatus": null,
+              "LifecycleDefinition": null,
+              "Manufacturer": "STMicroelectronics",
+              "ManufacturerPartNumber": "LM358ST",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "511-LM358S",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Reel"
+                },
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Cut Tape"
+                },
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "MouseReel",
+                  "AttributeCost": "$7.00 MouseReel™ fee will be added and calculated in your shopping cart. All MouseReel™ orders are non-cancellable and non-returnable."
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "4000"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$0.31",
+                  "RawPrice": 0.31,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$0.212",
+                  "RawPrice": 0.212,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 25,
+                  "Price": "$0.188",
+                  "RawPrice": 0.188,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$0.162",
+                  "RawPrice": 0.162,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 250,
+                  "Price": "$0.15",
+                  "RawPrice": 0.15,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$0.144",
+                  "RawPrice": 0.144,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$0.139",
+                  "RawPrice": 0.139,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 2000,
+                  "Price": "$0.138",
+                  "RawPrice": 0.138,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 4000,
+                  "Price": "$0.121",
+                  "RawPrice": 0.121,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/STMicroelectronics/LM358ST?qs=PFToyzIRtRHkOlg3W0t0FA%3D%3D",
+              "Reeling": true,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.000158
+              },
+              "AvailabilityInStock": "11494",
+              "AvailabilityOnOrder": [
+                {
+                  "Quantity": 12000,
+                  "Date": "2027-05-03T00:00:00"
+                }
+              ],
+              "InfoMessages": [],
+              "SurchargeMessages": null,
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8542330001"
+                },
+                {
+                  "ComplianceName": "CNHTS",
+                  "ComplianceValue": "8542339000"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8542330000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "8542330996"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8532331000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "8542330299"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Singapore",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

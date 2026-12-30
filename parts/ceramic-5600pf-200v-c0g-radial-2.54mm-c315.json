@@ -1,0 +1,130 @@
+{
+  "id": "ceramic-5600pf-200v-c0g-radial-2.54mm-c315",
+  "kind": "capacitor",
+  "description": "5600 pF, 200 V, C0G, 5 %, KEMET Goldmax C315 radial-leaded multilayer ceramic, 2.54 mm lead spacing, straight leads, bulk",
+  "manufacturer": "KEMET",
+  "mpn": "C315C562J2G5TA",
+  "specs": {
+    "farads": 5.6e-9,
+    "volts": 200,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.54,
+    "diameterMm": 3.81,
+    "polarised": false,
+    "dielectric": "C0G"
+  },
+  "parameters": {
+    "body-height-mm": 4.66
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C315C562J2G5TA?qs=h3%2Fj8evtlm1v6bxpLB4Xug%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for C315C562J2G5TA (KEMET), 5600 pF 200 V C0G 5 % LS=2.54mm, bulk. KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), ordering information: C, style 315, C standard, 562, J = +/-5%, 2 = 200 V, G = C0G, 5 multilayer, T = 100% matte Sn, A."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), Table 1A (C315-C318) waterfall: 5600 pF = capacitance code 562, offered in the 200 V column (voltage code 2). Digi-Key Product Information API, 2026-12-27: 'Capacitance: 5600 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), Table 1A: voltage code 2 = 200 VDC, the order code's voltage digit. Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 200V'. The line needs 6.3 V."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), ordering information: capacitance tolerance J = +/-5%. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), dimensions table, style 315: lead spacing S 0.100 (2.54) mm +/-0.030 (0.78). Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.100 in (2.54mm)'. Nominal 2.54 mm against the footprint's 2.50 mm, inside tools/bom/fit.ts LEAD_SPACING_TOLERANCE_MM."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), dimensions table, style 315: Length (along the lead axis) 0.150 (3.81) mm max, Height 0.120 (3.14) max, Thickness 0.100 (2.54) max. The length is recorded as diameterMm, as for the other C315 entries. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.150 in L x 0.100 in W (3.81mm x 2.54mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), features: 'Non-polar device, minimizing installation concerns'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "KEMET C1049 Goldmax C0G datasheet (C1049_GOLDMAX_C0G, 8/5/2025, fetched 2026-12-27), title 'Goldmax, 300 Series, Conformally Coated, C0G Dielectric'; ordering information: dielectric field 'G = C0G', the ninth character of C315C562J2G5TA."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_C1049_GOLDMAX_C0G",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.183 in (4.66mm)' (Size 3.81mm x 2.54mm)."
+    }
+  ],
+  "why": "KEMET C315C562J2G5TA: 5600 pF 200 V C0G 5 % Goldmax radial MLCC at 2.54 mm lead spacing, 3.81 x 2.54 mm body, bulk, a second maker for the 5600 pF line at about 0.343 USD at 100 at Mouser (Digi-Key lists it 0 stock). The 3.81 mm body is under the footprint's 5.0 mm D.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/C315C562J2G5TA?qs=h3%2Fj8evtlm1v6bxpLB4Xug%3D%3D",
+      "sku": "80-C315C562J2G5TA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.75
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.502
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.343
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.279
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.258
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.212
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 1049 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/C315C562J2G5TA/6646428",
+      "sku": "C315C562J2G5TA-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 13000,
+          "unitPrice": 0.25191
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "non-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: false"
+      }
+    }
+  ]
+}

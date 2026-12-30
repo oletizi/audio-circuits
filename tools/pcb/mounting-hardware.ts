@@ -68,6 +68,23 @@ export interface MountingHoleRule {
   readonly plated: boolean
   readonly envelopeDiameterMm: number
   readonly centreInsetMm: number
+  /**
+   * OPTIONAL: the two rows' centres as distances below the NORTH edge, north pair first. Absent, each row is
+   * `centreInsetMm` in from its own edge (the corner rule). Present, the holes are still the four corners of one
+   * rectangle, `centreInsetMm` in from the side edges, but the south pair is measured from the north edge: for a set of
+   * boards of different depths that share one standoff interface (the h7 Seed stack, owner decision G358, "4 holes, low
+   * pair shared"), where a hole inset from each board's own south edge would be a different hole on every board.
+   */
+  readonly rowsFromNorthMm?: readonly [number, number]
+  /**
+   * OPTIONAL: the two columns' centres as distances east of the WEST edge, west pair first. Absent, each column is
+   * `centreInsetMm` in from its own side edge. Present, the holes are the four corners of one rectangle at those columns:
+   * for a set of boards of different widths that share their west edge and one standoff interface (the h7 Seed stack,
+   * on the owner's arrangement 3, G361, with the holes between the two bus sockets by controller ruling), where a hole
+   * inset from each board's own east edge would
+   * be a different hole on every board.
+   */
+  readonly columnsFromWestMm?: readonly [number, number]
 }
 
 function record(value: unknown, where: string): Record<string, unknown> {
@@ -89,6 +106,42 @@ function numberAt(root: Record<string, unknown>, where: string, key: string): nu
   return value
 }
 
+/** `centre_rows_from_north_mm`, when the rule states it: two finite rows, each washer clear of the north edge and of the other. */
+function rowsFromNorth(value: unknown, at: string, envelope: number): readonly [number, number] | undefined {
+  if (value === undefined) return undefined
+  const list: readonly unknown[] = Array.isArray(value) ? value : []
+  const [north, south] = list
+  if (list.length !== 2 || typeof north !== "number" || typeof south !== "number" || !Number.isFinite(north) || !Number.isFinite(south)) {
+    throw new Error(`${at}: centre_rows_from_north_mm is ${JSON.stringify(value)}, not two finite distances (the north pair's row, then the south pair's), mm below the north edge`)
+  }
+  if (north < envelope / 2 || south - north < envelope) {
+    throw new Error(
+      `${at}: centre_rows_from_north_mm ${JSON.stringify(value)} puts a ${envelope} mm washer over the north edge or the two ` +
+        "rows' washers into each other; the north row must be at least the envelope's radius below the edge and the south " +
+        "row at least the envelope's diameter below the north row.",
+    )
+  }
+  return [north, south]
+}
+
+/** `centre_columns_from_west_mm`, when the rule states it: two finite columns, each washer clear of the west edge and of the other. */
+function columnsFromWest(value: unknown, at: string, envelope: number): readonly [number, number] | undefined {
+  if (value === undefined) return undefined
+  const list: readonly unknown[] = Array.isArray(value) ? value : []
+  const [west, east] = list
+  if (list.length !== 2 || typeof west !== "number" || typeof east !== "number" || !Number.isFinite(west) || !Number.isFinite(east)) {
+    throw new Error(`${at}: centre_columns_from_west_mm is ${JSON.stringify(value)}, not two finite distances (the west pair's column, then the east pair's), mm east of the west edge`)
+  }
+  if (west < envelope / 2 || east - west < envelope) {
+    throw new Error(
+      `${at}: centre_columns_from_west_mm ${JSON.stringify(value)} puts a ${envelope} mm washer over the west edge or the two ` +
+        "columns' washers into each other; the west column must be at least the envelope's radius east of the edge and the " +
+        "east column at least the envelope's diameter east of the west column.",
+    )
+  }
+  return [west, east]
+}
+
 /** Reads `anchors.mounting_holes` out of a parsed `placement-rules.json`. */
 export function mountingHoleRule(rules: unknown, where: string): MountingHoleRule {
   const anchors = record(record(rules, where)["anchors"], `${where}: anchors`)
@@ -104,6 +157,13 @@ export function mountingHoleRule(rules: unknown, where: string): MountingHoleRul
     plated,
     envelopeDiameterMm: numberAt(holes, at, "envelope_diameter_mm"),
     centreInsetMm: numberAt(holes, at, "centre_inset_mm"),
+  }
+  const rows = rowsFromNorth(holes["centre_rows_from_north_mm"], at, rule.envelopeDiameterMm)
+  const columns = columnsFromWest(holes["centre_columns_from_west_mm"], at, rule.envelopeDiameterMm)
+  const withRows: MountingHoleRule = {
+    ...rule,
+    ...(rows === undefined ? {} : { rowsFromNorthMm: rows }),
+    ...(columns === undefined ? {} : { columnsFromWestMm: columns }),
   }
   if (rule.count !== 4) {
     throw new Error(
@@ -125,7 +185,7 @@ export function mountingHoleRule(rules: unknown, where: string): MountingHoleRul
         `washer over the board edge (it needs at least ${rule.envelopeDiameterMm / 2} mm).`,
     )
   }
-  return rule
+  return withRows
 }
 
 /** One derived hole: which corner it is at, and where its centre sits. */
@@ -170,11 +230,29 @@ export function mountingHoles(outline: Bounds, rule: MountingHoleRule): readonly
     )
   }
   const round = (v: number): number => Math.round(v * 10000) / 10000
+  const rows = rule.rowsFromNorthMm
+  const columns = rule.columnsFromWestMm
+  if (rows !== undefined && rows[1] + rule.envelopeDiameterMm / 2 > height) {
+    throw new Error(
+      `an outline ${height.toFixed(2)} mm deep cannot hold the south pair of holes ${rows[1]} mm below its north edge with a ` +
+        `${rule.envelopeDiameterMm} mm envelope: the washer would cross the south edge. This refuses rather than moving the ` +
+        "pair: the rows are the shared interface, so the thing that has to give is the board's depth.",
+    )
+  }
+  if (columns !== undefined && columns[1] + rule.envelopeDiameterMm / 2 > width) {
+    throw new Error(
+      `an outline ${width.toFixed(2)} mm wide cannot hold the east pair of holes ${columns[1]} mm east of its west edge with a ` +
+        `${rule.envelopeDiameterMm} mm envelope: the washer would cross the east edge. This refuses rather than moving the ` +
+        "pair: the columns are the shared interface, so the thing that has to give is the board's width.",
+    )
+  }
+  const [north, south] = rows ?? [inset, height - inset]
+  const [west, east] = columns ?? [inset, width - inset]
   return [
-    { corner: "nw", x: round(outline.x0 + inset), y: round(outline.y0 + inset) },
-    { corner: "ne", x: round(outline.x1 - inset), y: round(outline.y0 + inset) },
-    { corner: "se", x: round(outline.x1 - inset), y: round(outline.y1 - inset) },
-    { corner: "sw", x: round(outline.x0 + inset), y: round(outline.y1 - inset) },
+    { corner: "nw", x: round(outline.x0 + west), y: round(outline.y0 + north) },
+    { corner: "ne", x: round(outline.x0 + east), y: round(outline.y0 + north) },
+    { corner: "se", x: round(outline.x0 + east), y: round(outline.y0 + south) },
+    { corner: "sw", x: round(outline.x0 + west), y: round(outline.y0 + south) },
   ]
 }
 
@@ -206,7 +284,7 @@ export interface PlacedMountingHole {
  * not change "wrote 4, found 4". It was latent on `pt2399-core` only because all
  * four of its NPTH pads happen to BE the mounting holes.
  *
- * `tests/pcb/mounting-hole-placement.test.ts` sweeps every mixed-pad footprint
+ * `integration/pcb/mounting-hole-placement.test.ts` sweeps every mixed-pad footprint
  * in the installed libraries - 2215 of them, measured - and asserts that not one
  * reads as a hole. The lesson is the shape and not the regex: **a tool whose
  * DELETE test is wider than its FIND test deletes things it cannot find.**
@@ -235,7 +313,7 @@ const OUR_REFERENCE = /^MH\d+$/
  * `OptoDevice:Lightpipe_*`, 27 `Panelization:*` break lines and mouse bites and
  * 2 `Relay_THT:*`. Re-measured for this comment rather than copied: 87 all-NPTH
  * in total, 38 named `MountingHole*`, 49 not, and
- * `tests/pcb/mounting-hole-placement.test.ts` re-derives the breakdown on every
+ * `integration/pcb/mounting-hole-placement.test.ts` re-derives the breakdown on every
  * run so these figures are checkable rather than remembered - an earlier draft
  * said "eighteen lightpipes" in three places, repeated from a review without
  * remeasuring.
@@ -363,7 +441,8 @@ export function derivedHardware(
       note:
         `The ${rule.envelopeDiameterMm} mm washer envelope at the ${hole.corner} corner, derived ` +
         `from the board outline and placement-rules.json anchors.mounting_holes ` +
-        `(${rule.centreInsetMm} mm inset from both edges). ` +
+        `(${rule.columnsFromWestMm === undefined ? `${rule.centreInsetMm} mm in from the side edges` : `columns ${rule.columnsFromWestMm.join(" and ")} mm east of the west edge`}, ` +
+        `${rule.rowsFromNorthMm === undefined ? `${rule.centreInsetMm} mm in from the north and south edges` : `rows ${rule.rowsFromNorthMm.join(" and ")} mm below the north edge`}). ` +
         (at.length === 0
           ? "No mounting hole is placed here yet, so `allow` is empty."
           : `\`allow\` names ${at.map((p) => p.ref).join(", ")} because rule_keepout iterates every ` +

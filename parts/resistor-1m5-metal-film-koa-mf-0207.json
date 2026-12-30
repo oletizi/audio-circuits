@@ -1,0 +1,146 @@
+{
+  "id": "resistor-1m5-metal-film-koa-mf-0207",
+  "kind": "resistor",
+  "description": "1.5M ohm, 1%, 1/4 W metal-film axial resistor, 0207 body, KOA Speer MF1/4DCT52R1504F",
+  "manufacturer": "KOA Speer",
+  "mpn": "MF1/4DCT52R1504F",
+  "specs": {
+    "ohms": 1500000,
+    "tolerancePercent": 1,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/KOA-Speer/MF1-4DCT52R1504F?qs=tlkygKn%252BIgcjiKf2PI1rxA%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for MF1/4DCT52R1504F (KOA Speer), '1/4W 1% axial metal film 1.5M'."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/koa-speer-electronics-inc/MF1-4DCT52R1504F/21681813",
+      "note": "Digi-Key Product Information API, 2026-12-27: Resistance 1.5M; the order code's value field 1504 = 150 x 10^4.; Mouser Search API lists the same part."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.koaspeer.com/pdfs/MF-MFS-RK.pdf",
+      "note": "KOA MF/MFS/RK datasheet (MF-MFS-RK.pdf), ordering information: tolerance letter F = +-1.0%, the last character of MF1/4DCT52R1504F; the applications-and-ratings table lists MF1/4D with F (+-1.0%) over 10 to 2.21M ohm. Digi-Key API 2026-12-27: Tolerance +-1%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.koaspeer.com/pdfs/MF-MFS-RK.pdf",
+      "note": "KOA MF/MFS/RK datasheet, ordering information: MF power rating 1/4 = 0.25 W; applications table: MF1/4D 0.25 W at 70 degC. Digi-Key API 2026-12-27: Power 0.25W, 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.koaspeer.com/pdfs/MF-MFS-RK.pdf",
+      "note": "KOA MF/MFS/RK datasheet, dimensions table: MF1/4 L 6.3+-0.5 mm, D 2.3+-0.3 mm - the DIN0207 body size. Digi-Key API 2026-12-27: Size / Dimension 2.30mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.koaspeer.com/pdfs/MF-MFS-RK.pdf",
+      "note": "KOA MF/MFS/RK datasheet, dimensions table: MF1/4 D 0.091+-0.012 in (2.3+-0.3 mm), nominal 2.3 mm recorded as the supplier states it (Digi-Key 2.30 mm); the upper tolerance is 2.6 mm."
+    }
+  ],
+  "why": "KOA Speer MF1/4DCT52R1504F: a 1% 1/4 W metal-film 0207 resistor of 1.5M ohm, a second source beside the bulk MFR-25FBF52 part at the same 100-piece price (see docs/parts/sourcing-notes.md, Lessons). KOA Speer MF1/4DCT52R1504F: MF 1/4 W, TCR D (+-100 ppm), SnCu leads, T52 taping and forming, R reel packaging, F +-1%, per the KOA datasheet's ordering information. The leads are bent to the footprint's 10.16 mm pitch on the bench. Its body diameter nominal is 2.3 mm (upper tolerance 2.6 mm).  Sold as cut tape at Digi-Key (CT) and Mouser.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KOA-Speer/MF1-4DCT52R1504F?qs=tlkygKn%252BIgcjiKf2PI1rxA%3D%3D",
+      "sku": "660-MF1/4DCT52R1504F",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.059
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.044
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.039
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.033
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.029
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.019
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.017
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 3945 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/koa-speer-electronics-inc/MF1-4DCT52R1504F/21681813",
+      "sku": "2019-MF1/4DCT52R1504FCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.059
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0496
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0434
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0383
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.0326
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.02902
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.02597
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

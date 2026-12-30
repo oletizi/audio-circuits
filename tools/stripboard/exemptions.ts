@@ -38,7 +38,7 @@
  *
  * **IT IS IN `tools/` AND THAT IS THE BOUNDARY, NOT A FILING CHOICE.**
  * `lib/stripboard/` is the core; it may not import from `tools/` and it never
- * reads a file, and `tests/stripboard/model/no-fork.test.ts` enforces both
+ * reads a file, and `integration/stripboard/model/no-fork.test.ts` enforces both
  * transitively. So the two rules an exemption names cannot see this file, which
  * is exactly right: **an exemption excuses a measurement of an as-built
  * artifact, and it can never reach the rule a generated board is held to.**

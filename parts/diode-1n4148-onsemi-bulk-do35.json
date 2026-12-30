@@ -1,0 +1,122 @@
+{
+  "id": "diode-1n4148-onsemi-bulk-do35",
+  "kind": "diode",
+  "description": "1N4148 small-signal switching diode, DO-35, onsemi bulk",
+  "manufacturer": "onsemi",
+  "mpn": "1N4148",
+  "specs": {
+    "volts": 100,
+    "package": "DO-35",
+    "device": "1N4148"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N4148?qs=i4Fj9T%2FoRm8RMUhj5DeFQg%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: exact match for 1N4148 (onsemi), Mouser part 512-1N4148, 'Small Signal Switching Diodes 100V Io/200mA BULK'; Digi-Key 1N4148FS-ND (onsemi, Bulk)."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.onsemi.com/pub/Collateral/1N914-D.PDF",
+      "note": "onsemi 1N914/D (Rev. 6, Sept 2024), Absolute maximum ratings table: Maximum Repetitive Reverse Voltage VRRM = 100 V (the only reverse rating the sheet states; breakdown voltage is 75 V minimum at IR = 5.0 mA). Recorded at the stated 100 V rating."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.onsemi.com/pub/Collateral/1N914-D.PDF",
+      "note": "onsemi 1N914/D (Rev. 6), ordering information table: 1N4148 package 'DO-204AH (DO-35)'; Digi-Key 2026-12-27: Package / Case DO-204AH, DO-35, Axial."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.onsemi.com/pub/Collateral/1N914-D.PDF",
+      "note": "onsemi 1N914/D (Rev. 6, Sept 2024), title 'Small Signal Diode 1N91x, 1N4x48, FDLL914, FDLL4x48'; ordering row '1N4148  4148  DO-204AH (DO-35)  Bulk'. Electrical table: 914/914A/914B/4148 rows."
+    }
+  ],
+  "why": "onsemi's plain 1N4148 in the same DO-35 glass body as the fitted Vishay 1N4148-TAP, bulk pack, same device (the envelope's named 1N4148) from another maker. volts is the datasheet's VRRM 100 V, the only reverse rating it states.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N4148?qs=i4Fj9T%2FoRm8RMUhj5DeFQg%3D%3D",
+      "sku": "512-1N4148",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.043
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.037
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.026
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.022
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.019
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.017
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.014
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 842630 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/1N4148/458603",
+      "sku": "1N4148FS-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.06
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0422
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0365
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.02618
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

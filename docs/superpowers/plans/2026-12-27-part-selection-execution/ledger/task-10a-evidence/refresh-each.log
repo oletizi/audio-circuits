@@ -1,0 +1,315 @@
+=== bjt-2n3904-to-92 ok=1
+bjt-2n3904-to-92 sources[0] Mouser (637-2N3904): updated, price breaks changed ($0.15 -> $0.18)
+bjt-2n3904-to-92 sources[1] Digi-Key (4878-2N3904CT-ND): unchanged
+wrote: bjt-2n3904-to-92
+=== ceramic-1000pf-50v-c0g-radial-2.5mm-k102 ok=1
+ceramic-1000pf-50v-c0g-radial-2.5mm-k102 sources[0] Mouser (594-K102J15C0GF53L2): unchanged
+ceramic-1000pf-50v-c0g-radial-2.5mm-k102 sources[1] Digi-Key (BC5131-ND): unchanged
+wrote: ceramic-1000pf-50v-c0g-radial-2.5mm-k102
+=== ceramic-100nf-50v-x7r-radial-2.5mm ok=1
+ceramic-100nf-50v-x7r-radial-2.5mm sources[0] Mouser (594-K104K15X7RF53L2): unchanged
+ceramic-100nf-50v-x7r-radial-2.5mm sources[1] Digi-Key (BC3324-ND): unchanged
+wrote: ceramic-100nf-50v-x7r-radial-2.5mm
+=== ceramic-100pf-100v-c0g-radial-2.54mm-c315 ok=1
+ceramic-100pf-100v-c0g-radial-2.54mm-c315 sources[0] Mouser (80-C315C101G1G): unchanged
+ceramic-100pf-100v-c0g-radial-2.54mm-c315 sources[1] Digi-Key (399-13906-ND): unchanged
+wrote: ceramic-100pf-100v-c0g-radial-2.54mm-c315
+=== ceramic-110pf-25v-c0g-radial-2.54mm-c320 ok=1
+ceramic-110pf-25v-c0g-radial-2.54mm-c320 sources[0] Mouser (80-C320C111F3G5TA): unchanged
+ceramic-110pf-25v-c0g-radial-2.54mm-c320 sources[1] Digi-Key (399-C320C111F3G5TA-ND): unchanged
+wrote: ceramic-110pf-25v-c0g-radial-2.54mm-c320
+=== ceramic-160pf-250v-c0g-radial-2.54mm-c326 ok=1
+ceramic-160pf-250v-c0g-radial-2.54mm-c326 sources[0] Mouser (80-C326C161FAG5TA): unchanged
+wrote: ceramic-160pf-250v-c0g-radial-2.54mm-c326
+=== ceramic-220pf-100v-c0g-radial-2.5mm-k221 ok=1
+ceramic-220pf-100v-c0g-radial-2.5mm-k221 sources[0] Mouser (594-K221J15C0GH5TL2): unchanged
+ceramic-220pf-100v-c0g-radial-2.5mm-k221 sources[1] Digi-Key (BC1058CT-ND): unchanged
+wrote: ceramic-220pf-100v-c0g-radial-2.5mm-k221
+=== ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472 ok=1
+ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472 sources[0] Mouser (594-S472M47Z5UP63K7R): unchanged
+ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472 sources[1] Digi-Key (S472M47Z5UP63K7R-ND): unchanged
+wrote: ceramic-4700pf-2kv-z5u-disc-12mm-7.5mm-s472
+=== ceramic-47nf-25v-c0g-radial-2.54mm-c315 ok=1
+ceramic-47nf-25v-c0g-radial-2.54mm-c315 sources[0] Mouser (80-C315C473J3G5TA): unchanged
+wrote: ceramic-47nf-25v-c0g-radial-2.54mm-c315
+=== diode-1n4148-tap-do35 ok=1
+diode-1n4148-tap-do35 sources[0] Mouser (78-1N4148-TAP): unchanged
+diode-1n4148-tap-do35 sources[1] Digi-Key (1N4148-TAPCT-ND): unchanged
+wrote: diode-1n4148-tap-do35
+=== diode-1n5819rlg-schottky-do41 ok=1
+diode-1n5819rlg-schottky-do41 sources[0] Mouser (863-1N5819RLG): unchanged
+diode-1n5819rlg-schottky-do41 sources[1] Digi-Key (1N5819RLGOSCT-ND): unchanged
+wrote: diode-1n5819rlg-schottky-do41
+=== diode-bat43-tap-schottky-do35 ok=1
+diode-bat43-tap-schottky-do35 sources[0] Mouser (78-BAT43-TAP): unchanged
+diode-bat43-tap-schottky-do35 sources[1] Digi-Key (112-BAT43-TAPCT-ND): unchanged
+wrote: diode-bat43-tap-schottky-do35
+=== electrolytic-100uf-35v-radial-6.3x11.2mm ok=1
+electrolytic-100uf-35v-radial-6.3x11.2mm sources[0] Mouser (667-ECA-1VM101I): updated, price breaks changed ($0.33 -> $0.38)
+electrolytic-100uf-35v-radial-6.3x11.2mm sources[1] Digi-Key (10-ECA-1VM101ICT-ND): unchanged
+wrote: electrolytic-100uf-35v-radial-6.3x11.2mm
+=== electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj ok=1
+electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj sources[0] Mouser (647-UPJ1V101MPD): unchanged
+electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj sources[1] Digi-Key (UPJ1V101MPD-ND): unchanged
+wrote: electrolytic-100uf-35v-radial-8x11.5mm-3.5mm-upj
+=== electrolytic-10uf-35v-radial-5x11mm ok=1
+electrolytic-10uf-35v-radial-5x11mm sources[0] Mouser (667-ECA-1VM100): unchanged
+electrolytic-10uf-35v-radial-5x11mm sources[1] Digi-Key (P5161-ND): unchanged
+wrote: electrolytic-10uf-35v-radial-5x11mm
+=== electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues ok=1
+electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues sources[0] Mouser (647-UES1H100MPM): unchanged
+electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues sources[1] Digi-Key (493-15033-ND): unchanged
+wrote: electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues
+=== electrolytic-220uf-35v-radial-8x11.5mm ok=1
+electrolytic-220uf-35v-radial-8x11.5mm sources[0] Mouser (667-ECA-1VM221): unchanged
+electrolytic-220uf-35v-radial-8x11.5mm sources[1] Digi-Key (P5166-ND): unchanged
+wrote: electrolytic-220uf-35v-radial-8x11.5mm
+=== electrolytic-22uf-35v-radial-5x11mm ok=1
+electrolytic-22uf-35v-radial-5x11mm sources[0] Mouser (647-UPJ1V220MDD): unchanged
+wrote: electrolytic-22uf-35v-radial-5x11mm
+=== electrolytic-470uf-35v-radial-10x16mm ok=1
+electrolytic-470uf-35v-radial-10x16mm sources[0] Mouser (667-ECA-1VM471): updated, price breaks changed ($0.69 -> $0.66)
+electrolytic-470uf-35v-radial-10x16mm sources[1] Digi-Key (P5168-ND): unchanged
+wrote: electrolytic-470uf-35v-radial-10x16mm
+=== hookup-wire-22awg-solid-assortment ok=1
+hookup-wire-22awg-solid-assortment sources[0] Mouser (474-PRT-11367): updated, price breaks changed ($25.33 -> $25.95)
+hookup-wire-22awg-solid-assortment sources[1] Digi-Key (1568-11367-ND): unchanged
+wrote: hookup-wire-22awg-solid-assortment
+=== ic-h11l1m-optocoupler-dip6 ok=1
+ic-h11l1m-optocoupler-dip6 sources[0] Mouser (512-H11L1M): unchanged
+ic-h11l1m-optocoupler-dip6 sources[1] Digi-Key (H11L1-MQT-ND): unchanged
+wrote: ic-h11l1m-optocoupler-dip6
+=== ic-lm2940ct-12-to220 ok=1
+ic-lm2940ct-12-to220 sources[0] Digi-Key (LM2940CT-12-ND): unchanged
+wrote: ic-lm2940ct-12-to220
+=== ic-pt2399-dip16 ok=1
+no files changed.
+=== ic-r-78e3-3-0-5-sip3 ok=1
+ic-r-78e3-3-0-5-sip3 sources[0] Mouser (919-R-78E3.3-0.5): unchanged
+ic-r-78e3-3-0-5-sip3 sources[1] Digi-Key (945-1661-5-ND): unchanged
+wrote: ic-r-78e3-3-0-5-sip3
+=== ic-sn74hc125n-dip14 ok=1
+ic-sn74hc125n-dip14 sources[0] Mouser (595-SN74HC125N): unchanged
+ic-sn74hc125n-dip14 sources[1] Digi-Key (296-1572-5-ND): unchanged
+wrote: ic-sn74hc125n-dip14
+=== knob-19mm-set-screw-6.35mm-shaft ok=1
+knob-19mm-set-screw-6.35mm-shaft sources[0] Mouser (450-AA193): unchanged
+wrote: knob-19mm-set-screw-6.35mm-shaft
+=== mosfet-lp0701n3-g-p-channel-to92 ok=1
+mosfet-lp0701n3-g-p-channel-to92 sources[0] Mouser (689-LP0701N3-G): unchanged
+mosfet-lp0701n3-g-p-channel-to92 sources[1] Digi-Key (LP0701N3-G-ND): unchanged
+wrote: mosfet-lp0701n3-g-p-channel-to92
+=== mosfet-tn0702n3-g-n-channel-to92 ok=1
+mosfet-tn0702n3-g-n-channel-to92 sources[0] Mouser (689-TN0702N3-G): unchanged
+mosfet-tn0702n3-g-n-channel-to92 sources[1] Digi-Key (TN0702N3-G-ND): unchanged
+wrote: mosfet-tn0702n3-g-n-channel-to92
+=== opamp-mcp6002-i-p-dip8 ok=1
+opamp-mcp6002-i-p-dip8 sources[0] Mouser (579-MCP6002-I/P): unchanged
+opamp-mcp6002-i-p-dip8 sources[1] Digi-Key (MCP6002-I/P-ND): unchanged
+wrote: opamp-mcp6002-i-p-dip8
+=== opamp-tlc2272acp-dip8 ok=1
+opamp-tlc2272acp-dip8 sources[0] Mouser (595-TLC2272ACP): unchanged
+opamp-tlc2272acp-dip8 sources[1] Digi-Key (296-7109-5-ND): unchanged
+wrote: opamp-tlc2272acp-dip8
+=== pin-header-1x07-2.54mm ok=1
+pin-header-1x07-2.54mm sources[0] Mouser (200-TSW10707GS): unchanged
+pin-header-1x07-2.54mm sources[1] Digi-Key (612-TSW-107-07-G-S-ND): unchanged
+wrote: pin-header-1x07-2.54mm
+=== pin-header-2position-2.54mm ok=1
+pin-header-2position-2.54mm sources[0] Mouser (200-TSW10207GS): updated, price breaks changed ($0.36 -> $0.14)
+pin-header-2position-2.54mm sources[1] Digi-Key (612-TSW-102-07-G-S-ND): updated, price breaks changed ($0.21 -> $0.19)
+wrote: pin-header-2position-2.54mm
+=== pin-header-2x02-2.54mm ok=1
+pin-header-2x02-2.54mm sources[0] Mouser (200-TSW10207GD): unchanged
+pin-header-2x02-2.54mm sources[1] Digi-Key (612-TSW-102-07-G-D-ND): unchanged
+wrote: pin-header-2x02-2.54mm
+=== pin-header-3position-2.54mm ok=1
+pin-header-3position-2.54mm sources[0] Mouser (200-TSW10307GS): unchanged
+pin-header-3position-2.54mm sources[1] Digi-Key (612-TSW-103-07-G-S-ND): unchanged
+wrote: pin-header-3position-2.54mm
+=== potentiometer-1k-linear-panel-pot ok=1
+potentiometer-1k-linear-panel-pot sources[0] Mouser (313-2000F-1K): unchanged
+wrote: potentiometer-1k-linear-panel-pot
+=== potentiometer-25k-linear-panel-pot ok=1
+potentiometer-25k-linear-panel-pot sources[0] Mouser (313-2000F-25K): unchanged
+wrote: potentiometer-25k-linear-panel-pot
+=== relay-g6k-2p-y-dc3-dpdt ok=1
+relay-g6k-2p-y-dc3-dpdt sources[0] Mouser (653-G6K-2P-Y-DC3): unchanged
+relay-g6k-2p-y-dc3-dpdt sources[1] Digi-Key (Z2658-ND): unchanged
+wrote: relay-g6k-2p-y-dc3-dpdt
+=== resistor-0r-jumper-zor-25-0207 ok=1
+resistor-0r-jumper-zor-25-0207 sources[0] Mouser (603-ZOR-25-R-520R): unchanged
+resistor-0r-jumper-zor-25-0207 sources[1] Digi-Key (13-ZOR-25-R-52-0RCT-ND): unchanged
+wrote: resistor-0r-jumper-zor-25-0207
+=== resistor-100k-metal-film-0207 ok=1
+resistor-100k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-100K): unchanged
+resistor-100k-metal-film-0207 sources[1] Digi-Key (100KXBK-ND): unchanged
+wrote: resistor-100k-metal-film-0207
+=== resistor-100r-metal-film-600mw-0207-mbb ok=1
+resistor-100r-metal-film-600mw-0207-mbb sources[0] Mouser (594-MBB02070C1000FRP): unchanged
+resistor-100r-metal-film-600mw-0207-mbb sources[1] Digi-Key (BC100ZCT-ND): unchanged
+wrote: resistor-100r-metal-film-600mw-0207-mbb
+=== resistor-10k-metal-film-0207 ok=1
+resistor-10k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-10K): unchanged
+resistor-10k-metal-film-0207 sources[1] Digi-Key (10.0KXBK-ND): unchanged
+wrote: resistor-10k-metal-film-0207
+=== resistor-10m-metal-glaze-0207-vr25 ok=1
+resistor-10m-metal-glaze-0207-vr25 sources[0] Mouser (594-5043DM10M00J): unchanged
+resistor-10m-metal-glaze-0207-vr25 sources[1] Digi-Key (BC4869CT-ND): unchanged
+wrote: resistor-10m-metal-glaze-0207-vr25
+=== resistor-10r-metal-film-1w-0207-pr01 ok=1
+resistor-10r-metal-film-1w-0207-pr01 sources[0] Mouser (594-5073NW10R00J): unchanged
+resistor-10r-metal-film-1w-0207-pr01 sources[1] Digi-Key (56-PR01000101009JR500CT-ND): unchanged
+wrote: resistor-10r-metal-film-1w-0207-pr01
+=== resistor-12k-metal-film-0207 ok=1
+resistor-12k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-12K): unchanged
+resistor-12k-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-12K-ND): unchanged
+wrote: resistor-12k-metal-film-0207
+=== resistor-130r-metal-film-0207 ok=1
+resistor-130r-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-130R): unchanged
+resistor-130r-metal-film-0207 sources[1] Digi-Key (130XBK-ND): unchanged
+wrote: resistor-130r-metal-film-0207
+=== resistor-15k-metal-film-0207 ok=1
+resistor-15k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-15K): unchanged
+resistor-15k-metal-film-0207 sources[1] Digi-Key (15.0KXBK-ND): unchanged
+wrote: resistor-15k-metal-film-0207
+=== resistor-18k-metal-film-0207 ok=1
+resistor-18k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-18K): unchanged
+resistor-18k-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-18K-ND): unchanged
+wrote: resistor-18k-metal-film-0207
+=== resistor-1k-metal-film-0207 ok=1
+resistor-1k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-1K): unchanged
+resistor-1k-metal-film-0207 sources[1] Digi-Key (1.00KXBK-ND): unchanged
+wrote: resistor-1k-metal-film-0207
+=== resistor-1k2-metal-film-0207 ok=1
+resistor-1k2-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-1K2): updated, price breaks changed ($0.10 -> $0.12)
+resistor-1k2-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-1K2-ND): unchanged
+wrote: resistor-1k2-metal-film-0207
+=== resistor-1k5-metal-film-0207 ok=1
+resistor-1k5-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-1K5): unchanged
+resistor-1k5-metal-film-0207 sources[1] Digi-Key (1.50KXBK-ND): unchanged
+wrote: resistor-1k5-metal-film-0207
+=== resistor-1m-metal-film-0207 ok=1
+resistor-1m-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-1M): unchanged
+resistor-1m-metal-film-0207 sources[1] Digi-Key (1.00MXBK-ND): unchanged
+wrote: resistor-1m-metal-film-0207
+=== resistor-1m5-metal-film-0207 ok=1
+resistor-1m5-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-1M5): unchanged
+resistor-1m5-metal-film-0207 sources[1] Digi-Key (13-MFR-25FBF52-1M5-ND): unchanged
+wrote: resistor-1m5-metal-film-0207
+=== resistor-20k-metal-film-0207 ok=1
+resistor-20k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-20K): unchanged
+resistor-20k-metal-film-0207 sources[1] Digi-Key (20.0KXBK-ND): unchanged
+wrote: resistor-20k-metal-film-0207
+=== resistor-220r-metal-film-0207 ok=1
+resistor-220r-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-220R): unchanged
+resistor-220r-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-220R-ND): unchanged
+wrote: resistor-220r-metal-film-0207
+=== resistor-22k-metal-film-0207 ok=1
+resistor-22k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-22K): unchanged
+resistor-22k-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-22K-ND): unchanged
+wrote: resistor-22k-metal-film-0207
+=== resistor-22m-metal-film-vr25-0207 ok=1
+resistor-22m-metal-film-vr25-0207 sources[0] Mouser (594-VR2522M5%): unchanged
+resistor-22m-metal-film-vr25-0207 sources[1] Digi-Key (BC4881CT-ND): unchanged
+wrote: resistor-22m-metal-film-vr25-0207
+=== resistor-22r-metal-film-0207 ok=1
+resistor-22r-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-22R): updated, price breaks changed ($0.11 -> $0.21)
+resistor-22r-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-22R-ND): updated, price breaks changed ($0.11 -> $0.10)
+wrote: resistor-22r-metal-film-0207
+=== resistor-24k-metal-film-0207 ok=1
+resistor-24k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-24K): unchanged
+resistor-24k-metal-film-0207 sources[1] Digi-Key (13-MFR-25FBF52-24K-ND): unchanged
+wrote: resistor-24k-metal-film-0207
+=== resistor-270k-metal-film-0207 ok=1
+resistor-270k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-270K): unchanged
+resistor-270k-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-270K-ND): unchanged
+wrote: resistor-270k-metal-film-0207
+=== resistor-270r-metal-film-0207 ok=1
+resistor-270r-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-270R): unchanged
+resistor-270r-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-270R-ND): unchanged
+wrote: resistor-270r-metal-film-0207
+=== resistor-2k2-metal-film-0207 ok=1
+resistor-2k2-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-2K2): unchanged
+resistor-2k2-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-2K2-ND): unchanged
+wrote: resistor-2k2-metal-film-0207
+=== resistor-2k49-metal-film-0207 ok=1
+resistor-2k49-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-2K49): unchanged
+resistor-2k49-metal-film-0207 sources[1] Digi-Key (2.49KXBK-ND): unchanged
+wrote: resistor-2k49-metal-film-0207
+=== resistor-2k7-metal-film-0207 ok=1
+resistor-2k7-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-2K7): unchanged
+resistor-2k7-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-2K7-ND): unchanged
+wrote: resistor-2k7-metal-film-0207
+=== resistor-2m2-metal-film-0207 ok=1
+resistor-2m2-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-2M2): unchanged
+resistor-2m2-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-2M2-ND): unchanged
+wrote: resistor-2m2-metal-film-0207
+=== resistor-33k-metal-film-0207 ok=1
+resistor-33k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-33K): unchanged
+resistor-33k-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-33K-ND): unchanged
+wrote: resistor-33k-metal-film-0207
+=== resistor-36k-metal-film-0207 ok=1
+resistor-36k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-36K): unchanged
+resistor-36k-metal-film-0207 sources[1] Digi-Key (13-MFR-25FBF52-36K-ND): unchanged
+wrote: resistor-36k-metal-film-0207
+=== resistor-3k3-metal-film-0207 ok=1
+resistor-3k3-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-3K3): unchanged
+resistor-3k3-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-3K3-ND): unchanged
+wrote: resistor-3k3-metal-film-0207
+=== resistor-3k9-metal-film-0207 ok=1
+resistor-3k9-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-3K9): unchanged
+resistor-3k9-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-3K9-ND): unchanged
+wrote: resistor-3k9-metal-film-0207
+=== resistor-5k1-metal-film-0207 ok=1
+resistor-5k1-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-5K1): unchanged
+resistor-5k1-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-5K1-ND): unchanged
+wrote: resistor-5k1-metal-film-0207
+=== resistor-5k6-metal-film-0207 ok=1
+resistor-5k6-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-5K6): unchanged
+resistor-5k6-metal-film-0207 sources[1] Digi-Key (MFR-25FBF52-5K6-ND): unchanged
+wrote: resistor-5k6-metal-film-0207
+=== resistor-820k-metal-film-0207 ok=1
+resistor-820k-metal-film-0207 sources[0] Mouser (603-MFR-25FBF52-820K): unchanged
+resistor-820k-metal-film-0207 sources[1] Digi-Key (13-MFR-25FBF52-820K-ND): unchanged
+wrote: resistor-820k-metal-film-0207
+=== socket-dip14-open-frame-tin-7.62mm ok=1
+socket-dip14-open-frame-tin-7.62mm sources[0] Mouser (571-1-2199298-3): unchanged
+socket-dip14-open-frame-tin-7.62mm sources[1] Digi-Key (A120348-ND): unchanged
+wrote: socket-dip14-open-frame-tin-7.62mm
+=== socket-dip16-open-frame-tin-7.62mm ok=1
+socket-dip16-open-frame-tin-7.62mm sources[0] Mouser (571-2485264-3): unchanged
+socket-dip16-open-frame-tin-7.62mm sources[1] Digi-Key (17-2485264-3-ND): unchanged
+wrote: socket-dip16-open-frame-tin-7.62mm
+=== socket-dip6-open-frame-tin-7.62mm ok=1
+socket-dip6-open-frame-tin-7.62mm sources[0] Mouser (571-1-2199298-1): unchanged
+socket-dip6-open-frame-tin-7.62mm sources[1] Digi-Key (A120346-ND): unchanged
+wrote: socket-dip6-open-frame-tin-7.62mm
+=== socket-dip8-open-frame-tin-7.62mm ok=1
+socket-dip8-open-frame-tin-7.62mm sources[0] Mouser (571-1-2199298-2): unchanged
+socket-dip8-open-frame-tin-7.62mm sources[1] Digi-Key (A120347-ND): unchanged
+wrote: socket-dip8-open-frame-tin-7.62mm
+=== socket-strip-1x20-mill-max-801-43-020 ok=1
+socket-strip-1x20-mill-max-801-43-020 sources[0] Mouser (575-80143020100120): unchanged
+wrote: socket-strip-1x20-mill-max-801-43-020
+=== socket-to92-3position-machined-2.54mm ok=1
+socket-to92-3position-machined-2.54mm sources[0] Mouser (200-SS103T2N): updated, price breaks changed ($0.76 -> $0.87)
+socket-to92-3position-machined-2.54mm sources[1] Digi-Key (612-SS-103-T-2-N-ND): updated, price breaks changed ($0.87 -> $0.78)
+wrote: socket-to92-3position-machined-2.54mm
+=== test-loop-keystone-5001 ok=1
+test-loop-keystone-5001 sources[0] Mouser (534-5001): unchanged
+test-loop-keystone-5001 sources[1] Digi-Key (36-5001-ND): unchanged
+wrote: test-loop-keystone-5001
+=== trimmer-10k-linear-rm065 ok=1
+trimmer-10k-linear-rm065 sources[0] Mouser (531-PT6KV-10K): unchanged
+trimmer-10k-linear-rm065 sources[1] Digi-Key (1993-PT6KV-103A2020-ND): unchanged
+wrote: trimmer-10k-linear-rm065
+=== trimmer-20k-linear-rm065 ok=1
+trimmer-20k-linear-rm065 sources[0] Mouser (531-PT6KV-20K): unchanged
+trimmer-20k-linear-rm065 sources[1] Digi-Key (1993-PT6KV-203A2020-ND): unchanged
+wrote: trimmer-20k-linear-rm065
+=== zener-1n5242b-12v-do35 ok=1
+zener-1n5242b-12v-do35 sources[0] Mouser (512-1N5242B): unchanged
+zener-1n5242b-12v-do35 sources[1] Digi-Key (1N5242B-ND): unchanged
+wrote: zener-1n5242b-12v-do35
+ALLDONE

@@ -1,0 +1,33 @@
+// SCRATCH, not committed: re-run io's placer with the G374 intent for seeds 1-8, the preview runs' place argv.
+import { spawnSync } from "node:child_process"
+import fs from "node:fs"
+import path from "node:path"
+import { loadPcbBoardConfig } from "/home/orion/work/audio-circuits-work/digital-pedal-platform/tools/pcb/board-config.ts"
+import { resolveToFile } from "/home/orion/work/audio-circuits-work/digital-pedal-platform/tools/pcb/resolved-intent.ts"
+import { stageBoard } from "/home/orion/work/audio-circuits-work/digital-pedal-platform/tools/pcb/run-stage.ts"
+import { grade } from "/home/orion/work/audio-circuits-work/digital-pedal-platform/tools/pcb/grade-cli.ts"
+
+const REPO = "/home/orion/work/audio-circuits-work/digital-pedal-platform"
+const BOARD = path.join(REPO, "drafted/h7-seed-stack/h7-seed-stack-io")
+const OUT = process.env.OUT ?? "/tmp/g374-scratch" // where the scratch boards go; never under the repository
+const config = loadPcbBoardConfig(BOARD)
+const seed = Number(process.argv[2])
+const run = JSON.parse(fs.readFileSync(path.join(BOARD, "runs", String(seed), "run.json"), "utf8"))
+const step = run.steps.find((s: { name: string }) => s.name === "place-seed")
+const dir = path.join(OUT, String(seed))
+fs.rmSync(dir, { recursive: true, force: true })
+fs.cpSync(path.join(BOARD, "runs", String(seed), "seed-input"), path.join(dir, "seed-input"), { recursive: true })
+const input = path.join(dir, "seed-input", "h7-seed-stack-io.kicad_pcb")
+const resolved = resolveToFile(input, config.intent!, path.join(dir, "resolved-intent.json"), config.rules!)
+const seeded = path.join(dir, "seeded.kicad_pcb")
+const old: string[] = step.argv
+// the same argv, with only the input, output and intent paths replaced
+const argv = old.map((a, i) => (i === 2 ? input : i === 3 ? seeded : old[i - 1] === "--intent" ? resolved : a))
+const diff = old.map((a, i) => [a, argv[i]]).filter(([a, b]) => a !== b)
+const done = spawnSync(argv[0]!, argv.slice(1), { cwd: step.cwd, encoding: "utf8", maxBuffer: 1 << 26 })
+fs.writeFileSync(path.join(dir, "place-seed.log"), `$ ${argv.join(" ")}\n${done.stdout}${done.stderr}\nEXIT=${done.status}\n`)
+const placed = stageBoard(config, seeded, path.join(dir, "placement"))
+const g = grade(REPO, placed, config.intent!, config.rules!, path.join(dir, "placement-grade"))
+fs.writeFileSync(path.join(dir, "placement-grade.log"), g.output)
+const lines = g.output.split("\n").filter((l) => /zone_containment|decap_distance|zone_exclusive|rules_run|JSON_SUMMARY/.test(l))
+console.log(JSON.stringify({ seed, placeExit: done.status, argvChanged: diff.length, gradeExit: g.status, lines }))

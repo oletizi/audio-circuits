@@ -1,0 +1,122 @@
+{
+  "id": "diode-1n5819-panjit-r2-00001-schottky-do41",
+  "kind": "diode",
+  "description": "1N5819 1 A 40 V Schottky rectifier, axial DO-41, Panjit order code 1N5819_R2_00001 (13 inch tape and reel; sold cut from the reel)",
+  "manufacturer": "Panjit",
+  "mpn": "1N5819_R2_00001",
+  "specs": {
+    "volts": 40,
+    "package": "DO-41",
+    "device": "1N5819"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.panjit.com.tw/upload/datasheet/1N5817_SERIES.pdf",
+      "note": "Panjit 1N5817~1N5819 datasheet (REV.08, April 20, 2016, fetched 2026-12-30): title '1N5817~1N5819 SCHOTTKY BARRIER RECTIFIERS'; page 2, 'Part No_packing code_Version' (1N5817_R2_00001: R = tape and reel, 2 = 13 inch, 00001 = HF version code) shows how the order code is formed from the part name; the listing 1N5819_R2_00001 is the 1N5819 in that packing. The datasheet's printed examples list only the 1N5817 codes, so the 1N5819 order code rests on that naming rule and on Digi-Key's listing of 1N5819_R2_00001 (datasheet link: this PDF). Supplier APIs 2026-12-30: exact match for 1N5819_R2_00001."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.panjit.com.tw/upload/datasheet/1N5817_SERIES.pdf",
+      "note": "Panjit 1N5817~1N5819 datasheet (REV.08, April 20, 2016, fetched 2026-12-30): title '1N5817~1N5819 SCHOTTKY BARRIER RECTIFIERS'; page 2, 'Part No_packing code_Version' (1N5817_R2_00001: R = tape and reel, 2 = 13 inch, 00001 = HF version code) shows how the order code is formed from the part name; the listing 1N5819_R2_00001 is the 1N5819 in that packing. The datasheet's printed examples list only the 1N5817 codes, so the 1N5819 order code rests on that naming rule and on Digi-Key's listing of 1N5819_R2_00001 (datasheet link: this PDF)."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.panjit.com.tw/upload/datasheet/1N5817_SERIES.pdf",
+      "note": "Panjit 1N5817~1N5819 datasheet (REV.08, April 20, 2016, fetched 2026-12-30), Maximum Ratings table: VRRM 20 / 30 / 40 V for 1N5817 / 1N5818 / 1N5819, so 40 V for the 1N5819. The board's 12.6 V rail needs at most that."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.panjit.com.tw/upload/datasheet/1N5817_SERIES.pdf",
+      "note": "Panjit 1N5817~1N5819 datasheet (REV.08, April 20, 2016, fetched 2026-12-30), MECHANICAL DATA: 'Case: DO-41 Molded plastic', 'Terminals: Axial leads'."
+    }
+  ],
+  "why": "Panjit 1N5819_R2_00001: the 1N5819 (1 A, 40 V Schottky) in a DO-41 axial body, the same device and body as the 1N5819RLG now fitted for the VIN_MOD reverse-polarity position; leads are bent to the footprint's 10.16 mm pitch on the bench, as for every axial part. Digi-Key sells it cut tape (3757-1N5819_R2_00001CT-ND); Mouser lists it (241-1N5819_R2_00001) with lifecycle and stocking unknown and stock 0, so only the Digi-Key source qualifies.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/panjit-international-inc/1N5819-R2-00001/15796595",
+      "sku": "3757-1N5819_R2_00001CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1216
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1057
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.07752
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Panjit/1N5819_R2_00001?qs=sPbYRqrBIVldPcisZhjLpQ%3D%3D",
+      "sku": "241-1N5819_R2_00001",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.122
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.106
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.078
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.07
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.049
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.041
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.04
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "unknown",
+        "stocking": "unknown",
+        "text": "Availability: None",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+// Scratch replica of tools/pcb/run-layout.ts routeAndCheck (HEAD, read only) for the h7 Seed stack's seed board, from a
+// preview run's own boards, with the route passes given by a variant spec. Writes only under <outRoot>.
+// Usage: bun driver.ts <seed> <variantName> <spec.json> <outRoot>
+// spec: { start: "poured"|"placement", passes: [{ name, nets: string[] | "REST", layers?: string[], vc: string, extra?: string[] }],
+//         closing: boolean, closingVc: string, pourAfter: boolean }
+//   nets "REST" = "*" plus a "!" hands-off pattern for every net an earlier pass connected (the runner's secondPassNets).
+//   pourAfter: the GND pour (route_planes.py, the run's own pour argv) runs on the routed+closed board, not before routing;
+//   /GND is then left out of every route pass ("!/GND") and out of the closing pass's scope.
+import fs from "node:fs"
+import path from "node:path"
+import { spawnSync } from "node:child_process"
+const REPO = "/home/orion/work/audio-circuits-work/digital-pedal-platform"
+const T = `${REPO}/tools/pcb`
+const { loadPcbBoardConfig } = await import(`${T}/board-config.ts`)
+const { fill, loadEngine, runStep, template } = await import(`${T}/engine-invocations.ts`)
+const { runChecks } = await import(`${T}/run-checks.ts`)
+const { finePassGridStep, firstPassVerdict, secondPassNets, literalNetPattern } = await import(`${T}/route-order.ts`)
+const { drcOpenNets } = await import(`${T}/closing-scope.ts`)
+const { closingStep } = await import(`${T}/run-closing.ts`)
+const { panelFor, stageBoard } = await import(`${T}/run-stage.ts`)
+const { defaultKicadCli } = await import(`${REPO}/lib/kicad/install.ts`)
+const LIB = path.join(import.meta.dir, "lib")
+
+const [seedS, variant, specPath, outRoot] = process.argv.slice(2)
+const spec = JSON.parse(fs.readFileSync(specPath!, "utf8"))
+const config = loadPcbBoardConfig(`${REPO}/drafted/h7-seed-stack/h7-seed-stack-seed`)
+const runDir = path.join(REPO, "drafted/h7-seed-stack/h7-seed-stack-seed/runs", seedS!)
+const run = JSON.parse(fs.readFileSync(path.join(runDir, "run.json"), "utf8"))
+const dir = path.join(outRoot!, seedS!, variant!)
+fs.rmSync(dir, { recursive: true, force: true })
+const steps = path.join(dir, "steps"); const logDir = path.join(dir, "logs")
+fs.mkdirSync(steps, { recursive: true }); fs.mkdirSync(logDir, { recursive: true })
+const engine = loadEngine(REPO)
+const policy = config.policy
+const cwd = path.join(engine.repoRoot, ".tools/krt")
+const runRoute = run.steps.find((s: any) => s.name === "route")
+const runPour = run.steps.find((s: any) => s.name === "pour")
+// The run's own route argv after "--nets ... " : from --fab-overrides on, with --via-cost replaced.
+const tail0: string[] = runRoute.argv.slice(runRoute.argv.indexOf("--fab-overrides"))
+const vcAt = tail0.indexOf("--via-cost")
+const tailFor = (vc: string) => { const t = [...tail0]; if (vcAt >= 0) t.splice(vcAt, 2); return vc === "default" ? t : [...t, "--via-cost", vc] }
+const argvFor = (vc: string, extraAll: readonly string[]) => (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] =>
+  [runRoute.argv[0], runRoute.argv[1], input, "--output", output, "--nets", ...nets, ...tailFor(vc), ...extraAll, ...extra]
+const placement = path.join(runDir, "placement", `${config.basename}.kicad_pcb`)
+const result: Record<string, unknown> = { seed: Number(seedS), variant, spec }
+const write = () => fs.writeFileSync(path.join(dir, "result.json"), JSON.stringify(result, null, 2))
+const routeLogs: { label: string; output: string }[] = []
+const routeProjects: { label: string; project: string }[] = []
+const engineProjects: { label: string; project: string }[] = []
+const engineLogs: { label: string; output: string }[] = []
+let input: string
+if (spec.start === "poured") {
+  input = path.join(steps, "poured.kicad_pcb")
+  fs.copyFileSync(path.join(runDir, "steps", "poured.kicad_pcb"), input)
+  fs.copyFileSync(path.join(runDir, "steps", "poured.kicad_pro"), path.join(steps, "poured.kicad_pro"))
+  engineProjects.push({ label: "pour", project: path.join(steps, "poured.kicad_pro") })
+  engineLogs.push({ label: "pour", output: fs.readFileSync(path.join(runDir, "logs", "pour.log"), "utf8") })
+} else {
+  input = stageBoard(config, placement, path.join(dir, "start"))
+}
+const gnd = config.pourSubject?.groundNet ?? "/GND"
+const noGnd = spec.pourAfter ? [`!${literalNetPattern(gnd)}`] : []
+const connected = new Set<string>()
+const passes: unknown[] = []
+const t0 = Date.now()
+for (const [i, pass] of (spec.passes as any[]).entries()) {
+  const out = path.join(steps, `routed-${i}.kicad_pcb`)
+  let nets: readonly string[]
+  if (pass.nets === "REST") nets = [...secondPassNets([...connected]), ...noGnd]
+  else nets = [...pass.nets.map(literalNetPattern), ...[...connected].map((n) => `!${literalNetPattern(n)}`), ...noGnd]
+  const extra = [...(pass.layers ? ["--layers", ...pass.layers] : []), ...(pass.extra ?? [])]
+  const t = Date.now()
+  const r = runStep(`route-${i}-${pass.name}`, argvFor(pass.vc, extra)(input, out, nets, []), cwd, logDir)
+  const rec: Record<string, unknown> = { name: pass.name, exit: r.exit, seconds: (Date.now() - t) / 1000, argv: r.argv }
+  passes.push(rec)
+  routeLogs.push({ label: `route-${i}`, output: r.output })
+  routeProjects.push({ label: `route-${i}`, project: out.replace(/\.kicad_pcb$/, ".kicad_pro") })
+  if (r.exit !== 0 || !fs.existsSync(out)) { result.passes = passes; result.stoppedAt = `route-${i}`; write(); process.exit(0) }
+  if (pass.nets !== "REST") {
+    const v = firstPassVerdict(pass.nets, r.output, r.log)
+    rec.connected = v.connected; rec.open = v.open
+    for (const n of v.connected) connected.add(n)
+  }
+  const m = spawnSync("python3", [path.join(LIB, "measure.py"), out], { encoding: "utf8" })
+  rec.viasAfter = (Object.values(JSON.parse(m.stdout))[0] as any).vias
+  input = out
+}
+result.passes = passes
+result.routeSeconds = (Date.now() - t0) / 1000
+const gridStep = finePassGridStep(policy)
+const t1 = Date.now()
+let closed = input
+if (spec.closing) {
+  const closing = closingStep(
+    { routed: input, gridStep, steps, cwd, logDir, template: { operation: "routing", label: "route the fixture nets" }, keepNote: null },
+    {
+      argvFor: argvFor(spec.closingVc, spec.closingExtra ?? []),
+      run: (name: string, argv: readonly string[], c: string, l: string) =>
+        runStep(name, spec.pourAfter ? argv.flatMap((a) => (a === "--fab-overrides" ? [...noGnd, a] : [a])) : argv, c, l),
+      openNets: (board: string, all: readonly string[]) => {
+        const s = drcOpenNets(stageBoard(config, board, path.join(dir, "closing-scope")), all)
+        return spec.pourAfter ? { ...s, nets: s.nets.filter((n: string) => n !== gnd) } : s
+      },
+    },
+  )
+  result.closing = { nets: closing.ran ? closing.step.argv : null, exit: closing.step.exit, refused: closing.refused, deviation: closing.step.deviation, seconds: (Date.now() - t1) / 1000 }
+  if (closing.ran) { routeLogs.push({ label: "route-closing", output: closing.ran.output }); routeProjects.push({ label: "route-closing", project: closing.ran.project }) }
+  if (closing.stoppedAt !== null) { result.stoppedAt = closing.stoppedAt; write(); process.exit(0) }
+  closed = closing.board
+}
+// POST-PASS (spec.reroute = { vc, extra }): rip and re-route, at spec.reroute.vc, every net that carries a via on the
+// routed board (route.py --force-reroute; --rip-existing-nets "*" lets it rip what blocks it), the rest hands-off.
+if (spec.reroute) {
+  const vn = JSON.parse(spawnSync("python3", [path.join(LIB, "vianets.py"), closed], { encoding: "utf8" }).stdout)
+  const viaNets = Object.keys(vn.perNet).filter((n) => n !== gnd)
+  const out = path.join(steps, "rerouted.kicad_pcb")
+  const t = Date.now()
+  const r = runStep("route-reroute", argvFor(spec.reroute.vc, [...(spec.reroute.extra ?? [])])(closed, out, [...viaNets.map(literalNetPattern), ...noGnd], ["--force-reroute"]), cwd, logDir)
+  result.reroute = { nets: viaNets, viasIn: vn.vias, exit: r.exit, seconds: (Date.now() - t) / 1000 }
+  routeLogs.push({ label: "route-reroute", output: r.output })
+  routeProjects.push({ label: "route-reroute", project: out.replace(/\.kicad_pcb$/, ".kicad_pro") })
+  if (r.exit !== 0 || !fs.existsSync(out)) { result.stoppedAt = "route-reroute"; write(); process.exit(0) }
+  closed = out
+}
+result.viasBeforePour =(Object.values(JSON.parse(spawnSync("python3", [path.join(LIB, "measure.py"), closed], { encoding: "utf8" }).stdout))[0] as any).vias
+if (spec.pourAfter) {
+  const pourIn = stageBoard(config, closed, path.join(dir, "prepour"))
+  const pourOut = path.join(steps, "poured-late.kicad_pcb")
+  const a: string[] = [...runPour.argv]
+  a[2] = pourIn; a[3] = pourOut
+  const p = runStep("pour-late", a, cwd, logDir)
+  result.pourLate = { exit: p.exit, argv: p.argv }
+  if (p.exit !== 0 || !fs.existsSync(pourOut)) { result.stoppedAt = "pour-late"; write(); process.exit(0) }
+  engineProjects.push({ label: "pour", project: pourOut.replace(/\.kicad_pcb$/, ".kicad_pro") })
+  engineLogs.push({ label: "pour", output: p.output })
+  closed = pourOut
+}
+const final = stageBoard(config, closed, path.join(dir, "final"))
+const refillT = template(engine, "zone-refill", "refill zones and save the board (kicad-cli, not the engine)")
+const refillArgv = [...fill(engine, refillT, { report: path.join(dir, "final", "refill-drc.rpt"), board: final })]
+refillArgv[0] = defaultKicadCli()
+const refill = runStep("refill", refillArgv, path.join(engine.repoRoot, refillT.cwd), logDir)
+if (refill.exit !== 0) { result.stoppedAt = "refill"; write(); process.exit(0) }
+const checks = await runChecks({
+  config, repoRoot: engine.repoRoot, final, placement, panel: await panelFor(config, final), logDir,
+  engineProjects: [...engineProjects, ...routeProjects], engineLogs: [...engineLogs, ...routeLogs],
+  enginePython: engine.python, engineDir: engine.dir, routeKeepouts: [],
+})
+result.checks = checks.map((c: any) => ({ name: c.name, status: c.status, detail: String(c.detail ?? "").slice(0, 600) }))
+const failing = checks.filter((c: any) => c.status !== "pass").map((c: any) => `${c.name}:${c.status}`)
+result.failing = failing
+const meas = JSON.parse(spawnSync("python3", [path.join(LIB, "measure.py"), final], { encoding: "utf8" }).stdout)
+result.measure = Object.values(meas)[0]
+const pour = JSON.parse(spawnSync("python3", [path.join(LIB, "pourarea.py"), final], { encoding: "utf8" }).stdout || "null")
+result.pourArea = pour
+write()
+console.log(JSON.stringify({ seed: seedS, variant, vias: (result.measure as any).vias, routeSeconds: result.routeSeconds, closingSeconds: (result.closing as any)?.seconds ?? null, failing, pour }))

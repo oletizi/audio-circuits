@@ -1,0 +1,130 @@
+{
+  "purchasing": {
+    "mode": "prototype",
+    "shrinkage": 0.1,
+    "stockQuantity": 100,
+    "maxStockUnitPrice": 0.15,
+    "maxStockOverage": 0.5
+  },
+  "lines": {
+    "capacitor 10uF C_Radial_D8.0mm_H11.5mm_P3.50mm [audio-coupling dielectric=C0G|film|bipolar-electrolytic]": {
+      "part": "electrolytic-10uf-50v-bipolar-radial-8x11.5mm-3.5mm-ues",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "capacitor 220pF C_Disc_D5.0mm_W2.5mm_P2.50mm [audio-precision dielectric=C0G]": {
+      "part": "ceramic-220pf-50v-c0g-radial-2.5mm-tdk-fg18",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "capacitor 22uF CP_Radial_D5.0mm_P2.00mm [audio-coupling tol<=20%]": {
+      "part": "electrolytic-22uf-25v-radial-5x11mm-2mm-esk",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "capacitor .1uF C_Disc_D5.0mm_W2.5mm_P2.50mm [supply]": {
+      "part": "ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "capacitor 10uF CP_Radial_D5.0mm_P2.00mm [supply]": {
+      "part": "electrolytic-10uf-35v-radial-5x11mm-2mm-esh",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "connector TSW-103-07-G-S PinHeader_1x03_P2.54mm_Vertical [footprint]": {
+      "part": "pin-header-3position-2.54mm-amphenol-g800w",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 1M R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
+      "part": "resistor-1m-carbon-film-cfr-25jr-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 20K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
+      "part": "resistor-20k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 36K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-precision]": {
+      "part": "resistor-36k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 100K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
+      "part": "resistor-100k-carbon-film-cf14-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 100R R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [audio-coupling]": {
+      "part": "resistor-100r-metal-film-600mw-0207-mf0-fre52",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 33K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]": {
+      "part": "resistor-33k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 24K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [precision-reference]": {
+      "part": "resistor-24k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "potentiometer 20K linear PT6KV-203A2020 Potentiometer_Runtron_RM-065_Vertical [envelope:PT6KV-203A2020]": {
+      "part": "trimmer-20k-linear-rm065",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "opamp TLC2272ACP DIP-8_W7.62mm [envelope:TLC2272A]": {
+      "part": "opamp-tlc2272acp-dip8",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    }
+  },
+  "extras": [
+    {
+      "quantity": 2,
+      "why": "DIP-8 socket (7.62 mm rows) under U6 and U7 (TLC2272ACP, DIP-8_W7.62mm); the owner approved DIP sockets under every DIP part on the h7 Seed stack (plan \"Parts lists for every board\", stack calls the owner approved)",
+      "requirement": {
+        "kind": "accessory",
+        "specs": {
+          "pins": 8,
+          "rowSpacingMm": 7.62,
+          "pitchMm": 2.54
+        },
+        "why": "a DIP-8 socket at 7.62 mm row spacing, to hold the DIP-8 part on its footprint"
+      },
+      "part": "socket-dip8-open-frame-tin-7.62mm",
+      "site": "Mouser",
+      "selected": "2026-12-30"
+    }
+  ],
+  "excluded": [
+    {
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    },
+    {
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    }
+  ],
+  "chosenFor": "boards/h7-seed-stack-set"
+}

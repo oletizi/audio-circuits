@@ -5,7 +5,7 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 
 const FIXTURES_DIR = path.join(import.meta.dir, "../fixtures/suppliers")
 
@@ -24,7 +24,6 @@ export const KEYWORD_10UF = fixture("digikey-keyword-10uf-35v-radial.json")
 export const KEYWORD_2N3904 = fixture("digikey-keyword-2n3904.json")
 
 export const CREDENTIALS = { clientId: "FAKE-CLIENT-ID-71b2", clientSecret: "FAKE-SECRET-90d4e" }
-export const TODAY = () => "2026-10-09"
 
 export interface SentRequest {
   readonly url: string

@@ -16,7 +16,7 @@
  * one line of user configuration can reach every installed library. NO COUNT OF
  * THEM BELONGS HERE: how many a machine resolves is a property of that machine,
  * and a figure in a comment is a transcription with a date on it.
- * `tests/pcb/update-from-schematic.test.ts` asserts that the end-to-end run
+ * `integration/pcb/update-from-schematic.test.ts` asserts that the end-to-end run
  * resolves some, which is the part that must not silently become zero.
  * Recursion is guarded by a visited set of REAL paths, so a table that includes
  * itself (directly or through a symlink) terminates instead of looping.

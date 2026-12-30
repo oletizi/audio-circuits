@@ -44,7 +44,7 @@ test("a page's port nets are marked: port name, parent net, the block's pins, an
 
 test("a private net is named by its UNPREFIXED model name, so both pages carry the same text FB", () => {
   // The model names them a_FB and b_FB; the page names each FB. The positive control in
-  // tests/circuits/two-block-project.test.ts depends on this: two local labels of one text on two
+  // integration/circuits/two-block-project.test.ts depends on this: two local labels of one text on two
   // sheets must stay two nets.
   expect(page("a").intent.nets).toEqual([
     { name: "FB", kind: "signal", pins: ["C1.1", "R1.2", "R2.1"] },

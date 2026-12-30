@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="1240" viewBox="0 0 1250 1240" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="90" y="50" font-size="30" fill="#1b1b1b" font-weight="700" text-anchor="start">h7 Seed stack, io board: placement zones, 65 x 100 mm</text>
+<text x="90" y="88" font-size="20" fill="#444444" font-weight="400" text-anchor="start">Seen from the parts' face, which faces away from the panel: the panel's left is on the right here.</text>
+<rect x="90" y="130" width="585" height="900" fill="#f6f1e1" stroke="#6b5b2e" stroke-width="4"/>
+<rect x="90" y="130" width="380.88" height="453.78" fill="#b8860b" fill-opacity="0.13" stroke="#b8860b" stroke-width="3"/>
+<rect x="470.88" y="130" width="204.12" height="198" fill="#7f8c8d" fill-opacity="0.13" stroke="#7f8c8d" stroke-width="3"/>
+<rect x="470.88" y="328" width="204.12" height="702" fill="#d35400" fill-opacity="0.13" stroke="#d35400" stroke-width="3"/>
+<rect x="90" y="583.78" width="90" height="446.22" fill="#c0392b" fill-opacity="0.13" stroke="#c0392b" stroke-width="3"/>
+<rect x="270" y="583.78" width="200.88" height="446.22" fill="#8e44ad" fill-opacity="0.13" stroke="#8e44ad" stroke-width="3"/>
+<rect x="103.5" y="143.5" width="54.72" height="329.04" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<rect x="560.7" y="143.5" width="54.72" height="740.52" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<text x="103.5" y="120" font-size="15" fill="#333333" font-weight="700" text-anchor="start">bus header J38 (audio) and J39 (digital), locked - each part's column 1 at this top end</text>
+<circle cx="211.5" cy="256" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="211.5" cy="256" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="508.5" cy="256" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="508.5" cy="256" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="508.5" cy="490" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="508.5" cy="490" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="211.5" cy="490" r="31.5" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="2"/>
+<circle cx="211.5" cy="490" r="14.4" fill="#ffffff" stroke="#1b1b1b" stroke-width="2"/>
+<text x="98" y="505.05" font-size="15.513605442176868" fill="#b8860b" font-weight="700" text-anchor="start">EXPRESSION</text>
+<text x="98" y="525.22" font-size="15.513605442176868" fill="#b8860b" font-weight="400" text-anchor="start">C80 C81 C82 C83 C84 D10 D11 R111 R112 R113</text>
+<text x="98" y="545.39" font-size="15.513605442176868" fill="#b8860b" font-weight="400" text-anchor="start">R114 R115 R116 R117 R118 R119 U17</text>
+<text x="478.88" y="426.64" font-size="-62.900000000000006" fill="#7f8c8d" font-weight="700" text-anchor="start">SPARE PINS</text>
+<text x="478.88" y="344.87" font-size="-62.900000000000006" fill="#7f8c8d" font-weight="400" text-anchor="start">J21</text>
+<text x="478.88" y="505.54" font-size="15.996598639455781" fill="#d35400" font-weight="700" text-anchor="start">USB data and shield</text>
+<text x="478.88" y="526.33" font-size="15.996598639455781" fill="#d35400" font-weight="400" text-anchor="start">C87 C88 J20 R130 R131</text>
+<text x="478.88" y="547.13" font-size="15.996598639455781" fill="#d35400" font-weight="400" text-anchor="start">R132 R133 R134</text>
+<text x="98" y="601.22" font-size="9.438775510204081" fill="#c0392b" font-weight="700" text-anchor="start">MIDI IN (opto)</text>
+<text x="98" y="613.49" font-size="9.438775510204081" fill="#c0392b" font-weight="400" text-anchor="start">C86 D12</text>
+<text x="98" y="625.76" font-size="9.438775510204081" fill="#c0392b" font-weight="400" text-anchor="start">R128</text>
+<text x="98" y="638.03" font-size="9.438775510204081" fill="#c0392b" font-weight="400" text-anchor="start">R129 U19</text>
+<text x="278" y="607.5" font-size="15.721088435374147" fill="#8e44ad" font-weight="700" text-anchor="start">MIDI OUT</text>
+<text x="278" y="627.94" font-size="15.721088435374147" fill="#8e44ad" font-weight="400" text-anchor="start">C85 Q5 R120 R121 R122</text>
+<text x="278" y="648.38" font-size="15.721088435374147" fill="#8e44ad" font-weight="400" text-anchor="start">R123 R124 R125 R126</text>
+<text x="278" y="668.81" font-size="15.721088435374147" fill="#8e44ad" font-weight="400" text-anchor="start">R127 U18</text>
+<text x="675" y="1056" font-size="17" fill="#1b1b1b" font-weight="700" text-anchor="end">this edge is under the panel's LEFT side</text>
+<text x="90" y="1080" font-size="17" fill="#1b1b1b" font-weight="700" text-anchor="start">this edge is under the panel's RIGHT side</text>
+<rect x="90" y="1106" width="26" height="22" fill="#555555" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<text x="130" y="1124" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">grey: the bus header's two sockets, locked on every board</text>
+<rect x="90" y="1138" width="26" height="22" fill="#c62828" fill-opacity="0.35" stroke="#c62828" stroke-width="2"/>
+<text x="130" y="1156" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">red: the four standoff holes and their 7.0 mm washer keep-outs</text>
+<rect x="90" y="1170" width="26" height="22" fill="#f6f1e1" fill-opacity="0.35" stroke="#f6f1e1" stroke-width="2"/>
+<text x="130" y="1188" font-size="19" fill="#1b1b1b" font-weight="400" text-anchor="start">coloured areas: the zones, all on the parts' face, each with the parts it holds</text>
+</svg>

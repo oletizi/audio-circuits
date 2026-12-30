@@ -26,6 +26,7 @@ import { runStep } from "./engine-invocations.ts"
 import { layoutChecks } from "./run-checks-layout.ts"
 import { excuseParity } from "./parity-excuse.ts"
 import type { ReportItem } from "./drc-report.ts"
+import { keepoutVerdict, ROUTE_KEEPOUT_CHECK, surveyRouteKeepouts, type AppliedRouteKeepout } from "./route-keepouts.ts"
 
 export type CheckStatus = "pass" | "fail" | "refused"
 
@@ -75,6 +76,11 @@ export interface CheckContext {
   readonly engineLogs: readonly { readonly label: string; readonly output: string }[]
   readonly enginePython: string
   readonly engineDir: string
+  /**
+   * The keep-outs the run drew before routing (G370, `./route-keepouts.ts`). Only a layout run has them; a board that
+   * declares keep-outs and a context without them refuses the `route-keepouts` check rather than skipping it.
+   */
+  readonly routeKeepouts?: readonly AppliedRouteKeepout[]
 }
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error))
@@ -214,6 +220,21 @@ export function pourMeasurement(config: PcbBoardConfig, board: string): CheckRes
   }
 }
 
+/** The run-only checks a board's declarations add, in `runChecks` order: `route-keepouts` when it declares keep-outs. */
+export function declaredRunCheckNames(config: PcbBoardConfig): readonly string[] {
+  return (config.routeKeepouts ?? []).length > 0 ? [ROUTE_KEEPOUT_CHECK] : []
+}
+
+/** G370: every keep-out the run drew is still on the final board as drawn, and no track or via of any net is in it. */
+export function routeKeepoutsCheck(ctx: CheckContext): CheckResult {
+  const declared = ctx.config.routeKeepouts ?? []
+  const applied = ctx.routeKeepouts
+  if (applied === undefined) return { name: ROUTE_KEEPOUT_CHECK, status: "refused", detail: `the board declares ${declared.length} keep-out(s) and the run recorded none it drew` }
+  if (applied.length !== declared.length) return { name: ROUTE_KEEPOUT_CHECK, status: "fail", detail: `the board declares ${declared.length} keep-out(s) and the run drew ${applied.length}` }
+  const verdict = keepoutVerdict(surveyRouteKeepouts(ctx.final, applied, ctx.logDir))
+  return { name: ROUTE_KEEPOUT_CHECK, ...verdict }
+}
+
 /** KiCad 10.0.5's per-type finding cap (drc_engine.cpp ERROR_LIMIT; decisions.md's Task 6d findings measured it). */
 export const KICAD_PER_TYPE_CAP = 199
 
@@ -263,6 +284,7 @@ export async function runChecks(ctx: CheckContext): Promise<readonly CheckResult
   out.push(await guarded("engine-project-fab-standard", () => engineProjects(ctx)))
   out.push(await guarded("engine-connected", () => engineConnected(ctx)))
   out.push(await guarded("routed-survey", () => routedSurvey(ctx)))
+  for (const name of declaredRunCheckNames(ctx.config)) out.push(await guarded(name, () => routeKeepoutsCheck(ctx)))
   out.push(...(await layoutChecks(ctx)))
   return applyParityCap(out, capped)
 }

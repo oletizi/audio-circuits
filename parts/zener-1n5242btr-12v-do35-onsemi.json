@@ -1,0 +1,120 @@
+{
+  "id": "zener-1n5242btr-12v-do35-onsemi",
+  "kind": "diode",
+  "description": "1N5242B 12 V 500 mW zener diode, DO-35, onsemi tape and reel order code 1N5242BTR",
+  "manufacturer": "onsemi",
+  "mpn": "1N5242BTR",
+  "specs": {
+    "package": "DO-35",
+    "device": "1N5242B"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5242BTR?qs=SSucg2PyLi4Idifx%2FG0XLg%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: exact match for 1N5242BTR (onsemi), Mouser part 512-1N5242BTR, 'Zener Diodes 12V 0.5W Zener'; Digi-Key 1N5242BFSCT-ND (onsemi, cut tape)."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/1N5242BTR/977598",
+      "note": "Digi-Key Product Information API, 2026-12-27: 1N5242BFSCT-ND (onsemi, cut tape): Package / Case DO-204AH, DO-35, Axial; Voltage - Zener (Nom) 12 V; Tolerance +-5%; Power - Max 500 mW."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.onsemi.com/pdf/datasheet/1n5221b-d.pdf",
+      "note": "onsemi 1N5221B-1N5252B datasheet: electrical row '1N5242B  11.400  12.0  12.600'; ordering table row '1N5242BTR  5000 / Tape and Reel' - the 1N5242B die on tape."
+    }
+  ],
+  "why": "onsemi's tape-and-reel 1N5242B (order code 1N5242BTR), the same silicon and datasheet as the fitted bulk 1N5242B, priced the same at 100 at both sites (Digi-Key cut tape). Same device as the envelope names. No volts spec: the zener voltage is not a reverse rating, as in the bulk entry.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/1N5242BTR?qs=SSucg2PyLi4Idifx%2FG0XLg%3D%3D",
+      "sku": "512-1N5242BTR",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.076
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.063
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.048
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.045
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.044
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.03
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.024
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.023
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 20797 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/1N5242BTR/977598",
+      "sku": "1N5242BFSCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.106
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0756
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0656
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.04756
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

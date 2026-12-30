@@ -1,0 +1,120 @@
+{
+  "id": "zener-1n5242b-tr-12v-do35-vishay",
+  "kind": "diode",
+  "description": "1N5242B 12 V 500 mW zener diode, DO-35, Vishay tape and reel order code 1N5242B-TR",
+  "manufacturer": "Vishay Semiconductors",
+  "mpn": "1N5242B-TR",
+  "specs": {
+    "package": "DO-35",
+    "device": "1N5242B"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/1N5242B-TR?qs=TNTIDjy6APqyVOe5nBmaTA%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: exact match for 1N5242B-TR (Vishay Semiconductors), Mouser part 78-1N5242B, 'Zener Diodes 12 Volt 0.5 Watt'; Digi-Key 1N5242BVSCT-ND (Vishay General Semiconductor - Diodes Division, cut tape)."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.vishay.com/docs/85588/1n5221.pdf",
+      "note": "Vishay datasheet 85588: mechanical data case 'DO-35 (DO-204AH)'; package dimensions 'DO-35 (DO-204AH)_1N52xx'. Digi-Key 2026-12-27: Package / Case DO-204AH, DO-35, Axial."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.vishay.com/docs/85588/1n5221.pdf",
+      "note": "Vishay datasheet 85588: electrical characteristics row '1N5242  12  20 mA ...  600 ohm'; ordering code 1N5242B-TR from the '1N5221B to 1N5267B-series-TR' row."
+    }
+  ],
+  "why": "Vishay's tape-and-reel 1N5242B-TR, 12 V +-5 % 500 mW in DO-35, the same device as the envelope names from a second maker. About three times the onsemi price at 100 (0.19), kept as a second maker with deep stock at both sites.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-Semiconductors/1N5242B-TR?qs=TNTIDjy6APqyVOe5nBmaTA%3D%3D",
+      "sku": "78-1N5242B",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.49
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.217
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.19
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.142
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.135
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.126
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.11
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.089
+        },
+        {
+          "quantity": 20000,
+          "unitPrice": 0.077
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 32302 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-general-semiconductor-diodes-division/1N5242B-TR/3104109",
+      "sku": "1N5242BVSCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.49
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.3
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.217
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1898
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.14192
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

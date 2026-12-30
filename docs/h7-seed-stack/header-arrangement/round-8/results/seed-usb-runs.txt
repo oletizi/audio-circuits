@@ -1,0 +1,4 @@
+rotation 0, J1 (21, 38): Seed pin 36 at (36.24, 48.16): USB_DP (odd row) 37.35, USB_DM (even row) 36.03
+rotation 0, J1 (21, 38): Seed pin 37 at (36.24, 45.62): USB_DP (odd row) 39.51, USB_DM (even row) 38.26
+rotation 180, J1 (36, 51): Seed pin 36 at (20.76, 40.84): USB_DP (odd row) 52.70, USB_DM (even row) 51.01
+rotation 180, J1 (36, 51): Seed pin 37 at (20.76, 43.38): USB_DP (odd row) 50.87, USB_DM (even row) 49.11

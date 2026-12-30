@@ -3,7 +3,7 @@
  * out, the probe test points, the dummy loads, the VIN entry and the USB path. Moved here unchanged
  * from `carrier-board.ts` by the loopback plan's Task 3, which recomposes the carrier from
  * `include()`d blocks (ruling CR-CARRIER-BLOCKS); `tests/fixtures/h7-carrier-cut-one-components.json`
- * pins the components as they stood before the move, and `tests/circuits/h7-carrier.test.ts` holds
+ * pins the components as they stood before the move, and `integration/circuits/h7-carrier.test.ts` holds
  * this block to it.
  *
  * AUTHORITIES. `docs/h7-platform/architecture.md` section 7 (line 356, the carrier's contents) and

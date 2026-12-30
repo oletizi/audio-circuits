@@ -1,0 +1,170 @@
+{
+  "id": "socket-strip-1x20-preci-dip-801-87-020-10-012101",
+  "kind": "connector",
+  "description": "20-position single-row female socket strip, 2.54 mm pitch, through hole, Preci-Dip 801-87-020-10-012101 (machined, 6-finger clip, tin sleeve, gold-flash clip)",
+  "manufacturer": "Preci-Dip",
+  "mpn": "801-87-020-10-012101",
+  "specs": {
+    "package": "socket-strip",
+    "pins": 20,
+    "rows": 1,
+    "pitchMm": 2.54,
+    "device": "801-87-020-10-012101"
+  },
+  "parameters": {
+    "pitch-mm": 2.54,
+    "pins": 20,
+    "rows": 1,
+    "accepts-square-lead-mm": 0.635,
+    "body-height-mm": 4.2
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Parts tool, 2026-12-27: Mouser 437-8018702010012101 and Digi-Key 1212-1208-ND, order code 801-87-020-10-012101 (Preci-Dip). Data sheet series code 801-PP-NNN-10-012101: plating 87, 020 poles."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Connector Type: Socket', 'Contact Type: Female Socket', 'Mounting Type: Through Hole'; data sheet: 'Socket connectors, solder tail'."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 20'; data sheet: 'NNN number of poles'."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'; data sheet: 'Single row'."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100\" (2.54mm)'; data sheet: '2.54/5.08 mm'."
+    },
+    {
+      "spec": "device",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7135/PdfFile_247581.pdf",
+      "note": "Preci-Dip data sheet 'SERIES 801, Single row, 2.54/5.08 mm, Straight solder tail', ordering code 801-PP-NNN-10-012101 (read 2026-12-27). The device is the order code, not the envelope's named 801-43-020-10-012000, so it is admitted at tier 2."
+    },
+    {
+      "spec": "param:pitch-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7135/PdfFile_247581.pdf",
+      "note": "Preci-Dip data sheet, header: '2.54/5.08 mm, Straight solder tail'; Digi-Key: 'Pitch - Mating: 0.100\" (2.54mm)'."
+    },
+    {
+      "spec": "param:pins",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 20'."
+    },
+    {
+      "spec": "param:rows",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'."
+    },
+    {
+      "spec": "param:accepts-square-lead-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7135/PdfFile_247581.pdf",
+      "note": "Preci-Dip 801 data sheet (PdfFile_247581.pdf, page 1, Technical Specs): 'Mating pin O 0.70 to 0.90 mm, 0.635 mm square'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 0.165\" (4.20mm)'."
+    }
+  ],
+  "why": "Preci-Dip 801 series machined socket strip, 20 positions, single row, 2.54 mm; its data sheet states 'Mating pin 0.70 to 0.90 mm, 0.635 mm square'. Insulation height 4.20 mm against the fitted Mill-Max's 4.191 mm (0.009 mm over; Digi-Key states 4.20, the same 0.165 in); tail 3.18 mm. About 2.26 (Mouser) and 2.11 (Digi-Key) USD at 100.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Preci-dip/801-87-020-10-012101?qs=q5BRkYolQ3gOW%2Fp3dsbSdw%3D%3D",
+      "sku": "437-8018702010012101",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.92
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 2.48
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 2.26
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 1.89
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 1.84
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 1.75
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 1.71
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 1.59
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 908 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/preci-dip/801-87-020-10-012101/3757458",
+      "sku": "1212-1208-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.92
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 2.48
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 2.1078
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 1.88148
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 1.7917
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 1.59953
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

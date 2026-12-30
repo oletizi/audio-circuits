@@ -10,7 +10,7 @@
  * (`CLAUDE.md`). It does NOT write a netlist derived from the model to stand in - comparing
  * the model with a copy of itself would pass every time and prove nothing. The binding check
  * for such a page is the drafted page's own `kicad-cli` export compared with the model
- * (`tests/circuits/drafted-kicad-round-trip.test.ts`).
+ * (`integration/circuits/drafted-kicad-round-trip.test.ts`).
  *
  * A perfboard board with no netlist still refuses, as it always has: its schematic exists
  * and declaring the pair is cheap, so a missing one is a fault in the declaration.
@@ -37,7 +37,7 @@ export function noIndependentNetlistNotice(board: string, declarationFile: strin
     "  There is no schematic to export a netlist from yet, and none was derived from the model",
     "  to stand in: a check that compares the model with itself cannot fail.",
     "  The binding check is the drafted page's own kicad-cli export compared with the model",
-    "  (tests/circuits/drafted-kicad-round-trip.test.ts), which only exists once the page is committed.",
+    "  (integration/circuits/drafted-kicad-round-trip.test.ts), which only exists once the page is committed.",
     "  Until then this draft's connectivity has been checked against nothing independent.",
   ].join("\n")
 }

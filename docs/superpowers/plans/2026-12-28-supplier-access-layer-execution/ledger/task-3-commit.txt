@@ -1,0 +1,13 @@
+Supplier clients and callers use the access layer; hand-written pacing deleted
+
+mouserClient and digikeyClient take a SupplierAccess and only build requests
+and parse responses; credentials, URLs, headers, token, spacing, retry and
+cache live in the layer. A parsed offer carries no date: SupplierOffer has no
+fetched field and its status no seen date; source and refresh write the date
+of the command that wrote the entry. ClientDeps is { access, missing };
+realClientDeps is async; parts, capture and select open the layer for their
+verb and close it when it finishes. Capture records through the layer's
+observe hook. A site refuses a request with a body and no contentType instead
+of defaulting it. pacing.ts and its tests are deleted, with the copies of the
+per-minute refusal and token code now only in access/sites.ts. Tests build
+every layer on a fresh temporary cache with tests/suppliers/access/test-access.ts.

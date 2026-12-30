@@ -71,7 +71,7 @@ const MATING: Readonly<Record<string, Mating>> = {
   "LED_THT:LED_D5.0mm": "circle",
   "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal": "jack",
   "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal": "dc",
-  "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y": "centre",
+  "h7_platform:Relay_DPDT_Omron_G6K-2P-Y": "centre",
   "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical": "centre",
 }
 

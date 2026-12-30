@@ -13,7 +13,7 @@
  *
  * **THERE ARE TWO ARMS, AND A BOARD DECLARES EXACTLY ONE.** Both say what the rail is
  * and where every control sits; they differ only in where the per-resistor dissipation
- * figure `deriveNeeds` requires comes FROM.
+ * figure `deriveRequiredNeeds` requires comes FROM.
  *
  *   - `environment` - the board is SIMULATED. A full operating-point environment, with
  *     a source and a load, and `resistorDissipation` solves for the voltage actually
@@ -33,7 +33,7 @@
 import type { ControlState } from "../../lib/model/control-state.ts"
 import type { LoadModel, OperatingPointEnvironment, SourceModel, SupplyModel } from "../../lib/sim/netlist.ts"
 import { isRecord } from "../perfboard/guards.ts"
-import type { RailBoundPower } from "./rail-bound.ts"
+import type { PartBound, PartRating, RailBoundPower } from "./rail-bound.ts"
 
 /** The arm whose resistor dissipation comes from a solved operating point. */
 export interface SimulatedBomConditions {
@@ -149,17 +149,77 @@ function validateControlState(value: unknown, where: string): ControlState {
   }
 }
 
+/** A bound's figure: finite and above zero. A zero bound would claim a part carries no
+ * voltage or no current at all - a part doing nothing, which is a part to remove rather
+ * than a rating to derive - and a negative one means nothing. */
+function requirePositive(value: unknown, what: string, where: string): number {
+  const figure = requireFiniteNumber(value, what, where)
+  if (!(figure > 0)) {
+    throw new Error(
+      `${where}: ${what} is ${figure}, and a bound must be above zero: it states the most voltage ` +
+        "across, or the most current through, a part that carries some.",
+    )
+  }
+  return figure
+}
+
+/** A bounded part's own claimed rating: a positive wattage and whose decision it is. Whether
+ * it is above the board's claim is `railBoundResistorWatts`'s check (tools/bom/rail-bound.ts). */
+function validatePartRating(value: unknown, what: string, where: string): PartRating {
+  const record = requireRecord(value, what, where)
+  const watts = requireFiniteNumber(record["watts"], `${what}.watts`, where)
+  if (!(watts > 0)) {
+    throw new Error(`${where}: ${what}.watts is ${watts}; a part's rating is a power above zero.`)
+  }
+  return { watts, basis: requireNonEmptyString(record["basis"], `${what}.basis`, where) }
+}
+
+/** One per-part bound: exactly one of `volts` or `amps`, and the reason it holds.
+ * Whether the id names a part, and whether that part can take this bound, is the
+ * circuit's question and `railBoundResistorWatts`'s check (tools/bom/rail-bound.ts). */
+function validatePartBound(value: unknown, id: string, where: string): PartBound {
+  const what = `railBound.bounds["${id}"]`
+  const record = requireRecord(value, what, where)
+  const basis = requireNonEmptyString(record["basis"], `${what}.basis`, where)
+  const hasVolts = record["volts"] !== undefined
+  const hasAmps = record["amps"] !== undefined
+  if (hasVolts && hasAmps) {
+    throw new Error(
+      `${where}: ${what} declares both "volts" and "amps". A bound is one figure with one reason; ` +
+        "two would be two ratings for one part with nothing deciding which binds. Declare one.",
+    )
+  }
+  const rated = record["rated"] === undefined ? {} : { rated: validatePartRating(record["rated"], `${what}.rated`, where) }
+  if (hasVolts) return { volts: requirePositive(record["volts"], `${what}.volts`, where), basis, ...rated }
+  if (hasAmps) return { amps: requirePositive(record["amps"], `${what}.amps`, where), basis, ...rated }
+  throw new Error(
+    `${where}: ${what} declares neither "volts" nor "amps", so it bounds nothing. Declare the most ` +
+      'voltage across the part ("volts") or the most current through it ("amps").',
+  )
+}
+
+function validateBounds(value: unknown, where: string): Readonly<Record<string, PartBound>> {
+  const record = requireRecord(value, "railBound.bounds", where)
+  const bounds: Record<string, PartBound> = {}
+  for (const [id, bound] of Object.entries(record)) {
+    bounds[id] = validatePartBound(bound, id, where)
+  }
+  return bounds
+}
+
 function validateRailBound(value: unknown, where: string): RailBoundPower {
   const record = requireRecord(value, "railBound", where)
   const supplies = record["supplies"]
   if (!Array.isArray(supplies)) {
     throw new Error(`${where}: railBound.supplies is a ${typeof supplies}, not an array.`)
   }
-  return {
+  const railBound = {
     supplies: supplies.map((supply, index) => validateSupply(supply, index, where)),
     ratedWatts: requireFiniteNumber(record["ratedWatts"], "railBound.ratedWatts", where),
     basis: requireNonEmptyString(record["basis"], "railBound.basis", where),
   }
+  if (record["bounds"] === undefined) return railBound
+  return { ...railBound, bounds: validateBounds(record["bounds"], where) }
 }
 
 function validateBomConditions(value: unknown, where: string): BomConditions {
@@ -171,7 +231,7 @@ function validateBomConditions(value: unknown, where: string): BomConditions {
   if (hasEnvironment && hasRailBound) {
     throw new Error(
       `${where}: bomConditions() declares BOTH "environment" and "railBound". Those are two ` +
-        "different bases for one figure - the per-resistor dissipation deriveNeeds requires - and " +
+        "different bases for one figure - the per-resistor dissipation deriveRequiredNeeds requires - and " +
         "nothing here decides which binds. Declare exactly one: \"environment\" to solve for it, " +
         "\"railBound\" to bound it by the rail (tools/bom/rail-bound.ts).",
     )
@@ -182,7 +242,7 @@ function validateBomConditions(value: unknown, where: string): BomConditions {
   if (!hasEnvironment) {
     throw new Error(
       `${where}: bomConditions() declares neither "environment" nor "railBound", so there is no ` +
-        "basis for the per-resistor dissipation deriveNeeds requires. Declare \"environment\" (an " +
+        "basis for the per-resistor dissipation deriveRequiredNeeds requires. Declare \"environment\" (an " +
         "OperatingPointEnvironment, solved by tools/bom/dissipation.ts) or \"railBound\" (a rail " +
         "and a claimed rating, checked by tools/bom/rail-bound.ts).",
     )

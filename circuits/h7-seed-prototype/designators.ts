@@ -6,7 +6,7 @@
  * U ICs, op-amps and regulators; SW switches; D diodes and LEDs; RV pots and trimmers; R resistors; C capacitors.
  *
  * Written out once and committed, never regenerated: a designator is a fact about the drawn board, and renumbering
- * when a part is added would move every reference after it. tests/circuits/h7-seed-prototype.test.ts holds that
+ * when a part is added would move every reference after it. integration/circuits/h7-seed-prototype.test.ts holds that
  * every component has exactly one, that none repeats, and that each letter matches its part.
  */
 export const DESIGNATORS: Readonly<Record<string, string>> = {

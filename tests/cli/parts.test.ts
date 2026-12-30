@@ -1,13 +1,16 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { runCli } from "../../tools/cli/parts.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import { isRecord } from "../../tools/perfboard/guards.ts"
 import {
   MOUSER_CREDENTIALS_PATH, baseOpts, collect, fakeFetch, neverFetch, neverWrite, readFileFrom,
 } from "./parts-test-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 /** A keyword-search fake whose result size echoes the request's own `records` field, so a
  * test can tell the CLI's default limit from an explicit `--limit` apart - the recorded
@@ -154,6 +157,7 @@ test("source prints a catalog Source for the one exact match", async () => {
     ],
     checked: "2026-10-02",
     use: "standard",
+    status: { lifecycle: "active", stocking: "normally-stocked", seen: "2026-10-02", text: "Availability: 22598 In Stock" },
   })
 })
 

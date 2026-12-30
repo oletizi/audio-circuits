@@ -1,0 +1,9 @@
+straight oct 12 OCT nets ['/EXPR_DETECT', '/EXP_I2C_SCL', '/EXP_I2C_SDA', '/MIDI_UART_RX', '/MIDI_UART_TX', '/SEED_AUDIO_IN_L', '/SEED_AUDIO_OUT_R', '/SPARE2', '/SPARE5', '/USB_DP', '/VIN_MOD', '/VREF_A']
+  via nets also in OCT: 7 ['/EXP_I2C_SCL', '/EXP_I2C_SDA', '/MIDI_UART_TX', '/SEED_AUDIO_IN_L', '/SPARE5', '/VIN_MOD', '/VREF_A']
+  via nets not in OCT: 10 ['/EXPR_TIP', '/FSW1', '/HW_REV', '/LED1', '/POS4', '/POS5', '/POS6', '/SEED_AUDIO_OUT_L', '/SPARE4', '/USB_VBUS_SENSE'] vias on them 19
+  OCT nets with no via: 5 ['/EXPR_DETECT', '/MIDI_UART_RX', '/SEED_AUDIO_OUT_R', '/SPARE2', '/USB_DP']
+routed oct 13 OCT nets ['/EXP_I2C_SCL', '/EXP_I2C_SDA', '/FSW1', '/LED1', '/MIDI_UART_RX', '/POS3', '/POS4', '/POS6', '/SEED_AUDIO_IN_L', '/SPARE2', '/SPARE4', '/VIN_MOD', '/VREF_A']
+  via nets also in OCT: 10 ['/EXP_I2C_SCL', '/EXP_I2C_SDA', '/FSW1', '/LED1', '/POS4', '/POS6', '/SEED_AUDIO_IN_L', '/SPARE4', '/VIN_MOD', '/VREF_A']
+  via nets not in OCT: 7 ['/EXPR_TIP', '/HW_REV', '/MIDI_UART_TX', '/POS5', '/SEED_AUDIO_OUT_L', '/SPARE5', '/USB_VBUS_SENSE'] vias on them 12
+  OCT nets with no via: 3 ['/MIDI_UART_RX', '/POS3', '/SPARE2']
+via nets 17 vias 33

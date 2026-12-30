@@ -46,7 +46,7 @@ carrying the sha256 the verdict is bound to.
 > was being kept for did not have to die with it — but it did change subject.**
 > The old tests wrote a fresh throwaway stub from the live model and exported
 > that, so they could not survive the writer; what survived is the comparison,
-> and `tests/circuits/transistor-preamp-kicad-round-trip.test.ts` now runs the
+> and `integration/circuits/transistor-preamp-kicad-round-trip.test.ts` now runs the
 > same three assertion shapes against each board's **committed** `.kicad_sch`
 > under `circuits/transistor-preamp/`. **No test will again export a freshly
 > written stub**; all five boards keep a live-`kicad-cli` model-against-schematic
@@ -55,6 +55,12 @@ carrying the sha256 the verdict is bound to.
 
 **KiCad is a primary tool here, not an optional extra.** `make check` runs
 `kicad-cli` on every board on every run. Treat it the way you would a compiler.
+
+**The tests are two tiers (`TESTING.md`, owner decision G352).** `bun run test`
+runs the unit tier under `tests/`, one second a test at most, in under a minute;
+`bun run test:integration` runs the tests that drive KiCad, render pages or build
+whole boards, under `integration/`. Where this file says what `bun test`
+requires, read it as the two tiers together.
 
 ## The documents that govern the work
 
@@ -143,7 +149,7 @@ audio-circuits/
   has to be present to run `make check` against a declared board. **It is
   required for `bun test` far more widely than this paragraph used to claim.**
   It said *"exactly one test"* - "KiCad reads the generated stub as the same
-  circuit" in `tests/circuits/transistor-preamp-lab.test.ts` - *"and every
+  circuit" in `integration/circuits/transistor-preamp-lab.test.ts` - *"and every
   other test injects `kicad-cli` out."* **Both halves are false, measured:**
   with `KICAD_CLI` pointed at a path that does not exist, **208 testcases fail
   across 55 files, 294 further tests never register at all** (144 of them in
@@ -156,8 +162,8 @@ audio-circuits/
   **The five per-board tests that carried that claim were named "KiCad reads
   the generated stub as the same circuit" and are deleted with the stub
   writer**; the claim moved whole to
-  `tests/circuits/transistor-preamp-kicad-round-trip.test.ts` and
-  `tests/circuits/drafted-kicad-round-trip.test.ts`, which run `kicad-cli` on
+  `integration/circuits/transistor-preamp-kicad-round-trip.test.ts` and
+  `integration/circuits/drafted-kicad-round-trip.test.ts`, which run `kicad-cli` on
   the committed `.kicad_sch` instead of on a freshly written stub. The default
   assumes a standard macOS install
   (`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`); override
@@ -181,7 +187,7 @@ audio-circuits/
 - **[qpdf](https://qpdf.sourceforge.io/)** (`brew install qpdf`), for merging
   the schematic page into a build guide so a board's packet is one printable
   document. Required by `make guide`, and by `bun test`:
-  `tests/guide/merge-pdf.test.ts` and `tests/guide/single-document.test.ts`
+  `tests/guide/merge-pdf.test.ts` and `integration/guide/single-document.test.ts`
   invoke it and **fail rather than skip**, because they are the only proof that
   the arguments this repository passes still merge, and that the inserted page
   is neither dropped nor resized. qpdf rather than `pdfunite` or `gs` for two
@@ -211,7 +217,7 @@ audio-circuits/
   **THIS SAID "NEITHER IS REQUIRED FOR `bun test`" AND THAT WAS FALSE - the
   final review's I-4.** `tools/cli/draw.ts` checks the whole lock before it
   does anything else and refuses on any disagreement, and
-  `tests/draught/draw.test.ts` drives two real draws expecting exit 0. The
+  `integration/draught/draw.test.ts` drives two real draws expecting exit 0. The
   right statement is the one this list already makes for `kicad-cli`, Chrome
   and qpdf: **the drawing toolchain is required for `bun test`, and the tests
   that need it fail rather than skip.** It is required for drawing a schematic
@@ -331,8 +337,8 @@ drew is a look at deleted output.
 
 A schematic is drawn by hand-running [`TOOLING.md`](TOOLING.md)'s loop and is
 approved by the reviewer, never by a check. What `bun test` holds is the other
-direction: `tests/circuits/drafted-kicad-round-trip.test.ts` and
-`tests/circuits/transistor-preamp-kicad-round-trip.test.ts` export committed
+direction: `integration/circuits/drafted-kicad-round-trip.test.ts` and
+`integration/circuits/transistor-preamp-kicad-round-trip.test.ts` export committed
 sheets with the real `kicad-cli` and compare them against the models, **by
 content, never by timestamp**.
 
@@ -376,20 +382,21 @@ circuit it claims to be.
 
 `make bom`, run from a declared board's directory, keeps that board's parts
 list. It reads the board's circuit module (including its `bomConditions()`
-export, the operating point resistor dissipation is simulated at), the
-board's `bom.json` (which catalog part fills each line, the extras, and the
-purchasing mode: a prototype names a `stockQuantity`, bought of every part
+export, the operating point resistor dissipation is simulated at, and its
+reviewed `bomRequirements()`), the board's `bom.json` (each line's recorded
+pick - a catalog part at a supplier site, chosen by `make select` or pinned by
+hand with a why - the extras, and the purchasing mode: a prototype names a `stockQuantity`, bought of every part
 the catalog marks `stock`, rounded up to the next listed price break - but
 only at or below `maxStockUnitPrice`, and only while each supplier's order
 stays within `maxStockOverage` over the same order at covered quantities,
 the costliest bulk buys set aside first) and the shared catalog in `parts/`. It derives what the
-board needs from the circuit, reports the lines with nothing chosen, choices
-the circuit no longer has, chosen parts that no longer meet their line
-(naming the field - an active device fits by its catalog `specs.type`, never
-its order code `mpn`), unknown catalog ids, and prices older than 45 days, then
-rewrites the board's `BOM.md`. It exits non-zero until every line is chosen
-and met. It never edits `bom.json` or the catalog: choices are made by a
-person or the part-researcher agent. A board with no `bom.json` is refused,
+board needs from the circuit and its requirements, reports the lines with nothing picked, picks
+the circuit no longer has, picks that no longer fit or qualify (naming the field, and for a pin
+its why - an active device fits by its position's envelope, never its order code `mpn`),
+unknown catalog ids, and prices older than 45 days, then rewrites the board's `BOM.md`, and its
+upload files once `make select` has recorded a live stock check. It exits non-zero until every
+line is picked and met. It never edits `bom.json` or the catalog and never touches the network:
+`make select` alone chooses the picks by rule, checks stock live, and writes them. A board with no `bom.json` is refused,
 naming the file to create; the minimal one is
 `{ "purchasing": { "mode": "prototype", "shrinkage": 0.1, "stockQuantity": 100, "maxStockUnitPrice": 0.15, "maxStockOverage": 0.5 }, "lines": {}, "extras": [] }`.
 `BOM.md` ends with a "Bulk buys" note: which parts are bought in bulk, and
@@ -437,7 +444,7 @@ none currently exist for it. What "validated" means here is narrower:
   reference into per-section modules (`circuits/pultec/partition.ts`) would
   own every element exactly once and recompose to the same network — a
   consistency check on the model, not a comparison against anything built.
-- `tests/pultec/ac.test.ts` runs the network through SPICE across a matrix
+- `integration/pultec/ac.test.ts` runs the network through SPICE across a matrix
   of control settings and checks the frequency response against hand-derived
   analytic values and the documented curve shapes.
 

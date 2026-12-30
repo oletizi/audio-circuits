@@ -8,7 +8,7 @@
  * candidate from it; the board directory reads `BOARD_GEOMETRY_SOURCE` here and `LAYOUT_DATA_SOURCE` in
  * `./layout-data.ts`, both at `OUTLINE_SIZE` (`./outline-size.ts`). `LAYOUT_DATA_SOURCE` lives there, not here,
  * because this module imports `benchLayoutData` from that one and the reverse import would be a cycle;
- * `tests/circuits/h7-seed-bench-geometry.test.ts` holds it equal to `candidateInputs(OUTLINE_SIZE...).layoutData`.
+ * `integration/circuits/h7-seed-bench-geometry.test.ts` holds it equal to `candidateInputs(OUTLINE_SIZE...).layoutData`.
  *
  * - the outline: a rectangle, origin at the top-left corner, x right and y down (KiCad's frame). The panel faces the
  *   LEFT edge (controller ruling R2);

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1321" height="1116" viewBox="0 0 1321 1116" font-family="Helvetica, Arial, sans-serif">
+<rect width="1321" height="1116" fill="#ffffff"/>
+<defs><clipPath id="plan"><rect x="0" y="0" width="801" height="1116"/></clipPath></defs>
+<g clip-path="url(#plan)">
+<polygon points="108,108 693,108 693,1008 108,1008 108,108" fill="#f3efe2" stroke="#6b5b2e" stroke-width="2"/>
+<polygon points="263.66,315.04 263.66,341.96 214.25,341.96 214.25,315.04" fill="none" stroke="#2e7d32" stroke-width="1"><title>C84</title></polygon>
+<polygon points="337.01,124.25 337.01,151.16 226.76,151.16 226.76,124.25" fill="none" stroke="#2e7d32" stroke-width="1"><title>R112</title></polygon>
+<polygon points="452.32,294.86 452.32,321.77 342.07,321.77 342.07,294.86" fill="none" stroke="#2e7d32" stroke-width="1"><title>R117</title></polygon>
+<polygon points="539.95,541.85 539.95,568.76 490.55,568.76 490.55,541.85" fill="none" stroke="#2e7d32" stroke-width="1"><title>C88</title></polygon>
+<polygon points="570.74,594.31 570.74,649.04 516.02,649.04 516.02,594.31" fill="none" stroke="#2e7d32" stroke-width="1"><title>J20</title></polygon>
+<polygon points="360.59,727.8 360.59,838.05 333.68,838.05 333.68,727.8" fill="none" stroke="#2e7d32" stroke-width="1"><title>R121</title></polygon>
+<polygon points="421.61,610.25 421.61,637.16 311.36,637.16 311.36,610.25" fill="none" stroke="#2e7d32" stroke-width="1"><title>R122</title></polygon>
+<polygon points="176.18,121.54 176.18,450.5 121.54,450.5 121.54,121.54" fill="none" stroke="#2e7d32" stroke-width="1"><title>J38</title></polygon>
+<polygon points="302.8,162.95 302.8,189.86 192.56,189.86 192.56,162.95" fill="none" stroke="#2e7d32" stroke-width="1"><title>R114</title></polygon>
+<polygon points="529.85,203.15 533.17,203.7 536.41,204.6 539.53,205.84 542.5,207.41 545.28,209.3 547.84,211.47 550.15,213.91 552.18,216.59 553.91,219.47 555.32,222.52 556.4,225.7 557.12,228.98 557.48,232.32 557.5,234 557.48,235.68 557.12,239.02 556.4,242.3 555.32,245.48 553.91,248.53 552.18,251.41 550.15,254.09 547.84,256.53 545.28,258.7 542.5,260.59 539.53,262.16 536.41,263.4 533.17,264.3 529.85,264.85 526.5,265.03 523.15,264.85 519.83,264.3 516.59,263.4 513.47,262.16 510.5,260.59 507.72,258.7 505.16,256.53 502.85,254.09 500.82,251.41 499.09,248.53 497.68,245.48 496.6,242.3 495.88,239.02 495.52,235.68 495.52,232.32 495.88,228.98 496.6,225.7 497.68,222.52 499.09,219.47 500.82,216.59 502.85,213.91 505.16,211.47 507.72,209.3 510.5,207.41 513.47,205.84 516.59,204.6 519.83,203.7 523.15,203.15 526.5,202.97" fill="none" stroke="#2e7d32" stroke-width="1"><title>MH2</title></polygon>
+<polygon points="421.25,258.34 421.25,285.26 311,285.26 311,258.34" fill="none" stroke="#2e7d32" stroke-width="1"><title>R118</title></polygon>
+<polygon points="190.76,846.5 190.76,956.75 163.84,956.75 163.84,846.5" fill="none" stroke="#2e7d32" stroke-width="1"><title>R128</title></polygon>
+<polygon points="279.86,385.25 279.86,412.16 230.45,412.16 230.45,385.25" fill="none" stroke="#2e7d32" stroke-width="1"><title>C83</title></polygon>
+<polygon points="682.16,703.4 682.16,813.65 655.25,813.65 655.25,703.4" fill="none" stroke="#2e7d32" stroke-width="1"><title>R130</title></polygon>
+<polygon points="320.29,823.19 320.29,933.44 293.38,933.44 293.38,823.19" fill="none" stroke="#2e7d32" stroke-width="1"><title>R120</title></polygon>
+<polygon points="465.89,762.08 465.89,926.69 378.41,926.69 378.41,762.08" fill="none" stroke="#2e7d32" stroke-width="1"><title>U18</title></polygon>
+<polygon points="633.38,121.54 633.38,861.98 578.75,861.98 578.75,121.54" fill="none" stroke="#2e7d32" stroke-width="1"><title>J39</title></polygon>
+<polygon points="489.65,675.95 489.65,702.86 379.4,702.86 379.4,675.95" fill="none" stroke="#2e7d32" stroke-width="1"><title>R123</title></polygon>
+<polygon points="472.55,972.05 472.55,998.96 362.29,998.96 362.29,972.05" fill="none" stroke="#2e7d32" stroke-width="1"><title>R125</title></polygon>
+<polygon points="678.56,361.76 678.56,472.01 651.65,472.01 651.65,361.76" fill="none" stroke="#2e7d32" stroke-width="1"><title>R131</title></polygon>
+<polygon points="382.1,325.21 382.1,421.06 294.62,421.06 294.62,325.21" fill="none" stroke="#2e7d32" stroke-width="1"><title>U17</title></polygon>
+<polygon points="529.85,437.15 533.17,437.7 536.41,438.6 539.53,439.84 542.5,441.41 545.28,443.3 547.84,445.47 550.15,447.91 552.18,450.59 553.91,453.47 555.32,456.52 556.4,459.7 557.12,462.98 557.48,466.32 557.5,468 557.48,469.68 557.12,473.02 556.4,476.3 555.32,479.48 553.91,482.53 552.18,485.41 550.15,488.09 547.84,490.53 545.28,492.7 542.5,494.59 539.53,496.16 536.41,497.4 533.17,498.3 529.85,498.85 526.5,499.03 523.15,498.85 519.83,498.3 516.59,497.4 513.47,496.16 510.5,494.59 507.72,492.7 505.16,490.53 502.85,488.09 500.82,485.41 499.09,482.53 497.68,479.48 496.6,476.3 495.88,473.02 495.52,469.68 495.52,466.32 495.88,462.98 496.6,459.7 497.68,456.52 499.09,453.47 500.82,450.59 502.85,447.91 505.16,445.47 507.72,443.3 510.5,441.41 513.47,439.84 516.59,438.6 519.83,437.7 523.15,437.15 526.5,436.97" fill="none" stroke="#2e7d32" stroke-width="1"><title>MH3</title></polygon>
+<polygon points="487.49,394.7 487.49,417.11 400.1,417.11 400.1,394.7" fill="none" stroke="#2e7d32" stroke-width="1"><title>D11</title></polygon>
+<polygon points="142.61,870.8 142.61,958.19 120.2,958.19 120.2,870.8" fill="none" stroke="#2e7d32" stroke-width="1"><title>D12</title></polygon>
+<polygon points="485.69,364.1 485.69,386.51 398.3,386.51 398.3,364.1" fill="none" stroke="#2e7d32" stroke-width="1"><title>D10</title></polygon>
+<polygon points="669.83,137.03 669.83,306.14 638.06,306.14 638.06,137.03" fill="none" stroke="#2e7d32" stroke-width="1"><title>J21</title></polygon>
+<polygon points="401.45,222.34 401.45,249.26 291.2,249.26 291.2,222.34" fill="none" stroke="#2e7d32" stroke-width="1"><title>R115</title></polygon>
+<polygon points="201.74,625.28 201.74,698.27 114.26,698.27 114.26,625.28" fill="none" stroke="#2e7d32" stroke-width="1"><title>U19</title></polygon>
+<polygon points="422.51,936.05 422.51,962.96 312.26,962.96 312.26,936.05" fill="none" stroke="#2e7d32" stroke-width="1"><title>R127</title></polygon>
+<polygon points="411.35,706.55 411.35,755.6 368.78,755.6 368.78,706.55" fill="none" stroke="#2e7d32" stroke-width="1"><title>Q5</title></polygon>
+<polygon points="201.29,589.46 201.29,616.37 151.88,616.37 151.88,589.46" fill="none" stroke="#2e7d32" stroke-width="1"><title>C86</title></polygon>
+<polygon points="429.35,427.55 429.35,454.46 319.09,454.46 319.09,427.55" fill="none" stroke="#2e7d32" stroke-width="1"><title>R111</title></polygon>
+<polygon points="670.46,577.4 670.46,687.65 643.54,687.65 643.54,577.4" fill="none" stroke="#2e7d32" stroke-width="1"><title>R133</title></polygon>
+<polygon points="152.06,733.46 152.06,843.71 125.15,843.71 125.15,733.46" fill="none" stroke="#2e7d32" stroke-width="1"><title>R129</title></polygon>
+<polygon points="278.06,353.75 278.06,380.66 228.65,380.66 228.65,353.75" fill="none" stroke="#2e7d32" stroke-width="1"><title>C80</title></polygon>
+<polygon points="290.66,279.05 290.66,305.96 241.25,305.96 241.25,279.05" fill="none" stroke="#2e7d32" stroke-width="1"><title>C81</title></polygon>
+<polygon points="444.56,333.95 444.56,360.86 395.15,360.86 395.15,333.95" fill="none" stroke="#2e7d32" stroke-width="1"><title>C82</title></polygon>
+<polygon points="420.35,159.34 420.35,186.26 310.09,186.26 310.09,159.34" fill="none" stroke="#2e7d32" stroke-width="1"><title>R116</title></polygon>
+<polygon points="658.75,876.65 658.75,993.56 491.81,993.56 491.81,876.65" fill="none" stroke="#2e7d32" stroke-width="1"><title>C87</title></polygon>
+<polygon points="491.24,580.43 491.24,607.34 380.99,607.34 380.99,580.43" fill="none" stroke="#2e7d32" stroke-width="1"><title>R126</title></polygon>
+<polygon points="232.85,437.15 236.17,437.7 239.41,438.6 242.53,439.84 245.5,441.41 248.28,443.3 250.84,445.47 253.15,447.91 255.18,450.59 256.91,453.47 258.32,456.52 259.4,459.7 260.12,462.98 260.48,466.32 260.5,468 260.48,469.68 260.12,473.02 259.4,476.3 258.32,479.48 256.91,482.53 255.18,485.41 253.15,488.09 250.84,490.53 248.28,492.7 245.5,494.59 242.53,496.16 239.41,497.4 236.17,498.3 232.85,498.85 229.5,499.03 226.15,498.85 222.83,498.3 219.59,497.4 216.47,496.16 213.5,494.59 210.72,492.7 208.16,490.53 205.85,488.09 203.82,485.41 202.09,482.53 200.68,479.48 199.6,476.3 198.88,473.02 198.52,469.68 198.52,466.32 198.88,462.98 199.6,459.7 200.68,456.52 202.09,453.47 203.82,450.59 205.85,447.91 208.16,445.47 210.72,443.3 213.5,441.41 216.47,439.84 219.59,438.6 222.83,437.7 226.15,437.15 229.5,436.97" fill="none" stroke="#2e7d32" stroke-width="1"><title>MH4</title></polygon>
+<polygon points="314.06,452.67 314.06,562.92 287.15,562.92 287.15,452.67" fill="none" stroke="#2e7d32" stroke-width="1"><title>R119</title></polygon>
+<polygon points="486,641.15 486,668.06 375.75,668.06 375.75,641.15" fill="none" stroke="#2e7d32" stroke-width="1"><title>R124</title></polygon>
+<polygon points="232.85,203.15 236.17,203.7 239.41,204.6 242.53,205.84 245.5,207.41 248.28,209.3 250.84,211.47 253.15,213.91 255.18,216.59 256.91,219.47 258.32,222.52 259.4,225.7 260.12,228.98 260.48,232.32 260.5,234 260.48,235.68 260.12,239.02 259.4,242.3 258.32,245.48 256.91,248.53 255.18,251.41 253.15,254.09 250.84,256.53 248.28,258.7 245.5,260.59 242.53,262.16 239.41,263.4 236.17,264.3 232.85,264.85 229.5,265.03 226.15,264.85 222.83,264.3 219.59,263.4 216.47,262.16 213.5,260.59 210.72,258.7 208.16,256.53 205.85,254.09 203.82,251.41 202.09,248.53 200.68,245.48 199.6,242.3 198.88,239.02 198.52,235.68 198.52,232.32 198.88,228.98 199.6,225.7 200.68,222.52 202.09,219.47 203.82,216.59 205.85,213.91 208.16,211.47 210.72,209.3 213.5,207.41 216.47,205.84 219.59,204.6 222.83,203.7 226.15,203.15 229.5,202.97" fill="none" stroke="#2e7d32" stroke-width="1"><title>MH1</title></polygon>
+<polygon points="550.76,737.6 550.76,847.85 523.85,847.85 523.85,737.6" fill="none" stroke="#2e7d32" stroke-width="1"><title>R132</title></polygon>
+<polygon points="458.7,447.26 458.7,557.51 431.79,557.51 431.79,447.26" fill="none" stroke="#2e7d32" stroke-width="1"><title>R113</title></polygon>
+<polygon points="516.56,720.82 516.56,831.07 489.65,831.07 489.65,720.82" fill="none" stroke="#2e7d32" stroke-width="1"><title>R134</title></polygon>
+<polygon points="356.36,848.75 356.36,898.16 329.45,898.16 329.45,848.75" fill="none" stroke="#2e7d32" stroke-width="1"><title>C85</title></polygon>
+<polygon points="261.15,234 260.54,240.17 258.74,246.11 255.82,251.59 251.88,256.38 247.09,260.32 241.61,263.24 235.67,265.04 229.5,265.65 223.33,265.04 217.39,263.24 211.91,260.32 207.12,256.38 203.18,251.59 200.26,246.11 198.46,240.17 197.85,234 198.46,227.83 200.26,221.89 203.18,216.41 207.12,211.62 211.91,207.68 217.39,204.76 223.33,202.96 229.5,202.35 235.67,202.96 241.61,204.76 247.09,207.68 251.88,211.62 255.82,216.41 258.74,221.89 260.54,227.83 261.15,234" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="1.2"/>
+<polygon points="558.15,234 557.54,240.17 555.74,246.11 552.82,251.59 548.88,256.38 544.09,260.32 538.61,263.24 532.67,265.04 526.5,265.65 520.33,265.04 514.39,263.24 508.91,260.32 504.12,256.38 500.18,251.59 497.26,246.11 495.46,240.17 494.85,234 495.46,227.83 497.26,221.89 500.18,216.41 504.12,211.62 508.91,207.68 514.39,204.76 520.33,202.96 526.5,202.35 532.67,202.96 538.61,204.76 544.09,207.68 548.88,211.62 552.82,216.41 555.74,221.89 557.54,227.83 558.15,234" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="1.2"/>
+<polygon points="558.15,468 557.54,474.17 555.74,480.11 552.82,485.59 548.88,490.38 544.09,494.32 538.61,497.24 532.67,499.04 526.5,499.65 520.33,499.04 514.39,497.24 508.91,494.32 504.12,490.38 500.18,485.59 497.26,480.11 495.46,474.17 494.85,468 495.46,461.83 497.26,455.89 500.18,450.41 504.12,445.62 508.91,441.68 514.39,438.76 520.33,436.96 526.5,436.35 532.67,436.96 538.61,438.76 544.09,441.68 548.88,445.62 552.82,450.41 555.74,455.89 557.54,461.83 558.15,468" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="1.2"/>
+<polygon points="261.15,468 260.54,474.17 258.74,480.11 255.82,485.59 251.88,490.38 247.09,494.32 241.61,497.24 235.67,499.04 229.5,499.65 223.33,499.04 217.39,497.24 211.91,494.32 207.12,490.38 203.18,485.59 200.26,480.11 198.46,474.17 197.85,468 198.46,461.83 200.26,455.89 203.18,450.41 207.12,445.62 211.91,441.68 217.39,438.76 223.33,436.96 229.5,436.35 235.67,436.96 241.61,438.76 247.09,441.68 251.88,445.62 255.82,450.41 258.74,455.89 260.54,461.83 261.15,468" fill="#c62828" fill-opacity="0.18" stroke="#c62828" stroke-width="1.2"/>
+<path d="M220.5,234 L238.5,234 M229.5,225 L229.5,243" stroke="#1b1b1b" stroke-width="1.5"/>
+<text x="235.5" y="228" font-size="10" fill="#1b1b1b">MH1</text>
+<path d="M517.5,234 L535.5,234 M526.5,225 L526.5,243" stroke="#1b1b1b" stroke-width="1.5"/>
+<text x="532.5" y="228" font-size="10" fill="#1b1b1b">MH2</text>
+<path d="M517.5,468 L535.5,468 M526.5,459 L526.5,477" stroke="#1b1b1b" stroke-width="1.5"/>
+<text x="532.5" y="462" font-size="10" fill="#1b1b1b">MH3</text>
+<path d="M220.5,468 L238.5,468 M229.5,459 L229.5,477" stroke="#1b1b1b" stroke-width="1.5"/>
+<text x="235.5" y="462" font-size="10" fill="#1b1b1b">MH4</text>
+</g>
+<text x="817" y="28" font-size="14" fill="#1b1b1b">h7-seed-stack-io.kicad_pcb in its own frame, seen from above</text>
+<text x="817" y="49" font-size="13" fill="#1b1b1b">bench profile: no enclosure, so no box is drawn (G333)</text>
+<text x="817" y="69" font-size="13" fill="#1b1b1b">board outline and cut-outs: brown; holes: white circles; drilled holes: crosses</text>
+<text x="817" y="89" font-size="13" fill="#1b1b1b">courtyards: green top face, purple dashed underside</text>
+<text x="817" y="109" font-size="13" fill="#1b1b1b">keep-outs: red; Daisy Seed outline: blue</text>
+<text x="817" y="129" font-size="13" fill="#ef6c00">volumes, orange dashed, z from the board's top face:</text>
+<text x="817" y="149" font-size="11" fill="#1b1b1b">keep-outs:</text>
+<text x="817" y="167" font-size="11" fill="#1b1b1b">  MH1 washer keep-out</text>
+<text x="817" y="185" font-size="11" fill="#1b1b1b">  MH2 washer keep-out</text>
+<text x="817" y="203" font-size="11" fill="#1b1b1b">  MH3 washer keep-out</text>
+<text x="817" y="221" font-size="11" fill="#1b1b1b">  MH4 washer keep-out</text>
+<text x="817" y="239" font-size="11" fill="#1b1b1b">the plan is cut off 12 mm outside the board outline; anything further out (parked parts) is not shown</text>
+</svg>

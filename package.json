@@ -9,8 +9,10 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
-    "check": "bun run typecheck && bun test",
+    "test": "bun run tools/test/run-tier.ts unit",
+    "test:integration": "bun run tools/test/run-tier.ts integration",
+    "check": "bun run typecheck && bun run test",
+    "check:integration": "bun run typecheck && bun run test:integration",
     "perfboard": "bun run tools/cli/perfboard.ts",
     "parts": "bun run tools/cli/parts.ts"
   },
@@ -19,7 +21,16 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
+    "@keyv/sqlite": "6.2.0",
+    "cache-manager": "7.2.12",
+    "drizzle-orm": "0.45.4",
     "eecircuit-engine": "1.5.8",
-    "elkjs": "0.9.3"
+    "elkjs": "0.9.3",
+    "keyv": "6.2.0",
+    "p-retry": "9.0.0",
+    "rate-limiter-flexible": "11.10.0"
+  },
+  "overrides": {
+    "keyv": "6.2.0"
   }
 }

@@ -17,7 +17,7 @@
  * transcript. Every refusal below is reached by passing arguments that violate
  * the invariant, and the invariant is `after === (before - removed) + added`.
  *
- * `tests/pcb/mounting-hole-placement.test.ts` is where the real tool is driven
+ * `integration/pcb/mounting-hole-placement.test.ts` is where the real tool is driven
  * over real boards; this file is only about the invariant.
  */
 import { test, expect } from "bun:test"

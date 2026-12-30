@@ -1,38 +1,49 @@
 /**
- * The `bom` command and the `check` hook: derive what a board needs, compare it
- * with the board's `bom.json` and the shared catalog, and either write `BOM.md`
- * (`runBom`) or compare a fresh rendering with the committed one (`checkBoardBom`).
+ * The `bom` command and the `check` hook: derive what a board needs from its declared requirements,
+ * re-derive the order its bom.json's recorded picks make, and either write `BOM.md` and its upload
+ * files (`runBom`) or compare fresh renderings with the committed ones (`checkBoardBom`).
  *
- * WHAT IT READS: the board's circuit module (imported ONCE, so the network,
- * DESIGNATORS, PIN_NUMBERS and bomConditions all come from one import), the
+ * WHAT IT READS: the board's circuit, conditions and requirements (tools/bom/board-inputs.ts), the
  * board's `bom.json`, and every `<repo>/parts/*.json`.
  *
- * WHAT IT WRITES: `runBom` writes the board's `BOM.md` and nothing else. It never
- * edits `bom.json` or the catalog - a choice is made by a person or by the
- * researcher agent, never here. `checkBoardBom` writes nothing at all.
+ * WHAT IT WRITES: `runBom` writes the board's `BOM.md` and its supplier upload files
+ * (tools/bom/upload.ts; a known upload file the order no longer needs is removed), and nothing
+ * else. It never writes `bom.json` or the catalog and never touches the network: a pick is made by
+ * `bom select` (tools/bom/select.ts) or pinned by a person. `checkBoardBom` writes nothing at all.
+ *
+ * Each prints when select last ran its live check, and whether the same search, offline, now finds
+ * cheaper qualifying parts in the catalog - without changing anything (tools/bom/order-notes.ts).
+ * A member of a set whose picks the set's select chose (`chosenFor`; tools/bom/membership.ts) prints
+ * neither, and its BOM.md states no search guarantee and no split figure of its own: those belong to
+ * the set's order, and its BOM.md and upload files are where they are stated (final review I2).
  *
  * Today's date matters only for which prices are reported stale, on the console;
  * `BOM.md` carries no date (tools/bom/render.ts), so `check` can compare it.
  *
- * Design: docs/superpowers/specs/2026-09-30-bom-design.md ("The command")
+ * Design: docs/superpowers/specs/2026-09-30-bom-design.md ("The command");
+ * docs/superpowers/specs/2026-12-27-part-selection-design.md (Settled 1 and 3).
  */
-import nodeFs from "node:fs"
 import path from "node:path"
-import type { Network } from "../../lib/model/types.ts"
-import { parseBoardBom } from "./board-bom.ts"
-import { loadCatalog, type CatalogEntry } from "./catalog.ts"
-import { declaredBomConditions, highestRailVolts, type BomConditions, type SimulatedBomConditions } from "./conditions.ts"
-import { resistorDissipation } from "./dissipation.ts"
-import { localDate } from "./local-date.ts"
-import { deriveNeeds } from "./needs.ts"
-import { railBoundResistorWatts } from "./rail-bound.ts"
+import { staleArtifacts, writeArtifacts } from "./artifacts.ts"
+import { parseBoardBom, type BoardBom } from "./board-bom.ts"
+import { loadBoardInputs, REAL_BOM_FS, type BoardInputs, type BomDeps, type BomFs } from "./board-inputs.ts"
+import type { CatalogEntry } from "./catalog.ts"
+import type { BomConditions } from "./conditions.ts"
+import { chosenForSet } from "./membership.ts"
+import { selectWouldRefuse } from "./select-preview.ts"
+import { isRecord } from "../perfboard/guards.ts"
+import { cheaperNote, liveCheckNote, offlineSitePlan, type CheaperInput, type OfflineSitePlan } from "./order-notes.ts"
+import { pickedOrder, type PickedOrder } from "./picked.ts"
 import { renderBomMarkdown } from "./render.ts"
-import { compareBom, isComplete, reportText, type BomReport } from "./report.ts"
-import { boardCircuitFrom } from "../perfboard/board-circuit.ts"
-import { assertDesignators, assertPinNumbers } from "../perfboard/circuit-exports.ts"
-import { boardName, type PerfboardDeclaration } from "../perfboard/declaration.ts"
-import { circuitFromModule, importCircuitModule } from "../perfboard/load.ts"
-import { moduleRepoRoot } from "../perfboard/repo-root.ts"
+import { flagRows, heightWaiver, orderSiteNotes } from "./render-selection.ts"
+import { enforcedHeightMaxMm } from "./requirements.ts"
+import { checkAllowances, compareBom, isComplete, reportText, unmetText, type BomReport } from "./report.ts"
+import { selectionInputFromBom } from "./selection.ts"
+import type { NothingToBuy, RequiredLine } from "./types.ts"
+import { boardUploadGate, gatedUploadFiles, withheldOutput, type UploadGate } from "./upload.ts"
+import type { PerfboardDeclaration } from "../perfboard/declaration.ts"
+
+export { REAL_BOM_FS, type BomDeps, type BomFs } from "./board-inputs.ts"
 
 /** A price whose `checked` date is more than this many days old is reported stale. */
 export const STALE_PRICE_DAYS = 45
@@ -41,63 +52,48 @@ export const STALE_PRICE_DAYS = 45
 export const MINIMAL_BOM_JSON =
   '{ "purchasing": { "mode": "prototype", "shrinkage": 0.1, "stockQuantity": 100, "maxStockUnitPrice": 0.15, "maxStockOverage": 0.5 }, "lines": {}, "extras": [] }'
 
-export interface BomFs {
-  readonly exists: (file: string) => boolean
-  readonly readText: (file: string) => string
-  readonly writeText: (file: string, text: string) => void
-}
-
-export interface BomDeps {
-  readonly fs?: BomFs
-  /** Injected so tests need no circuit module on disk. */
-  readonly importModule?: (declaration: PerfboardDeclaration) => Promise<Readonly<Record<string, unknown>>>
-  /** Injected so tests run no operating-point simulation. The simulated arm only: a
-   * rail-bound board has no simulation to stand in for, and its check is the point. */
-  readonly dissipation?: (
-    network: Network,
-    conditions: SimulatedBomConditions,
-  ) => Promise<ReadonlyMap<string, number>>
-  /** Injected so tests read no real `parts/` directory. */
-  readonly loadCatalog?: (dir: string) => ReadonlyMap<string, CatalogEntry>
-  /** Today as "YYYY-MM-DD"; injected so staleness tests do not depend on the clock. */
-  readonly today?: () => string
-  readonly repoRoot?: string
-}
-
-const REAL_FS: BomFs = {
-  exists: (file) => nodeFs.existsSync(file),
-  readText: (file) => nodeFs.readFileSync(file, "utf8"),
-  writeText: (file, text) => nodeFs.writeFileSync(file, text),
-}
-
 export function bomJsonPath(declaration: PerfboardDeclaration): string {
   return path.join(declaration.dir, "bom.json")
 }
 
-export function bomMarkdownPath(declaration: PerfboardDeclaration): string {
-  return path.join(declaration.dir, "BOM.md")
-}
-
-interface Evaluation {
+/** One board as `make bom` evaluates it: what it needs, what it picked, and its rendering. */
+export interface Evaluation {
   readonly conditions: BomConditions
+  readonly inputs: BoardInputs
   readonly report: BomReport
   readonly markdown: string
+  readonly lines: readonly RequiredLine[]
+  readonly bom: BoardBom
+  readonly catalog: ReadonlyMap<string, CatalogEntry>
+  readonly nothingToBuy: readonly NothingToBuy[]
+  /** The recorded picks priced as one order (tools/bom/picked.ts). */
+  readonly order: PickedOrder
+  /** Supplier upload file name -> CSV text (tools/bom/upload.ts). */
+  readonly uploads: ReadonlyMap<string, string>
+  readonly uploadGate: UploadGate
+  /** The offline search select runs, with nothing struck (tools/bom/order-notes.ts). */
+  readonly offline: OfflineSitePlan
+  /** What the offline search was given, so the cheaper-parts note reads the same search. */
+  readonly cheaper: CheaperInput
+  /** The set whose select chose this board's picks (repo-relative), when one did. */
+  readonly chosenFor?: string
 }
 
-function readBoardBom(file: string, fs: BomFs) {
+export function readBoardBom(file: string, fs: BomFs): BoardBom {
+  return parseBoardBom(readJson(file, fs), file)
+}
+
+export function readJson(file: string, fs: BomFs): unknown {
   const text = fs.readText(file)
-  let json: unknown
   try {
-    json = JSON.parse(text)
+    return JSON.parse(text)
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     throw new Error(`${file}: could not parse as JSON: ${detail}`)
   }
-  return parseBoardBom(json, file)
 }
 
-async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promise<Evaluation> {
-  const fs = deps.fs ?? REAL_FS
+export function requireBomJson(declaration: PerfboardDeclaration, fs: BomFs): string {
   const bomFile = bomJsonPath(declaration)
   if (!fs.exists(bomFile)) {
     throw new Error(
@@ -105,89 +101,133 @@ async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promi
         `Create it with at least: ${MINIMAL_BOM_JSON}`,
     )
   }
-  const bom = readBoardBom(bomFile, fs)
+  return bomFile
+}
 
-  const module = await (deps.importModule ?? importCircuitModule)(declaration)
-  const network = circuitFromModule(module, declaration)
-  const circuit = boardCircuitFrom(
-    network,
-    assertDesignators(module["DESIGNATORS"], declaration),
-    assertPinNumbers(module["PIN_NUMBERS"], declaration),
-  )
-  const conditions = await declaredBomConditions(module, declaration.circuitPath)
-  // The two arms of BomConditions, and the ONE place that chooses between them. A board
-  // declaring `railBound` has its resistor dissipation bounded arithmetically by its rail
-  // (tools/bom/rail-bound.ts) and runs no simulation; every other board is simulated
-  // exactly as before. `deps.dissipation` injects a stub for the simulated path only -
-  // the rail-bound path has no simulation to stand in for.
-  const dissipation = conditions.railBound === undefined
-    ? await (deps.dissipation ?? resistorDissipation)(network, conditions)
-    : railBoundResistorWatts(network, conditions.railBound, declaration.circuitPath)
-  const lines = deriveNeeds(circuit, highestRailVolts(conditions), dissipation)
+/** Whether a bom.json still holds a line in the old string form, which only select rewrites. */
+function holdsOldForm(raw: unknown): boolean {
+  const lines = isRecord(raw) ? raw["lines"] : undefined
+  return isRecord(lines) && Object.values(lines).some((pick) => typeof pick === "string")
+}
 
-  const catalogDir = path.join(deps.repoRoot ?? moduleRepoRoot(), "parts")
-  const catalog = (deps.loadCatalog ?? loadCatalog)(catalogDir)
-  const today = (deps.today ?? (() => localDate(new Date())))()
-
-  return {
-    conditions,
-    report: compareBom(lines, bom, catalog, today, STALE_PRICE_DAYS),
-    markdown: renderBomMarkdown({
-      boardName: boardName(declaration), conditions: conditions.description, lines, bom, catalog,
-    }),
+/** The board's bom.json; a file select has not yet written is refused, naming any line select itself
+ * would refuse for want of a candidate, so "run make select" does not send the reader the wrong way. */
+async function readOrExplain(declaration: PerfboardDeclaration, bomFile: string, deps: BomDeps): Promise<BoardBom> {
+  const raw = readJson(bomFile, deps.fs ?? REAL_BOM_FS)
+  try {
+    return parseBoardBom(raw, bomFile)
+  } catch (error) {
+    if (!holdsOldForm(raw)) throw error
+    const more = selectWouldRefuse(raw, await loadBoardInputs(declaration, deps), bomFile)
+    if (more.length === 0) throw error
+    throw new Error([error instanceof Error ? error.message : String(error), ...more].join("\n"), { cause: error })
   }
 }
 
+export async function evaluate(declaration: PerfboardDeclaration, deps: BomDeps): Promise<Evaluation> {
+  const fs = deps.fs ?? REAL_BOM_FS
+  const bomFile = requireBomJson(declaration, fs)
+  const bom = await readOrExplain(declaration, bomFile, deps)
+  const inputs = await loadBoardInputs(declaration, deps)
+  const { lines, catalog, name } = inputs
+
+  checkAllowances(lines, bom, bomFile)
+  const chosenFor = chosenForSet(bom, declaration.dir, bomFile, deps)
+  const order = pickedOrder([{ board: name, lines, bom, catalog }], bom.purchasing, 1)
+  const report = compareBom(lines, bom, catalog, {
+    today: inputs.today, staleDays: STALE_PRICE_DAYS, bulkDecisions: order.cost.plan.decisions, exists: inputs.exists,
+    heightMaxMm: enforcedHeightMaxMm(inputs.requirements),
+  })
+  const cheaper: CheaperInput = {
+    inputs: [selectionInputFromBom(name, lines, inputs.requirements, bom, inputs.where)],
+    catalog, exists: inputs.exists, purchasing: bom.purchasing, sets: 1, recorded: order, complete: isComplete(report),
+    liveCheck: bom.liveCheck,
+  }
+  const offline: OfflineSitePlan = chosenFor === undefined
+    ? offlineSitePlan(cheaper)
+    : { ok: false, reason: `this board's parts were chosen for the order in ${chosenFor}, which is compared there` }
+  const uploadGate = boardUploadGate(report, bom.liveCheck, chosenFor)
+  const uploads = gatedUploadFiles(order.cost.parts.map((part) => part.item), order.cost.plan, uploadGate)
+  return {
+    conditions: inputs.conditions, inputs, report,
+    markdown: renderBomMarkdown({
+      boardName: name, conditions: inputs.conditions.description, lines, bom, catalog,
+      nothingToBuy: inputs.nothingToBuy, uploadGate, order,
+      boundDeclared: inputs.requirements.bodyHeightMaxMm !== undefined,
+      selection: {
+        liveCheck: bom.liveCheck, chosenFor, orderSite: orderSiteNotes({ order, offline, boards: [{ board: name, lines, bom, catalog }], purchasing: bom.purchasing, sets: 1 }),
+        flags: flagRows([{ board: name, lines, bom, catalog, heightWaiver: heightWaiver(inputs.requirements) }], false, offline),
+        operating: [{ board: name, operating: inputs.requirements.operating }],
+      },
+    }),
+    lines, bom, catalog, nothingToBuy: inputs.nothingToBuy, order, uploads, uploadGate, offline, cheaper,
+    ...(chosenFor === undefined ? {} : { chosenFor }),
+  }
+}
+
+/** The live-check and cheaper-parts lines for one board's evaluation (tools/bom/order-notes.ts). */
+function orderNotes(evaluation: Evaluation): readonly string[] {
+  if (evaluation.chosenFor !== undefined) {
+    return [
+      `parts chosen for the order in ${evaluation.chosenFor}: its live check, order site and cheaper-part comparison ` +
+        `are reported by make bom there, and make select runs there`,
+    ]
+  }
+  return [liveCheckNote(evaluation.bom.liveCheck), ...cheaperNote(evaluation.cheaper, evaluation.offline)]
+}
+
 export interface BomRun {
-  /** 0 when the list is complete, 1 when anything is unchosen, removed, unmet or unknown. */
+  /** 0 when the list is complete, 1 when anything is unpicked, removed, unmet or unknown. */
   readonly exitCode: 0 | 1
   readonly output: string
+  /** Every file written, absolute. */
+  readonly written: readonly string[]
 }
 
 /**
- * Compare, report and rewrite `BOM.md`. `BOM.md` is written whether or not the list is
- * complete, so an incomplete list is visible in the file as well as in the exit code.
- * Throws (writing nothing) for a board with no `bom.json`.
+ * Compare, report and rewrite `BOM.md`. `BOM.md` is written whether or not the list is complete, so
+ * an incomplete list is visible in the file as well as in the exit code. The upload files are written
+ * only for a complete, live-checked list (tools/bom/upload.ts), and any left from before are removed
+ * otherwise. Throws (writing nothing) for a board with no `bom.json`, or one in the old string form.
  */
 export async function runBom(declaration: PerfboardDeclaration, deps: BomDeps = {}): Promise<BomRun> {
-  const { conditions, report, markdown } = await evaluate(declaration, deps)
-  const target = bomMarkdownPath(declaration)
-  ;(deps.fs ?? REAL_FS).writeText(target, markdown)
+  const evaluation = await evaluate(declaration, deps)
+  const { conditions, report, markdown, uploads, uploadGate } = evaluation
+  const written = writeArtifacts(declaration.dir, markdown, uploads, deps.fs ?? REAL_BOM_FS)
   return {
     exitCode: isComplete(report) ? 0 : 1,
-    output: [`Conditions: ${conditions.description}`, "", reportText(report), "", `wrote ${target}`].join("\n"),
+    output: [
+      `Conditions: ${conditions.description}`, "", reportText(report), "", ...orderNotes(evaluation),
+      ...withheldOutput(uploadGate), ...written.map((file) => `wrote ${file}`),
+    ].join("\n"),
+    written,
   }
 }
 
 export type BomCheck =
   | { readonly applies: false }
-  | { readonly applies: true; readonly ok: boolean; readonly report: string }
+  | { readonly applies: true; readonly ok: boolean; readonly report: string; readonly notes: readonly string[] }
 
 /**
- * The `check` hook. A board with no `bom.json` is untouched. Otherwise it fails when
- * the committed `BOM.md` is missing or differs from a fresh in-memory rendering, when
- * a chosen part no longer meets its line, or when a chosen catalog id does not exist
- * (such a part cannot meet its line). Unchosen lines and stale prices do not fail it:
- * those are `make bom`'s to report. Writes nothing.
+ * The `check` hook. A board with no `bom.json` is untouched. Otherwise it fails when the committed
+ * `BOM.md` or an upload file is missing or differs from a fresh in-memory rendering (or an upload
+ * file the order no longer needs is still there), when a pick no longer fits or qualifies - naming
+ * the line and, for a pin, its why - or when a picked catalog id does not exist. Unpicked lines and
+ * stale prices do not fail it: those are `make bom`'s to report. Writes nothing.
  */
 export async function checkBoardBom(declaration: PerfboardDeclaration, deps: BomDeps = {}): Promise<BomCheck> {
-  const fs = deps.fs ?? REAL_FS
+  const fs = deps.fs ?? REAL_BOM_FS
   if (!fs.exists(bomJsonPath(declaration))) return { applies: false }
 
-  const { report, markdown } = await evaluate(declaration, deps)
-  const problems: string[] = []
-  const target = bomMarkdownPath(declaration)
-  if (!fs.exists(target)) {
-    problems.push(`${target} is missing - run make bom and commit it.`)
-  } else if (fs.readText(target) !== markdown) {
-    problems.push(`${target} is out of date with the circuit, bom.json or the catalog - run make bom and commit it.`)
-  }
-  for (const item of report.unmet) {
-    const fields = item.misfits.map((misfit) => `${misfit.field}: needed ${misfit.needed}, found ${misfit.found}`)
-    problems.push(`${item.line.key}: "${item.part}" no longer meets its line (${fields.join("; ")}).`)
+  const evaluation = await evaluate(declaration, deps)
+  const { report, markdown, uploads } = evaluation
+  const problems: string[] = [...staleArtifacts(declaration.dir, markdown, uploads, fs)]
+  for (const item of report.unmet) problems.push(`${unmetText(item)} - the pick no longer fits or qualifies.`)
+  for (const item of report.unmetExtras) {
+    problems.push(`extras[${item.index}] (${item.why}): "${item.part}" at ${item.site} no longer meets its requirement or qualifies.`)
   }
   for (const id of report.unknownParts) {
     problems.push(`bom.json names catalog id "${id}", which does not exist in parts/.`)
   }
-  return { applies: true, ok: problems.length === 0, report: problems.join("\n") }
+  return { applies: true, ok: problems.length === 0, report: problems.join("\n"), notes: orderNotes(evaluation) }
 }

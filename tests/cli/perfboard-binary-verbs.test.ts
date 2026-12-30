@@ -15,6 +15,7 @@ import os from "node:os"
 import path from "node:path"
 import { runCli } from "../../tools/cli/perfboard.ts"
 import type { Pin, BinaryResolution, AcquireOptions } from "../../tools/perfboard/acquire.ts"
+import { builtBinaryRelative } from "../../tools/perfboard/acquire.ts"
 import { tree, boardDir } from "./perfboard-test-helpers.ts"
 
 // ---------------------------------------------------------------------------
@@ -512,9 +513,7 @@ test("cuts resolves its binary against the top-level repoRoot option, not just v
   const root = tree()
   const fakeRepoRoot = fs.mkdtempSync(path.join(os.tmpdir(), "perfboard-f9-reporoot-"))
   try {
-    const binaryPath = path.join(
-      fakeRepoRoot, ".tools", "veroroute-perfboard", "veroroute.app", "Contents", "MacOS", "veroroute",
-    )
+    const binaryPath = path.join(fakeRepoRoot, ".tools", "veroroute-perfboard", builtBinaryRelative())
     fs.mkdirSync(path.dirname(binaryPath), { recursive: true })
     fs.writeFileSync(binaryPath, "#!/bin/sh\necho 'CUT_STATE OK'\n")
     fs.chmodSync(binaryPath, 0o755)

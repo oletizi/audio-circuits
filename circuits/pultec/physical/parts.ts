@@ -140,7 +140,7 @@ export const INDUCTOR_SYMBOL = "Device:L"
  * KiCad resolves (`grep -c '(symbol "SW_Rotary"' Switch.kicad_sym` is 0), and so
  * a false provenance claim in every committed Pultec netlist. That is the third
  * time this repository has shipped a KiCad name nobody can look up, the first two
- * being footprints; `tests/kicad/symbol-names.test.ts` is the disk-backed check
+ * being footprints; `integration/kicad/symbol-names.test.ts` is the disk-backed check
  * that closes the symbol axis, and `tests/kicad/footprint-names.test.ts` is its
  * mirror on the footprint axis.
  *

@@ -17,7 +17,9 @@
 import type { PriceBreak, Source, SourceUse } from "../bom/catalog.ts"
 import type { SupplierOffer } from "./types.ts"
 
-export function offerToSource(offer: SupplierOffer, use: SourceUse): Source {
+/** `today` (YYYY-MM-DD) is the date this command writes the entry: it is the source's `checked`
+ * date and its status's `seen` date. An offer carries no date of its own. */
+export function offerToSource(offer: SupplierOffer, use: SourceUse, today: string): Source {
   if (offer.reelingFee !== undefined) {
     const instead =
       offer.cutTapeSku !== undefined
@@ -55,7 +57,8 @@ export function offerToSource(offer: SupplierOffer, use: SourceUse): Source {
     sku: offer.sku,
     currency: offer.currency,
     breaks,
-    checked: offer.fetched,
+    checked: today,
     use,
+    status: { ...offer.status, seen: today },
   }
 }

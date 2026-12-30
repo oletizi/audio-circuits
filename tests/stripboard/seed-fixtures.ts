@@ -1,6 +1,6 @@
 /**
- * The boards, the injected spawns and the inputs `tests/stripboard/seed.test.ts`
- * and `tests/stripboard/seed-compare.test.ts` both read.
+ * The boards, the injected spawns and the inputs `integration/stripboard/seed.test.ts`
+ * and `integration/stripboard/seed-compare.test.ts` both read.
  *
  * IT IS NOT A `.test.ts` FILE: it is a helper two test files import, following
  * `./score-fixtures.ts` and `./grade-fixtures.ts`.
@@ -28,7 +28,7 @@
  * board diverges from a real one as soon as a turn is emitted. **No test may
  * read anything off `dumpOf` but `GRID`.** What the random arm's bounds rest on
  * instead is the enumerated set's own maxima, asserted directly, and
- * `tests/stripboard/seed-geometry.test.ts` holds the turn model against the
+ * `integration/stripboard/seed-geometry.test.ts` holds the turn model against the
  * real binary.
  */
 import fs from "node:fs"

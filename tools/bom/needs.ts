@@ -3,29 +3,41 @@
  * cannot fall out of step with the circuit as the circuit changes.
  *
  * Components with identical requirements share one line: the same kind,
- * value, taper, part type and footprint. A resistor line's required power is the
- * MAXIMUM over every designator it covers, so the one part chosen for the
- * line meets every instance's operating point, not just the first one seen.
+ * value, qualifiers (taper; a switch's poles and throws), part type and
+ * footprint, and the same declared requirement (`deriveRequiredNeeds`; a
+ * resistor or capacitor drops its part type, which its role replaces). A
+ * resistor line's required power is the MAXIMUM over every
+ * designator it covers, so the one part chosen for the line meets every
+ * instance's operating point, not just the first one seen.
+ *
+ * EVERY `ComponentKind` HAS A RULE (tools/bom/line-input.ts states each one and
+ * its rating rule). The switch below is exhaustive over the kind union, so a kind
+ * added to the model without a rule here is a compile error rather than a silent
+ * pass-through.
  *
  * A panel pot (`isPanelPot`) is two purchases sharing one designator: the pot
  * itself, off-board, and the header on the board that reaches it - so it
  * yields two lines, one per placement.
  *
+ * A component whose footprint has NOTHING TO BUY (`NO_PART_FOOTPRINTS`, a bare
+ * test pad) yields no line; `nothingToBuy` lists it by designator, so every model
+ * part ends as a line or as a named no-part entry and none is silently dropped.
+ *
  * Design: docs/superpowers/specs/2026-09-30-bom-design.md
  */
 import type {
-  CapacitorComponent, Component, ComponentKind, PotentiometerComponent, ResistorComponent,
+  CapacitorComponent, Component, InductorComponent, PotentiometerComponent, ResistorComponent, SwitchComponent,
 } from "../../lib/model/types.ts"
-import { valueFor } from "../../lib/kicad/value-notation.ts"
 import { isPanelPot, type BoardCircuit } from "../perfboard/board-circuit.ts"
-import { physicalFor } from "./footprints.ts"
-import { requiredCapacitorVolts, requiredResistorWatts } from "./ratings.ts"
-import type { BomLine, Physical } from "./types.ts"
-
-/** Kinds this table has no rule for; a board using one of these is refused rather than guessed at. */
-const UNSUPPORTED_KINDS: ReadonlySet<ComponentKind> = new Set([
-  "switch", "diode", "inductor", "photoresistor", "opamp",
-])
+import { footprintName, noPartRuleFor, physicalFor } from "./footprints.ts"
+import {
+  capacitorInput, diodeInput, footprintOf, inductorInput, packagedPartInput, panelPotHeaderInput, panelPotInput,
+  photoresistorInput, potentiometerInput, resistorInput, switchInput, type LineInput,
+} from "./line-input.ts"
+import { requiredCapacitorVolts } from "./ratings.ts"
+import { requirementIdentity, requirementLabel, type BoardRequirements, type PositionRequirement } from "./requirements.ts"
+import { ROLES, ROLE_LIST } from "./roles.ts"
+import type { BomLine, NothingToBuy, Physical, RequiredLine } from "./types.ts"
 
 function isResistor(component: Component): component is ResistorComponent {
   return component.kind === "resistor"
@@ -35,6 +47,12 @@ function isCapacitor(component: Component): component is CapacitorComponent {
 }
 function isPotentiometer(component: Component): component is PotentiometerComponent {
   return component.kind === "potentiometer"
+}
+function isInductor(component: Component): component is InductorComponent {
+  return component.kind === "inductor"
+}
+function isSwitch(component: Component): component is SwitchComponent {
+  return component.kind === "switch"
 }
 
 /** R2 before R10: letters, then the number, then the text as a tie-break. */
@@ -48,93 +66,28 @@ function compareRefs(a: string, b: string): number {
   return aPrefix.localeCompare(bPrefix) || aNumber - bNumber || a.localeCompare(b)
 }
 
-/** "Resistor_THT:R_Axial_DIN0207_..." -> "R_Axial_DIN0207_...": the footprint's name, without its library. */
-function footprintName(footprint: string): string {
-  const colon = footprint.indexOf(":")
-  return colon === -1 ? footprint : footprint.slice(colon + 1)
+/** The board's components in natural designator order, each with its designator. */
+function sortedComponents(circuit: BoardCircuit): readonly (readonly [string, Component])[] {
+  return [...circuit.byRef.entries()].sort(([a], [b]) => compareRefs(a, b))
 }
 
-function footprintOf(component: Component): string {
-  const footprint = component.part?.footprint
-  if (footprint === undefined) {
-    throw new Error(
-      `component "${component.id}" (kind "${component.kind}") has no footprint, so its parts-list ` +
-        'needs cannot be derived. Add a "footprint" to its PartSpec.',
-    )
-  }
-  return footprint
-}
-
-function assertSupportedKind(component: Component): void {
-  if (UNSUPPORTED_KINDS.has(component.kind)) {
-    throw new Error(
-      `component "${component.id}" (kind "${component.kind}") has no parts-list rule in ` +
-        "tools/bom/needs.ts. Add one, with a test, before deriving needs for a board that uses " +
-        "this kind.",
-    )
-  }
-}
-
-/** A 2.54mm header's conventional part name, e.g. 3 pins -> "Conn_01x03" - matching the naming this
- * repository's own header symbols use (Connector_Generic:Conn_01xNN). */
-function headerValue(pins: number): string {
-  return `Conn_01x${String(pins).padStart(2, "0")}`
-}
-
-/** `<kind> <value> [<taper>] [<partType>] <footprint>`. `partType` (the circuit's part number) is
- * dropped when it duplicates `value` - e.g. a bjt's value IS its part number (valueFor's partType
- * fallback), so the key does not repeat it. */
-function lineKey(
-  kind: ComponentKind, value: string, taper: string | undefined, partType: string | undefined,
-  footprintToken: string,
-): string {
-  const tokens: string[] = [kind, value]
-  if (taper !== undefined) tokens.push(taper)
-  if (partType !== undefined && partType !== value) tokens.push(partType)
-  tokens.push(footprintToken)
-  return tokens.join(" ")
-}
-
-/** The merged, mutable working state for one line key, before quantities and sorted designators
- * are finalised. */
+/** The merged working state for one line key: the first input seen, every designator, and the
+ * running maximum of the one field that varies between instances of a line (a resistor's power). */
 interface Accumulator {
-  readonly placement: "on-board" | "off-board"
+  readonly first: LineInput
   readonly designators: string[]
-  readonly kind: ComponentKind
-  readonly ohms?: number
-  readonly farads?: number
-  readonly taper?: "linear" | "log"
-  readonly partType?: string
-  readonly physical: Physical
-  readonly minVolts?: number
+  readonly componentIds: string[]
   minWatts?: number
 }
 
-/** What one component (or, for a panel pot, one placement of it) contributes to a line. */
-interface LineInput {
-  readonly key: string
-  readonly placement: "on-board" | "off-board"
-  readonly kind: ComponentKind
-  readonly ohms?: number
-  readonly farads?: number
-  readonly taper?: "linear" | "log"
-  readonly partType?: string
-  readonly physical: Physical
-  readonly minVolts?: number
-  readonly minWatts?: number
-}
-
-function addToGroup(groups: Map<string, Accumulator>, ref: string, input: LineInput): void {
-  const existing = groups.get(input.key)
+function addToGroup(groups: Map<string, Accumulator>, key: string, ref: string, id: string, input: LineInput): void {
+  const existing = groups.get(key)
   if (existing === undefined) {
-    groups.set(input.key, {
-      placement: input.placement, designators: [ref], kind: input.kind,
-      ohms: input.ohms, farads: input.farads, taper: input.taper, partType: input.partType,
-      physical: input.physical, minVolts: input.minVolts, minWatts: input.minWatts,
-    })
+    groups.set(key, { first: input, designators: [ref], componentIds: [id], minWatts: input.minWatts })
     return
   }
   existing.designators.push(ref)
+  existing.componentIds.push(id)
   if (input.minWatts !== undefined) {
     existing.minWatts = existing.minWatts === undefined
       ? input.minWatts
@@ -142,160 +95,275 @@ function addToGroup(groups: Map<string, Accumulator>, ref: string, input: LineIn
   }
 }
 
-function resistorInput(component: ResistorComponent, dissipation: ReadonlyMap<string, number>): LineInput {
-  const footprint = footprintOf(component)
-  const watts = dissipation.get(component.id)
-  if (watts === undefined) {
-    throw new Error(
-      `resistor "${component.id}" has no entry in the dissipation map, so its required power ` +
-        "cannot be computed. Add its operating-point dissipation (in watts) to the map passed to " +
-        "deriveNeeds.",
-    )
+/** Every line one component contributes - two for a panel pot, one otherwise. */
+function inputsFor(
+  component: Component, circuit: BoardCircuit, highestRailVolts: number,
+  dissipation: ReadonlyMap<string, number>,
+): readonly LineInput[] {
+  const pinNumbers = circuit.pinNumbers
+  if (isPotentiometer(component)) {
+    return isPanelPot(component)
+      ? [panelPotInput(component), panelPotHeaderInput(component, pinNumbers)]
+      : [potentiometerInput(component)]
   }
-  const value = valueFor(component)
-  const partType = component.part?.mpn
-  return {
-    key: lineKey(component.kind, value, undefined, partType, footprintName(footprint)),
-    placement: "on-board", kind: component.kind, ohms: component.parameters.ohms, partType,
-    physical: physicalFor(footprint, component, {}),
-    minWatts: requiredResistorWatts(watts),
-  }
-}
-
-function capacitorInput(component: CapacitorComponent, requiredVolts: number): LineInput {
-  const footprint = footprintOf(component)
-  const value = valueFor(component)
-  const partType = component.part?.mpn
-  return {
-    key: lineKey(component.kind, value, undefined, partType, footprintName(footprint)),
-    placement: "on-board", kind: component.kind, farads: component.parameters.farads, partType,
-    physical: physicalFor(footprint, component, {}),
-    minVolts: requiredVolts,
-  }
-}
-
-/** The panel pot's off-board purchase: the pot itself, by value and taper. There is no real KiCad
- * footprint for an off-board part, so the key's footprint token is the physical kind itself. */
-function panelPotInput(component: PotentiometerComponent): LineInput {
-  const value = valueFor(component)
-  const taper = component.parameters.taper.type
-  const partType = component.part?.mpn
-  return {
-    key: lineKey(component.kind, value, taper, partType, "panel-pot"),
-    placement: "off-board", kind: component.kind, ohms: component.parameters.ohms, taper, partType,
-    physical: { kind: "panel-pot" },
+  if (isResistor(component)) return [resistorInput(component, dissipation)]
+  if (isCapacitor(component)) return [capacitorInput(component, requiredCapacitorVolts(highestRailVolts))]
+  if (isInductor(component)) return [inductorInput(component, pinNumbers)]
+  if (isSwitch(component)) return [switchInput(component, pinNumbers)]
+  switch (component.kind) {
+    case "diode":
+      return [diodeInput(component, pinNumbers, highestRailVolts)]
+    case "photoresistor":
+      return [photoresistorInput(component, pinNumbers)]
+    case "bjt":
+    case "opamp":
+    case "ic":
+    case "connector":
+      return [packagedPartInput(component, pinNumbers)]
+    case "resistor":
+    case "capacitor":
+    case "potentiometer":
+    case "inductor":
+    case "switch":
+      // Reached only when a component's kind and its parameters disagree (the type
+      // predicates above narrow on kind alone, so this is unreachable for a valid model).
+      throw new Error(
+        `component "${component.id}" (kind "${component.kind}") was not handled by its kind's rule in ` +
+          "tools/bom/needs.ts. This is a defect in the walk, not in the circuit.",
+      )
   }
 }
 
-/** The panel pot's on-board purchase: the header its off-board pot is wired through. */
-function panelPotHeaderInput(component: Component, pinNumbers: BoardCircuit["pinNumbers"]): LineInput {
-  const footprint = footprintOf(component)
-  const physical = physicalFor(footprint, component, pinNumbers)
-  if (physical.kind !== "pin-header") {
-    throw new Error(
-      `component "${component.id}": a panel pot's footprint "${footprint}" is not a pin header ` +
-        `(parsed as "${physical.kind}"), so its on-board line cannot be derived.`,
-    )
-  }
-  const value = headerValue(physical.pins)
+function lineFrom(key: string, group: Accumulator): BomLine {
+  const { first } = group
   return {
-    key: lineKey("connector", value, undefined, undefined, footprintName(footprint)),
-    placement: "on-board", kind: "connector", physical,
-  }
-}
-
-function potentiometerInput(component: PotentiometerComponent): LineInput {
-  const footprint = footprintOf(component)
-  const value = valueFor(component)
-  const taper = component.parameters.taper.type
-  const partType = component.part?.mpn
-  return {
-    key: lineKey(component.kind, value, taper, partType, footprintName(footprint)),
-    placement: "on-board", kind: component.kind, ohms: component.parameters.ohms, taper, partType,
-    physical: physicalFor(footprint, component, {}),
+    key,
+    placement: first.placement,
+    designators: [...group.designators].sort(compareRefs),
+    quantity: group.designators.length,
+    kind: first.kind,
+    ...(first.ohms !== undefined ? { ohms: first.ohms } : {}),
+    ...(first.farads !== undefined ? { farads: first.farads } : {}),
+    ...(first.henries !== undefined ? { henries: first.henries } : {}),
+    ...(first.taper !== undefined ? { taper: first.taper } : {}),
+    ...(first.poles !== undefined ? { poles: first.poles } : {}),
+    ...(first.throws !== undefined ? { throws: first.throws } : {}),
+    ...(first.partType !== undefined ? { partType: first.partType } : {}),
+    physical: first.physical,
+    ...(first.minVolts !== undefined ? { minVolts: first.minVolts } : {}),
+    ...(group.minWatts !== undefined ? { minWatts: group.minWatts } : {}),
   }
 }
 
 /**
- * A packaged part whose line is identified by kind, value, part type and footprint, with
- * no electrical rating of its own to derive - a transistor, a connector, an IC.
- *
- * ONE function rather than three identical ones. `bjtInput` and `connectorInput` were
- * byte-identical bodies, and the `ic` rule would have been a third copy.
+ * The physical kinds whose body stands upright off the board, so a board's body-height bound applies
+ * to them (BoardRequirements `bodyHeightMaxMm`). `to92-no-pinout` is a TO-92 body like `to92`. An axial
+ * part lies flat, and a panel pot, module, test loop or flat-bodied part is not bounded here.
  */
-function packagedPartInput(component: Component, pinNumbers: BoardCircuit["pinNumbers"]): LineInput {
-  const footprint = footprintOf(component)
-  return {
-    key: lineKey(component.kind, valueFor(component), undefined, component.part?.mpn, footprintName(footprint)),
-    placement: "on-board", kind: component.kind, partType: component.part?.mpn,
-    physical: physicalFor(footprint, component, pinNumbers),
+const UPRIGHT_KINDS: ReadonlySet<string> = new Set([
+  "radial-electrolytic", "radial-capacitor", "disc-capacitor", "socket-strip", "pin-header", "dip", "to92",
+  "to92-no-pinout", "to220", "trimmer",
+])
+
+/**
+ * Whether a line's body stands upright. A disc or TO-220 footprint says how it is mounted
+ * (tools/bom/footprints.ts reads `_LaidDown` and `_Horizontal_*`): a laid-down body lies on the board
+ * at the height its footprint fixes, as an axial part does, so it leaves the height check (controller
+ * ruling; the owner laid those parts down, G357).
+ */
+export function isUpright(physical: Physical): boolean {
+  if (physical.kind === "disc-capacitor" || physical.kind === "to220") return physical.mounting === "upright"
+  return UPRIGHT_KINDS.has(physical.kind)
+}
+
+function takesRole(component: Component): boolean {
+  return isResistor(component) || isCapacitor(component)
+}
+
+/** The requirement a component's position must carry, or a refusal naming what to add. */
+function requirementFor(
+  component: Component, circuit: BoardCircuit, requirements: BoardRequirements, where: string,
+): PositionRequirement {
+  const position = requirements.positions[component.id]
+  const wantsRole = takesRole(component)
+  if (position === undefined) {
+    throw new Error(
+      `${where}: component "${component.id}" (kind "${component.kind}") has no position in bomRequirements(). ` +
+        (wantsRole
+          ? `Add a role position for it; the role vocabulary is ${ROLE_LIST.join(", ")}. `
+          : "Add an envelope position for it (a named device, optionally with parameters). ") +
+        "It is not defaulted: a part chosen for an unstated requirement is chosen for the wrong one.",
+    )
+  }
+  if (wantsRole && position.kind !== "role") {
+    throw new Error(
+      `${where}: component "${component.id}" (kind "${component.kind}") has ${position.kind === "envelope" ? "an envelope" : "a footprint position"} ` +
+        `in bomRequirements(); a ${component.kind} takes a role (${ROLE_LIST.join(", ")}).`,
+    )
+  }
+  if (!wantsRole && position.kind === "role") {
+    throw new Error(
+      `${where}: component "${component.id}" (kind "${component.kind}") has a role in bomRequirements(); ` +
+        "only a resistor or capacitor takes a role. Give it an envelope.",
+    )
+  }
+  if (position.kind === "footprint") {
+    const physical = physicalFor(footprintOf(component), component, circuit.pinNumbers)
+    const fixed = physical.kind === "pin-header" || physical.kind === "socket-strip"
+    if (!fixed || isPanelPotComponent(component)) {
+      throw new Error(
+        `${where}: component "${component.id}" has a footprint position in bomRequirements(), which is valid only ` +
+          `where the footprint is a "pin-header" or "socket-strip" and the part is not a panel pot (this is "${physical.kind}"` +
+          `${isPanelPotComponent(component) ? ", a panel pot" : ""}). Give it an envelope.`,
+      )
+    }
+  }
+  if (position.kind === "role") checkRoleConstraints(component, position, where)
+  return position
+}
+
+function isPanelPotComponent(component: Component): boolean {
+  return isPotentiometer(component) && isPanelPot(component)
+}
+
+function checkRoleConstraints(
+  component: Component, position: Extract<PositionRequirement, { kind: "role" }>, where: string,
+): void {
+  if (component.kind === "resistor") {
+    const tolerance = position.constraints.find((constraint) => constraint.kind === "tolerance")
+    if (isResistor(component) && component.parameters.ohms === 0 && tolerance !== undefined) {
+      throw new Error(
+        `${where}: "${component.id}" is a 0 ohm link and carries a tolerance constraint in bomRequirements(), but a ` +
+          "link has no resistance for a tolerance to bound, so the constraint binds nothing. Remove it.",
+      )
+    }
+    const bad = position.constraints.find(
+      (constraint) => constraint.kind === "dielectric" || constraint.kind === "esr" || constraint.kind === "volts",
+    )
+    if (bad !== undefined) {
+      throw new Error(
+        `${where}: resistor "${component.id}" carries a "${bad.kind}" constraint in bomRequirements(), which ` +
+          "is not checked for a resistor, so it would bind nothing. Remove it.",
+      )
+    }
+    return
+  }
+  const lists = position.constraints.flatMap((constraint) => (constraint.kind === "dielectric" ? [constraint.allowed] : []))
+  const left = lists.reduce((acc, list) => acc.filter((item) => list.includes(item)), ROLES[position.role].capacitor.dielectrics)
+  if (left.length === 0) {
+    throw new Error(
+      `${where}: no dielectric satisfies role ${position.role} and constraint ${lists.map((list) => list.join("|")).join(" and ")} ` +
+        `(component "${component.id}"). Widen the constraint or choose another role.`,
+    )
   }
 }
 
+function checkCouplings(circuit: BoardCircuit, requirements: BoardRequirements, where: string): void {
+  const byId = new Map([...circuit.byRef.values()].map((component) => [component.id, component]))
+  requirements.couplings.forEach((coupling, index) => {
+    const regulator = byId.get(coupling.regulator)
+    const capacitor = byId.get(coupling.capacitor)
+    if (regulator === undefined) {
+      throw new Error(`${where}: couplings[${index}].regulator "${coupling.regulator}" is not a component of the circuit.`)
+    }
+    if (capacitor === undefined) {
+      throw new Error(`${where}: couplings[${index}].capacitor "${coupling.capacitor}" is not a component of the circuit.`)
+    }
+    if (requirements.positions[coupling.regulator]?.kind !== "envelope") {
+      throw new Error(
+        `${where}: couplings[${index}].regulator "${coupling.regulator}" has no envelope position in ` +
+          "bomRequirements(); the coupling reads its catalog entry's parameters through the envelope.",
+      )
+    }
+    if (requirements.positions[coupling.capacitor]?.kind !== "role") {
+      throw new Error(
+        `${where}: couplings[${index}].capacitor "${coupling.capacitor}" has no role position in bomRequirements().`,
+      )
+    }
+  })
+}
+
 /**
- * What a board needs, one line per shared requirement.
+ * What a board needs, one line per shared requirement, with each position's requirement in the
+ * key. A resistor or capacitor key drops the circuit's part number (the role replaces it); every
+ * key ends `[<requirementLabel>]`. `where` names the module that declared `bomRequirements`, for
+ * refusals.
  *
- * `highestRailVolts` and `dissipation` come from the board's `bomConditions()`
- * (a later task); here they are taken as given. `dissipation` is keyed by
- * component id and is required for every resistor - a resistor this map does
- * not cover is refused, naming it, rather than assumed safe.
+ * `highestRailVolts` and `dissipation` come from the board's `bomConditions()`; here they are
+ * taken as given. `dissipation` is keyed by component id and is required for every resistor - a
+ * resistor this map does not cover is refused, naming it, rather than assumed safe. A component
+ * with nothing to buy is skipped here and reported by `nothingToBuy`.
  */
-export function deriveNeeds(
+export function deriveRequiredNeeds(
   circuit: BoardCircuit,
   highestRailVolts: number,
   dissipation: ReadonlyMap<string, number>,
-): readonly BomLine[] {
-  const requiredVolts = requiredCapacitorVolts(highestRailVolts)
-  const groups = new Map<string, Accumulator>()
-
-  const refs = [...circuit.byRef.keys()].sort(compareRefs)
-  for (const ref of refs) {
-    const component = circuit.byRef.get(ref)
-    if (component === undefined) continue
-    assertSupportedKind(component)
-
-    if (isPotentiometer(component) && isPanelPot(component)) {
-      addToGroup(groups, ref, panelPotInput(component))
-      addToGroup(groups, ref, panelPotHeaderInput(component, circuit.pinNumbers))
-      continue
+  requirements: BoardRequirements,
+  where: string,
+): readonly RequiredLine[] {
+  const known = new Set([...circuit.byRef.values()].map((component) => component.id))
+  for (const id of Object.keys(requirements.positions)) {
+    if (!known.has(id)) {
+      throw new Error(
+        `${where}: bomRequirements() has a position for "${id}", which is not a component of the circuit. ` +
+          "Rename or remove it.",
+      )
     }
-    if (isResistor(component)) {
-      addToGroup(groups, ref, resistorInput(component, dissipation))
-      continue
-    }
-    if (isCapacitor(component)) {
-      addToGroup(groups, ref, capacitorInput(component, requiredVolts))
-      continue
-    }
-    if (isPotentiometer(component)) {
-      addToGroup(groups, ref, potentiometerInput(component))
-      continue
-    }
-    if (component.kind === "bjt" || component.kind === "connector" || component.kind === "ic") {
-      addToGroup(groups, ref, packagedPartInput(component, circuit.pinNumbers))
-      continue
-    }
-    // assertSupportedKind above only rules out UNSUPPORTED_KINDS; every ComponentKind is one of
-    // those, or handled above, so this is unreachable rather than a silent pass-through.
-    throw new Error(
-      `component "${component.id}" (kind "${component.kind}") has no parts-list rule in ` +
-        "tools/bom/needs.ts. Add one, with a test, before deriving needs for a board that uses " +
-        "this kind.",
-    )
   }
+  checkCouplings(circuit, requirements, where)
 
-  return [...groups.entries()].map(([key, group]) => ({
-    key,
-    placement: group.placement,
-    designators: [...group.designators].sort(compareRefs),
-    quantity: group.designators.length,
-    kind: group.kind,
-    ...(group.ohms !== undefined ? { ohms: group.ohms } : {}),
-    ...(group.farads !== undefined ? { farads: group.farads } : {}),
-    ...(group.taper !== undefined ? { taper: group.taper } : {}),
-    ...(group.partType !== undefined ? { partType: group.partType } : {}),
-    physical: group.physical,
-    ...(group.minVolts !== undefined ? { minVolts: group.minVolts } : {}),
-    ...(group.minWatts !== undefined ? { minWatts: group.minWatts } : {}),
+  const groups = new Map<string, Accumulator>()
+  const requirementByKey = new Map<string, { readonly requirement: PositionRequirement; readonly id: string }>()
+  for (const [ref, component] of sortedComponents(circuit)) {
+    if (noPartRuleFor(footprintOf(component)) !== undefined) continue
+    const declared = requirementFor(component, circuit, requirements, where)
+    for (const input of inputsFor(component, circuit, highestRailVolts, dissipation)) {
+      // A panel pot's wiring header is fixed by its footprint; nobody declares that.
+      const requirement: PositionRequirement = isPanelPotComponent(component) && input.kind === "connector"
+        ? { kind: "footprint", why: "the panel pot's wiring header; its footprint fixes the part" }
+        : declared
+      const key = `${takesRole(component) ? input.partlessKey ?? input.key : input.key} [${requirementLabel(requirement)}]`
+      const earlier = requirementByKey.get(key)
+      if (earlier !== undefined && requirementIdentity(earlier.requirement) !== requirementIdentity(requirement)) {
+        throw new Error(
+          `${where}: components "${earlier.id}" and "${component.id}" share the line "${key}" but their requirements ` +
+            "differ (ignoring why and source). Make the requirements identical, or tell the positions apart " +
+            "(a different value, footprint or role); a line carries one requirement and is not defaulted to either.",
+        )
+      }
+      addToGroup(groups, key, ref, component.id, input)
+      if (earlier === undefined) requirementByKey.set(key, { requirement, id: component.id })
+    }
+  }
+  const bound = requirements.bodyHeightMaxMm
+  return [...groups.entries()].map(([key, group]) => {
+    const requirement = requirementByKey.get(key)?.requirement
+    if (requirement === undefined) throw new Error(`deriveRequiredNeeds: no requirement recorded for line "${key}". This is a defect in the walk.`)
+    const line = lineFrom(key, group)
+    const base = { ...line, componentIds: [...group.componentIds].sort(), requirement }
+    if (bound === undefined || !isUpright(line.physical)) return base
+    if (bound.waivedForPrototype === undefined) return { ...base, bodyHeightMaxMm: bound.value }
+    return { ...base, prototypeHeightBound: { maxMm: bound.value, acceptance: bound.waivedForPrototype } }
+  })
+}
+
+/**
+ * The board's designators whose footprint has nothing to buy, grouped by footprint, in the
+ * order their first designator sorts. The same test `deriveRequiredNeeds` skips on, so the two
+ * between them account for every component on the board.
+ */
+export function nothingToBuy(circuit: BoardCircuit): readonly NothingToBuy[] {
+  const groups = new Map<string, { what: string; designators: string[] }>()
+  for (const [ref, component] of sortedComponents(circuit)) {
+    const footprint = footprintOf(component)
+    const rule = noPartRuleFor(footprint)
+    if (rule === undefined) continue
+    const name = footprintName(footprint)
+    const existing = groups.get(name)
+    if (existing === undefined) groups.set(name, { what: rule.what, designators: [ref] })
+    else existing.designators.push(ref)
+  }
+  return [...groups.entries()].map(([footprint, group]) => ({
+    footprintName: footprint, what: group.what, designators: group.designators,
   }))
 }

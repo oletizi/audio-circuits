@@ -55,9 +55,12 @@ import { dispatchNetlistSync } from "./perfboard-netlist-verb.ts"
 import { dispatchWiring } from "./perfboard-wiring-verb.ts"
 import { dispatchScaffoldMembership } from "./perfboard-scaffold-verb.ts"
 import type { NetlistSyncDeps } from "../perfboard/netlist-sync.ts"
-import { schematicNoticeLines } from "../perfboard/schematic-notice.ts"
+import { dispatchSchematicNotice } from "./perfboard-netlist-verb.ts"
 import { dispatchBom } from "./perfboard-bom-verb.ts"
+import { dispatchSelect } from "./perfboard-select-verb.ts"
+import { dispatchAvailability } from "./perfboard-availability-verb.ts"
 import type { BomDeps } from "../bom/run.ts"
+import type { SelectDeps } from "../bom/select.ts"
 import { dispatchAdopt, dispatchPlace, type PlaceDeps } from "./perfboard-stripboard-verbs.ts"
 import type { AdoptDeps } from "../stripboard/adopt.ts"
 
@@ -69,7 +72,9 @@ const VERBS = [
   ["stripboard", "convert this layout to strip mode, in place"],
   ["edit", "open this layout in the forked VeroRoute"],
   ["guide", "write this board's printable build packet into its guide/ directory"],
-  ["bom", "compare this board's needs with bom.json and the catalog; rewrite BOM.md"],
+  ["bom", "compare needs with bom.json and the catalog; rewrite BOM.md and upload files"],
+  ["select", "choose every part by rule, check stock live, write bom.json's picks (the network)"],
+  ["availability", "check every approved pick is still available at its site; writes nothing (the network)"],
   ["place", "run the stripboard pipeline on this board and print its report"],
   ["adopt", "admit a pipeline-produced layout into this board, in place"],
   ["board-info", "what this directory declares"],
@@ -166,6 +171,8 @@ const USAGE = [
   "                           reached the board's own clause. It is a DIAGNOSTIC",
   "                           and no number is attached to it; it costs the full",
   "                           evaluation cap per seed.",
+  "  --set-paths              bom: print every bom-set.json's directory beneath",
+  "                           here, for make/aggregate.mk's check; none is exit 0.",
   "  --validate               board-info: build the declared circuit; fail naming",
   "                           the module and export if either does not exist.",
   "  --field sch|netlist|kind board-info: print only that resolved path (or an",
@@ -193,8 +200,10 @@ const USAGE = [
   "     bom: 1 while any line is unchosen, removed, unmet or unknown",
   "     (BOM.md is still written), or when the board has no bom.json (refused,",
   "     nothing written).",
-  "     check: a board with a bom.json also fails when its BOM.md is stale or a",
-  "     chosen part no longer meets its line.",
+  "     select: 1 when a line has nothing to buy, a pin no longer fits, or a",
+  "     supplier refused a lookup; nothing is written then.",
+  "     check: a board with a bom.json also fails when its BOM.md or an upload",
+  "     file is stale or a chosen part no longer meets its line.",
   "     place: the outcome's own code (CRITERIA REP5) - 0 only for an admissible",
   "     layout, 1 for invalid AND for valid-below-target, and 1 for an",
   "     admissible layout whose run hit Q5's backstop. A missing --seed-arm or a",
@@ -248,6 +257,9 @@ export interface RunCliOptions {
   readonly guideDeps?: Omit<GuideDeps, "kicadCli" | "htmlToPdf" | "pdfMerge">
   /** Injected so `bom` needs no real circuit module, simulator, catalog or filesystem in tests. */
   readonly bomDeps?: BomDeps
+  /** Injected so `select` needs no circuit module, catalog, filesystem or supplier network in tests. */
+  readonly selectDeps?: SelectDeps
+  readonly availabilityDeps?: SelectDeps
   /** Injected so `place` needs no fork, circuit module or search in tests. */
   readonly placeDeps?: PlaceDeps
   /**
@@ -429,6 +441,9 @@ export async function runCli(argv: string[], opts: RunCliOptions = {}): Promise<
   if (verb === "guide") return dispatchGuide(cwd, args.slice(1), opts.guideDeps, opts.repoRoot, log, error)
 
   if (verb === "bom") return dispatchBom(cwd, args.slice(1), opts.bomDeps, opts.repoRoot, log, error)
+  if (verb === "select") return dispatchSelect(cwd, args.slice(1), opts.selectDeps, opts.repoRoot, log, error)
+
+  if (verb === "availability") return dispatchAvailability(cwd, args.slice(1), opts.availabilityDeps, opts.repoRoot, log, error)
 
   if (verb === "wiring") return dispatchWiring(cwd, log, error)
 
@@ -451,22 +466,7 @@ export async function runCli(argv: string[], opts: RunCliOptions = {}): Promise<
 
   if (verb === "netlist-sync") return dispatchNetlistSync(args.slice(1), opts.netlistSyncDeps, log, error)
 
-  if (verb === "schematic-notice") {
-    // `--kind` is REQUIRED and there is no default wording: the perfboard text claims a layout
-    // check ran, which is false for a pcb board, and guessing the wrong one is exactly that lie.
-    const kindIndex = args.indexOf("--kind")
-    const kind = kindIndex === -1 ? undefined : args[kindIndex + 1]
-    if (kind !== "perfboard" && kind !== "pcb") {
-      error(
-        `"schematic-notice" requires --kind perfboard|pcb (got ${kind === undefined ? "none" : `"${kind}"`}). ` +
-          "make/board.mk passes the declaration's kind; it is not defaulted because the two kinds' " +
-          "notices say different things about which check ran.",
-      )
-      return 1
-    }
-    for (const line of schematicNoticeLines(path.join(cwd, "perfboard.json"), kind)) log(line)
-    return 0
-  }
+  if (verb === "schematic-notice") return dispatchSchematicNotice(cwd, args, log, error)
 
   if (verb === "veroroute") {
     const env = opts.env ?? process.env

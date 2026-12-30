@@ -96,7 +96,7 @@ const OWNER_PLACED = (() => {
 /**
  * The nets that cross between the boards through the soldered two-wire footswitch lead (J12 to J13, J14 to J15), by
  * their SCHEMATIC names, which are the board's: GND, and each footswitch's switched line, which the schematic leaves
- * unlabelled, so KiCad names it after J12's and J14's pin 1. `tests/circuits/h7-seed-prototype-geometry.test.ts`
+ * unlabelled, so KiCad names it after J12's and J14's pin 1. `integration/circuits/h7-seed-prototype-geometry.test.ts`
  * derives this list off the board (the nets a hung-board part shares with a main-board part) and holds it equal.
  */
 export const CROSS_BOARD_NETS: readonly { readonly net: string; readonly reason: string }[] = [

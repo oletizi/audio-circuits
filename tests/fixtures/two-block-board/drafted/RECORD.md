@@ -13,7 +13,7 @@ sharing the `3V3` and `GND` ports, each with a private `FB` net (`a_FB`, `b_FB` 
 
 One hierarchical KiCad project: the root holds one sheet per block, each block's ports are
 hierarchical labels on its own sheet, and the root joins them. `kicad-cli`'s export of the root
-is the evidence of how the pages connect; `tests/circuits/two-block-project.test.ts` makes it
+is the evidence of how the pages connect; `integration/circuits/two-block-project.test.ts` makes it
 fresh on every run and compares it with the model.
 
 | sheet | role | sha256 |
@@ -49,7 +49,7 @@ CR-MODULE-ROOT-FITS-LETTER in `docs/h7-platform/decisions.md`), with sheet pins 
 200 mil stubs. The root's sha256 moved from `7fb295e5b088b19991728fba4ae06934ef0856cabfc38faab0a788fa0ba49389`;
 `a.kicad_sch` and `b.kicad_sch` did not change. A fresh `kicad-cli` export of the root differs from
 `../two-block-board.net` only in its `(date)` and `(source)` lines, so the committed export stands.
-`tests/circuits/two-block-project.test.ts`'s controls pass on the new root.
+`integration/circuits/two-block-project.test.ts`'s controls pass on the new root.
 
 ## What these pages show, recorded as observations and not as a judgement
 

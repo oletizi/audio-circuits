@@ -1,0 +1,146 @@
+{
+  "id": "electrolytic-100uf-6v3-radial-5x11mm-2mm-eca",
+  "kind": "capacitor",
+  "description": "100 uF, 6.3 V, +-20 %, radial aluminum electrolytic, 5 mm can, 2 mm lead spacing, Panasonic Industry ECA-0JM101",
+  "manufacturer": "Panasonic Industry",
+  "mpn": "ECA-0JM101",
+  "specs": {
+    "farads": 0.0001,
+    "volts": 6.3,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 2,
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic"
+  },
+  "parameters": {
+    "body-height-mm": 12
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-0JM101?qs=R8vM2Es5yU5IDHupN9MfQQ%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for ECA-0JM101 (Panasonic Industry), 100 uF 6.3 V radial aluminium electrolytic."
+    },
+    {
+      "spec": "farads",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27): 100 uF; Digi-Key Product Information API, 2026-12-27: 'Capacitance: 100 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27): rated voltage 6.3 V; Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 6.3 V'. The line needs 6.3 V (the board's only rail is +5 V)."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27), Specifications: 'Capacitance tolerance +-20 % (120 Hz / +20 C)'; Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27): the characteristics list does NOT print a 6.3 V, 100 uF row, so the case and pitch of ECA-0JM101 rest on Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 5.00mm dia', 'Lead Spacing: 2.00mm'. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.079 in (2.00mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27): the characteristics list does NOT print a 6.3 V, 100 uF row, so the case and pitch of ECA-0JM101 rest on Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 5.00mm dia', 'Lead Spacing: 2.00mm'. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.197 in Dia (5.00mm)'. The nominal 5 mm is recorded, as the other electrolytic entries do."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27): page 1 is 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series'; its Dimensions drawing marks the two leads + and -; Digi-Key Product Information API, 2026-12-27: 'Polarization: Polar'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27), page 1 heading: 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472 in (12.00mm)'; Panasonic M-A series datasheet (ABA0000C1218, 01-Sep-25, fetched 2026-12-27): case size 5 x 11 mm (L 11.0 nominal)."
+    }
+  ],
+  "why": "Panasonic ECA-0JM101: 100 uF 6.3 V +-20 % radial aluminium electrolytic, 5 mm can, 2.0 mm leads (Digi-Key's stated size and spacing; the M-A characteristics list prints no 6.3 V 100 uF row, so those two specs rest on the supplier data), about 0.077 USD at 100 at Mouser. Panasonic's M-A is the 85 C, 2000 h family the other boards' lines use.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Panasonic-Industry/ECA-0JM101?qs=R8vM2Es5yU5IDHupN9MfQQ%3D%3D",
+      "sku": "667-ECA-0JM101",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.23
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.099
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.077
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 3765 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/panasonic-industry/ECA-0JM101/244970",
+      "sku": "P5111-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.23
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.137
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.099
+        },
+        {
+          "quantity": 200,
+          "unitPrice": 0.07655
+        },
+        {
+          "quantity": 600,
+          "unitPrice": 0.06375
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.05894
+        },
+        {
+          "quantity": 2600,
+          "unitPrice": 0.05151
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.04741
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

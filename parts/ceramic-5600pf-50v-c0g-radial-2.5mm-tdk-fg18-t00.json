@@ -1,0 +1,154 @@
+{
+  "id": "ceramic-5600pf-50v-c0g-radial-2.5mm-tdk-fg18-t00",
+  "kind": "capacitor",
+  "description": "5600 pF, 50 V, C0G, 5 %, TDK FG18C0G1H562JNT00 radial-leaded multilayer ceramic, 2.5 mm lead spacing",
+  "manufacturer": "TDK",
+  "mpn": "FG18C0G1H562JNT00",
+  "specs": {
+    "farads": 5.6e-9,
+    "volts": 50,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4,
+    "polarised": false,
+    "dielectric": "C0G"
+  },
+  "parameters": {
+    "body-height-mm": 5.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG18C0G1H562JNT00?qs=vNwBHymccZ%2Fwl8QmmFsqSQ%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for FG18C0G1H562JNT00 (TDK), 5600 pF 50 V C0G 5 % radial multilayer ceramic, 2.5 mm lead spacing."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Capacitance: 5600 pF'; Mouser Search API 2026-12-27 description states the same value. The order code's 562 field is the value code."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 50V'; the order code's 1H field is the 50 V rating. The line needs 6.3 V."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-5%'; the order code's J field is 5 %. Mouser description '5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.157 in L x 0.098 in W (4.00mm x 2.50mm)'; the 4.00 mm is the body dimension along the lead axis, recorded as diameterMm as the other radial MLCC entries do. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "A multilayer ceramic has no polarity; Digi-Key Product Information API, 2026-12-27: 'Package / Case: Radial', 'Temperature Coefficient: C0G, NP0'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Temperature Coefficient: C0G, NP0'; the order code carries C0G; Mouser description 'C0G'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.217 in (5.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "TDK FG18C0G1H562JNT00: 5600 pF 50 V C0G 5 % radial MLCC at 2.5 mm lead spacing, bulk, for the LPF1 and regen summing-node filter caps C8 and C12 (audio-precision). About 0.128 USD at 100 at both sites. Its 4.0 x 2.5 mm body is under the footprint's 5.0 mm D, so no body allowance is needed.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG18C0G1H562JNT00?qs=vNwBHymccZ%2Fwl8QmmFsqSQ%3D%3D",
+      "sku": "810-FG18C0G1H562JNT0",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.33
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.144
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.128
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.099
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.088
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.083
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.081
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "nrnd",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "LifecycleStatus: NRND; Availability: 213 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H562JNT00/7326406",
+      "sku": "445-181739-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.33
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.196
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1436
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1275
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.10028
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "nrnd",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Not For New Designs; NormallyStocking: true"
+      }
+    }
+  ]
+}

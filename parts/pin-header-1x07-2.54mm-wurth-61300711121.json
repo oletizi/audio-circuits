@@ -1,0 +1,134 @@
+{
+  "id": "pin-header-1x07-2.54mm-wurth-61300711121",
+  "kind": "connector",
+  "description": "7-position, single-row, 2.54 mm male pin header, through hole, Wurth Elektronik 61300711121",
+  "manufacturer": "Wurth Elektronik",
+  "mpn": "61300711121",
+  "specs": {
+    "package": "pin-header",
+    "pins": 7,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 8.54,
+    "contact-length-post-mm": 3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for 61300711121 (Wurth Elektronik)."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Number of Positions: 7', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Number of Rows: 1'. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Insulation Height: 2.54 mm' plus 'Contact Length - Mating: 6 mm' = 8.54 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:contact-length-post-mm",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Contact Length - Post: 3 mm' (the tail below the insulator; the fitted Samtec TSW-1xx-07 is 2.54 mm). The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    }
+  ],
+  "why": "Wurth Elektronik 61300711121: a native 7-position 1 x 7 2.54 mm through-hole male pin header (Wurth WR-PHD 2.54 mm single-row family), so the fit check's exact pin-count and row equality holds. The line is footprint-only (PinHeader_1x07_P2.54mm_Vertical: pins, rows, pitch). About 0.212 USD each at 100 at Mouser and 0.2016 at Digi-Key against 0.388 and 0.397 for the Amphenol 77311-118-07LF. Height above the board 8.54 mm (the fitted Samtec is 8.38 mm; G403 does not refuse a taller part, and BOM.md flags a pick over the stack bound as prototype only); the tail is 3 mm against the Samtec's 2.54 mm.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Wurth-Elektronik/61300711121?qs=PhR8RmCirEa4Kw6rJ18PJA%3D%3D",
+      "sku": "710-61300711121",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.39
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.336
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.28
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.234
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.212
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.193
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 2633 In Stock",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/würth-elektronik/61300711121/4846837",
+      "sku": "732-5320-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.38
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.319
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.266
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.2224
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2016
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

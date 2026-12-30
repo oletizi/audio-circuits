@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "J19",
+      "libId": "Connector:USB_C_Receptacle_USB2.0_16P",
+      "value": "USB4085-GF-A",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J3",
+      "libId": "Connector:Barrel_Jack_Switch",
+      "value": "PJ-011A",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J4",
+      "libId": "Connector_Audio:AudioJack3_SwitchTR",
+      "value": "ACJS-MV-5",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J5",
+      "libId": "Connector_Audio:AudioJack3_SwitchTR",
+      "value": "ACJS-MV-5",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J6",
+      "libId": "Connector_Audio:AudioJack3_SwitchTR",
+      "value": "ACJS-MV-5",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J7",
+      "libId": "Connector_Audio:AudioJack3_SwitchTR",
+      "value": "ACJS-MV-5",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J16",
+      "libId": "Connector_Audio:AudioJack3_SwitchTR",
+      "value": "ACJS-MV-5",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J17",
+      "libId": "Connector_Audio:AudioJack3",
+      "value": "ACJS-MV35-3",
+      "group": "Panel jacks and sockets"
+    },
+    {
+      "ref": "J18",
+      "libId": "Connector_Audio:AudioJack3",
+      "value": "ACJS-MV35-3",
+      "group": "Panel jacks and sockets"
+    }
+  ],
+  "nets": [
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "J16.S",
+        "J17.S",
+        "J19.A1",
+        "J19.A12",
+        "J19.B1",
+        "J19.B12",
+        "J3.1",
+        "J4.S",
+        "J5.S",
+        "J6.S",
+        "J7.S"
+      ]
+    },
+    {
+      "name": "bypass_IN_TIP_L",
+      "kind": "signal",
+      "pins": [
+        "J4.T",
+        "J5.TN"
+      ]
+    },
+    {
+      "name": "io_USB_C_DM",
+      "kind": "signal",
+      "pins": [
+        "J19.A7",
+        "J19.B7"
+      ]
+    },
+    {
+      "name": "io_USB_C_DP",
+      "kind": "signal",
+      "pins": [
+        "J19.A6",
+        "J19.B6"
+      ]
+    },
+    {
+      "name": "io_VBUS",
+      "kind": "signal",
+      "pins": [
+        "J19.A4",
+        "J19.A9",
+        "J19.B4",
+        "J19.B9"
+      ]
+    }
+  ],
+  "noConnect": [
+    "J16.TN",
+    "J18.S",
+    "J19.A8",
+    "J19.B8",
+    "J3.3",
+    "J4.R",
+    "J4.RN",
+    "J4.TN",
+    "J5.R",
+    "J5.RN",
+    "J6.R",
+    "J6.RN",
+    "J6.TN",
+    "J7.R",
+    "J7.RN",
+    "J7.TN"
+  ],
+  "hints": {
+    "groupOrder": [
+      "Panel jacks and sockets"
+    ]
+  }
+}

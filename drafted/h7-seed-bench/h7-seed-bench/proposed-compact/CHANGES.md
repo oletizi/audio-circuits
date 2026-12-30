@@ -94,7 +94,7 @@ them, and pin 1 (T) is at the north end.
   it is unchanged.
 - The runner turns a footprint and clears keep-upright, but it sets no text angle (`tools/pcb/footprint-orientations.py`).
 - The junction footprints draw their text at local 0. At rotation 0 that text is therefore drawn at 0. This was
-  measured for J27 in `tests/pcb/orientation.test.ts`.
+  measured for J27 in `integration/pcb/orientation.test.ts`.
 - `setOrientations` (`tools/pcb/orientation.ts`) re-checks the written seed input and refuses before seeding. The review
   measured 18 findings: every text of the five, drawn at 0 where 270 is required.
 - A runner that sets the text angle is **required before any run**. It is a separate, reviewed tool change and is not

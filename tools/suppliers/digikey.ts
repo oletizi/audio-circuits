@@ -1,10 +1,8 @@
 /**
- * The Digi-Key Product Information API v4 client. OAuth2 client-credentials flow only (the
- * application's registered callback URL is never used); the token is cached until 30 s
- * before its stated `expires_in`, by the injected `now()` (milliseconds).
+ * The Digi-Key Product Information API v4 client. It builds requests and parses responses; the
+ * access layer (tools/suppliers/access/) attaches the OAuth2 client-credentials token and
+ * headers, spaces, retries and caches.
  *
- * - token: `POST /v1/oauth2/token`, form body `client_id`, `client_secret`,
- *   `grant_type=client_credentials`
  * - `lookupSku`: `GET /products/v4/search/{productNumber}/productdetails` with the Digi-Key
  *   product number; the response is the whole product (every packaging variation), and the
  *   one variation with that number is returned. Only Digi-Key's recorded "Requested
@@ -20,18 +18,15 @@
  * than one manufacturer makes (`digikey-productdetails-2n3904-duplicate.json`), where keyword
  * search returns several makers' listings (`digikey-keyword-2n3904.json`).
  *
- * The client ID, the secret and the token never reach an error: every request goes through
- * `requestJson` (tools/suppliers/http.ts) with all three as redacted secrets.
+ * The client ID, the secret and the token never reach an error: the access layer redacts all
+ * three wherever it quotes a response body, and this client never holds them.
  *
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
-import { redactSecrets, requestJson, type JsonRequest } from "./http.ts"
-import { isProductNotFound, parseDetails, parseKeyword, parseToken, problemDetail } from "./digikey-parse.ts"
-import type { DigikeyCredentials } from "./credentials.ts"
-import type { FetchLike, SupplierClient, SupplierOffer } from "./types.ts"
+import { isProductNotFound, parseDetails, parseKeyword, problemDetail } from "./digikey-parse.ts"
+import type { SupplierClient, SupplierOffer } from "./types.ts"
+import type { AccessRequest, AccessResponse, SupplierAccess } from "./access/types.ts"
 
-const HOST = "https://api.digikey.com"
-const TOKEN_PATH = "oauth2/token"
 const KEYWORD_PATH = "products/v4/search/keyword"
 /** The page size `lookup` walks keyword results in: the largest `Limit` Digi-Key's v4
  * keyword search is documented to accept. */
@@ -39,7 +34,6 @@ export const LOOKUP_PAGE_SIZE = 50
 /** How many pages `lookup` walks before refusing: past this, the exact matches it found
  * could not be known to be all of them. */
 export const LOOKUP_MAX_PAGES = 10
-const TOKEN_MARGIN_SECONDS = 30
 
 function detailsPath(productNumber: string): string {
   return `products/v4/search/${encodeURIComponent(productNumber)}/productdetails`
@@ -49,64 +43,9 @@ function sameText(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase()
 }
 
-interface CachedToken {
-  readonly accessToken: string
-  readonly expiresAt: number
-}
-
-export function digikeyClient(
-  credentials: DigikeyCredentials,
-  fetch: FetchLike,
-  today: () => string,
-  now: () => number,
-): SupplierClient {
-  let cached: CachedToken | undefined
-
-  function secrets(): readonly string[] {
-    const values = [credentials.clientId, credentials.clientSecret]
-    return cached !== undefined ? [...values, cached.accessToken] : values
-  }
-
-  async function token(): Promise<string> {
-    const issuedAt = now()
-    if (cached !== undefined && issuedAt < cached.expiresAt) return cached.accessToken
-    const response = await requestJson(fetch, "Digi-Key", {
-      method: "POST",
-      url: `${HOST}/v1/${TOKEN_PATH}`,
-      endpointPath: TOKEN_PATH,
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: credentials.clientId,
-        client_secret: credentials.clientSecret,
-        grant_type: "client_credentials",
-      }).toString(),
-      secrets: secrets(),
-    })
-    const issued = parseToken(response.json, TOKEN_PATH)
-    cached = {
-      accessToken: issued.accessToken,
-      expiresAt: issuedAt + (issued.expiresInSeconds - TOKEN_MARGIN_SECONDS) * 1000,
-    }
-    return issued.accessToken
-  }
-
-  async function productRequest(
-    request: Pick<JsonRequest, "method" | "endpointPath" | "body" | "passStatuses">,
-  ): Promise<{ status: number; json: unknown }> {
-    const accessToken = await token()
-    return requestJson(fetch, "Digi-Key", {
-      ...request,
-      url: `${HOST}/${request.endpointPath}`,
-      headers: {
-        "X-DIGIKEY-Client-Id": credentials.clientId,
-        Authorization: `Bearer ${accessToken}`,
-        "X-DIGIKEY-Locale-Site": "US",
-        "X-DIGIKEY-Locale-Language": "en",
-        "X-DIGIKEY-Locale-Currency": "USD",
-        ...(request.body !== undefined ? { "Content-Type": "application/json" } : {}),
-      },
-      secrets: secrets(),
-    })
+export function digikeyClient(access: SupplierAccess): SupplierClient {
+  function productRequest(request: Omit<AccessRequest, "site">): Promise<AccessResponse> {
+    return access.request({ site: "Digi-Key", ...request })
   }
 
   async function keyword(keywords: string, limit: number, offset: number) {
@@ -114,8 +53,9 @@ export function digikeyClient(
       method: "POST",
       endpointPath: KEYWORD_PATH,
       body: JSON.stringify({ Keywords: keywords, Limit: limit, Offset: offset }),
+      contentType: "application/json",
     })
-    return parseKeyword(response.json, KEYWORD_PATH, today())
+    return parseKeyword(response.json, KEYWORD_PATH)
   }
 
   function tooManyProducts(mpn: string, total: number): Error {
@@ -165,14 +105,14 @@ export function digikeyClient(
     if (response.status === 404) {
       if (isProductNotFound(response.json)) return undefined
       const detail = problemDetail(response.json)
-      const quoted = detail === undefined ? "" : `: ${redactSecrets(detail, secrets(), `${HOST}/${endpointPath}`, endpointPath)}`
+      const quoted = detail === undefined ? "" : `: ${detail}`
       throw new Error(
         `Digi-Key ${endpointPath}: HTTP 404 for SKU "${sku}" that is not Digi-Key's "Requested Product ` +
           `... Not Found" answer${quoted}. Check that "${sku}" is a Digi-Key product number, not a ` +
           "manufacturer part number.",
       )
     }
-    const offers = parseDetails(response.json, endpointPath, today())
+    const offers = parseDetails(response.json, endpointPath)
     const offer = offers.find((candidate) => sameText(candidate.sku, sku))
     if (offer === undefined) {
       throw new Error(

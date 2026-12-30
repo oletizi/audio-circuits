@@ -4,7 +4,7 @@
  * exist, numbers every pin as its symbol does, and carries what its source lines state.
  *
  * The board as a whole - the interface, the 3V3 sum, designators, pages - is
- * `tests/circuits/h7-module.test.ts`.
+ * `integration/circuits/h7-module.test.ts`.
  */
 import { describe, expect, test } from "bun:test"
 import { NC } from "../../lib/model/index.ts"

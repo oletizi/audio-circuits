@@ -7,7 +7,7 @@
  * function at `seedPose(OUTLINE_SIZE)`. `pcb-board.json` names this module (`layoutData`). The same (width, height)
  * gives the geometry through `candidateInputs` (`./board-geometry.ts`), which imports this module, so
  * `LAYOUT_DATA_SOURCE` is assembled here rather than imported from there (that would be an import cycle);
- * `tests/circuits/h7-seed-bench-geometry.test.ts` holds the two equal.
+ * `integration/circuits/h7-seed-bench-geometry.test.ts` holds the two equal.
  *
  * - `bench`: CR-BENCH-FRAME (docs/h7-seed-bench/decisions.md). The board is 1.6 thick, the fab standard's; every room
  *   is judged net of a 1.0 tolerance, the box profile's R39 measurement margin carried over; every fitted part is on

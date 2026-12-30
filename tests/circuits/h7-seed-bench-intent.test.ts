@@ -162,7 +162,7 @@ test("below the depth where centre_west's column meets seed_side every overlap i
     else expect([w, found]).toEqual([w, []])
   }
   expect(CLEAR_DEPTHS[0]).toBe(Math.ceil(OVERLAP_BELOW / DEPTH_STEP_MM) * DEPTH_STEP_MM)
-}, 60000)
+})
 
 test("beside means within reach: seed_side within 30 of the Seed, the relay driver in the relays' column", () => {
   for (const w of DEPTHS) {

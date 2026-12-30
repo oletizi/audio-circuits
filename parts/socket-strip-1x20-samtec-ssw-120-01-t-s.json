@@ -1,0 +1,162 @@
+{
+  "id": "socket-strip-1x20-samtec-ssw-120-01-t-s",
+  "kind": "connector",
+  "description": "20-position single-row female socket strip, 2.54 mm pitch, through hole, Samtec SSW-120-01-T-S (.025 in square post socket, matte tin tail, 2.64 mm tail)",
+  "manufacturer": "Samtec",
+  "mpn": "SSW-120-01-T-S",
+  "specs": {
+    "package": "socket-strip",
+    "pins": 20,
+    "rows": 1,
+    "pitchMm": 2.54,
+    "device": "SSW-120-01-T-S"
+  },
+  "parameters": {
+    "pitch-mm": 2.54,
+    "pins": 20,
+    "rows": 1,
+    "accepts-square-lead-mm": 0.635,
+    "body-height-mm": 8.51
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Parts tool, 2026-12-27: Mouser 200-SSW12001TS and Digi-Key 612-SSW-120-01-T-S-ND, order code SSW-120-01-T-S (Samtec)."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Connector Type: Receptacle', 'Mounting Type: Through Hole', 'Termination: Solder'; Samtec catalogue sheet: 'SSW/SSQ SERIES' socket strip."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 20'; the order code's -120- is 20 pins per row (sheet: 'NO. PINS PER ROW 01 thru 50')."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'; order code suffix -S = single row (sheet: '-S = Single Row')."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Pitch - Mating: 0.100\" (2.54mm)'; sheet header '(2.54 mm) .100\" PITCH'."
+    },
+    {
+      "spec": "device",
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "note": "Samtec SSW/SSQ catalogue sheet (suddendocs.samtec.com ssw_th.pdf, read 2026-12-27): series SSW, lead style -01, plating -T, single row -S. The device is the order code, not the envelope's named 801-43-020-10-012000, so it is admitted at tier 2."
+    },
+    {
+      "spec": "param:pitch-mm",
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "note": "Samtec sheet, header: '(2.54 mm) .100\" PITCH . SSW/SSQ SERIES'."
+    },
+    {
+      "spec": "param:pins",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Positions: 20'."
+    },
+    {
+      "spec": "param:rows",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Number of Rows: 1'."
+    },
+    {
+      "spec": "param:accepts-square-lead-mm",
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "note": "Samtec SSW/SSQ sheet (ssw_th.pdf, page F-226, top heading): '.025\" SQ POST SOCKET'; also 'Mates: TSW, MTSW, ...' (.025 in square post headers). 0.025 in = 0.635 mm, recorded as the converted stated figure."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Insulation Height: 0.335\" (8.51mm)' (the part's -01 tail style: 'Contact Length - Post: 0.104\" (2.64mm)')."
+    }
+  ],
+  "why": "Samtec SSW tiger-buy socket strip, 20 positions, single row, 2.54 mm. Samtec's SSW/SSQ catalogue sheet is titled '.025\" SQ POST SOCKET', 0.025 in = 0.635 mm, which is the Seed's pin. Insulator 8.51 mm tall (Digi-Key), against the fitted Mill-Max's 4.191 mm; the Seed board is at the back of the stack where height does not limit (stack design spec :31-36), and the height is recorded for Task 11's check. About 1.81 USD at 100 at both sites. Lead style -01 (tail 2.64 mm).",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Samtec/SSW-120-01-T-S?qs=rU5fayqh%252BE2p794oRHVdQg%3D%3D",
+      "sku": "200-SSW12001TS",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.13
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.81
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 1.66
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 1.53
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 1.04
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.994
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 2595 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-T-S/1112285",
+      "sku": "612-SSW-120-01-T-S-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 2.51
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 2.13
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 1.8103
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 1.61594
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 1.53884
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 1.44875
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

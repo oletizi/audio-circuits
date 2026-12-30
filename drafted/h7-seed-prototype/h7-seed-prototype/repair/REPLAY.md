@@ -12,6 +12,14 @@
 | end: `h7-seed-prototype.kicad_sch`, the root | `8a1bda55582eb57d9f79ca1443bff4ea77a8ab1305d4820a9559a347a83b5fbc` |
 | end: `h7-seed-prototype.kicad_pro` | `3057caf93454dc691779f0b034287d5f72e5748f758c60120cf58a502803f3f9` |
 
+## Step 6 (2026-12-14): the relay's names
+
+`bash drafted/h7-seed-prototype/h7-seed-prototype/repair/relay-names/replay.sh <work-dir>` reads the bypass page at
+`ddf41daf`, checks it is step 5's `3b7367eb...`, runs `relay-names/rename.py` on it (the relay's names moved to the
+h7-platform libraries, owner decision G351) and requires the committed page, `2f16dd8a...`, byte for byte; then it makes
+the project `fp-lib-table`, step 5's table with the `h7_platform` row added, and requires the committed one. Step 5's replay
+below now stops at the bypass page and the fp-lib-table, which step 6 changed after it; it reproduces at `ddf41daf`.
+
 ## Two replays since plan 2's Task 6c, and why
 
 **Step 5 (plan 2, Task 6c) is the footprints**, and it is a repair of existing pages that skips the draft step, so its

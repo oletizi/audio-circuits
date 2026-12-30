@@ -30,7 +30,7 @@ means approved"* decision as `docs/known-gaps.md` **G342**, which is what it was
 numbered while this plan ran. Merging `main` on 2026-12-12 brought in a separate
 `G342` — an unrelated declination about vias on the h7 Seed bench board, written
 on the same day on another branch — so this plan's three entries were renumbered
-**G348**, **G349** and **G350**, and the approval is now **G350**. The briefs
+**G397**, **G398** and **G399**, and the approval is now **G399**. The briefs
 and the ledger are the record of what agents were actually told, so they are
 not rewritten; the spec, the plan and `docs/schematic/verdicts.md` carry the
 live number.

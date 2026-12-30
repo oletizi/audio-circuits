@@ -1,0 +1,393 @@
+{
+  "schema": 1,
+  "kind": "placement-policy",
+  "board": "SHARED by the six h7 Seed stack module boards: drafted/h7-seed-stack/h7-seed-stack-{power,bypass,audio-in,audio-out,io,seed}/h7-seed-stack-<board>.kicad_pcb, each naming this file as \"policy\" in its pcb-board.json",
+  "status": "APPROVED BY THE OWNER in G367 (docs/known-gaps.md) at sha256 f3bb40db07649aa4c2a8a2e6c0ba6a71351e270638b28dcf41496eb5a6e60be7. THIS REVISION AWAITS HIS VERDICT, as one revision with: the owner's G369 (the placer's --clearance 0.25 for industry-practice part spacing, courtyards may touch, never overlap, and every text that named G315's 2 mm as the rule in force); the owner's G371 (the router's --via-cost at 1500 on every route invocation, operations.route, and the fewest-vias candidate selection, candidate_selection); the owner's G370 (the runner keep-out step over the power board's laid-down U2: operations.route-keepout, and the route-keepouts check in acceptance_predicate.outside_the_grader, slightly stricter than G357 as he was told when he chose it); and the owner's G373 (that keep-out covers U2's whole courtyard, pad row included, superseding G370's \"leaving its pad row open\": power's pcb-board.json declares keepPadRowOpen false, and the texts of operations.route-keepout say so); the owner's G374 only as text (the I/O board's exclusive usb_shield_cap block makes I/O run zone_exclusive, acceptance_predicate.rules_run_per_board); the owner's G375, which changes the I/O board's intent and no text here; the owner's G376 (the seed board alone routes at --via-cost 15000 on every pass and its whole-board pass at --grid-step 0.05: operations.route.per_board, with route.required, route.forbidden, route.allowed's --grid-step, proposals_needing_acceptance and candidate_selection saying so); and the owner's G378, a trial (the io board is to be routed with G376's settings, --via-cost 15000 on every pass and its whole-board pass at --grid-step 0.05, to see if that reduces its via count, and shown to him; it does not by itself decide that the setting stays: operations.route.per_board.h7-seed-stack-io, the same texts saying so). THIS REVISION (G369, G370, G371, G373, G374, G375, G376, G378) AWAITS HIS VERDICT. Drafted for plan 4 Task 5 step 1 (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts.md) by the criteria drafter, who runs no layout (revised in round 2 for the criteria review), on the bench board's approved placement policy (drafted/h7-seed-bench/h7-seed-bench/placement-policy.json, read, not edited) as the format; every difference is in differences_from_the_bench. The predicate is applied by tools/pcb/policy-check.ts and the flag lists by tools/pcb/policy-flags.ts, both reading this file.",
+  "principle": "An override is allowed only where this file lists it for that operation. Anything not listed is REFUSED, not defaulted and not passed through: every flag below changes what a run is graded against or what fabrication floor it is built to, so a flag nobody approved is a criterion nobody approved.",
+  "differences_from_the_bench": [
+    "The router's --via-cost is required at 1500 on every route invocation (operations.route, the owner's G371); the bench's policy lists no --via-cost, so its runs take the router's default.",
+    "Two boards route with their own figures (operations.route.per_board): the seed board by the owner's G376 and, as a trial, the io board by the owner's G378 (which does not by itself decide the setting stays), each at --via-cost 15000 on every route pass and --grid-step 0.05 on its whole-board pass; the other four at the shared 1500 and the default grid. The bench's policy, for one board, has no per_board.",
+    "The stack has a candidate selection (candidate_selection, G371): among the candidates that pass every check, the one with the fewest vias is shown to the owner. The bench's policy has none.",
+    "The stack has a runner keep-out step (operations.route-keepout, the owner's G370): on a board whose pcb-board.json declares routeKeepouts (power: U2 on F.Cu), a KiCad rule area forbidding tracks and vias over the placed part's courtyard (for power's U2 the whole courtyard, pad row included, the owner's G373) is drawn before the pour and the route, and the route-keepouts check holds the final board to it. The bench's policy lists no such operation and its runs draw none.",
+    "The predicate's rule count is 6, not 8: the stack boards declare no edge connectors (no edge_connector rule), and only the Seed board and, since the owner's G374, the I/O board declare an exclusive zone (zone_exclusive), so the other four run six. See acceptance_predicate.rules_run_per_board. The I/O and Seed boards must also have run zone_exclusive by name (acceptance_predicate.rules_required_per_board); the bench's policy, for one board, has no such entry.",
+    "The fab floor is this directory's route-fab-floor.txt, whose keys and values are the bench's.",
+    "The routing-program options the bench took under G338 (--no-fix-drc-settings, --output, --grid-step 0.05) are proposals here, not accepted: G338 was asked about the bench's plan. proposals_needing_acceptance.",
+    "outside_the_grader names the stack's checks: the junction and USB-receptacle orientations are gone, the header's rotation is in, and heights and volumes are the stack's (13.6 on F, the Seed's volumes at the proposed pose) - read, with faces, from the stack's layout data (circuits/h7-seed-stack/layout/layout-data.ts, each board's pcb-board.json \"layoutData\")."
+  ],
+  "proposals_needing_acceptance": [
+    {
+      "what": "`--no-fix-drc-settings` in the `allowed` lists of `route` and `zone-refill`, `--output` in `zone-refill`'s, and `--grid-step` at 0.05 in `route`'s.",
+      "why": "The bench's policy lists them under G338 (\"yes to both\", routing-program options for the bench's plan, each with its reason; docs/known-gaps.md G338), as the box version's did under G327. Neither was asked about this plan, so neither reaches these boards by itself. Without `--no-fix-drc-settings` the router rewrites the .kicad_pro beside its output, loosening the minimums to what it routed, and the fab-standard post-condition below fails on every candidate. `--grid-step 0.05` is the router's search grid on the runner's closing pass (no fine-pitch part is on any stack board, so tools/pcb/route-order.ts runs no fine-pitch pass); it sets no limit.",
+      "status": "PROPOSED, needing the reviewer's and the owner's acceptance for plan 4. EXCEPT, SINCE THE OWNER'S G376, `--grid-step 0.05` on the seed board's whole-board pass, which he accepted (route.per_board), and, SINCE THE OWNER'S G378, on the io board's whole-board pass as a trial he asked for, which does not by itself decide the setting stays (route.per_board); its closing-pass use, and `--no-fix-drc-settings` and `--output`, remain proposed."
+    }
+  ],
+  "acceptance_predicate": {
+    "what": "THE PASS/FAIL TEST FOR A CANDIDATE, stated here so that it is never the implementer's choice. A candidate is one stack board after a placement (and, for the final verdict, after routing): it is graded by `make -C drafted/h7-seed-stack/h7-seed-stack-<board> pcb-grade`, which resolves the board's floorplan-intent.json against the candidate's outline and runs the engine's grader with `--require-rules 1`. APPLIED BY tools/pcb/policy-check.ts (policyHolds, the run's `policy` check): every clause of rejected_if, recognised by its exact wording, and the rules each board must have run by name (rules_required_per_board, tools/pcb/required-rules.ts).",
+    "rejected_if": [
+      {
+        "when": "the grader's exit is anything but 0 or 4",
+        "why": "1 is a crash, 2 an unreadable intent, 3 a board the grader will not work on. A grade that did not run is not a pass, and is not a fail of the placement either: it is a refusal, and the candidate is rejected until it grades."
+      },
+      {
+        "when": "the output carries no `JSON_SUMMARY:` line, or the line does not parse, or a field named below is missing from it",
+        "why": "A missing or malformed report is a failure, never a pass."
+      },
+      {
+        "when": "`rules_run` is less than 6",
+        "why": "Each board's resolved intent runs at least six rules: zone_containment, zone_side, keepout, decap_distance, must_lock, legality (measured by the grade on each anchored, unplaced board; rules_run_per_board). Fewer means a rule stopped applying, and a grade that checks less than the approved intent is not a grade against it."
+      },
+      {
+        "when": "`errors` is greater than 0, that is, any finding at severity `error` from any rule, the intent-level checks (intent_zone_overlap, intent_zone_outside_envelope, block_unresolved) included",
+        "why": "Every rule in each board's floorplan-intent.json is at `error`, each with its reason in that file's context.every_rule_and_severity. An error-severity finding is the intent broken."
+      },
+      {
+        "when": "the resolved intent's `context.resolved_against.board_sha256` is not the sha256 of the candidate board graded",
+        "why": "A resolved intent from another board grades the wrong rectangles and can report a pass (tools/pcb/resolved-intent.ts, verifyResolvedIntent); `make pcb-grade` resolves first for that reason."
+      }
+    ],
+    "rules_run_per_board": "Measured on each anchored, unplaced board (Task 5 step 1): power, bypass, audio in, audio out and I/O run six; the Seed board runs seven, zone_exclusive with them. SINCE THE OWNER'S G374 I/O ALSO RUNS SEVEN: its usb_shield_cap block (C87 alone, the pocket south of J39) is exclusive, and the grade on the anchored, unplaced I/O board with the G374 intent reports rules_run 7 (measured by the criteria drafter, 2026-12-18). The predicate's 6 therefore also lets I/O lose zone_exclusive without failing on the count, the same gap as the Seed board's. ONE SHARED FIGURE CANNOT HOLD BOTH, AND THE GAP IS NOW CLOSED BY NAME: rules_required_per_board requires zone_exclusive of the I/O and Seed boards, which tools/pcb/policy-check.ts holds each of them to (commit 2ebe153d), so neither can lose it while the shared 6 still holds the other four. SUPERSEDED, THE TEXT BEFORE IT, which excused the gap: ONE SHARED FIGURE CANNOT HOLD BOTH: the predicate's 6 lets the Seed board lose zone_exclusive without failing on the count. What it would take is a change to the Seed board's approved intent (its seed block's exclusive flag or zone), which changes that file's sha256 and goes back to the owner; and an exclusive zone that grades nothing still fails no candidate. The gap is stated for the reviewer rather than closed by a per-board policy, which plan 4 does not provide for. [END OF THE SUPERSEDED TEXT]",
+    "rules_required_per_board": {
+      "h7-seed-stack-io": [
+        "zone_exclusive"
+      ],
+      "h7-seed-stack-seed": [
+        "zone_exclusive"
+      ]
+    },
+    "rules_required_per_board_why": "REQUIRED, BY NAME, BEYOND THE SHARED COUNT: each board named must have run each rule listed, read from the grader's own --json findings (their rules_run list of names), or the candidate fails, whatever the count says. zone_exclusive is how the grade enforces the I/O board's usb_shield_cap pocket (the owner's G374, \"which no other part may enter\") and the Seed board's exclusive seed block (nothing but the Seed's sockets in its plan); the shared rules_run minimum of 6 let either board lose zone_exclusive without failing (the criteria review's finding on G374), and a per-board count of 7 would still pass a board that lost it and gained another rule. ENFORCED BY tools/pcb/policy-check.ts policyHolds with tools/pcb/required-rules.ts (requiredRulesFor, requiredRulesHeld; commit 2ebe153d), on every candidate's policy check; the entry is validated at preflight, before the placement runs (tools/pcb/policy-preflight.ts): a key naming no board of this policy, or a list that is empty or repeats a name, is refused. This key carries the reason because every key of rules_required_per_board must be a board.",
+    "reported_not_rejecting": "Findings at severity `warn`. None is configured; a rule moved to `warn` is an amendment to a floorplan-intent.json, approved like it.",
+    "outside_the_grader": "REQUIRED, each a named check of every run (tools/pcb/run-checks.ts and run-checks-layout.ts) that must pass beside this predicate, because the grader cannot make it: (1) `drc-routed`, KiCad DRC on the routed board with the board's .kicad_dru, which carries G369's courtyard rule, courtyards may touch but never overlap (courtyard_clearance min 0, courtyards_overlap at error), G312's no-silkscreen-under-a-washer rule from the standoff holes, and the board's own rules (the TO-92's ring and pads on bypass and I/O, G339; the laid-down U2's tab on power, G357), all generated from placement-rules.json; (2) `orientations`, J38 and J39 at rotation 0 (placement-rules.json orientations.required); (3) `anchors-unmoved`, the header, the four holes and, on the Seed board, J1 and J2 at their exact poses; (4) `faces`, every part on F; (5) `heights` and `volumes`, the 13.6 limit on F and the 1.4 lead trim on B (placement-rules.json heights) and, on the Seed board, the Seed's three volumes (placement-rules.json seed.access). (4) and (5) read the stack's layout data, circuits/h7-seed-stack/layout/layout-data.ts, which each board's pcb-board.json names as \"layoutData\" (tools/pcb/layout-data.ts loads it), and run on every candidate: faces against the bench frame's fitted face; heights with the stack's face limits (tools/pcb/face-limits.ts), the 13.6 judged as stated (placement-rules.json heights.limit_reading) where heights.where_it_binds.rule holds, and a part whose courtyard is not within the board's outline unchecked, which makes the heights verdict refused, or fail if another part exceeds, rejecting the candidate either way; volumes, the Seed's three on the Seed board, none elsewhere. The lead-trim judgement re-reads the footprint records and cannot fail for a placement, so the hard guard for the trim, and for every part's height, is integration/circuits/h7-seed-stack-heights.test.ts (placement-rules.json heights.enforced_by). (6) `route-keepouts`, on a board that declares routeKeepouts (power) and on no other: each keep-out area the run drew (operations.route-keepout, G370) is on the final routed board by name, a rule area on its one layer forbidding tracks and vias with its outline as drawn (to 0.001), and no track on that layer and no via of any net touches it (tools/pcb/run-checks.ts, tools/pcb/route-keepout.py survey, KiCad's pcbnew at zero clearance); refused if the board declares keep-outs and the run recorded none, fail if it drew a different number. A run that lists any check as fail or refused is rejected whatever this predicate says."
+  },
+  "operations": {
+    "resolve-intent": {
+      "entry_point": "make -C drafted/h7-seed-stack/h7-seed-stack-<board> pcb-resolve (bun tools/pcb/resolved-intent.ts <board> <floorplan-intent.json> <build/pcb/h7-seed-stack-<board>/resolved-intent.json> <placement-rules.json>)",
+      "required": [
+        {
+          "flag": "the approved intent as the second argument",
+          "value": "the board's own drafted/h7-seed-stack/h7-seed-stack-<board>/floorplan-intent.json, never a resolved copy",
+          "reason": "The approved file declares edge distances and fractions and no coordinates; the resolver derives the zones, keep-outs and locks from the board's outline and refuses an intent that already carries a zone or a keep-out."
+        },
+        {
+          "flag": "placement-rules.json as the fourth argument",
+          "value": "drafted/h7-seed-stack/layout-criteria/placement-rules.json, whose anchors.mounting_holes states the shared hole positions (the count and the low pair at about 40 the owner's G358; the columns 13.5 and 46.5 east of the west edge, between the sockets, and the rows 14.0 and 40.0 below the north edge controller rulings, docs/h7-seed-stack/decisions.md \"Anchors on arrangement 3\")",
+          "reason": "The washer keep-outs and the holes' locks are derived from that rule; without it there would be none."
+        }
+      ],
+      "allowed": [],
+      "forbidden": [
+        {
+          "flag": "editing the resolved file by hand",
+          "reason": "It is a derived artifact under build/. A hand edit is a coordinate nobody approved, in a file that looks machine-made."
+        }
+      ],
+      "post_conditions": [
+        {
+          "check": "Seeding, refinement and grading in one run read the SAME resolved file, resolved against that candidate, and the grade re-resolves before grading.",
+          "why": "Two resolutions against two boards are two criteria."
+        }
+      ]
+    },
+    "check-intent": {
+      "entry_point": "make -C drafted/h7-seed-stack/h7-seed-stack-<board> pcb-grade (tools/pcb/grade-cli.ts, which runs py_tools/check_floorplan.py <board> --intent <resolved> --require-rules 1)",
+      "required": [
+        {
+          "flag": "--require-rules",
+          "value": "1, passed by grade-cli.ts; the predicate above then requires 6",
+          "reason": "The grader's default lets an intent running zero rules exit 0."
+        },
+        {
+          "flag": "--intent",
+          "value": "the run's own resolved-intent.json, resolved from the board's approved floorplan-intent.json",
+          "reason": "The approved intent is the only thing a board is graded against."
+        }
+      ],
+      "allowed": [
+        {
+          "flag": "--json",
+          "reason": "Writes every measurement to a file for the run record. Reporting only."
+        },
+        {
+          "flag": "-q",
+          "reason": "Suppresses the text report and keeps JSON_SUMMARY. Reporting only."
+        },
+        {
+          "flag": "--health",
+          "reason": "Adds advisory routability signals. They gate nothing."
+        }
+      ],
+      "forbidden": [
+        {
+          "flag": "--emit-intent",
+          "reason": "It writes an intent READ OFF the board, which grades with no error by construction: the layout would author its own criteria."
+        },
+        {
+          "flag": "--declare-classes",
+          "reason": "A modifier of --emit-intent."
+        },
+        {
+          "flag": "--exit-zero",
+          "reason": "Reports violations and exits 0. A failed check must never look like a passing one."
+        },
+        {
+          "flag": "--clearance",
+          "reason": "Grades legality at a clearance other than the board's own copper clearance. G369's courtyard spacing (courtyards may touch, never overlap) is held by the PLACER's clearance and KiCad's courtyard rule, not this one."
+        },
+        {
+          "flag": "--board-edge-clearance",
+          "reason": "The board's own min_copper_edge_clearance (docs/standards/pcbway-fab-rules.md) is the figure to grade at; the legality budget in each floorplan-intent.json is stated in its terms."
+        },
+        {
+          "flag": "--group-by",
+          "reason": "Every block is declared by `refs` from the stack's model; a derived group would take membership from the layout."
+        },
+        {
+          "flag": "--allow-unplaced",
+          "reason": "Grades a board the grader judges unplaced. A candidate is placed; an unplaced board's grade is a census, not a verdict."
+        }
+      ]
+    },
+    "place": {
+      "entry_point": "py_placer/place_seed.py for the first pass; py_placer/place_optimize.py only to refine a pass that already graded with no error. The committed runner (tools/pcb/run-layout.ts) is the only path that calls either, with the argv build/krt/invocations.json records.",
+      "required": [
+        {
+          "flag": "--intent",
+          "value": "the run's own resolved-intent.json",
+          "reason": "The seeder reads the zones and keep-outs as constraints only from the resolved copy."
+        },
+        {
+          "flag": "--clearance",
+          "value": "0.25",
+          "reason": "G369, the owner's decision for these boards (\"Let's change the 2mm part to part gap rule to conform to industry standards instead\"; placement-rules.json separation.part_to_part; docs/h7-seed-stack/decisions.md \"G369\"): courtyards may touch but not overlap. The placer's one --clearance is both its minimum courtyard gap and its different-net pad clearance (.tools/krt/py_placer/placement/legality.py), so it is set to the boards' copper clearance, 0.25 (route-fab-floor.txt clearance; docs/standards/pcbway-fab-rules.md), and courtyards then sit at least 0.25 apart - 0.25 stricter than the rule, stated rather than hidden. The figure and the reasoning are the bench's under G341 (drafted/h7-seed-bench/h7-seed-bench/placement-policy.json operations.place). Written explicitly, never left to the placer's default, because a default that happens to equal the copper clearance is how part spacing once inherited a copper rule nobody chose (G315). G315's 2 mm no longer applies to these boards (G369) and still governs other boards."
+        }
+      ],
+      "allowed": [
+        {
+          "flag": "--seed",
+          "reason": "Chooses the packing order; the same seed reproduces. It selects a candidate, not a criterion."
+        },
+        {
+          "flag": "--force",
+          "value": "on the first pass only",
+          "reason": "Discards the parking block, which nobody designed and which carries no intent."
+        },
+        {
+          "flag": "--anchors-first",
+          "reason": "Changes which candidate comes out, not what is acceptable."
+        },
+        {
+          "flag": "--no-polish",
+          "reason": "Emits the raw packed seed, for attributing a failure. It cannot loosen a gate."
+        },
+        {
+          "flag": "--repair",
+          "reason": "Moves only the parts violating the intent; read the regrade, not the repair line."
+        },
+        {
+          "flag": "--max-displacement",
+          "value": "on a refinement run only, whose input graded with no error",
+          "reason": "A brake on a refinement."
+        },
+        {
+          "flag": "--dry-run",
+          "reason": "Reports without writing."
+        },
+        {
+          "flag": "--no-rotate",
+          "value": "on every refinement run by place_optimize.py",
+          "reason": "Keeps a refinement from turning a part placement-rules.json orientations names; the orientations check catches it either way."
+        }
+      ],
+      "forbidden": [
+        {
+          "flag": "--max-displacement",
+          "value": "on the first pass",
+          "reason": "The first pass's input is the parking block; bounding moves from it would make the parking block the floorplan."
+        },
+        {
+          "flag": "--clearance",
+          "value": "any value but 0.25",
+          "reason": "Below the boards' copper clearance lets different-net pads touch; above it is a spacing nobody ruled (G369)."
+        },
+        {
+          "flag": "--board-edge-clearance",
+          "reason": "The board's own edge clearance is the figure."
+        }
+      ],
+      "post_conditions": [
+        {
+          "check": "Every anchor at its exact pose after the run; every movable part on F; every part placement-rules.json orientations names at its rotation.",
+          "why": "The seeder neither flips parts between faces nor holds a rotation; the anchors are the stack's shared geometry (plan 4 Review Focus 1)."
+        }
+      ]
+    },
+    "route-keepout": {
+      "entry_point": "tools/pcb/route-keepouts.ts, the runner's keep-out step (THE OWNER'S G370), run on a board whose pcb-board.json declares \"routeKeepouts\" (tools/pcb/route-keepout-config.ts; on the six stack boards only power does: U2 on F.Cu, keepPadRowOpen false since the owner's G373, so U2's whole courtyard is the area and the region argv carries no --pad-row-clearance, tools/pcb/route-keepouts.ts regionArgv), after the placement grade and before the pour (tools/pcb/run-layout.ts), on a staged copy of the placement that the pour and route then start from. It runs `route-keepout.py region <placed board>` under KiCad's pcbnew once per declaration and writes the printed region onto the board as a KiCad rule area on the declared layer forbidding tracks and vias (pads, copper pour and footprints allowed). THE RUNNER HOLDS IT TO THIS ENTRY (tools/pcb/route-keepouts.ts requireRouteKeepoutPolicy, with tools/pcb/policy-flags.ts checkArgv and requireAll): at preflight, before anything is written, and again at the step, a board that declares keep-outs is refused unless this entry exists, every `--flag` of each region argv is listed below, and every required flag is present. The post-route `survey` verb is the route-keepouts check, not this operation, and is not held to these lists.",
+      "required": [
+        {
+          "flag": "--reference",
+          "value": "the part the board's routeKeepouts declaration names (power: U2)",
+          "reason": "Which placed part's courtyard the area is drawn over. DESCRIPTIVE, NOT HELD: the value is not a number, so the runner checks only that the flag is present (tools/pcb/policy-flags.ts: a required flag's value is held only when it is a literal number); the part comes from pcb-board.json, and which parts take a keep-out is that file's declaration, not this policy's."
+        },
+        {
+          "flag": "--layer",
+          "value": "the layer the declaration names (power: F.Cu)",
+          "reason": "The copper layer the area forbids tracks on; the router also keeps vias out of it on every layer (.tools/krt/py_router/obstacle_map.py add_rule_area_keepout_obstacles). DESCRIPTIVE, NOT HELD, as --reference: presence only; route-keepout.py itself refuses any layer but F.Cu or B.Cu."
+        }
+      ],
+      "allowed": [
+        {
+          "flag": "--pad-row-clearance",
+          "value": "0.25",
+          "reason": "NO STACK BOARD USES IT SINCE THE OWNER'S G373 (docs/known-gaps.md, 2026-12-18: \"Close whole courtyard (Recommended)\", which \"supersedes G370's 'leaving its pad row open'\"): power declares keepPadRowOpen false, and tools/pcb/route-keepouts.ts regionArgv then passes no --pad-row-clearance. It stays allowed at 0.25 only, for a declaration that leaves a pad row open; such a declaration would need an owner decision of its own, since G373 found the open band let another net's tracks into U2's courtyard (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/diag372.md, part A). THE TEXT AS DRAFTED FOR G370, SUPERSEDED BY G373 FOR POWER: On a declaration with keepPadRowOpen true (power's U2), the band over the part's pad row is left out of the area, so the pads stay reachable: the band is the pads' own reach toward the body (read by route-keepout.py from each pad's polygon; 1.0 for U2) plus this clearance, which the runner reads from the fab floor's copper `clearance` (drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt, clearance = 0.25; tools/pcb/route-keepouts.ts padRowClearance). For U2 the area's edge is 1.25 from the pad centres toward the body (docs/h7-seed-stack/decisions.md, \"G370: the keep-out step\"). HELD AT 0.25: an allowed flag whose value is a literal number is allowed at that number only (tools/pcb/policy-flags.ts), so a changed fab floor is refused here until this entry changes with it. Allowed, not required: a declaration with keepPadRowOpen false runs without it. The band rule is the implementer's reading of G370's \"leaving its pad row open\", not a figure the owner stated; no figure was chosen."
+        }
+      ],
+      "forbidden": [],
+      "stricter_than_g357": "SINCE THE OWNER'S G373 the area is U2's whole front courtyard, the same polygon G357's rules test (intersectsFrontCourtyard('U2')), pad row included: no track of any net on F.Cu and no via anywhere in it. That is stricter than G357 in one way only, the one G370 already accepted: U2's own /GND, /VIN_9V and /VA_PROTO may not run on F.Cu inside the courtyard either, so they reach U2's pads from B.Cu through the plated holes. The owner was told so when he chose it (G373, verbatim: \"U2's own supply and ground then reach its pads from the back copper\"). The .kicad_dru still carries G357's three rules and KiCad DRC still judges the board by them (drc-routed). THE TEXT AS DRAFTED FOR G370, SUPERSEDED BY G373 (its open band is gone, and with it the case of a via in the band): The area is slightly STRICTER than G357, as the owner was told when he chose it (G370, verbatim: \"This is slightly stricter than G357, which also allows U2's own ground and supply under it\"): it keeps every net's tracks off U2's body on F.Cu, U2's own GND, VIN_9V and VA_PROTO included, where G357 forbids only other nets'. The owner accepted that cost in choosing the step. It does not replace G357: the board's .kicad_dru still carries G357's three rules and KiCad DRC still judges the board by them (drc-routed); a via in the open band is still a DRC error under G357's via rule.",
+      "post_conditions": [
+        {
+          "check": "route-keepouts (acceptance_predicate.outside_the_grader (6)): after routing, each area is on the final board by name, a rule area on its one layer forbidding tracks and vias with the outline drawn (to 0.001), and no track on its layer and no via of any net touches it (tools/pcb/run-checks.ts, route-keepout.py survey).",
+          "why": "The grader does not see the area, and a step whose effect is not checked on the board that is shown is not known to have happened."
+        }
+      ]
+    },
+    "route": {
+      "entry_point": "py_router/route.py",
+      "required": [
+        {
+          "flag": "--fab-overrides",
+          "value": "drafted/h7-seed-stack/layout-criteria/route-fab-floor.txt",
+          "reason": "NOT OPTIONAL. The router's own fabrication tiers come from another vendor's page and are looser than this project's standard; the file replaces them with PCBWay's standard as this project adopts it and pins the floor to one rung, which also disables escalation."
+        },
+        {
+          "flag": "--via-cost",
+          "value": "1500",
+          "reason": "THE OWNER'S G371 (docs/known-gaps.md, 2026-12-18): asked \"Shall the drafter add the via penalty and the fewest-vias selection to the policy on that basis?\", the proposal being that \"the policy allows the router's via penalty at 1500, the highest tested, on every board\", he answered \"yes\"; his reason, verbatim: \"vias are NOT free to manufacture\". WHAT THE NUMBER MEANS: route.py's per-via penalty, \"in 0.1mm grid steps ... mm-equivalent at any --grid-step\" (.tools/krt/py_router/route.py:5630-5631, the --via-cost argument; routing_config.py:638-645 via_cost_units scales it by 1/grid_step), so 1500 makes a via cost as much as 150 mm of extra track, at the whole-board pass's 0.1 grid and the closing pass's 0.05 alike. The router's default is 75 (.tools/krt/py_router/routing_defaults.py:41, VIA_COST; route.py:568's docstring still says 50). THE EVIDENCE (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/via-test.md, criteria at ecdeffbf, the whole-board route step re-run on the passing bypass and seed candidates 1-4): at 1500 bypass went from 10-14 vias to 0 and seed from 82-97 to 33-52, and every 1500 cell passed every check the run makes. It was tested on those two boards only; 1500 is the highest value tested, not a measured optimum, and it is not the fewest on every candidate (seed 3: 47 at 300, 52 at 1500). EXCEPT ON THE SEED BOARD, WHICH ROUTES AT 15000 BY THE OWNER'S G376 (route.per_board.h7-seed-stack-seed.required, which replaces this entry there), AND ON THE IO BOARD, WHICH ROUTES AT 15000 AS A TRIAL BY THE OWNER'S G378 (route.per_board.h7-seed-stack-io.required, likewise; G378 does not by itself decide the setting stays); G371's 1500 stands on the other four boards. ON EVERY ROUTE INVOCATION, THE CLOSING PASS INCLUDED, AND ENFORCED (commit 3b997e1c; per board since 768d977c): every route.py argv the runner builds goes through tools/pcb/route-argv.ts routeArgv (tools/pcb/run-layout.ts routeArgvFor, which the fine-pitch passes, the whole-board pass and the closing pass, tools/pcb/run-closing.ts, all use). It APPENDS this list's literal required flags exactly as written here (literalRouteFlags, tools/pcb/policy-flags.ts literalRequired: a required flag whose value is a literal number), so `--via-cost 1500` (15000 on the seed and io boards) is taken from this file, never written in the runner; it then holds the argv to this list with every required flag present and a literal at its stated value (checkArgv with requireAll), so a route argv without `--via-cost`, or with it at any other value, is refused before it runs. Each pass's step record says the flag was appended (literalRouteNote). No stack board has a fine-pitch part, so no fine-pitch pass runs. The closing pass routes only the nets the whole-board pass left open with every other net hands-off; at the default it would add vias the owner has said are not free, for the nets least likely to need them. NOT MEASURED: the via test re-ran the whole-board route, and whether a closing pass ran in any 1500 cell, or what 1500 does to one, is not recorded there. HOW THE RUNNER READS per_board (tools/pcb/route-argv.ts, commit 768d977c): a board is named by its pcb-board.json basename, and a key naming no board of this policy is refused; each `required` entry REPLACES the shared required entry of the same flag for that board only (it may replace a figure the shared list requires, with a literal number, and add nothing), so on the seed and io boards `--via-cost 15000` is appended to every route argv and `--via-cost 1500` is refused there, as 15000 is on the other four; each `whole_board` entry is appended to that board's whole-board pass alone and must already be allowed by route.allowed at that value."
+        }
+      ],
+      "allowed": [
+        {
+          "flag": "--nets",
+          "reason": "Selects which nets to route; work, not limits."
+        },
+        {
+          "flag": "--output",
+          "reason": "The run's own output path; the committed board is never a route run's output."
+        },
+        {
+          "flag": "--no-fix-drc-settings",
+          "reason": "PROPOSED (proposals_needing_acceptance). Without it route.py rewrites the .kicad_pro beside its output, loosening the minimum spacing and size rules to what it routed, so the fab-standard post-condition below fails on every candidate. With it the project keeps the board-maker's minimums."
+        },
+        {
+          "flag": "--grid-step",
+          "value": "0.05",
+          "reason": "ACCEPTED FOR THE SEED BOARD'S WHOLE-BOARD PASS BY THE OWNER'S G376 (route.per_board.h7-seed-stack-seed.whole_board, which appends it there and needs it allowed here at 0.05), AND ON THE IO BOARD'S WHOLE-BOARD PASS AS A TRIAL BY THE OWNER'S G378 (route.per_board.h7-seed-stack-io.whole_board, likewise; G378 does not by itself decide the setting stays); STILL PROPOSED for the closing pass on every board (proposals_needing_acceptance). THE TEXT BEFORE G376: PROPOSED (proposals_needing_acceptance), the bench's entry: the router's search grid on the runner's closing pass (tools/pcb/route-closing.ts), which routes only the nets the whole-board pass left open with every other net excluded. A grid is where the router searches, not what it may lay: clearance, track width, via size and the fab floor are unchanged. Allowed at 0.05 only (tools/pcb/policy-flags.ts)."
+        }
+      ],
+      "forbidden": [
+        {
+          "flag": "--fab-tier",
+          "value": "advanced",
+          "reason": "Another vendor's tighter tier. The floor reaches the router through --fab-overrides only."
+        },
+        {
+          "flag": "--via-cost",
+          "value": "any value but 1500 (15000 on the seed board, route.per_board, G376, and on the io board, route.per_board, G378, a trial)",
+          "reason": "1500 is the owner's G371 figure, the highest tested (via-test.md). A lower value is not what he approved (on bypass every lower value tested left vias where 1500 left none); a higher value is a penalty nobody tested. ON THE SEED BOARD the figure is the owner's G376 15000 (route.per_board.h7-seed-stack-seed), and ON THE IO BOARD it is G376's 15000 as a trial by the owner's G378 (route.per_board.h7-seed-stack-io; G378 does not by itself decide the setting stays); on those two boards 1500, like any other value, is refused; 15000 is refused on the other four boards. The runner enforces both through the board's effective required entry (tools/pcb/route-argv.ts routePolicyFor), not through this entry: a forbidden entry stating a value is prose to tools/pcb/policy-flags.ts."
+        }
+      ],
+      "per_board": {
+        "h7-seed-stack-seed": {
+          "required": [
+            {
+              "flag": "--via-cost",
+              "value": "15000",
+              "reason": "THE OWNER'S G376 (docs/known-gaps.md, 2026-12-18): the seed board alone routes at a via cost of 15000, on every route pass, the closing pass included; G371's 1500 stands on the other five boards. Evidence: docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/seed-vias.md. SINCE THE OWNER'S G378 the io board also routes at 15000, as a trial (route.per_board.h7-seed-stack-io); 1500 stands on the other four."
+            }
+          ],
+          "whole_board": [
+            {
+              "flag": "--grid-step",
+              "value": "0.05",
+              "reason": "THE OWNER'S G376: the seed board's whole-board pass routes at the 0.05 mm grid (the router missed gaps between header pins at 0.1). The closing pass already routes at 0.05 (route.allowed); the other five boards' whole-board pass keeps the default grid. SINCE THE OWNER'S G378 the io board's whole-board pass also routes at 0.05, as a trial (route.per_board.h7-seed-stack-io); the other four keep the default grid."
+            }
+          ]
+        },
+        "h7-seed-stack-io": {
+          "required": [
+            {
+              "flag": "--via-cost",
+              "value": "15000",
+              "reason": "THE OWNER'S G378 (docs/known-gaps.md, 2026-12-19), verbatim: \"I want to try the stricter via settings on the io board to see if we can reduce the via count\"; G378 records that the stricter settings are G376's: the whole-board route pass at the 0.05 mm grid with a via cost of 15000. A TRIAL, NOT A STANDING SETTING: G378 records \"try\" as he said it, the io board is to be routed that way and shown to him, and it does not by itself decide that the setting stays. So the io board routes at a via cost of 15000 on every route pass, the closing pass included, as the seed board does by G376 (route.per_board.h7-seed-stack-seed). G377 records the io candidate shown under 1500 (candidate 1) at 30 vias. Evidence for the setting: G376's, docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/seed-vias.md, measured on the seed board only; what it does on io is what the trial is for."
+            }
+          ],
+          "whole_board": [
+            {
+              "flag": "--grid-step",
+              "value": "0.05",
+              "reason": "THE OWNER'S G378 (docs/known-gaps.md, 2026-12-19), verbatim: \"I want to try the stricter via settings on the io board to see if we can reduce the via count\"; G378 records that the stricter settings are G376's: the whole-board route pass at the 0.05 mm grid with a via cost of 15000. A TRIAL, NOT A STANDING SETTING: G378 records \"try\" as he said it, the io board is to be routed that way and shown to him, and it does not by itself decide that the setting stays. So the io board's whole-board pass routes at the 0.05 mm grid, as the seed board's does by G376. The closing pass already routes at 0.05 (route.allowed); the other four boards' whole-board pass keeps the default grid."
+            }
+          ]
+        }
+      },
+      "post_conditions": [
+        {
+          "check": "The route log does not report FAB FLOOR RELAXED.",
+          "why": "A relaxed project file would let a later DRC pass against looser constraints than the standard."
+        },
+        {
+          "check": "The .kicad_pro beside the output still satisfies tools/pcb/fab-standard.ts.",
+          "why": "The same hazard, on the artifact rather than the log."
+        }
+      ],
+      "not_listed": "py_router/route_diff.py, the router's pair routing. No run calls it and none is asked for: the owner's G365 routes the I/O board's USB data pairs as ordinary signals (placement-rules.json usb_pair), so listing it here would approve an operation the runner does not perform and the criteria do not ask for."
+    },
+    "zone-refill": {
+      "entry_point": "py_router/route_planes.py creates the pour; kicad-cli fills it",
+      "required": [
+        {
+          "flag": "--refill-zones --save-board",
+          "value": "both, on the kicad-cli drc invocation",
+          "reason": "The pour is not copper until filled; the saved post-refill board is the one adopted."
+        }
+      ],
+      "allowed": [
+        {
+          "flag": "--plane-layers",
+          "reason": "Which layers carry a pour; recorded in the run."
+        },
+        {
+          "flag": "--nets",
+          "reason": "Which net the pour belongs to."
+        },
+        {
+          "flag": "--no-fix-drc-settings",
+          "reason": "PROPOSED, as on `route` (proposals_needing_acceptance): route_planes.py makes the same .kicad_pro rewrite."
+        },
+        {
+          "flag": "--output",
+          "reason": "PROPOSED, as above: on the kicad-cli refill, the path of the refill's DRC report, which the isolated-copper check reads. It writes a report; it sets no limit."
+        }
+      ],
+      "forbidden": [],
+      "post_conditions": [
+        {
+          "check": "The same two FAB FLOOR RELAXED checks as `route`.",
+          "why": "route_planes.py has the same side effect."
+        }
+      ]
+    }
+  },
+  "candidate_selection": {
+    "what": "Each candidate's via count is recorded: the vias on its final routed board, counted as the routed-survey check counts them (tools/pcb/routed-survey.ts copperGeometry, vias.vias). Among a board's candidates whose verdict is pass (every check passed, acceptance_predicate and outside_the_grader included), the one with the FEWEST vias is the one shown to the owner for his verdict. A candidate that fails or is refused on any check is never shown on its via count, however few it has.",
+    "why": "THE OWNER'S G371 (docs/known-gaps.md, 2026-12-18), the proposal he answered \"yes\" to: \"the runner records each candidate's via count, and among candidates passing every check the one with the fewest vias goes to him\". His words on the layouts sent before it, verbatim: \"You have asked me to approve board layouts that have clearly unnecessary vias--and vias are NOT free to manufacture.\" THE SEED BOARD'S CANDIDATES are routed under the owner's G376, and THE IO BOARD'S, as a trial, under the owner's G378 (route.per_board: --via-cost 15000, the whole-board pass at --grid-step 0.05; G378 does not by itself decide the setting stays); the selection among them is this one, unchanged. G376's question to him named it: \"The fewest-vias rule would show you candidate 6 at 10 vias\".",
+    "tie_break": "PROPOSED by the drafter, not the owner's, needing his acceptance: among passing candidates with the same fewest via count, the one with the lowest seed. A tie-break by seed carries no judgement of the layouts; it only makes the choice reproducible.",
+    "not_a_verdict": "The selection decides which candidate is SHOWN; it judges nothing. Whether that layout is acceptable is the owner's verdict (EVALUATING-DRAWINGS.md). Every candidate's record, via count and verdict stay on disk, and the shown candidate's via count is stated beside it with the counts of the others that passed.",
+    "no_passing_candidate": "If no candidate on a board passes every check, nothing is selected and nothing is shown as a layout for approval; the board's failures are reported as they are.",
+    "enforced_by": "ENFORCED in two parts (commits 3b997e1c, 62ab1208). (1) THE COUNT: every run.json records `vias`, the vias on the run's final board counted as routed-survey counts them (tools/pcb/select-candidate.ts runVias, tools/pcb/routed-survey.ts copperGeometry vias.vias), whatever the verdict, with `viasNote` saying where it was counted; it is null only when there is no final board or it could not be counted, and viasNote says which (tools/pcb/run-layout.ts viasOf, LayoutRun). (2) THE SELECTION: `make -C drafted/h7-seed-stack/h7-seed-stack-<board> pcb-select` (make/pcb.mk, tools/pcb/select-candidate.ts selectCandidate) reads the board's runs/<seed>/run.json files, takes as candidates only those whose `verdict` is pass (the conjunction of the run's checks, tools/pcb/run-checks.ts verdictOf, which include `policy`, this file's acceptance_predicate on a fresh grade, tools/pcb/run-checks-layout.ts, and every outside_the_grader check), selects the fewest vias, breaks a tie as tie_break states, prints every passing seed's count and the others' verdicts, and writes runs/selection.json. It reads tie_break from this file and recognises only the wording above (\"the same fewest via count, the one with the lowest seed\", tieBreakOf); any other wording, or none, is refused, so an amended tie_break needs the tool taught it with a test. It refuses, selecting nothing, a passing run with no via count (a run from before the count must be re-run), a board with no passing run (no_passing_candidate) and a board with no run. A run whose verdict is fail or incomplete is listed apart and never chosen."
+  },
+  "custom_design_rules": {
+    "kicad_dru": "One per board, drafted/h7-seed-stack/h7-seed-stack-<board>/h7-seed-stack-<board>.kicad_dru, where KiCad loads it (tools/pcb/board-config.ts customRules). GENERATED by circuits/h7-seed-stack/layout/drc-rules.ts from placement-rules.json and held to it byte for byte by integration/circuits/h7-seed-stack-drc-rules.test.ts (controller ruling R4). Every board's: G369's courtyard rule, courtyards may touch but never overlap (courtyard_clearance min 0, separation.part_to_part), and G312's no silkscreen under a washer from the standoff holes MH1-MH4 (anchors.mounting_holes). Bypass and I/O add G339's two rules for the TO-92 (Q1, Q5; custom_design_rules.standard_footprints). Power adds G357's three rules for the laid-down U2 (custom_design_rules.laid_down_tab): no other net's track under it on F.Cu, its input and output nets on the pad row only so that only GND crosses under the tab, and no via inside it.",
+    "why": "It is a graded input like the intent, the rules and this policy: each pcb-board.json declares it as customRules, so tools/pcb/approval-record.ts refuses a run unless APPROVAL.md carries its sha256, and every run binds it in its input set. It is authored before approval, so the layout agent never writes an input it is graded by."
+  },
+  "what_this_policy_does_not_do": "It does not enforce itself: tools/pcb/policy-check.ts applies the predicate, its rules_required_per_board included (tools/pcb/required-rules.ts), and tools/pcb/policy-flags.ts the flag lists, in the committed runner. A run that used a flag not listed here is out of policy whether or not anything stopped it."
+}

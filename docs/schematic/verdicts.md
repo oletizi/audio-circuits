@@ -55,7 +55,7 @@ decision procedure. The other three were struck.
 
 **AND THE SET HE HAS NAMED GREW BY ONE PHRASE ON 2026-12-12, which is the only
 way it can grow.** Asked whether *"looks good"* carried the same thing, he said
-*"looks good means approved"* (`docs/known-gaps.md` **G350**), and the two
+*"looks good means approved"* (`docs/known-gaps.md` **G399**), and the two
 off-board experiment pages recorded below are approved on those words. **That is
 one more phrase in the set, not a procedure for the next phrase**: the
 parenthesis above binds, §5 is unamended, and an agent weighing some new wording
@@ -1097,6 +1097,305 @@ controller rulings R37a-R37l (`docs/h7-seed-bench/decisions.md` CR-BENCH-G343) t
 
 ---
 
+## h7-seed-stack, the stack's boards, one project per board, copperhead drafts repaired with akcli
+
+Each stack board is its own project under `drafted/h7-seed-stack/<board>/` (h7 Seed stack plan 2,
+`docs/superpowers/plans/2026-12-12-h7-seed-stack-2-schematics.md`); each board's `RECORD.md` and `repair/` have the
+detail, and its `repair/replay.sh` reaches every sha256 there. Pages are shown one per message as the 600 dpi PNG render
+of the committed sheet, each message carrying only the question *"What is your verdict on this page of the h7 Seed
+stack's <board> board?"*. Verdicts below, one per sheet, in the order given.
+
+### h7-seed-stack-seed, `seed.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-seed/seed.kicad_sch` sha256
+  `c6933d2a1a9e3eb542cf21a48266769829332c565470334fbc8b51bbfbfd178c` (committed by `5257074d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-seed/seed.png` (sha256
+  `d2fe0d26d858bd5c368823d0071270820e2355d88417a9732ca27d5209202f17`), with the question for the seed board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-seed, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-seed/bus.kicad_sch` sha256
+  `87f0ea1c51b4eb7b5f7f5d62403d5ca5c586023e678150a268586ed17eac7dd9` (committed by `5257074d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-seed/bus.png` (sha256
+  `c7df9ce785f06c73a8dbf639c4e3dcccbf1e87170bb4c2b5542fc9686a0bf68a`), with the question for the seed board.
+- **Asked** before the verdict: *"why are 6 pairs of j39 carrying the same node?"*, answered from the approved pinout
+  rule that every supply rail is on more than one pin (spec, G348; pinout G349).
+- **Verdict, verbatim** (2026-12-13): *"got it. Approved"*.
+
+### h7-seed-stack-seed, `h7-seed-stack-seed.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-seed/h7-seed-stack-seed.kicad_sch` sha256
+  `0acd12394d2285f5dfc05f55db1eeecbe5ccbd720dfca1e3bf01e046ea6443e5` (committed by `5257074d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-seed/h7-seed-stack-seed.png` (sha256
+  `f368eb6748f6d023d7916086b29a1a351b0cbf2742517f48ca81141c22bd8cd2`), with the question for the seed board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-audio-in, `audio_in.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-audio-in/audio_in.kicad_sch` sha256
+  `c7a740718fd4716827301ec36e7c32ae5ed42fbe44334e84151734c77477c532` (committed by `37958705`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-audio-in/audio_in.png` (sha256
+  `3624445fa28b25ea42b87318151f51ab542258025f6d6943744a9913e6e188e6`), with the question for the audio-in board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-audio-in, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-audio-in/bus.kicad_sch` sha256
+  `775dcbe75333fcc34bffd8d5026c09d1e7a04410d67e474843556dd27856cd0b` (committed by `37958705`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-audio-in/bus.png` (sha256
+  `d1a1d66d259e3b6e2e250465a426e5651ffde49680e86731a4b4de13a6a577fc`), with the question for the audio-in board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-audio-in, `h7-seed-stack-audio-in.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-audio-in/h7-seed-stack-audio-in.kicad_sch` sha256
+  `fac9d2c4e4a1fc69247677eadd9d1c7de28c22aee9684eb6738b67c954146318` (committed by `37958705`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-audio-in/h7-seed-stack-audio-in.png` (sha256
+  `81ee6759cc84c7ca45c93c069a0b43b594604fc7cdda5e43fbb598e502a2bb20`), with the question for the audio-in board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-audio-out, `audio_out.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-audio-out/audio_out.kicad_sch` sha256
+  `12670766634c62fffb58b8136e96d89b9a65feeb289967d00f3c80a1382e10d0` (committed by `85062923`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-audio-out/audio_out.png` (sha256
+  `b60d77737ba2569007744dc387a33c033d8c367f3048cdd452844ef7422757b3`), with the question for the audio-out board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-audio-out, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-audio-out/bus.kicad_sch` sha256
+  `b5e6ba35b1e3e1def0976bda973351a34f9f9a43fcb40f8fad8ba2e1c7e8c963` (committed by `85062923`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-audio-out/bus.png` (sha256
+  `1ac57dabea00a4f800d696efe82afa50f2389ba43733329aa370841b3e7acc3f`), with the question for the audio-out board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-audio-out, `h7-seed-stack-audio-out.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-audio-out/h7-seed-stack-audio-out.kicad_sch` sha256
+  `2bcec7b62e8a5da9563d58a8639eec496e5390f6b2dfa6e1fcef3da298839d6f` (committed by `85062923`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-audio-out/h7-seed-stack-audio-out.png` (sha256
+  `3aa65027458ca5b515fdcdc6d7e631b66ead6606f3da452f900e412909a46b3c`), with the question for the audio-out board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-power, `power.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-power/power.kicad_sch` sha256
+  `d6d63982d891bee102090f9eb8cfa39bbf3f3743a9acf0e789a71647afd8bf5c` (committed by `c197c653`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-power/power.png` (sha256
+  `031335a951aaf2ee9e0c94ee2bcac1a023e1b8b53208e4c5da41e57edec30feb`), with the question for the power board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+- **Changed after that verdict** (owner G357, commit `36343487`): one hidden Footprint field. New sheet sha256
+  `9743ba38317d9bb6754193c4148ca881fa36eae8e3e7389b148002684c109861`. **Shown** 2026-12-16 as a 300 dpi render of the KiCad 10.0.9 export (sha256
+  `c65be77f0b48f1c6bffd93c5207aaad731dc5826ec3a744e0b9b22a13ade4bf6`), with the question *"do you approve these two pages?"*, asked of the power and io pages together.
+- **Verdict, verbatim** (2026-12-16): *"approved"*. It binds the new sha256 above.
+
+### h7-seed-stack-power, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-power/bus.kicad_sch` sha256
+  `a417755c043ff0d01e2b52545ea7c155674ecf7bed1707e51c8ff4888364e1ff` (committed by `c197c653`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-power/bus.png` (sha256
+  `5a29fd85c204bd68f45bd81d82045e90a1975ec8d4267351d9887fcba40e99bd`), with the question for the power board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-power, `h7-seed-stack-power.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-power/h7-seed-stack-power.kicad_sch` sha256
+  `da59ded9929540095fbc3680eedf48a707f20d6a488876754cc150da5626afdb` (committed by `c197c653`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-power/h7-seed-stack-power.png` (sha256
+  `2037a46d6ff5b3a3c074f50c92c44fa7e15a979c97a22e8fd17932a44a429b34`), with the question for the power board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-bypass, `bypass.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-bypass/bypass.kicad_sch` sha256
+  `f12267b59ffda633874cb9b4c9f230a806e20485e76dd06924abca6a7ec13569` (committed by `127a6a5d`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-bypass/bypass.png` (sha256
+  `7dede5e6d4db12f35d7da7d625660a01cd3a9d514ec918cbecd565c6ff09e1b9`), with the question for the bypass board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-bypass, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-bypass/bus.kicad_sch` sha256
+  `9efcc26b1532b7cb2d0991bba3aaa92eca6d81835235f7f3d5ac69bd4ff1849a` (committed by `a81449a6`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-bypass/bus.png` (sha256
+  `a050ba61c19d6953095d631d57c57d48abb8fad9cf3efd19eb5f9200b7f23ef2`), with the question for the bypass board.
+- **Verdict, verbatim** (2026-12-13): *"Approved"*.
+
+### h7-seed-stack-bypass, `h7-seed-stack-bypass.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-bypass/h7-seed-stack-bypass.kicad_sch` sha256
+  `8c7aec959f098fbd90fd5e1c816e4eab077983ca2541e35c457198b65c59d418` (committed by `a81449a6`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-bypass/h7-seed-stack-bypass.png` (sha256
+  `92ac9b0951ba471bfc39635a5f300a3f63a9d4bd89b1ab8f93ea282a47356f91`), with the question for the bypass board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-io, `io.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-io/io.kicad_sch` sha256
+  `86527688e5cac01b7d96a846928cc68ef299ffbceebfc35cda1072e4b8a76220` (committed by `234c26d9`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-io/io.png` (sha256
+  `a2af5670b6e8b38da301683e1cd76127d33667ca1b8f423ea8ebf3824681990a`), with the question for the io board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+- **Changed after that verdict** (owner G357, commit `36343487`): one hidden Footprint field. New sheet sha256
+  `fda0e3ef8ea42abebe2e05b4d5b6f347a284ad103d69d984b6c93b471030b443`. **Shown** 2026-12-16 as a 300 dpi render of the KiCad 10.0.9 export (sha256
+  `eec42aa1b7899eeda8675bb0ad1cf679959a7681f10d583fb992cf0594474dbd`), with the question *"do you approve these two pages?"*, asked of the power and io pages together.
+- **Verdict, verbatim** (2026-12-16): *"approved"*. It binds the new sha256 above.
+
+### h7-seed-stack-io, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-io/bus.kicad_sch` sha256
+  `b0750ddb435d8ce205b689b3338faf5ec99f894d0562b9892af31d7f44f282c2` (committed by `550d6528`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-io/bus.png` (sha256
+  `6071552bd761ce7f0ce5be91f2f7d2836a75c6374d35e8bd8f4a0caacac0d28a`), with the question for the io board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-io, `h7-seed-stack-io.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-io/h7-seed-stack-io.kicad_sch` sha256
+  `0e70f07176f25b6b232d85af0cc14ec02bc37913b92a287fc4ac1be511865bdc` (committed by `234c26d9`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-io/h7-seed-stack-io.png` (sha256
+  `3d5a9a3c5740ba00fd17beec556c425c642bed9f86ef0836e120465fb6db424b`), with the question for the io board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-controls, `panel.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-controls/panel.kicad_sch` sha256
+  `a8d43d0f44803edeeb837a1fe67728fa17f54b1f163a2457ba9f7bd6e60888f8` (committed by `216c2471`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-controls/panel.png` (sha256
+  `37d16bebd386bd22ae41fe3863bbf173bb6264469bc79aeab44b4ba4665a0a89`), with the question for the controls board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-controls, `connectors.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-controls/connectors.kicad_sch` sha256
+  `04b89b1d4745b8b4413c8da88dcd45ef17d882f1696fec5b53b2e3167a63cdfa` (committed by `216c2471`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-controls/connectors.png` (sha256
+  `739e7087c5b36fd1e8d686bccea7b2faf2834b4b776fd1990b4d162c20bcf902`), with the question for the controls board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-controls, `bus.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-controls/bus.kicad_sch` sha256
+  `c4269ce4e098cf9a357bd45ec712961ad9f640a3d0497890533feaccc73c86a6` (committed by `216c2471`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-controls/bus.png` (sha256
+  `06ef1136e808071b2ce2147a693480ba76e695086aadda45ef07ab137de2bd54`), with the question for the controls board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+### h7-seed-stack-controls, `h7-seed-stack-controls.kicad_sch`
+
+- **Sheet:** `drafted/h7-seed-stack/h7-seed-stack-controls/h7-seed-stack-controls.kicad_sch` sha256
+  `0d12ff325652ad46e92c8d957589a60a6ba8ad74879af5476fd81609b0d9657b` (committed by `12bf8d15`; unchanged at the
+  verdict, checked by sha256).
+- **Shown** 2026-12-13 as `build/h7-seed-stack/h7-seed-stack-controls/h7-seed-stack-controls.png` (sha256
+  `16ef28c07dcfc4a2b0e717252006189653c2ea0df1eadb791434f9993d7736df`), with the question for the controls board.
+- **Verdict, verbatim** (2026-12-13): *"approved"*.
+
+**WHAT THESE ENTRIES DO NOT CLAIM.** A verdict on a drawing, not a clearance of the stack's circuit or of the controller
+rulings the pages rest on (`docs/h7-seed-stack/decisions.md`); each stays the controller's, and the owner may override it.
+
+---
+
+## The relay rename: four bypass pages redrawn with the relay held in the project's libraries (G351)
+
+KiCad 10.0.9's libraries renamed the G6K-2 relay, so its symbol and footprint were copied verbatim from 10.0.5 into
+`circuits/h7-platform/` (symbol `h7-platform:G6K-2`, footprint `h7_platform:Relay_DPDT_Omron_G6K-2P-Y`), under the
+owner's freeze exception recorded in G351 (`docs/known-gaps.md`). Each page below equals its previously approved sheet
+with the relay's names put back; each board's `RECORD.md` and replay carry the detail. The four were shown together on
+2026-12-14 as 600 dpi PNG renders, in one message carrying only the question *"What is your verdict on each of these
+four pages: bench bypass (cd529458...), box-version bypass (2f16dd8a...), pedal jacks_byp (1d60ee8d...), stack bypass
+(3f3511fe...)?"*
+
+**Verdict, verbatim** (2026-12-15), on all four: *"all sheets approved"*.
+
+| Page | Sheet | sha256 (unchanged at the verdict, checked by sha256) | Render shown, sha256 |
+| --- | --- | --- | --- |
+| h7-seed-bench bypass | `drafted/h7-seed-bench/h7-seed-bench/bypass.kicad_sch` | `cd5294586397ca1d497b3980629c38b6bd1987c7ae3f4af98eab4acad6994a64` | `b1cd433964cc3ca470ccc7e1f3e6e691b1403ee05334a28824892e8153c53426` |
+| h7-seed-prototype (box version) bypass | `drafted/h7-seed-prototype/h7-seed-prototype/bypass.kicad_sch` | `2f16dd8adebdccd738c802b88da0fde29396ff1115aa6d7f344ffafd80a09b8a` | `a49570228fbee79255b61da9166c204410831ffd3e42583d44fc2c96edf084a5` |
+| h7-pedal jacks_byp | `drafted/h7-platform/h7-pedal/jacks_byp.kicad_sch` | `1d60ee8d2cf3424c41a0d3383643f1216c22b8261e339db95bed351146666229` | `4ca041515cf75fdccf2f720c5c5d90abeb11416b8fb061ba5e37ff3b17a11198` |
+| h7-seed-stack-bypass bypass | `drafted/h7-seed-stack/h7-seed-stack-bypass/bypass.kicad_sch` | `3f3511fee138986f5fcb0e5b7e4cb258e9f933085e1e44b446c2e5999e92c6e5` | `6ce99f5671e281ced7b24d2d93e1b7b373478e043d4f6b8c4add0927ae7dce25` |
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on four drawings. "Sheets" does not reach the h7 Seed bench's layout
+approval (`LAYOUT-APPROVAL.md`), which is bound to the model-partition and heights files the rename changed and still
+awaits the owner.
+
+---
+
+## The h7 Seed stack front panel drawing (plan 3 Task 7)
+
+A drilling template, not a schematic: the panel's board file, exported to a US Letter PDF at 1:1 and a reference DXF,
+drawn from the arrangement made against the owner-approved criteria (`drafted/h7-seed-stack/panel/APPROVAL.md`). Shown
+2026-12-16 as a 300 dpi PNG of the committed PDF, in one message carrying only the question *"What is your verdict on
+this front panel drawing for the h7 Seed stack, at 26 HP?"*
+
+**Verdict, verbatim** (2026-12-16): *"approved"*.
+
+| File | sha256 (unchanged at the verdict, checked by sha256; committed by `000d0d43`) |
+| --- | --- |
+| `drafted/h7-seed-stack/panel/h7-seed-stack-panel.kicad_pcb` | `495b1ef5250610e0b790b13277d698dd7a6ad4e8ab517fa2737340b39e809b61` |
+| `drafted/h7-seed-stack/panel/h7-seed-stack-panel-template.pdf` | `e0893e7f8cecac0d7f848d3307da8c862b9a7bda0dda568c048f5eb90f3a43f1` |
+| `drafted/h7-seed-stack/panel/h7-seed-stack-panel.dxf` | `5bfcf513384009ef6a9a30f90691b028f70c26900680365c562e5b4f09212f06` |
+| `drafted/h7-seed-stack/panel/renders/panel.png` (the render shown) | `978421bad7198f69b6b53e40ca1aecf308e135a5018f1ecc91bad6bc10643d9c` |
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on the drawing he was shown. It is not the paper check (printing the PDF
+and measuring its bars with a rule), which the template asks of him and which is his; it does not answer the criteria's
+open questions Q1-Q6 (`drafted/h7-seed-stack/panel/CRITERIA-NOTES.md`); and it does not clear the controls board's
+layout, which plan 4 must still make seat every part at these poses and route the USB-C lead to J19.
+
+---
+
+## The h7 Seed stack bus page, redrawn for the split header (G360), six boards
+
+The bus page of each stack board was redrawn on 2026-12-17 for the split header the owner approved in G360 (J38, 2x14
+audio; J39, 2x32 digital; `docs/known-gaps.md`). The six sheets draw the same content and differ only in their titles;
+each board's `RECORD.md` ("The split header") and `repair/` carry the detail. Shown 2026-12-17 as the power board's PNG
+(rendered through the PDF route), in one message carrying only the question *"What is your verdict on this bus page,
+which is drawn the same on all six boards (power, bypass, audio-in, audio-out, io, seed) and differs only in its
+title?"* The owner's first reply after it, *"approved"*, was taken as the verdict on the placement zones sent after it
+(G364), and the question was put again alone.
+
+**Verdict, verbatim** (2026-12-17): *"approved"*.
+
+| Board | Sheet | sha256 (unchanged at the verdict, checked by sha256; committed by `8df5c2ff`) |
+| --- | --- | --- |
+| power | `drafted/h7-seed-stack/h7-seed-stack-power/bus.kicad_sch` | `00d48ec827809fae639527fa7a5bd49c0b1173ebb487ff1cf57d56a15ee40d4a` |
+| bypass | `drafted/h7-seed-stack/h7-seed-stack-bypass/bus.kicad_sch` | `52875db9d003251f4844f99fed498cac8b8efa873a435026af4dc6617c4e46ed` |
+| audio-in | `drafted/h7-seed-stack/h7-seed-stack-audio-in/bus.kicad_sch` | `1b60500d9e6c53a08288a416a16e4bccf9534ad8f1d08df79eec5f5ff9e406f9` |
+| audio-out | `drafted/h7-seed-stack/h7-seed-stack-audio-out/bus.kicad_sch` | `d1494578615be3e8501e178bb7d64f17a5c927c2d49a2352a5f75ba6914d5a55` |
+| io | `drafted/h7-seed-stack/h7-seed-stack-io/bus.kicad_sch` | `1167ede4274fda6e0d4bb3564d076ce48c827b9b5948c42886c7ff3478ab27ae` |
+| seed | `drafted/h7-seed-stack/h7-seed-stack-seed/bus.kicad_sch` | `5d26974a8e58f5ae05caa76e629e9049bb3660a0e810085c4318aa5464891e4b` |
+
+The render shown: `build/h7-seed-stack/h7-seed-stack-power/bus-from-pdf/bus.png`, sha256
+`7d9ca0193803a43329443ee1e31cc94199ca1d5776fedf707dd8fff4ea71a5fb` (the same at the verdict as when it was sent). The
+shared draft the six were repaired from is sha256 `c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577`.
+
+**WHAT THIS ENTRY DOES NOT CLAIM.** A verdict on the six sheets above. It does not reach the controls board's bus page,
+which was not redrawn and is set aside (G356), nor any other page of the six boards, nor their layouts.
+
+---
+
 ## Microsoft SchGen's attempts at the five approved Pultec boards
 
 - **Date:** 2026-11-10.
@@ -1158,7 +1457,7 @@ on any drawing, since none exists. His decision on SchGen that followed is
   not by the writer of this entry.
 
 - **Approval, verbatim** (2026-12-12): *"looks good means approved"*. **So both pages above are approved, and may be
-  printed and built from.** Recorded in full as `docs/known-gaps.md` **G350**. The question this entry put to him was
+  printed and built from.** Recorded in full as `docs/known-gaps.md` **G399**. The question this entry put to him was
   whether *"looks good"* carries what the 2026-10-29 ruling gave *"serviceable"* and *"MUUUUCH better"*; it was put to
   him rather than inferred here, because this file is explicit that an agent reasoning about whether a new phrase
   amounts to approval already has its answer. **It adds one phrase to the set he has named and is not a test to run on

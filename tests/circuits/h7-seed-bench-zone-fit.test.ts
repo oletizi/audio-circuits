@@ -95,15 +95,15 @@ test("the intent first fits at the depth reported here; the outline is at or abo
   console.log(`first fit: ${fit.depth.toFixed(1)} mm deep (binding: ${fit.binding})`)
   expect(zoneFindings(INTENT, BODIES, fit.depth, GAP)).toEqual([])
   expect(zoneFindings(INTENT, BODIES, fit.depth - 0.1, GAP).length).toBeGreaterThan(0)
-  // The size search starts at the first 5 mm step at or above the first fit (tests/pcb/size-search.test.ts holds its first
+  // The size search starts at the first 5 mm step at or above the first fit (integration/pcb/size-search.test.ts holds its first
   // candidate there). OUTLINE_SIZE is that step while no search has run on these criteria, and the search's answer once one
-  // has (tests/circuits/h7-seed-bench-geometry.test.ts holds which); either way one of its candidates, so at or above that
+  // has (integration/circuits/h7-seed-bench-geometry.test.ts holds which); either way one of its candidates, so at or above that
   // step and a whole number of steps from it.
   const start = Math.ceil(fit.depth / DEPTH_STEP_MM) * DEPTH_STEP_MM
   expect(OUTLINE_SIZE.width).toBeGreaterThanOrEqual(start)
   expect((OUTLINE_SIZE.width - start) % DEPTH_STEP_MM).toBe(0)
   expect(zoneFindings(INTENT, BODIES, OUTLINE_SIZE.width, GAP)).toEqual([])
-}, 60000)
+})
 
 test("two zones on one face that overlap at a depth are a finding there, as the engine's intent_zone_overlap is (G343)", () => {
   // Since G343 took codec_pads away, nothing refuses the depths at which centre_west (to its column fraction of the depth,
@@ -113,7 +113,7 @@ test("two zones on one face that overlap at a depth are a finding there, as the 
   const below = 81.5 / (1 - centreWestX1(INTENT))
   expect(zoneFindings(INTENT, BODIES, Math.floor(below / DEPTH_STEP_MM) * DEPTH_STEP_MM, GAP).some((f) => /centre_west and seed_side overlap/.test(f))).toBe(true)
   expect(zoneFindings(INTENT, BODIES, Math.ceil(below / DEPTH_STEP_MM) * DEPTH_STEP_MM, GAP).filter((f) => /overlap/.test(f))).toEqual([])
-}, 60000)
+})
 
 test("a resolved zone that is not four finite numbers is refused by name, never read as 0 (review M1)", () => {
   expect(zoneRect("seed", [1, 2, 3, 4])).toEqual([1, 2, 3, 4])

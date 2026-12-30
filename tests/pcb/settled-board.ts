@@ -29,7 +29,7 @@
  * that replaced the Rule Area check he removed the mechanism for.
  *
  * A TEST THAT ASKS ABOUT THE TOOLING TAKES `./placed-board.ts`'s FIXTURE
- * INSTEAD, and `tests/pcb/mounting-hole-placement.test.ts` is the worked
+ * INSTEAD, and `integration/pcb/mounting-hole-placement.test.ts` is the worked
  * example: byte-for-byte idempotence and the six-decimal coordinate spelling are
  * properties of what the placer writes, and a person saving in KiCad reformats
  * both without changing anything that matters. That module states the dividing

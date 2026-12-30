@@ -1,0 +1,102 @@
+{
+  "id": "resistor-0r-metal-film-1pct-0207",
+  "kind": "resistor",
+  "description": "0 ohm, 1/4 W, metal-film axial link (Yageo MFR-25FRF52-0R), 0207 body",
+  "manufacturer": "Yageo",
+  "mpn": "MFR-25FRF52-0R",
+  "specs": {
+    "ohms": 0,
+    "tolerancePercent": 1,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-0R?qs=oAGoVhmvjhydr6PE0qCAoA%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: exact match for MFR-25FRF52-0R (YAGEO), Mouser part 603-MFR-25FRF52-0R, 'Metal Film Resistors - Through Hole 0 OHM 1/4W 1%', cut tape. Digi-Key Product Information API, 2026-12-27: no exact match for MFR-25FRF52-0R."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-0R?qs=oAGoVhmvjhydr6PE0qCAoA%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: description 'Metal Film Resistors - Through Hole 0 OHM 1/4W 1%'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-0R?qs=oAGoVhmvjhydr6PE0qCAoA%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: description states '1%'; the Yageo MFR datasheet (V.4, Apr. 03, 2024) Ordering Information (3) TOLERANCE reads 'F = +-1%', the F in MFR-25FRF52-0R. The datasheet's ordering table gives no separate rule for a 0 ohm value, so the 1% is the order code's and the listing's, not a measured property of a link."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-0R?qs=oAGoVhmvjhydr6PE0qCAoA%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: description states '1/4W'; the MFR datasheet's Ordering Information (2) POWER RATING: '-25 = 1/4W'."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.mouser.com/datasheet/3/508/1/YAGEO_MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet, Dimensions table: MFR-25 size is L=6.3+-0.5mm, dia=2.4+-0.2mm - the DIN0207 body size (matches R_Axial_DIN0207_L6.3mm_D2.5mm footprint); the 25 in MFR-25FRF52-0R is that size."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.mouser.com/datasheet/3/508/1/YAGEO_MFR_DATASHEET.pdf",
+      "note": "Yageo MFR series datasheet, Dimensions table: MFR-25 size body diameter 2.4+-0.2mm."
+    }
+  ],
+  "why": "A second 0 ohm link for the four power_r_link_* positions, beside the Yageo ZOR-25 jumper (whose Digi-Key tolerance reads 'Jumper' and so states no percentage, which the supply role needs). Same Yageo MFR-25 0207 body and 52.4 mm forming as the board's metal-film resistors. NOT CONFIRMED: current rating - the MFR datasheet's table does not cover a 0 ohm value, so nothing here backs the amps bound in circuits/h7-seed-stack/bom/power.ts (the four links' branch currents); a reviewer must check it against Yageo's rating for this order code. MOUSER ONLY: Digi-Key does not list this order code.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25FRF52-0R?qs=oAGoVhmvjhydr6PE0qCAoA%3D%3D",
+      "sku": "603-MFR-25FRF52-0R",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.22
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.096
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.07
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.039
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.03
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.025
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.022
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.009
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.008
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 159871 In Stock"
+      }
+    }
+  ]
+}

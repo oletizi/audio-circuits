@@ -1,12 +1,14 @@
 /**
  * Refreshing the Mouser and Digi-Key sources of catalog entries in place: rewriting
- * price breaks and `checked`, never touching which part was chosen and never touching a source from any other supplier
+ * price breaks, `status` (the site's lifecycle and stocking, tools/suppliers/status-map.ts) and `checked`, never touching which part was chosen and never touching a source from any other supplier
  * (Tayda, Amazon ...).
  *
  * A source whose SKU is still listed but now carries no price break (a factory-order or
- * discontinued listing) is reported and left untouched, the same as one no longer listed at
- * all - it does not abort the run. Stock plays no part in any of this: refresh never reads
- * or writes it.
+ * discontinued listing) is reported, its breaks and `checked` left as they were and its
+ * `status` rewritten from the offer. A source no longer listed at all is reported, its breaks
+ * and `checked` left as they were and its `status` set to unknown/unknown seen `today`, so a
+ * delisted source's old "active" can never qualify it. Neither aborts the run. Stock plays no
+ * part in any of this: refresh never reads or writes it.
  *
  * Two phases, so a bad entry never leaves some files rewritten and others not. Phase one
  * (no writes): read and parse every selected entry, resolve every needed supplier client,
@@ -30,6 +32,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { parseCatalogEntry } from "../bom/catalog.ts"
 import { isRecord } from "../perfboard/guards.ts"
+import type { SourceStatus } from "../bom/status.ts"
 import type { SupplierClient, SupplierName } from "./types.ts"
 
 export type SupplierClientResult =
@@ -168,6 +171,7 @@ async function prepareEntry(
   dir: string,
   clients: SupplierClients,
   readFile: (filePath: string) => string,
+  today: () => string,
 ): Promise<PreparedEntry> {
   const file = path.join(dir, `${id}.json`)
   const rawRecord = readEntryRecord(file, readFile)
@@ -212,21 +216,32 @@ async function prepareEntry(
     const offer = await clientResult.client.lookupSku(skuValue)
     if (offer === undefined) {
       reports.push({ id, sourceIndex: index, supplier, sku: skuValue, outcome: { status: "not-listed" } })
-      newSources.push(rawSource)
+      const delisted: SourceStatus = { lifecycle: "unknown", stocking: "unknown", seen: today(), text: "" }
+      const newRawSource: Record<string, unknown> = { ...rawSource, status: delisted }
+      if (JSON.stringify(newRawSource) !== JSON.stringify(rawSource)) changed = true
+      newSources.push(newRawSource)
       continue
     }
     if (offer.breaks.length === 0) {
       // Listed, but with no price break (a factory-order or discontinued listing): left
       // untouched, reported, and does not abort the run - stock plays no part in refresh.
       reports.push({ id, sourceIndex: index, supplier, sku: skuValue, outcome: { status: "no-price" } })
-      newSources.push(rawSource)
+      const newRawSource: Record<string, unknown> = { ...rawSource, status: { ...offer.status, seen: today() } }
+      if (JSON.stringify(newRawSource) !== JSON.stringify(rawSource)) changed = true
+      newSources.push(newRawSource)
       continue
     }
 
     const oldBreaksValue = rawSource["breaks"]
     const oldBreaks = Array.isArray(oldBreaksValue) ? oldBreaksValue : []
     const newBreaks = rewriteBreaks(offer.breaks)
-    const newRawSource: Record<string, unknown> = { ...rawSource, breaks: newBreaks, checked: offer.fetched }
+    // The status the site states today replaces the recorded one.
+    const newRawSource: Record<string, unknown> = {
+      ...rawSource,
+      breaks: newBreaks,
+      checked: today(),
+      status: { ...offer.status, seen: today() },
+    }
 
     if (JSON.stringify(newRawSource) !== JSON.stringify(rawSource)) changed = true
 
@@ -249,6 +264,8 @@ export async function refreshCatalog(
   clients: SupplierClients,
   readFile: (filePath: string) => string,
   writeFile: (filePath: string, contents: string) => void,
+  /** YYYY-MM-DD: the date this refresh writes each entry, as its `checked` and status `seen` date. */
+  today: () => string,
 ): Promise<RefreshResult> {
   const selectedIds = ids.length > 0 ? [...ids] : discoverIds(dir)
 
@@ -256,7 +273,7 @@ export async function refreshCatalog(
   // happens anywhere above this line or below it until phase two starts.
   const prepared: PreparedEntry[] = []
   for (const id of selectedIds) {
-    prepared.push(await prepareEntry(id, dir, clients, readFile))
+    prepared.push(await prepareEntry(id, dir, clients, readFile, today))
   }
 
   // Phase two: only the files phase one actually changed are written.

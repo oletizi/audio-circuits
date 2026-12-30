@@ -36,14 +36,16 @@ import fs from "node:fs"
  *    where `brew install qpdf` puts the binary; the first is the one measured
  *    on this machine.
  *  - **linux**: `/usr/bin/qpdf` is where Debian/Ubuntu's and Fedora's `qpdf`
- *    packages install it. **UNVERIFIED by this change**: no Linux machine
- *    exercised it.
+ *    packages install it (not yet exercised on a Linux machine), then
+ *    Homebrew on Linux's standard prefix, where `brew install qpdf` puts it -
+ *    measured 2026-12-14 on Ubuntu 26.04 with qpdf 12.4.3, installed so
+ *    because the machine's user could not run apt.
  *  - **win32**: the path the official qpdf Windows installer uses.
  *    **UNVERIFIED by this change**: no Windows machine exercised it.
  */
 const CANDIDATES: Readonly<Record<string, readonly string[]>> = {
   darwin: ["/opt/homebrew/bin/qpdf", "/usr/local/bin/qpdf"],
-  linux: ["/usr/bin/qpdf"],
+  linux: ["/usr/bin/qpdf", "/home/linuxbrew/.linuxbrew/bin/qpdf"],
   win32: ["C:\\Program Files\\qpdf\\bin\\qpdf.exe"],
 }
 

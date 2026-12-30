@@ -1,0 +1,7 @@
+# reading c, audio boards only, at MIN_WIDTH, wider spacings (columns, MIN_WIDTH, [audio in, audio out] least W x D); zones.py as committed
+28 81 [None, None]
+30 86 [None, None]
+32 91 [None, None]
+34 96 [None, None]
+36 101 [(101, 88), (101, 89)]
+38 106 [(106, 86), (106, 89)]

@@ -52,17 +52,47 @@
       "sku": "603-MFR-25FBF52-820K",
       "currency": "USD",
       "breaks": [
-        { "quantity": 1, "unitPrice": 0.1 },
-        { "quantity": 10, "unitPrice": 0.042 },
-        { "quantity": 25, "unitPrice": 0.031 },
-        { "quantity": 100, "unitPrice": 0.027 },
-        { "quantity": 250, "unitPrice": 0.023 },
-        { "quantity": 500, "unitPrice": 0.021 },
-        { "quantity": 1000, "unitPrice": 0.018 },
-        { "quantity": 5000, "unitPrice": 0.017 }
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.031
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.027
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.023
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.021
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.018
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.017
+        }
       ],
-      "checked": "2026-11-02",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 18499 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -70,18 +100,51 @@
       "sku": "13-MFR-25FBF52-820K-ND",
       "currency": "USD",
       "breaks": [
-        { "quantity": 1, "unitPrice": 0.1 },
-        { "quantity": 10, "unitPrice": 0.042 },
-        { "quantity": 25, "unitPrice": 0.0348 },
-        { "quantity": 50, "unitPrice": 0.0304 },
-        { "quantity": 100, "unitPrice": 0.0268 },
-        { "quantity": 250, "unitPrice": 0.02272 },
-        { "quantity": 500, "unitPrice": 0.02016 },
-        { "quantity": 1000, "unitPrice": 0.01799 },
-        { "quantity": 5000, "unitPrice": 0.01412 }
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.042
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0348
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0304
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0268
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02272
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.02016
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01799
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.01412
+        }
       ],
-      "checked": "2026-11-02",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

@@ -15,7 +15,7 @@
  * (sin 270, cos 270) = (-1, 0)), so the Seed's model y (from the USB end) runs toward -x and, a quarter turn
  * counter-clockwise from that seen from above (`./seed.ts`), J2's row lies toward +y. J1's pad 1 is the Seed's pin 1,
  * `FIRST_PIN_Y` from the USB-end edge along the row and at `PIN1_ROW_X` across it (SM:65), so it sits `FIRST_PIN_Y`
- * left of the edge and `PIN1_ROW_X - width / 2` above the centre line. `tests/circuits/h7-seed-bench-geometry.test.ts`
+ * left of the edge and `PIN1_ROW_X - width / 2` above the centre line. `integration/circuits/h7-seed-bench-geometry.test.ts`
  * checks the result through Task 7's placement (`benchSeedToBoard`), not through this arithmetic.
  */
 import type { SocketPose } from "./seed.ts"

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "ref": "J1",
+      "libId": "Connector_Generic:Conn_01x20",
+      "value": "801-43-020-10-012000",
+      "group": "Seed sockets"
+    },
+    {
+      "ref": "J2",
+      "libId": "Connector_Generic:Conn_01x20",
+      "value": "801-43-020-10-012000",
+      "group": "Seed sockets"
+    },
+    {
+      "ref": "TP14",
+      "libId": "Connector:TestPoint",
+      "value": "3V3_D",
+      "group": "Seed sockets"
+    },
+    {
+      "ref": "TP15",
+      "libId": "Connector:TestPoint",
+      "value": "VREF_A",
+      "group": "Seed sockets"
+    }
+  ],
+  "nets": [
+    {
+      "name": "3V3_D",
+      "kind": "signal",
+      "pins": [
+        "J2.18",
+        "TP14.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "signal",
+      "pins": [
+        "J1.20",
+        "J2.20"
+      ]
+    },
+    {
+      "name": "VREF_A",
+      "kind": "signal",
+      "pins": [
+        "J2.1",
+        "TP15.1"
+      ]
+    }
+  ],
+  "noConnect": [],
+  "hints": {
+    "groupOrder": [
+      "Seed sockets"
+    ]
+  }
+}

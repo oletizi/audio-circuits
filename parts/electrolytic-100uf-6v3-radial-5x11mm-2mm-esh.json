@@ -1,0 +1,154 @@
+{
+  "id": "electrolytic-100uf-6v3-radial-5x11mm-2mm-esh",
+  "kind": "capacitor",
+  "description": "100 uF, 6.3 V, +-20 %, radial aluminum electrolytic, 5 mm can, 2 mm lead spacing, KEMET ESH107M6R3AC3AA",
+  "manufacturer": "KEMET",
+  "mpn": "ESH107M6R3AC3AA",
+  "specs": {
+    "farads": 0.0001,
+    "volts": 6.3,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 2,
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic"
+  },
+  "parameters": {
+    "body-height-mm": 12.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESH107M6R3AC3AA?qs=gt1LBUVyoHnPqTKSq0dhwQ%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for ESH107M6R3AC3AA (KEMET), 100 uF 6.3 V radial aluminium electrolytic."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27): 100 uF; Digi-Key Product Information API, 2026-12-27: 'Capacitance: 100 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27): rated voltage 6.3 V; Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 6.3 V'. The line needs 6.3 V (the board's only rail is +5 V)."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27), Part Number System: tolerance M = +-20 %, and Performance Characteristics 'Capacitance Tolerance +-20 % at 120 Hz/20 C'. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27): ratings row '6.3 V, 100.0 uF, 5 x 11, ... ESH107M6R3AC3(1)'. Dimensions table, size code C3: D 5 +-0.5, L 11.0 +-1.5, P 2.0 +-0.5, d 0.5; packaging AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.079 in (2.00mm)'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27): ratings row '6.3 V, 100.0 uF, 5 x 11, ... ESH107M6R3AC3(1)'. Dimensions table, size code C3: D 5 +-0.5, L 11.0 +-1.5, P 2.0 +-0.5, d 0.5; packaging AA = bulk, straight leads. Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.197 in Dia (5.00mm)'. The nominal 5 mm is recorded, as the other electrolytic entries do; the size table gives +-0.5 mm."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27): page 1 heading 'Radial Aluminum Electrolytic Capacitors'; usage notes 'Verify the correct polarization of the capacitor on the board'; the marking drawing shows a 'Polarity Stripe (-)'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27), page 1 heading: 'Radial Aluminum Electrolytic Capacitors'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4005_ESH",
+      "note": "KEMET ESH datasheet (A4005_ESH, 2026-06-30, fetched 2026-12-27), Dimensions table size code C3: L 11.0 +-1.5 mm, so 12.5 mm at most; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.492 in (12.50mm)'."
+    }
+  ],
+  "why": "KEMET ESH107M6R3AC3AA: 100 uF 6.3 V +-20 % radial aluminium electrolytic, 5 x 11 mm can, 2.0 mm straight leads (size C3), the ESH 105 C family, a second source beside the ESK part at about 0.076 USD at 100. 5 mm can, so the body is within the footprint's D 5.0 mm.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESH107M6R3AC3AA?qs=gt1LBUVyoHnPqTKSq0dhwQ%3D%3D",
+      "sku": "80-ESH107M6R3AC3AA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.2
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.087
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.076
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.056
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.05
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 2486 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESH107M6R3AC3AA/7423183",
+      "sku": "399-ESH107M6R3AC3AA-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.2
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.12
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0864
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0756
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.05668
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.0507
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.04428
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.04036
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

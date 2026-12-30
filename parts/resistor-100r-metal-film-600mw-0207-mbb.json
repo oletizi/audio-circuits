@@ -1,0 +1,150 @@
+{
+  "id": "resistor-100r-metal-film-600mw-0207-mbb",
+  "kind": "resistor",
+  "description": "100 ohm, 1%, 0.6 W metal-film axial resistor, 0207 body (Vishay MBB0207)",
+  "manufacturer": "Vishay Beyschlag",
+  "mpn": "MBB02070C1000FRP00",
+  "specs": {
+    "ohms": 100,
+    "tolerancePercent": 1,
+    "watts": 0.6,
+    "package": "0207",
+    "diameterMm": 2.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-Beyschlag/MBB02070C1000FRP00?qs=II00gdp7%2FgAlQQlzRCNI7g%3D%3D",
+      "note": "Mouser Search API, 2026-12-26: exact match for MBB02070C1000FRP00 (Vishay / Beyschlag), Mouser part 594-MBB02070C1000FRP; Digi-Key Product Information API, 2026-12-26: exact match, product number BC100ZCT-ND (cut tape)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/MBB02070C1000FRP00/337980",
+      "note": "Digi-Key Product Information API, 2026-12-26: Resistance 100 Ohms; Mouser Search API, same day: 'Metal Film Resistors - Through Hole 0.6W 100ohm 1% 50ppm'. Datasheet part-number table (vishay.com/docs/28766/mbxsma.pdf p. 4): resistance code 1000 = 100 x 10^0."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/MBB02070C1000FRP00/337980",
+      "note": "Digi-Key Product Information API, 2026-12-26: Tolerance +/-1%; the datasheet's part-number table (mbxsma.pdf p. 4) gives tolerance code F = +/-1%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.vishay.com/docs/28766/mbxsma.pdf",
+      "note": "Vishay MBA/SMA, MBB/SMA, MBE/SMA datasheet (doc 28766, rev. 11-Jul-2018) p. 1 technical specifications: rated dissipation P70 for DIN 0207 0.6 W; p. 2 gives MBB/SMA 0207 P70 0.4 W in 'Standard' and 0.6 W in 'Power' operation mode (film temperature up to 155 C, larger permitted resistance drift). Digi-Key and Mouser both list Power 0.6W. The line needs 0.5 W, inside either reading's 0.6 W."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.vishay.com/docs/28766/mbxsma.pdf",
+      "note": "Datasheet p. 1: the MBB/SMA type is DIN size 0207 (CECC size B); p. 13 dimensions table: MBB/SMA 0207 Dmax 2.5 mm, Lmax 6.5 mm. Digi-Key, 2026-12-26: Size / Dimension 2.50mm x 6.50mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/28766/mbxsma.pdf",
+      "note": "Datasheet p. 13 dimensions table: MBB/SMA 0207 Dmax 2.5 mm (recorded as the maximum)."
+    }
+  ],
+  "why": "G381 (the owner, 2026-12-26: '.6 watt parts is fine') puts R35/R43 on resistors rated at least 0.6 W; this line needs 0.5 W. Vishay's MBB0207 is a 0.6 W metal-film part in the same DIN 0207 body as the 1/4 W Yageo MFR-25 the rest of the board uses, so it drops into the R_Axial_DIN0207 footprint, and it is sold at both Mouser and Digi-Key in cut tape with stock (Mouser 4796, Digi-Key 4839 on 2026-12-26) at about 0.11 USD at 100, under the stack's 0.15 USD bulk cap. The FRP00 cut-tape order code was chosen over the C100 ammo pack (0.32 USD at 100, Mouser only).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-Beyschlag/MBB02070C1000FRP00?qs=II00gdp7%2FgAlQQlzRCNI7g%3D%3D",
+      "sku": "594-MBB02070C1000FRP",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.26
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.162
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.121
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.108
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.093
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.083
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.075
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.06
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.055
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 4796 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/MBB02070C1000FRP00/337980",
+      "sku": "BC100ZCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.26
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.162
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.1368
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.121
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1073
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.09236
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.08298
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.07502
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

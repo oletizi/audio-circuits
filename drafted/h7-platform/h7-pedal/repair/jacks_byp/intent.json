@@ -51,13 +51,13 @@
     },
     {
       "ref": "K1",
-      "libId": "Relay:G6K-2",
+      "libId": "h7-platform:G6K-2",
       "value": "G6K-2F-Y DC3",
       "group": "Jacks and bypass relays"
     },
     {
       "ref": "K2",
-      "libId": "Relay:G6K-2",
+      "libId": "h7-platform:G6K-2",
       "value": "G6K-2F-Y DC3",
       "group": "Jacks and bypass relays"
     },

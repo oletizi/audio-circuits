@@ -23,7 +23,7 @@
  * no-mid-action is the faithful baseline for an absent mid.
  *
  * The SPICE-level counterpart is "the mid section is genuinely absent in the centre
- * switch position" in `tests/pultec/ac.test.ts`, which measures the same fact as a
+ * switch position" in `integration/pultec/ac.test.ts`, which measures the same fact as a
  * response rather than as a reduction.
  */
 import { test, expect } from "bun:test"

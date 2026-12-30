@@ -1,0 +1,146 @@
+{
+  "id": "ceramic-100pf-50v-c0g-radial-2.5mm-tdk-fg18",
+  "kind": "capacitor",
+  "description": "100 pF, 50 V, C0G 5 % radial multilayer ceramic capacitor, 2.5 mm lead spacing, TDK FG18C0G1H101JNT00",
+  "manufacturer": "TDK",
+  "mpn": "FG18C0G1H101JNT00",
+  "specs": {
+    "farads": 1e-10,
+    "volts": 50,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4,
+    "polarised": false,
+    "dielectric": "C0G"
+  },
+  "parameters": {
+    "body-height-mm": 5.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG18C0G1H101JNT00?qs=vNwBHymccZ8VJDMtHJiUHA%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for FG18C0G1H101JNT00 (TDK), 100 pF 50 V C0G 5 % radial, LS 2.5 mm; bulk (order code suffix T00)."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Capacitance: 100 pF'; Mouser description '100pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Voltage - Rated: 50V'; Mouser description '50V'. The order code's 1H field is the 50 V rating."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Tolerance: +-5%'; Mouser description '5%'. The order code's J."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Lead Spacing: 0.098 in (2.50mm)'; Mouser description 'LS:2.5mm'; TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Size / Dimension: 0.157 in L x 0.098 in W (4.00mm x 2.50mm)'; the 4.00 mm is the body dimension along the lead axis, recorded as diameterMm as the other radial MLCC entries do; TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "A multilayer ceramic has no polarity; Digi-Key Product Information API, 2026-12-30: 'Package / Case: Radial', Temperature Coefficient 'C0G, NP0'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Temperature Coefficient: C0G, NP0'; Mouser description 'C0G'; the order code carries C0G; TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Height - Seated (Max): 0.217 in (5.50mm)'; TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "TDK FG18C0G1H101JNT00: 100 pF, 50 V, C0G 5 % radial multilayer ceramic, 2.5 mm lead spacing and a 4 mm body along the lead axis, so it fits C_Disc_D5.0mm_W2.5mm_P2.50mm. The line (audio-precision role) asks for C0G only; its 5 % tolerance is stated. Seated height 5.5 mm (G403 does not refuse height). About 0.084 USD at 100 against 0.55 for the KEMET C315 fitted. Specs rest on the suppliers' stated parameters because TDK's datasheet was not readable.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG18C0G1H101JNT00?qs=vNwBHymccZ8VJDMtHJiUHA%3D%3D",
+      "sku": "810-FG18C0G1H101JNT0",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.23
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.096
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.084
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.064
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.059
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.057
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 8066 In Stock",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18C0G1H101JNT00/7326554",
+      "sku": "445-181731-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.23
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.133
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0952
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0835
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.06408
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

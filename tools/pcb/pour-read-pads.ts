@@ -12,7 +12,7 @@
  * board position. This was measured, not assumed: against KiCad's own absolute pad positions and orientations
  * (`./pad-positions.py`, pcbnew GetPosition / GetOrientationDegrees) on a routed bench board with 229 pads on B.Cu
  * footprints at rotations 0, 90, 180 and -90, every position agreed to 3e-14 mm and every angle exactly, and
- * `tests/pcb/pour-read-pads-back.test.ts` holds it on footprints flipped and turned by KiCad. Until then this reader
+ * `integration/pcb/pour-read-pads-back.test.ts` holds it on footprints flipped and turned by KiCad. Until then this reader
  * refused every pad on a B.Cu footprint, so the pour of any board with a back-side part could not be measured.
  */
 import { child, children } from "../../lib/kicad/sexpr.ts"

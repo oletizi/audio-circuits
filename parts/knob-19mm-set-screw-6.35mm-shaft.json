@@ -46,8 +46,14 @@
           "unitPrice": 1.27
         }
       ],
-      "checked": "2026-09-30",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 806 In Stock"
+      }
     }
   ]
 }

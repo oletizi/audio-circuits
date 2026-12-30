@@ -7,7 +7,12 @@
   "specs": {
     "ohms": 1000,
     "taper": "linear",
-    "diameterMm": 16.5
+    "diameterMm": 16.5,
+    "device": "1K linear panel potentiometer, 6.35 mm solid round shaft"
+  },
+  "parameters": {
+    "shaft-diameter-mm": 6.35,
+    "shaft-type": "solid round"
   },
   "evidence": [
     {
@@ -34,6 +39,21 @@
       "spec": "diameterMm",
       "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
       "note": "Same catalog PDF: the whole series is titled '16mm Rotary Type, Metal Shaft Series' throughout, and the RV16AF-10 outline drawing (page 2) dimensions the case as a 16.5mm diameter body with a 17mm mounting-bushing face, consistent with the operator's 16mm panel-pot default."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
+      "note": "Taiwan Alpha '16mm Rotary Type, Metal Shaft Series' catalog (fetched 2026-12-27): How to order 'RV16A01F – 10 B1 – 15K – B50K – 3C', Taper and Resistance table 'Linear/B'; this order code's field 'B1K' is linear taper at that resistance; Model Description 'RV16AF-10  Single unit  Solder lug  Metal bushing'; shaft code 15R1 is the 'R1 Type' drawn as a plain round shaft dimensioned 'ø6.35' (page 6). Together: a 1K linear panel potentiometer with a 6.35 mm round shaft."
+    },
+    {
+      "spec": "param:shaft-diameter-mm",
+      "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
+      "note": "Taiwan Alpha 16mm Metal Shaft Series catalog (fetched 2026-12-27), page 6 'Metal Shaft Type', 'R1 Type' drawing dimensioned 'ø6.35', order code '15R1  L 15' - the shaft field of this mpn."
+    },
+    {
+      "spec": "param:shaft-type",
+      "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
+      "note": "Taiwan Alpha 16mm Metal Shaft Series catalog (fetched 2026-12-27), page 6 'Metal Shaft Type': the 'R1 Type' drawing is a plain cylinder with no knurl (the K Type), no flat (the F Type) and no slot. The catalog does not use the word 'solid'; 'solid round' is read from that drawing."
     }
   ],
   "why": "Paired with potentiometer-25k-linear-panel-pot (same board, RV7/RV5 DRIVE and TRANSFORMER DRIVE; this part is RV6 CHARACTER) - see that entry's 'why' for the full account of the family choice and the PCB-pin-versus-solder-lug deviation from the operator's default. In short: Taiwan Alpha's RV16AF-10-15R1-B family is the only one found across Alpha, Bourns and Piher that carries both this board's panel-pot values (1k and 25k) in Mouser stock at hobbyist quantities with a genuinely solid (non-knurled, non-flatted) round metal shaft and a 16mm body, confirmed from the manufacturer's own catalog PDF. The only stocked PCB-pin Alpha variant of this exact shaft/taper/body combination (RV16AF-42-15R1-B, right-angle PC mount) is in stock at Mouser for 100k only, not 1k or 25k, so it could not cover this line.",
@@ -82,8 +102,14 @@
           "unitPrice": 0.83
         }
       ],
-      "checked": "2026-09-30",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 679 In Stock"
+      }
     }
   ]
 }

@@ -15,12 +15,15 @@ import {
   H7_SEED_PROTOTYPE_LIBRARY,
   PROJECT_FOOTPRINT_LIBRARIES,
 } from "../../circuits/h7-seed-prototype/footprint-library.ts"
+import { H7_PLATFORM_FOOTPRINT_LIBRARY } from "../../circuits/h7-platform/footprint-library.ts"
 
 // Negative-control ids are joined in code so the footprint-name sweep (footprint-sweep.ts) does not read them as claims of a real footprint.
 const dir = defaultFootprintDir(defaultKicadCli())
 const AXIAL = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 const TSSOP = "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
 const POT = "h7_seed_prototype:Potentiometer_Bourns_PTV09A-6_Single_Vertical"
+/** The stack's byte-for-byte copy of POT (COPIED_FOOTPRINTS, circuits/h7-seed-stack/footprints.ts). */
+const STACK_POT = "h7_seed_stack:Potentiometer_Bourns_PTV09A-6_Single_Vertical"
 const DC_JACK = "h7_seed_prototype:BarrelJack_CUI_PJ-057AH_Horizontal"
 const MOUNTING_HOLE = "MountingHole:MountingHole_2.1mm"
 // Fixture footprints that are not real parts (tests/fixtures/pad-kinds.pretty), reached as a project library.
@@ -62,8 +65,8 @@ describe("footprintPadKinds", () => {
 })
 
 describe("footprintPadKinds with a project library", () => {
-  test("the project library is the h7 Seed prototype's footprints.pretty", () => {
-    expect(PROJECT_FOOTPRINT_LIBRARIES).toEqual({ h7_seed_prototype: H7_SEED_PROTOTYPE_LIBRARY })
+  test("the project libraries are the h7 Seed prototype's footprints.pretty and the platform's (the relay, G351)", () => {
+    expect(PROJECT_FOOTPRINT_LIBRARIES).toEqual({ h7_platform: H7_PLATFORM_FOOTPRINT_LIBRARY, h7_seed_prototype: H7_SEED_PROTOTYPE_LIBRARY })
     expect(H7_SEED_PROTOTYPE_LIBRARY.endsWith(path.join("circuits", "h7-seed-prototype", "footprints.pretty"))).toBe(true)
   })
   test("the PTV09A-6: three pins and two plated lug slots, all through-hole, and no hole for the axis boss", () => {
@@ -127,7 +130,7 @@ describe("footprintPads and the per-footprint mechanical-pad entry", () => {
     expect([...mechanicalPads(AXIAL, table)]).toEqual(["MP"])
     expect(mechanicalPads(TSSOP, table).size).toBe(0)
   })
-  test("the committed table names one footprint: the PTV09A-6's two lug slots, \"MP\", and nothing else", () => {
-    expect(MECHANICAL_PADS).toEqual({ [POT]: ["MP"] })
+  test("the committed table names the PTV09A-6's two lug slots, \"MP\", in the prototype's library and the stack's copy, and nothing else", () => {
+    expect(MECHANICAL_PADS).toEqual({ [POT]: ["MP"], [STACK_POT]: ["MP"] })
   })
 })

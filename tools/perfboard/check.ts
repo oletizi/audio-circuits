@@ -348,6 +348,8 @@ export async function checkPerfboard(
   const layoutOk = run.status === 0
   const sections = [run.output, buildability.report]
   if (bom.applies && !bom.ok) sections.push(`Parts list (bom.json)\n${bom.report}\n`)
+  // When select last confirmed stock, and whether cheaper parts are now in the catalog (spec Settled 3).
+  if (bom.applies) sections.push(`Parts list order\n${bom.notes.join("\n")}\n`)
   return {
     declaration,
     ok: layoutOk && buildability.ok && (!bom.applies || bom.ok),

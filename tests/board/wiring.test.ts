@@ -33,7 +33,7 @@ const SELECTOR: Component = {
   },
   // A REAL SYMBOL NAME, and the smallest rotary the installed Switch.kicad_sym
   // has: this fixture used to carry "Switch:SW_Rotary", which no KiCad resolves.
-  // tests/kicad/symbol-names.test.ts now checks every symbol string in the
+  // integration/kicad/symbol-names.test.ts now checks every symbol string in the
   // repository against the installed libraries, fixtures included.
   part: { symbol: "Switch:SW_Rotary_1x3_MP" },
   pins: {},

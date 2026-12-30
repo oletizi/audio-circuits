@@ -85,7 +85,7 @@ part wired to its junction), by `benchDifferences` (`equivalence.ts`) in `tests/
 must be empty in all four snapshots, with the sixteen junctions exempt as bench-only, the four footswitch-lead connectors as not
 carried (`NOT_CARRIED`), and every other difference named in `NAMED_DIFFERENCES`, which is empty. `designators.json` is held against
 the bench's `DESIGNATORS` (kept parts keep theirs, the retired ones are not reused, the junctions are J22-J37) in
-`tests/circuits/h7-seed-bench-junctions.test.ts`. The copied tests that named an off-board part (`bypass`, `panel-io`, `parts`,
+`integration/circuits/h7-seed-bench-junctions.test.ts`. The copied tests that named an off-board part (`bypass`, `panel-io`, `parts`,
 `pin21`, `power`, `symbols`, `h7-seed-bench`) are changed to the junction ids, and the checks that read a load off an off-board part
 (the pin 21 budget, the pin 38 pull-up trace) run on the rig.
 

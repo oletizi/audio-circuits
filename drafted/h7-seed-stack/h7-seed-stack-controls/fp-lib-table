@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "h7_seed_stack")(type "KiCad")(uri "${KIPRJMOD}/../../../circuits/h7-seed-stack/footprints.pretty")(options "")(descr "project footprint library, circuits/h7-seed-stack/footprints.pretty"))
+)

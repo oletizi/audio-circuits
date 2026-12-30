@@ -1,0 +1,20 @@
+h7-seed-stack-seed fabrication package: bare boards (no paste layers, no position file, no BOM)
+board: runs/6/final/h7-seed-stack-seed.kicad_pcb (the kicad-pcb row of LAYOUT-APPROVAL.md), sha256 76a0909a4579607160b476601fd6441449c26ac3c0e999099e4d082c0619ea98
+approval: LAYOUT-APPROVAL.md, every row verified unchanged before export
+run: runs/6/run.json (the run.json row of LAYOUT-APPROVAL.md), verdict pass
+run checks (read from that run.json, not re-run): grade pass, drc-routed pass, drc-unrouted pass, schematic-parity pass, engine-drc pass, isolated-copper pass, pour pass, model pass, fab-floor-not-relaxed pass, engine-project-fab-standard pass, engine-connected pass, routed-survey pass, anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+profile checks (re-run on the approved board for this export): anchors-unmoved pass, kept-parts pass, heights pass, volumes pass, faces pass, orientations pass, policy pass, model-parity-drc pass
+size: 60 x 89 mm (width x height, kicad-cli pcb export stats)
+100 x 100 mm price break: within
+
+files (sha256  name  what):
+4f692cc023a971adae359a6ef10e0c0cacf5944b2f9493c9dfeecd31aba13c73  h7-seed-stack-seed-F_Cu.gtl  Gerber F.Cu
+843c56e0186ad520fa17cf06bda0bc3dae717888d7de7d0a7ec737577143992c  h7-seed-stack-seed-B_Cu.gbl  Gerber B.Cu
+bfe1b4f82251ac0b707a08229280930271f6d33285ece56a5c53eae2ed7345ae  h7-seed-stack-seed-F_Mask.gts  Gerber F.Mask
+6250142ba5602f2d1175df012df81caeafe7a055d55243424b8b2e081391ae17  h7-seed-stack-seed-B_Mask.gbs  Gerber B.Mask
+b9ec2d15951b48699a1616b94c7b73ffca21069d60579bb94983f9419605b173  h7-seed-stack-seed-F_Silkscreen.gto  Gerber F.SilkS
+4df4cd8fd137daece84bb323e2c935d49809277f56cef7fd0c29101e5fefe2b9  h7-seed-stack-seed-B_Silkscreen.gbo  Gerber B.SilkS
+dc45a39e83d5e74fc35e594d07b26ca76e16f2a8acccd664c464713bdf35d61e  h7-seed-stack-seed-Edge_Cuts.gm1  Gerber Edge.Cuts
+6a8ae7e68e268611a280cc5992811e1f95e0e0d610fc76b1b93d62e7b92c7862  h7-seed-stack-seed-PTH.drl  Excellon, plated holes
+9820d95b6580906bb5ceb3df624c90143dfbb1bbef598289c562dcd107ba6a05  h7-seed-stack-seed-NPTH.drl  Excellon, non-plated holes
+239aabb61703f26d66bc98a92dd6b75d15fe31e87886eefdae17e3eaf8fa2603  h7-seed-stack-seed.d356  IPC-D-356 netlist

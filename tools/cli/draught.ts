@@ -54,7 +54,7 @@
  *
  * "Advisory" is advisory TO THE EXIT CODE ONLY - it is still a real problem
  * worth fixing, so the wording never reads as "ignorable".
- * `tests/draught/doctor.test.ts` carries both the pure-composition test and
+ * `integration/draught/doctor.test.ts` carries both the pure-composition test and
  * the full reproduction (a real stub `akcli` installed at the resolved path
  * for the duration of one test, removed immediately after).
  */

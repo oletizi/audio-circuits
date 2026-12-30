@@ -1,0 +1,8 @@
+Requirements vocabulary: roles, constraints, envelopes, couplings and the sha256-bound review record
+
+tools/bom/roles.ts carries the five roles and their spec section 2 floors.
+tools/bom/requirements.ts declares and validates a board's bomRequirements export
+(constraints each cite a source, envelope parameters state equals or a bound, an
+unknown kind is refused naming the vocabulary), with a canonical JSON form and a
+deterministic requirement label. tools/bom/requirements-review.ts checks the review
+record's sha256 against the canonical requirements.

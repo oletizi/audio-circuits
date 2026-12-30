@@ -1,0 +1,28 @@
+audio-in 60 x 95
+audio-in  W1              [0, 0, 17.56, 56.0]      0 of   980 mm2 past the side (SE corner -13.56 nearer J39)    980 mm2 on it (NW corner  49.54 nearer J38)  to J39 pads 13-32:  36.51
+audio-in  A               [17.56, 0, 42.32, 46]    579 of  1150 mm2 past the side (SE corner  26.03 nearer J39)    571 mm2 on it (NW corner  24.46 nearer J38)  to J39 pads 13-32:  11.75
+audio-in  B               [0.0, 56.0, 42.32, 95]   1146 of  1658 mm2 past the side (SE corner  51.62 nearer J39)    512 mm2 on it (NW corner  34.09 nearer J38)  to J39 pads 13-32:  11.75
+audio-out 60 x 101
+audio-out W1              [0, 0, 17.56, 66.0]      0 of  1155 mm2 past the side (SE corner  -4.56 nearer J39)   1155 mm2 on it (NW corner  49.54 nearer J38)  to J39 pads 13-32:  36.51
+audio-out A               [17.56, 0, 42.32, 56]    729 of  1400 mm2 past the side (SE corner  29.74 nearer J39)    671 mm2 on it (NW corner  24.46 nearer J38)  to J39 pads 13-32:  11.75
+audio-out B               [0.0, 66.0, 42.32, 101]   1211 of  1488 mm2 past the side (SE corner  51.97 nearer J39)    276 mm2 on it (NW corner  24.18 nearer J38)  to J39 pads 13-32:  11.75
+bypass 60 x 86
+bypass    relay_in        [0, 0, 29.94, 17.24]      0 of   510 mm2 past the side (SE corner   0.00 nearer J39)    510 mm2 on it (NW corner  49.54 nearer J38)  to J39 pads 13-32:  29.24
+bypass    relay_out       [0, 17.24, 29.94, 60.42]     48 of  1290 mm2 past the side (SE corner   9.99 nearer J39)   1242 mm2 on it (NW corner  50.80 nearer J38)  to J39 pads 13-32:  24.13
+bypass    relay_driver    [29.94, 0, 60, 86]   2580 of  2580 mm2 past the side (SE corner  68.30 nearer J39)      0 mm2 on it (NW corner   0.00 nearer J38)  to J39 pads 13-32:   0.00
+power 60 x 105
+power     ground_loop_nw  [0, 0, 17.56, 5.5]      0 of    96 mm2 past the side (SE corner -24.76 nearer J39)     96 mm2 on it (NW corner  49.54 nearer J38)  to J39 pads 13-32:  46.16
+power     ground_loop_ne  [30.0, 0, 60, 5.5]    165 of   165 mm2 past the side (SE corner  50.80 nearer J39)      0 mm2 on it (NW corner  -0.12 nearer J38)  to J39 pads 13-32:  28.25
+power     ground_loop_sw  [0, 99.5, 30.0, 105]    165 of   165 mm2 past the side (SE corner  39.56 nearer J39)      0 mm2 on it (NW corner  -6.47 nearer J38)  to J39 pads 13-32:  29.75
+power     ground_loop_se  [30.0, 99.5, 60, 105]    165 of   165 mm2 past the side (SE corner  64.27 nearer J39)      0 mm2 on it (NW corner -37.93 nearer J38)  to J39 pads 13-32:  17.49
+power     vmid            [17.56, 5.5, 29.94, 60.42]     52 of   688 mm2 past the side (SE corner   9.99 nearer J39)    636 mm2 on it (NW corner  24.76 nearer J38)  to J39 pads 13-32:  24.13
+power     rail_pads       [29.94, 5.5, 60, 70.42]   1950 of  1950 mm2 past the side (SE corner  60.65 nearer J39)      0 mm2 on it (NW corner  -0.00 nearer J38)  to J39 pads 13-32:   0.00
+power     supply          [0, 70.42, 60, 99.5]   1549 of  1740 mm2 past the side (SE corner  65.44 nearer J39)    191 mm2 on it (NW corner  19.78 nearer J38)  to J39 pads 13-32:   0.00
+io 65 x 100
+io        expression      [0, 0, 42.32, 50.42]    642 of  2146 mm2 past the side (SE corner  27.40 nearer J39)   1504 mm2 on it (NW corner  49.54 nearer J38)  to J39 pads 13-32:  11.75
+io        midi_in         [0, 50.42, 10, 100]    144 of   495 mm2 past the side (SE corner  16.25 nearer J39)    351 mm2 on it (NW corner  39.57 nearer J38)  to J39 pads 13-32:  44.07
+io        midi_out        [20.0, 50.42, 42.32, 100]   1039 of  1114 mm2 past the side (SE corner  51.94 nearer J39)     75 mm2 on it (NW corner  14.04 nearer J38)  to J39 pads 13-32:  11.75
+io        spare_header    [42.32, 0, 65, 22]    495 of   495 mm2 past the side (SE corner  50.80 nearer J39)      0 mm2 on it (NW corner -24.46 nearer J38)  to J39 pads 13-32:  11.75
+io        usb             [42.32, 22, 65, 100]   1755 of  1755 mm2 past the side (SE corner  67.11 nearer J39)      0 mm2 on it (NW corner -24.76 nearer J38)  to J39 pads 13-32:   0.00
+io midi_in [0, 50.42, 10, 100] to J39's MIDI columns 19-21 (x 54.07 to 56.61): 44.07
+io midi_out [20.0, 50.42, 42.32, 100] to J39's MIDI columns 19-21 (x 54.07 to 56.61): 11.75

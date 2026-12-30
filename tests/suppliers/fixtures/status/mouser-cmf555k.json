@@ -1,0 +1,179 @@
+{
+  "comment": "A live Mouser lookup of \"CMF555K0000FHEA\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "CMF555K0000FHEA",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 1,
+          "Parts": [
+            {
+              "DataSheetUrl": "",
+              "Description": "Metal Film Resistors - Through Hole CMF-55 5K 1% T-2 EA e3",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/vishay/images/CMF50120R00FKEA_DSL.jpg",
+              "Category": "Metal Film Resistors - Through Hole",
+              "LeadTime": "133 Days",
+              "LifecycleStatus": "New At Mouser",
+              "LifecycleDefinition": null,
+              "Manufacturer": "Vishay / Dale",
+              "ManufacturerPartNumber": "CMF555K0000FHEA",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "71-CMF555K0000FHEA",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Reel"
+                },
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Cut Tape"
+                },
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "MouseReel",
+                  "AttributeCost": "$7.00 MouseReel™ fee will be added and calculated in your shopping cart. All MouseReel™ orders are non-cancellable and non-returnable."
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "5000"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$0.77",
+                  "RawPrice": 0.77,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$0.485",
+                  "RawPrice": 0.485,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 25,
+                  "Price": "$0.379",
+                  "RawPrice": 0.379,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$0.26",
+                  "RawPrice": 0.26,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 250,
+                  "Price": "$0.219",
+                  "RawPrice": 0.219,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$0.199",
+                  "RawPrice": 0.199,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$0.181",
+                  "RawPrice": 0.181,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 5000,
+                  "Price": "$0.16",
+                  "RawPrice": 0.16,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": [
+                {
+                  "APMfrPN": "CMF555K0000FHEK"
+                }
+              ],
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/Vishay-Dale/CMF555K0000FHEA?qs=IAmI4U69jciKfwv1kygQRA%3D%3D",
+              "Reeling": true,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.00028
+              },
+              "AvailabilityInStock": "0",
+              "AvailabilityOnOrder": [
+                {
+                  "Quantity": 4997,
+                  "Date": "2027-03-16T00:00:00"
+                }
+              ],
+              "InfoMessages": [],
+              "SurchargeMessages": [
+                {
+                  "code": "TARIFF_US",
+                  "message": "A tariff of 10% may be applied if shipping to the United States."
+                }
+              ],
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8533210090"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8533210000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "853321000"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8533219000"
+                },
+                {
+                  "ComplianceName": "TARIC",
+                  "ComplianceValue": "8533210000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "8533210100"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Germany",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

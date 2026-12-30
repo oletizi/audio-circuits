@@ -1,0 +1,8 @@
+Access layer redacts every response body and throws a refused 200
+
+Every response body, a success and a pass status alike, is redacted of the
+request's credentials before it is parsed, so the stored value, what observe
+sees and anything a client quotes carry none. A site now has a refusal check
+the layer runs inside the retried send: Mouser's non-empty Errors array on an
+HTTP 200 is thrown, so it is retried when it names MaxCallPerMinute and is
+never cached. Capture's echo test carries the token again.

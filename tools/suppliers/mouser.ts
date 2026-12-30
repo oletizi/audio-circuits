@@ -10,24 +10,18 @@
  * Both return `{ Errors: [...], SearchResults: { NumberOfResult, Parts: [...] } }`. A
  * non-empty `Errors` array is refused naming Mouser and every error's `Message`.
  *
+ * Each part's `LifecycleStatus` and `Availability` become the offer's `status`
+ * (tools/suppliers/status-map.ts records the strings the live responses carried).
+ *
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
 import { isRecord } from "../perfboard/guards.ts"
-import { postJson } from "./http.ts"
-import type { FetchLike, PriceBreak, SupplierClient, SupplierOffer } from "./types.ts"
-import type { MouserCredentials } from "./credentials.ts"
+import { mapMouserStatus } from "./status-map.ts"
+import type { PriceBreak, SupplierClient, SupplierOffer } from "./types.ts"
+import type { SupplierAccess } from "./access/types.ts"
 
-const BASE_URL = "https://api.mouser.com/api/v1"
 const PARTNUMBER_PATH = "search/partnumber"
 const KEYWORD_PATH = "search/keyword"
-
-function partnumberUrl(apiKey: string): string {
-  return `${BASE_URL}/${PARTNUMBER_PATH}?apiKey=${encodeURIComponent(apiKey)}`
-}
-
-function keywordUrl(apiKey: string): string {
-  return `${BASE_URL}/${KEYWORD_PATH}?apiKey=${encodeURIComponent(apiKey)}`
-}
 
 function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
   if (!isRecord(value)) {
@@ -143,7 +137,7 @@ function parseParameters(value: unknown, where: string): Record<string, string> 
   return parameters
 }
 
-function parsePart(value: unknown, index: number, endpoint: string, today: () => string): SupplierOffer {
+function parsePart(value: unknown, index: number, endpoint: string): SupplierOffer {
   const where = `${endpoint} Parts[${index}]`
   const record = requireRecord(value, `Parts[${index}]`, endpoint)
 
@@ -161,6 +155,10 @@ function parsePart(value: unknown, index: number, endpoint: string, today: () =>
 
   const { breaks, currency } = parseBreaksAndCurrency(record["PriceBreaks"], sku, where)
   const parameters = parseParameters(record["ProductAttributes"], where)
+  const status = mapMouserStatus(
+    optionalText(record["LifecycleStatus"], `${sku}'s LifecycleStatus`, where),
+    optionalText(record["Availability"], `${sku}'s Availability`, where),
+  )
 
   return {
     supplier: "Mouser",
@@ -174,8 +172,16 @@ function parsePart(value: unknown, index: number, endpoint: string, today: () =>
     currency,
     breaks,
     parameters,
-    fetched: today(),
+    status,
   }
+}
+
+/** A text field Mouser may leave unstated: null, absent or an empty string is `undefined`
+ * (the recordings carry all three for unstated fields); any other non-string is refused. */
+function optionalText(value: unknown, what: string, where: string): string | undefined {
+  if (value === null || value === undefined) return undefined
+  if (typeof value !== "string") throw new Error(`Mouser ${where}: ${what} is a ${typeof value}, not a string.`)
+  return value.trim() === "" ? undefined : value
 }
 
 /** `Errors` non-empty is Mouser's own refusal (bad key, rate limit, malformed request); every
@@ -191,7 +197,7 @@ function parseErrors(value: unknown, endpoint: string): void {
   throw new Error(`Mouser ${endpoint} refused the request: ${messages.join("; ")}`)
 }
 
-function parseParts(json: unknown, endpoint: string, today: () => string): readonly SupplierOffer[] {
+function parseParts(json: unknown, endpoint: string): readonly SupplierOffer[] {
   const record = requireRecord(json, "the response", endpoint)
   parseErrors(record["Errors"], endpoint)
 
@@ -201,19 +207,32 @@ function parseParts(json: unknown, endpoint: string, today: () => string): reado
   if (!Array.isArray(partsValue)) {
     throw new Error(`Mouser ${endpoint}: SearchResults.Parts is a ${typeof partsValue}, not an array.`)
   }
-  return partsValue.map((part, index) => parsePart(part, index, endpoint, today))
+  return partsValue.map((part, index) => parsePart(part, index, endpoint))
 }
 
 function sameText(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase()
 }
 
-export function mouserClient(credentials: MouserCredentials, fetch: FetchLike, today: () => string): SupplierClient {
+export function mouserClient(access: SupplierAccess): SupplierClient {
+  /** The one way this client reaches Mouser: through the access layer, which addresses,
+   * authorises, spaces, retries and caches the request. */
+  async function post(endpointPath: string, body: unknown): Promise<unknown> {
+    const response = await access.request({
+      site: "Mouser",
+      method: "POST",
+      endpointPath,
+      body: JSON.stringify(body),
+      contentType: "application/json",
+    })
+    return response.json
+  }
+
   async function searchByPartNumber(partNumber: string): Promise<readonly SupplierOffer[]> {
-    const json = await postJson(fetch, "Mouser", partnumberUrl(credentials.apiKey), PARTNUMBER_PATH, {
+    const json = await post(PARTNUMBER_PATH, {
       SearchByPartRequest: { mouserPartNumber: partNumber, partSearchOptions: "Exact" },
-    }, [credentials.apiKey])
-    return parseParts(json, PARTNUMBER_PATH, today)
+    })
+    return parseParts(json, PARTNUMBER_PATH)
   }
 
   async function lookup(mpn: string): Promise<readonly SupplierOffer[]> {
@@ -227,10 +246,10 @@ export function mouserClient(credentials: MouserCredentials, fetch: FetchLike, t
   }
 
   async function search(keywords: string, limit: number): Promise<readonly SupplierOffer[]> {
-    const json = await postJson(fetch, "Mouser", keywordUrl(credentials.apiKey), KEYWORD_PATH, {
+    const json = await post(KEYWORD_PATH, {
       SearchByKeywordRequest: { keyword: keywords, records: limit, startingRecord: 0 },
-    }, [credentials.apiKey])
-    return parseParts(json, KEYWORD_PATH, today)
+    })
+    return parseParts(json, KEYWORD_PATH)
   }
 
   return { name: "Mouser", lookup, lookupSku, search }

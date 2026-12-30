@@ -1,0 +1,154 @@
+{
+  "id": "ceramic-100nf-50v-c0g-radial-2.5mm-tdk-fg16",
+  "kind": "capacitor",
+  "description": "0.1 uF, 50 V, C0G, 5 %, TDK FG16C0G1H104JNT00 radial-leaded multilayer ceramic, 2.5 mm lead spacing",
+  "manufacturer": "TDK",
+  "mpn": "FG16C0G1H104JNT00",
+  "specs": {
+    "farads": 1e-7,
+    "volts": 50,
+    "tolerancePercent": 5,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 5.5,
+    "polarised": false,
+    "dielectric": "C0G"
+  },
+  "parameters": {
+    "body-height-mm": 6
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG16C0G1H104JNT00?qs=vNwBHymccZ%252BrAWIfUgCWFQ%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for FG16C0G1H104JNT00 (TDK), 0.1 uF 50 V C0G 5 % radial multilayer ceramic, 2.5 mm lead spacing."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Capacitance: 0.1 uF'; Mouser Search API 2026-12-27 description states the same value. The order code's 104 field is the value code."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 50V'; the order code's 1H field is the 50 V rating. The line needs 6.3 V."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-5%'; the order code's J field is 5 %. Mouser description '5%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.217 in L x 0.138 in W (5.50mm x 3.50mm)'; the 5.50 mm is the body dimension along the lead axis, recorded as diameterMm as the other radial MLCC entries do. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "A multilayer ceramic has no polarity; Digi-Key Product Information API, 2026-12-27: 'Package / Case: Radial', 'Temperature Coefficient: C0G, NP0'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Temperature Coefficient: C0G, NP0'; the order code carries C0G; Mouser description 'C0G'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.236 in (6.00mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "TDK FG16C0G1H104JNT00: 100 nF 50 V C0G 5 % radial MLCC at 2.5 mm lead spacing, bulk, for the op1/op2 feedback (integrator) caps C13 and C14 (audio-precision, C0G or film at 5 % or tighter). ITS 5.5 mm BODY IS OVER THE FOOTPRINT'S 5.0 mm D, so it is a misfit unless the board's bom.json carries a body allowance of at least 5.5 mm for this line; it is the cheapest 100 nF C0G at 2.5 mm (about 0.361 USD at 100 at both sites) and the only one found at that pitch that is stocked at both suppliers: no 100 nF C0G or film part with a body of 5.0 mm or less exists at 2.5 mm spacing (Vishay's K Series C0G stops at 10 nF, KEMET C315 100 nF is X7R, film parts are 5 mm pitch or wider).",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG16C0G1H104JNT00?qs=vNwBHymccZ%252BrAWIfUgCWFQ%3D%3D",
+      "sku": "810-FG16C0G1H104JNT0",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.82
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.398
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.361
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.298
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.282
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.264
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.261
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.24
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 61 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG16C0G1H104JNT00/7326440",
+      "sku": "FG16C0G1H104JNT00-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.82
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.516
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.3972
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.3605
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.29854
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

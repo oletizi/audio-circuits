@@ -38,6 +38,8 @@
  * - `pourSubject` is optional: `{ groundNet, supplyNet, icReference }`, what a layout run's pour measurement is about
  *   (`./pour.ts`). Without it the run records that check as refused, by name, rather than measuring another board's
  *   subject.
+ * - `routeKeepouts` is optional: rule areas the layout runner draws over placed parts before routing (G370,
+ *   `./route-keepout-config.ts`). A board without it is routed as before.
  * - `intent`, `rules` and `policy` are optional because they are the criteria a
  *   board's placement is graded against, and criteria reach an artifact only
  *   after independent review and owner approval (CLAUDE.md). A board without
@@ -49,6 +51,7 @@
  */
 import fs from "node:fs"
 import path from "node:path"
+import { parseRouteKeepouts, type RouteKeepoutDecl } from "./route-keepout-config.ts"
 
 export const PCB_BOARD_FILE = "pcb-board.json"
 
@@ -87,13 +90,15 @@ export interface PcbBoardConfig {
    * a measurement subject, not a threshold (the owner declined pour thresholds, G314).
    */
   readonly pourSubject?: { readonly groundNet: string; readonly supplyNet: string; readonly icReference: string }
+  /** Keep-outs the layout runner draws over placed parts before routing (`./route-keepout-config.ts`, G370). */
+  readonly routeKeepouts?: readonly RouteKeepoutDecl[]
 }
 
 /** A key a verb needs and the board did not declare. */
 export type OptionalKey = "intent" | "rules" | "policy"
 
 const REQUIRED_KEYS = ["basename", "fabFloor", "projectLibraries"] as const
-const OPTIONAL_KEYS = ["intent", "rules", "policy", "customRules", "model", "modelBoard", "geometry", "geometryBoard", "layoutData", "pourSubject"] as const
+const OPTIONAL_KEYS = ["intent", "rules", "policy", "customRules", "model", "modelBoard", "geometry", "geometryBoard", "layoutData", "pourSubject", "routeKeepouts"] as const
 const KEYS: ReadonlySet<string> = new Set<string>([...REQUIRED_KEYS, ...OPTIONAL_KEYS])
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -191,6 +196,7 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
       icReference: requiredString(pourRaw, "icReference", `${file} pourSubject`),
     }
   }
+  const routeKeepouts = raw["routeKeepouts"] === undefined ? undefined : parseRouteKeepouts(raw["routeKeepouts"], file)
   return {
     dir: absoluteDir,
     basename,
@@ -204,6 +210,7 @@ export function loadPcbBoardConfig(dir: string): PcbBoardConfig {
     ...(geometryBoard !== undefined ? { geometryBoard } : {}),
     ...(layoutData !== undefined ? { layoutData } : {}),
     ...(pourSubject !== undefined ? { pourSubject } : {}),
+    ...(routeKeepouts !== undefined ? { routeKeepouts } : {}),
     fabFloor: path.resolve(absoluteDir, fabFloor),
     projectLibraries,
   }

@@ -128,7 +128,7 @@ export const PART_HEIGHTS: Readonly<Record<string, PartHeight>> = {
     above: 4.0, below: trimmed(3.3),
     source: cite("piher-pt6", "p. 3", "PT6KV (V = horizontal mounting, vertical adjustment): body 4 high over the board, Ø6.3; terminal 3.3 long (1.7 past a 1.6 board, trimmed to 1.4). The drawing prints no tolerance on the 4"),
   },
-  "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y": {
+  "h7_platform:Relay_DPDT_Omron_G6K-2P-Y": {
     above: 5.3, below: trimmed(3.5),
     source: cite("omron-g6k", "p. 6", "G6K-2P-Y: 5 high, terminals 3.5, each +/-0.3 (Note: each value has a tolerance of +/-0.3 mm): 5.3 above; 3.5 - 1.6 = 1.9, trimmed to 1.4"),
   },

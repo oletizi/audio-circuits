@@ -16,7 +16,7 @@
  *    re-seeded; `board_only` because a hole has no schematic symbol and
  *    `kicad-cli pcb drc --schematic-parity` otherwise reports `Extra
  *    footprint`, which `./drc-policy.ts` tolerates zero of at any severity
- *    (measured in `tests/pcb/mounting-envelope-drc.test.ts`).
+ *    (measured in `integration/pcb/mounting-envelope-drc.test.ts`).
  *  - the **Rule Area**, copper-only. The footprint's courtyard stops a PART
  *    overlapping the washer; the Rule Area stops COPPER under it. Two
  *    mechanisms, one diameter.
@@ -126,7 +126,7 @@ export function withMountingHardware(
   // DIN-rail adapter, 17 lightpipes, 27 panelization break lines - and three of
   // those were measured leaving a board with nothing in the output naming them.
   // The per-library breakdown is re-derived by
-  // `tests/pcb/mounting-hole-placement.test.ts` rather than transcribed here.
+  // `integration/pcb/mounting-hole-placement.test.ts` rather than transcribed here.
   //
   // `isOurMountingHole` is the identity test: this project's own library id, or
   // an `MH<n>` reference on an all-NPTH footprint. A heatsink satisfies neither.

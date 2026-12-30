@@ -46,7 +46,7 @@ export interface KeepoutSpec {
    * and on the footprint, h7 Seed prototype plan 2 Task 6d; `./mounting-hardware-forms.ts` records the same on
    * pt2399-core). So pads are allowed in it, and footprints are forbidden only on the OTHER side: on the hole's own
    * side its courtyard does that job, and the washer courtyard must enclose the keep-out for that to hold
-   * (`tests/circuits/h7-seed-prototype-geometry.test.ts` checks it).
+   * (`integration/circuits/h7-seed-prototype-geometry.test.ts` checks it).
    */
   readonly aroundHoleOn?: "top" | "bottom"
 }

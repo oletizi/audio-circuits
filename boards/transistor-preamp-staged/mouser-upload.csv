@@ -1,0 +1,23 @@
+Mouser Part Number,Manufacturer Part Number,Quantity,Customer Reference
+637-2N3904,2N3904,4,"transistor-preamp-staged: Q1, Q2, Q3"
+80-ESL107M035AE3AA,ESL107M035AE3AA,2,transistor-preamp-staged: C4
+80-ESH106M035AC3AA,ESH106M035AC3AA,100,"transistor-preamp-staged: C2, C3, C5, C8, C9"
+80-ESK227M035AG3AA,ESK227M035AG3AA,2,transistor-preamp-staged: C1
+80-ESH226M035AC3AA,ESH226M035AC3AA,2,transistor-preamp-staged: C6
+80-ESK477M035AH2AA,ESK477M035AH2AA,2,transistor-preamp-staged: C7
+474-PRT-11367,PRT-11367,1,transistor-preamp-staged ... see BOM.md
+450-AA193,450-AA193,4,transistor-preamp-staged: knobs ... see BOM.md
+200-TSW10207GS,TSW-102-07-G-S,4,"transistor-preamp-staged: J1, J2, J3"
+200-TSW10307GS,TSW-103-07-G-S,4,"transistor-preamp-staged: RV5, RV6, RV7"
+313-2000F-1K,RV16AF-10-15R1-B1K-3CLA,2,transistor-preamp-staged: RV6
+313-2000F-25K,RV16AF-10-15R1-B25K-3CLA,3,"transistor-preamp-staged: RV5, RV7"
+708-CF14JT100K,CF14JT100K,100,"transistor-preamp-staged: R5, R6, R8"
+603-MFR-25FBF52-15K,MFR-25FBF52-15K,100,transistor-preamp-staged: R9
+603-MFR-25FTE52-1K2,MFR-25FTE52-1K2,100,transistor-preamp-staged: R11
+708-CF14JT1K50,CF14JT1K50,100,"transistor-preamp-staged: R4, R7"
+603-MFR-25FRF52-22R,MFR-25FRF52-22R,100,transistor-preamp-staged: R12
+708-CF14JT270K,CF14JT270K,100,transistor-preamp-staged: R2
+603-MFR-25FBF52-2K7,MFR-25FBF52-2K7,100,transistor-preamp-staged: R3
+603-MFR-25FBF52-5K6,MFR-25FBF52-5K6,100,transistor-preamp-staged: R10
+708-CF14JT820K,CF14JT820K,100,transistor-preamp-staged: R1
+200-SS103T2N,SS-103-T-2-N,4,transistor-preamp-staged: sockets ... see BOM.md

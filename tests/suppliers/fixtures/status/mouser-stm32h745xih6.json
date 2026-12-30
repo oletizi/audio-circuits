@@ -1,0 +1,127 @@
+{
+  "comment": "A live Mouser lookup of \"STM32H745XIH6\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "STM32H745XIH6",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 1,
+          "Parts": [
+            {
+              "Availability": "4283 On Order",
+              "DataSheetUrl": "",
+              "Description": "ARM Microcontrollers - MCU High-performance & DSP DP-FPU, Arm Cortex-M7 + Cortex-M4 MCU 2MBytes of Flash 1M",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/stmicroelectronics/images/TFBGA-240_t.jpg",
+              "Category": "ARM Microcontrollers - MCU",
+              "LeadTime": "364 Days",
+              "LifecycleStatus": null,
+              "LifecycleDefinition": null,
+              "Manufacturer": "STMicroelectronics",
+              "ManufacturerPartNumber": "STM32H745XIH6",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "511-STM32H745XIH6",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Tray"
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "714"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$26.71",
+                  "RawPrice": 26.71,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$21.36",
+                  "RawPrice": 21.36,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 25,
+                  "Price": "$19.22",
+                  "RawPrice": 19.22,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$18.41",
+                  "RawPrice": 18.41,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/STMicroelectronics/STM32H745XIH6?qs=vLWxofP3U2zOl6AV%2FGPxYw%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.000612
+              },
+              "AvailabilityInStock": "0",
+              "AvailabilityOnOrder": [
+                {
+                  "Quantity": 4283,
+                  "Date": "2027-08-30T00:00:00"
+                }
+              ],
+              "InfoMessages": [],
+              "SalesMaximumOrderQty": "220",
+              "SurchargeMessages": null,
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8542310025"
+                },
+                {
+                  "ComplianceName": "CNHTS",
+                  "ComplianceValue": "8542319092"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8542310000"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "3A991.a.2"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "France",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "Not available",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

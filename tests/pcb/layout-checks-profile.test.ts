@@ -64,7 +64,7 @@ describe("the layout checks a run lists", () => {
     expect(names(checks)).toEqual([...BENCH_LAYOUT_CHECKS])
     expect(BENCH_LAYOUT_CHECKS).toEqual(["anchors-unmoved", "kept-parts", "heights", "volumes", "faces", "orientations", "policy", "model-parity-drc"])
     expect(await layoutCheckNames(bench)).toEqual([...BENCH_LAYOUT_CHECKS])
-  }, 120_000)
+  })
 
   test("a bench board whose heights refuse still lists faces, refused, never absent", async () => {
     const raw = benchRaw()
@@ -76,7 +76,7 @@ describe("the layout checks a run lists", () => {
     const faces = checks.find((c) => c.name === "faces")
     expect(faces?.status).toBe("refused")
     expect(checks.find((c) => c.name === "heights")?.status).toBe("refused")
-  }, 120_000)
+  })
 
   test("a board whose layout data cannot be read lists the box's six, each layout check refused with the reason", async () => {
     const unreadable = { ...benchRaw(), box: { inside: { xMin: 0, xMax: 1, yMin: 0, yMax: 1 }, bosses: [], cornerAllowances: [], data: {} } }
@@ -85,7 +85,7 @@ describe("the layout checks a run lists", () => {
     const checks = await layoutChecks(context(config))
     expect(names(checks)).toEqual([...TASK_9_CHECKS])
     expect(checks.find((c) => c.name === "heights")?.detail).toContain("CR-BENCH-PROFILE-SHAPE")
-  }, 120_000)
+  })
 
   test("a stopped bench run lists faces among its refused checks (R7)", async () => {
     const bench = staged("stopped", JSON.stringify(benchRaw()))

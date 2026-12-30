@@ -1,0 +1,156 @@
+{
+  "id": "ic-h11l1vm-optocoupler-dip6",
+  "kind": "ic",
+  "description": "H11L1VM Schmitt-trigger logic-output optocoupler (VDE option), 6-pin DIP (300 mil), onsemi",
+  "manufacturer": "onsemi",
+  "mpn": "H11L1VM",
+  "specs": {
+    "pins": 6,
+    "rowSpacingMm": 7.62,
+    "pitchMm": 2.54,
+    "device": "H11L1"
+  },
+  "parameters": {
+    "body-height-mm": 5.08
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/H11L1VM?qs=d5ZuEcIWXBrc13xyr3hkXA%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for H11L1VM (onsemi), Mouser 512-H11L1VM, Digi-Key H11L1VM-ND (tube)."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M datasheet, ordering table 'H11L1VM DIP 6-Pin'; case 646BX 'PDIP6 8.51x6.35, 2.54P'; schematic pins 1 to 6."
+    },
+    {
+      "spec": "rowSpacingMm",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M datasheet, mechanical outline case 646BX (98AON13449G): 7.62 (TYP) across the lead rows; the ordering table lists the 0.4 in lead-spacing part separately as 'H11L1TVM', so H11L1VM is the 0.3 in part. Digi-Key Product Information API, 2026-12-27: 'Package / Case: 6-DIP (0.300 in, 7.62mm)'."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M datasheet, mechanical outline case 646BX: 2.54 BSC; the case name reads 'PDIP6 8.51x6.35, 2.54P'."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11LxM datasheet (fetched 2026-12-27), title '6-Pin DIP Schmitt Trigger Output Optocoupler H11L1M, H11L2M, H11L3M'; ordering table 'H11L1VM  DIP 6-Pin, DIN EN/IEC60747-5-5 Option'. The H11L1VM is onsemi's H11L1 device with the V (VDE safety) option, in the same DIP-6 package as H11L1M."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.onsemi.com/pub/Collateral/H11L3M-D.PDF",
+      "note": "onsemi H11L1M/H11L2M/H11L3M datasheet (fetched 2026-12-27), p. 6, PDIP6 CASE 646BX (the 'DIP 6-Pin' orderable package of H11L1M and H11L1VM): '5.08 (MAX)' from the seating plane to the top of the body."
+    }
+  ],
+  "why": "Tier-1 second source for U_MIDIIN (envelope H11L1): onsemi's H11L1VM, the H11L1M with the DIN EN/IEC60747-5-5 (VDE) option in the same straight-lead DIP-6 (case 646BX), cheaper than the fitted H11L1M at 100 (0.595 at both sites against 0.708 Mouser and 0.909 Digi-Key). The 0.4 in lead-spacing H11L1TVM, the surface-mount H11L1SVM/SR2VM and Everlight's H11L1M (6-DIP 0.400 in) were not used: they do not fit the 7.62 mm DIP-6 footprint.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/H11L1VM?qs=d5ZuEcIWXBrc13xyr3hkXA%3D%3D",
+      "sku": "512-H11L1VM",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.14
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.647
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.595
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.503
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.472
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.447
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.419
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.401
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.382
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 1674 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/H11L1VM/284867",
+      "sku": "H11L1VM-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 1.14
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.6462
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.5947
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.50266
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.47253
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.44697
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.41906
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.40167
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.38273
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

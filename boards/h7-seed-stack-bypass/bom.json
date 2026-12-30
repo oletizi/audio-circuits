@@ -1,0 +1,59 @@
+{
+  "purchasing": {
+    "mode": "prototype",
+    "shrinkage": 0.1,
+    "stockQuantity": 100,
+    "maxStockUnitPrice": 0.15,
+    "maxStockOverage": 0.5
+  },
+  "lines": {
+    "diode 1N4148-TAP D_DO-35_SOD27_P7.62mm_Horizontal [envelope:1N4148]": {
+      "part": "diode-1n4148-onsemi-bulk-do35",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "diode 1N5242B D_DO-35_SOD27_P7.62mm_Horizontal [envelope:1N5242B]": {
+      "part": "zener-1n5242b-12v-do35",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "ic G6K-2P-Y-DC3 Relay_DPDT_Omron_G6K-2P-Y [envelope:G6K-2P-Y-DC3]": {
+      "part": "relay-g6k-2p-y-dc3-dpdt",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "ic TN0702N3-G TO-92_Inline [envelope:TN0702]": {
+      "part": "mosfet-tn0702n3-g-n-channel-to92",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 3.9K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
+      "part": "resistor-3k9-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    },
+    "resistor 15K R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal [control tol<=1%]": {
+      "part": "resistor-15k-metal-film-0207",
+      "site": "Mouser",
+      "by": "rule",
+      "selected": "2026-12-30"
+    }
+  },
+  "extras": [],
+  "excluded": [
+    {
+      "line": "connector ESQ-132-14-G-D PinSocket_2x32_P2.54mm_Vertical [envelope:ESQ-132-14-G-D]",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    },
+    {
+      "line": "connector ESQ-114-14-G-D PinSocket_2x14_P2.54mm_Vertical [envelope:ESQ-114-14-G-D]",
+      "why": "I have my own seed modules I will use for this prototype build. I can also order the buss headers, standoffs, and screws myself."
+    }
+  ],
+  "chosenFor": "boards/h7-seed-stack-set"
+}

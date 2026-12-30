@@ -89,7 +89,7 @@ export function heightsResult(ctx: FindingsContext, inputs: LayoutCheckInputs): 
   fs.writeFileSync(path.join(ctx.logDir, "heights.json"), `${JSON.stringify(findings, null, 2)}\n`)
   const tally = (s: string): number => findings.filter((f) => f.status === s).length
   const problems = findings.filter((f) => f.status === "exceeds" || f.status === "open" || f.status === "unchecked").map((f) => `${f.status} ${f.ref} (${f.region}): ${f.detail}`)
-  const skipped = notJudged(inputs.profile)
+  const skipped = notJudged(inputs.profile, { seed: inputs.rules.seed !== null })
   return {
     name: "heights", status: statusOf(heightVerdict(findings)),
     detail: `${tally("fits")} fit, ${tally("exceeds")} exceed, ${tally("open")} open, ${tally("unchecked")} unchecked, ${tally("exempt")} exempt by owner decision (heights.json)${problems.length > 0 ? `: ${first(problems)}` : ""}${skipped.length > 0 ? `; not judged: ${skipped.join("; ")}` : ""}`,

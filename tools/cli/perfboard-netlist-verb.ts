@@ -16,8 +16,10 @@
  * values make already computed, rather than re-deriving them from a
  * directory a second way.
  */
+import path from "node:path"
 import { errorMessage, reportLines } from "./perfboard-support.ts"
 import { syncNetlistExport, type NetlistSyncDeps } from "../perfboard/netlist-sync.ts"
+import { schematicNoticeLines } from "../perfboard/schematic-notice.ts"
 
 function requiredFlag(args: readonly string[], name: string): string | undefined {
   const index = args.indexOf(name)
@@ -57,4 +59,27 @@ export function dispatchNetlistSync(
     for (const line of reportLines(errorMessage(caught))) error(line)
     return 1
   }
+}
+
+/**
+ * The `schematic-notice` verb (used by make): print the no-schematic-declared notice. Moved here from
+ * tools/cli/perfboard.ts, beside the other make-only verb, to keep that file under the size ceiling.
+ * `--kind` is REQUIRED and there is no default wording: the perfboard text claims a layout check ran,
+ * which is false for a pcb board, and guessing the wrong one is exactly that lie.
+ */
+export function dispatchSchematicNotice(
+  cwd: string, args: readonly string[], log: (line: string) => void, error: (line: string) => void,
+): number {
+  const kindIndex = args.indexOf("--kind")
+  const kind = kindIndex === -1 ? undefined : args[kindIndex + 1]
+  if (kind !== "perfboard" && kind !== "pcb") {
+    error(
+      `"schematic-notice" requires --kind perfboard|pcb (got ${kind === undefined ? "none" : `"${kind}"`}). ` +
+        "make/board.mk passes the declaration's kind; it is not defaulted because the two kinds' " +
+        "notices say different things about which check ran.",
+    )
+    return 1
+  }
+  for (const line of schematicNoticeLines(path.join(cwd, "perfboard.json"), kind)) log(line)
+  return 0
 }

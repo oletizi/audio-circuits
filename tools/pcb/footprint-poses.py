@@ -23,7 +23,7 @@ geometry, so KiCad does it and writes the file. The boards this edits were writt
 
 A footprint is flipped only when it is on the other side from its pose, and the position and angle are then SET,
 never added to - so a second run on a board that already holds the poses changes nothing, and a run after one pose
-changed moves that footprint alone (`tests/pcb/place-anchors.test.ts` holds both).
+changed moves that footprint alone (`integration/pcb/place-anchors.test.ts` holds both).
 
 It VALIDATES NOTHING: `place-anchors.ts` refuses a missing or repeated designator before this runs, and re-reads the
 written file rather than believing the summary printed here.

@@ -8,7 +8,13 @@
     "farads": 0.00001,
     "volts": 35,
     "leadSpacingMm": 2,
-    "diameterMm": 5
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic",
+    "tolerancePercent": 20
+  },
+  "parameters": {
+    "body-height-mm": 12
   },
   "evidence": [
     {
@@ -35,6 +41,26 @@
       "spec": "diameterMm",
       "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
       "note": "Panasonic M-A series datasheet (fetched 2026-09-30), Characteristics list, 35V (1V) section: 10uF row - case size (diameter x L) 5.0 x 11.0mm."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (ABA0000C1218, revision 01-Sep-25, fetched 2026-12-25): page 1 is titled 'Aluminum Electrolytic Capacitors / Radial Lead Type / M-A series', and its Dimensions drawing marks the two leads + and - - a polarised part."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (fetched 2026-12-27), page 1 heading: 'Aluminum Electrolytic Capacitors', 'M-A series'; the 35 V dimensions table lists '10  5.0  11.0 ... ECA1VM100( )'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1218.pdf",
+      "note": "Panasonic M-A series datasheet (fetched 2026-12-27), Specifications table: 'Capacitance tolerance  ±20 % (120 Hz / +20°C)'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2452/ECA-xxM%20Series%2CTypeA.pdf",
+      "note": "Panasonic ECA-xxM Series Type A datasheet (Digi-Key copy, fetched 2026-12-27), Dimensions: note 'L < 16 : L+-1.0'; ECA-1VM100 is 5.0 x 11.0 mm (characteristics list), so 11.0 + 1.0 = 12.0 mm at most. Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.472\" (12.00mm)'."
     }
   ],
   "why": "Panasonic's M-A (ECA) series is a current, widely stocked general-purpose radial electrolytic family that also covers this board's 100uF, 220uF and 470uF/35V lines in the same body-size table, so one family is used across those values (docs/parts/sourcing-notes.md Lessons, 2026-09-30). This is the straight-lead, unformed part - the one whose lead spacing in the datasheet's dimension table (2.0mm) matches the footprint exactly; taped variants of this value would carry a different formed-lead pitch.",
@@ -59,8 +85,14 @@
           "unitPrice": 0.106
         }
       ],
-      "checked": "2026-09-30",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 2437 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -70,39 +102,45 @@
       "breaks": [
         {
           "quantity": 1,
-          "unitPrice": 0.23
+          "unitPrice": 0.24
         },
         {
           "quantity": 10,
-          "unitPrice": 0.137
+          "unitPrice": 0.145
         },
         {
           "quantity": 50,
-          "unitPrice": 0.099
+          "unitPrice": 0.1048
         },
         {
           "quantity": 200,
-          "unitPrice": 0.07655
+          "unitPrice": 0.08115
         },
         {
           "quantity": 600,
-          "unitPrice": 0.06375
+          "unitPrice": 0.06757
         },
         {
           "quantity": 1000,
-          "unitPrice": 0.05894
+          "unitPrice": 0.06248
         },
         {
           "quantity": 2600,
-          "unitPrice": 0.05151
+          "unitPrice": 0.0546
         },
         {
           "quantity": 5000,
-          "unitPrice": 0.04741
+          "unitPrice": 0.05026
         }
       ],
-      "checked": "2026-10-09",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

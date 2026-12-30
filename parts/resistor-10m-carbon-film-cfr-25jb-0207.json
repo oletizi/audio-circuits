@@ -1,0 +1,154 @@
+{
+  "id": "resistor-10m-carbon-film-cfr-25jb-0207",
+  "kind": "resistor",
+  "description": "10M ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JB-52-10M",
+  "manufacturer": "Yageo",
+  "mpn": "CFR-25JB-52-10M",
+  "specs": {
+    "ohms": 10000000,
+    "tolerancePercent": 5,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JB-52-10M?qs=oypCK0zG325pMwBY3q%2FVxg%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for CFR-25JB-52-10M (Yageo)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-10M/36371",
+      "note": "Digi-Key Product Information API, 2026-12-27: resistance 10M ohm; the order code's value field is the datasheet's RKM coding (Yageo CFR series datasheet, ordering information (7): 100R = 100 ohm, 10K = 10,000 ohm, 1M = 1,000,000 ohm). Mouser Search API lists the same part."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), Ordering Information: (3) TOLERANCE J = +-5%, the J after CFR-25. Digi-Key API 2026-12-27: Tolerance +-5%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), Ordering Information: (2) POWER RATING -25 = 1/4W, and the ELECTRICAL CHARACTERISTICS table's 'Power Rating at 70 C' row gives CFR-25 1/4W. Digi-Key API 2026-12-27: Power 0.25W, 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row CFR-25: L 6.3 +-0.5 mm, psiD 2.4 +-0.2 mm - the DIN 0207 body size. Digi-Key API 2026-12-27: Size / Dimension 2.40mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, fetched 2026-12-27), DIMENSIONS table row CFR-25: L 6.3 +-0.5 mm, psiD 2.4 +-0.2 mm; recorded at the nominal 2.4 mm as the other Yageo entries do."
+    }
+  ],
+  "why": "Yageo CFR-25JB-52-10M: a 5% 1/4 W carbon-film 0207 resistor of 10M ohm. The position's role is control, whose floor is 5% (tools/bom/roles.ts) and which declares no tighter tolerance, and film type is not a requirement, so this qualifies at about 0.024 USD at 100 against 0.027 for the 1% metal-film parts. Order code decoded from the Yageo CFR datasheet's Ordering Information: tolerance J (5%), packing B (bulk), forming 52 (52.4 mm taped dimension A). The leads are bent to the footprint's 10.16 mm pitch on the bench.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/CFR-25JB-52-10M?qs=oypCK0zG325pMwBY3q%2FVxg%3D%3D",
+      "sku": "603-CFR-25JB-52-10M",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.038
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.028
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.025
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.021
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.019
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.017
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.013
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.012
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 65444 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-10M/36371",
+      "sku": "10MQBK-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.038
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0316
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0276
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0243
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02056
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.01824
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01625
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.01272
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

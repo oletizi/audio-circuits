@@ -35,6 +35,17 @@
 # checked separately and refuses before xargs ever runs, so "found nothing"
 # still reads as the refusal it always was, not as an empty, silently
 # successful sweep.
+#
+# `check` ALSO RUNS EVERY BOARD SET'S OWN CHECK, because a set directory holds a
+# bom-set.json and no perfboard.json, so the board walk above never reaches it
+# (make/bom-set.mk). Without this, a catalog change that left a set's BOM.md
+# and upload files stale - the files the owner orders from - would go unseen
+# while every board's check passed: a skipped check that looks like a passing
+# one. Sets are found the same way boards are, by the CLI (`bom --set-paths`,
+# keyed on the file bom-set.json and never on a name), and each runs its own
+# `make -C <set> check`. The set sweep runs even after a board failed, and a
+# failed set fails this target. Finding no set is not a refusal: a subtree with
+# boards and no set is ordinary.
 
 # `prune-runs` EXISTS BECAUSE NOTHING PRUNED `build/stripboard/` AND THE GROWTH
 # IS NOT COSMETIC. Every `make place` writes one directory per run under
@@ -134,7 +145,15 @@ perfboard-help:
 
 check: veroroute
 	@boards="$$(bun "$(CLI)" boards -C "$(CURDIR)" --paths)" || exit $$?; \
-	printf '%s\n' "$$boards" | xargs -I{} $(MAKE) -C {} check
+	sets="$$(bun "$(CLI)" bom --set-paths -C "$(CURDIR)")" || exit $$?; \
+	status=0; \
+	printf '%s\n' "$$boards" | xargs -I{} $(MAKE) -C {} check || status=1; \
+	if [ -n "$$sets" ]; then \
+	  printf '%s\n' "$$sets" | xargs -I{} $(MAKE) -C {} check || { \
+	    echo "FAIL: a board set's check (make/bom-set.mk) failed; its BOM.md or upload files are stale, or a pick no longer fits. Run make bom in that set's directory, or make select to choose again." >&2; \
+	    status=1; }; \
+	fi; \
+	exit $$status
 
 boards:
 	@bun "$(CLI)" boards -C "$(CURDIR)"

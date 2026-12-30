@@ -8,7 +8,7 @@
  * geometry is the stock symbol's.
  *
  * The library is `h7_seed_bench.kicad_sym` beside this file, nickname `h7_seed_bench` (the footprint library's).
- * `bun circuits/h7-seed-bench/junction-symbols.ts` rewrites it; tests/circuits/h7-seed-bench-junctions.test.ts compares it
+ * `bun circuits/h7-seed-bench/junction-symbols.ts` rewrites it; integration/circuits/h7-seed-bench-junctions.test.ts compares it
  * byte for byte.
  */
 import fs from "node:fs"

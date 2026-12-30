@@ -1,13 +1,16 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { runCli } from "../../tools/cli/parts.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import {
   BOTH_KEY_FILES, DIGIKEY_CLIENT_ID, DIGIKEY_CREDENTIALS_PATH, DIGIKEY_SECRET, DIGIKEY_TOKEN, MOUSER_CREDENTIALS_PATH,
   baseOpts, collect, digikeyFetch, neverFetch, readFileFrom,
 } from "./parts-test-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 const ONLY_MOUSER_KEY = { [MOUSER_CREDENTIALS_PATH]: BOTH_KEY_FILES[MOUSER_CREDENTIALS_PATH] }
 

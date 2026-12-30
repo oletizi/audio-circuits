@@ -1,0 +1,8 @@
+Shared rate limit: final-review fixes
+
+Move the cross-process spacing test to integration/ (the unit tier allows
+one second and no raised per-test limits) with a wider interval; delete the
+needless 20 s timeout. Add tests for the Digi-Key token exchange taking a
+slot and for a limiter refusal being final. Correct the deletion comment,
+the limiter.ts measurement comment and CLAUDE.md's reset wording; record
+three known imprecisions in the spec.

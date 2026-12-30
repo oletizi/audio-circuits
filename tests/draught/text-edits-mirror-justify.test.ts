@@ -68,7 +68,9 @@ test("a part mirrored left to right gets its field justification swapped, and th
 test("control: U15's layout stating right makes the tool write left", () => {
   const work = fs.mkdtempSync(join(tmpdir(), "text-edits-mirror-control-"))
   try {
-    const dir = join(work, "usb")
+    // At the original's depth (drafted/h7-platform/h7-pedal/repair/usb): layout.py reaches four folders up from itself,
+    // which a copy straight under a shallow temp folder (Linux's /tmp) does not have.
+    const dir = join(work, "drafted", "h7-platform", "h7-pedal", "repair", "usb")
     fs.cpSync(join(PEDAL, "repair", "usb"), dir, { recursive: true })
     const layout = fs.readFileSync(join(dir, "layout.py"), "utf8")
     const from = `"U15": fields((1.27, -13.97, "left"), (1.27, -11.43, "left")),`

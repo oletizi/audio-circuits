@@ -73,7 +73,7 @@
  *
  * **IT IS IN `tools/` AND THAT IS THE BOUNDARY.** `lib/stripboard/` is the core,
  * may not import from `tools/` and may not spawn a subprocess;
- * `tests/stripboard/model/no-fork.test.ts` is the standing guard. This module is
+ * `integration/stripboard/model/no-fork.test.ts` is the standing guard. This module is
  * on the other side of that line and spawns freely.
  */
 import fs from "node:fs"

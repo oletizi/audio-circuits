@@ -1,0 +1,162 @@
+{
+  "comment": "A live Mouser lookup of \"TLC2272ACP\", captured 2026-12-27 by `bun run parts capture` and redacted of every credential and token. Prices and stock are what the site stated that day; they are not invented.",
+  "supplier": "Mouser",
+  "mpn": "TLC2272ACP",
+  "captured": "2026-12-27",
+  "responses": [
+    {
+      "method": "POST",
+      "path": "api/v1/search/partnumber",
+      "status": 200,
+      "body": {
+        "Errors": [],
+        "SearchResults": {
+          "NumberOfResult": 1,
+          "Parts": [
+            {
+              "Availability": "1305 In Stock",
+              "DataSheetUrl": "",
+              "Description": "Operational Amplifiers - Op Amps Dual R/R",
+              "FactoryStock": "0",
+              "ImagePath": "https://www.mouser.com/images/texasinstruments/images/ITP_TI_PDIP-8_P_t.jpg",
+              "Category": "Operational Amplifiers - Op Amps",
+              "LeadTime": "182 Days",
+              "LifecycleStatus": null,
+              "LifecycleDefinition": null,
+              "Manufacturer": "Texas Instruments",
+              "ManufacturerPartNumber": "TLC2272ACP",
+              "Min": "1",
+              "Mult": "1",
+              "MouserPartNumber": "595-TLC2272ACP",
+              "ProductAttributes": [
+                {
+                  "AttributeName": "Packaging",
+                  "AttributeValue": "Tube"
+                },
+                {
+                  "AttributeName": "Standard Pack Qty",
+                  "AttributeValue": "50"
+                }
+              ],
+              "PriceBreaks": [
+                {
+                  "Quantity": 1,
+                  "Price": "$6.00",
+                  "RawPrice": 6,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 10,
+                  "Price": "$4.57",
+                  "RawPrice": 4.57,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 50,
+                  "Price": "$4.21",
+                  "RawPrice": 4.21,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 100,
+                  "Price": "$3.82",
+                  "RawPrice": 3.82,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 250,
+                  "Price": "$3.63",
+                  "RawPrice": 3.63,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 500,
+                  "Price": "$3.52",
+                  "RawPrice": 3.52,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 1000,
+                  "Price": "$3.47",
+                  "RawPrice": 3.47,
+                  "Currency": "USD"
+                },
+                {
+                  "Quantity": 2500,
+                  "Price": "$3.43",
+                  "RawPrice": 3.43,
+                  "Currency": "USD"
+                }
+              ],
+              "AlternatePackagings": null,
+              "ProductDetailUrl": "https://www.mouser.com/en/ProductDetail/Texas-Instruments/TLC2272ACP?qs=bkMXpVdiF43d92dSlkTGOA%3D%3D",
+              "Reeling": false,
+              "ROHSStatus": "RoHS Compliant",
+              "SuggestedReplacement": "",
+              "MultiSimBlue": 0,
+              "UnitWeightKg": {
+                "UnitWeight": 0.0004404
+              },
+              "AvailabilityInStock": "1305",
+              "AvailabilityOnOrder": [
+                {
+                  "Quantity": 1300,
+                  "Date": "2027-01-21T00:00:00"
+                }
+              ],
+              "InfoMessages": [],
+              "SurchargeMessages": null,
+              "ProductCompliance": [
+                {
+                  "ComplianceName": "USHTS",
+                  "ComplianceValue": "8542330001"
+                },
+                {
+                  "ComplianceName": "CNHTS",
+                  "ComplianceValue": "8542339000"
+                },
+                {
+                  "ComplianceName": "CAHTS",
+                  "ComplianceValue": "8542330000"
+                },
+                {
+                  "ComplianceName": "JPHTS",
+                  "ComplianceValue": "8542330996"
+                },
+                {
+                  "ComplianceName": "KRHTS",
+                  "ComplianceValue": "8532331000"
+                },
+                {
+                  "ComplianceName": "MXHTS",
+                  "ComplianceValue": "85423999"
+                },
+                {
+                  "ComplianceName": "ECCN",
+                  "ComplianceValue": "EAR99"
+                }
+              ],
+              "TradeCompliance": [
+                {
+                  "ComplianceName": "Country of Origin",
+                  "ComplianceValue": "Mexico",
+                  "ComplianceDescription": "The country where a product was manufactured, produced, or substantially transformed."
+                },
+                {
+                  "ComplianceName": "Assembly Country of Origin",
+                  "ComplianceValue": "Mexico",
+                  "ComplianceDescription": "The country where the final product is physically assembled from its components."
+                },
+                {
+                  "ComplianceName": "Country of Diffusion",
+                  "ComplianceValue": "United States",
+                  "ComplianceDescription": "The country where the wafer used in a semiconductor was fabricated."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -30,7 +30,7 @@ roughly +13dB at 20Hz and −5dB at 400Hz with both engaged at 60Hz.
 Giving each section its own frequency control would still satisfy every
 topology comparison in this project while destroying that behaviour, so the
 gang is enforced by the resolver and the curve itself is asserted in
-`tests/pultec/ac.test.ts`.
+`integration/pultec/ac.test.ts`.
 
 ---
 

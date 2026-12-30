@@ -236,7 +236,7 @@ export async function runDraw(options: DrawOptions = {}): Promise<DrawResult> {
   // SPAWN THE TOOLS**, not listed here: `DRAFT_TOOLS` in
   // `../draught/draw-draft.ts` and `RENDER_TOOLS` in
   // `../draught/draw-render.ts`, each beside its own `spawnSync`.
-  // `tests/draught/draw.test.ts` cross-checks both against those modules'
+  // `integration/draught/draw.test.ts` cross-checks both against those modules'
   // source, so a tool added to the draw path without being declared fails a
   // test rather than being discovered as a late, worse error message.
   //

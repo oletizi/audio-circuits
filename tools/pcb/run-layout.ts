@@ -8,6 +8,9 @@
  *     blocks' parts put on their side (R33) (`./run-stage.ts`);
  *  2. seed: `place_seed.py` against the intent resolved on that input, unlocked parts only;
  *  3. grade the placement: an EARLY REPORT, recorded and deciding nothing (the probe's gate is Task 9's policy check);
+ *     then, on a board whose pcb-board.json declares `routeKeepouts`, the KEEP-OUT STEP (G370, `./route-keepouts.ts`):
+ *     a rule area forbidding tracks and vias over each named placed part, drawn on a copy of the placement that the
+ *     pour and route start from, refused before anything is written unless the policy lists `route-keepout`;
  *  4. pour GND on B.Cu (`route_planes.py`); 5. route with the fab floor (`route.py`): the fine-pitch parts' ties,
  *     then their other nets (`./route-order.ts`), then every net, then a closing pass over only the nets still open,
  *     as KiCad DRC finds them on the whole-board pass's board (`./run-closing.ts`, `./closing-scope.ts`, R34f, R36);
@@ -39,12 +42,16 @@ import { fill, loadEngine, runStep, template, type Engine, type StepResult } fro
 import { GRADER_EXITS, grade } from "./grade-cli.ts"
 import { inputSet, seedInputBoard, sha256Text, withBoard, type InputEntry, type InputSet, type PresentInput } from "./input-set.ts"
 import { argvProblems, checkArgv, operationPolicy, UNLISTED } from "./policy-flags.ts"
-import { runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
+import { declaredRunCheckNames, runChecks, stoppedChecks, verdictOf, type CheckResult, type Verdict } from "./run-checks.ts"
 import { layoutCheckNames } from "./run-checks-layout.ts"
 import { FINE_PITCH_FLOOR_KEY, finePassGridStep, finePasses, firstPassVerdict, GRID_STEP_FLAG, literalNetPattern, routeOrder, secondPassNets } from "./route-order.ts"
 import { drcOpenNets } from "./closing-scope.ts"
 import { closingStep, CLOSING_STEP } from "./run-closing.ts"
 import { panelFor, prepareSeedInput, seedPlacement, stageBoard, type PreparedInput } from "./run-stage.ts"
+import { runVias } from "./select-candidate.ts"
+import { preflightPolicyChecks } from "./policy-preflight.ts"
+import { effectiveRouteFlags, literalRouteNote, routeArgv as heldRouteArgv, wholeBoardRouteFlags } from "./route-argv.ts"
+import { drawRouteKeepouts, requireRouteKeepoutPolicy, ROUTE_KEEPOUT_STEP, type AppliedRouteKeepout } from "./route-keepouts.ts"
 
 export { prepareSeedInput, requireSeedLocks, seedPlacement } from "./run-stage.ts"
 export { TASK_9_CHECKS } from "./run-checks.ts"
@@ -145,6 +152,16 @@ export interface LayoutRun {
   readonly checks: readonly CheckResult[]
   readonly verdict: Verdict
   readonly candidate: string | null
+  /** The keep-outs drawn before routing (G370, `./route-keepouts.ts`): empty when the board declares none. */
+  readonly routeKeepouts: readonly AppliedRouteKeepout[]
+  /**
+   * G371: the vias on the final board (`./select-candidate.ts` runVias), whatever the verdict; null only when there is
+   * no final board or it could not be counted, and `viasNote` says which.
+   */
+  readonly vias: number | null
+  readonly viasNote: string
+  /** G376: the board's effective literal route flags and whole-board flags (`./route-argv.ts`), null with no policy. */
+  readonly routeFlags: ReturnType<typeof effectiveRouteFlags> | null
 }
 
 const record = (s: StepResult, t: { operation: string; label: string } | null, deviation: string | null): StepRecord =>
@@ -158,6 +175,7 @@ interface Chain {
   refused: string | null
   checks: readonly CheckResult[]
   candidate: string | null
+  routeKeepouts: readonly AppliedRouteKeepout[]
 }
 
 const meaningOf = (exit: number | null): string => (exit === null ? "the grader did not run" : GRADER_EXITS[exit] ?? "unknown exit")
@@ -173,6 +191,23 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   fs.writeFileSync(path.join(logDir, "placement-grade.log"), early.output)
   chain.placementGrade = { exit: early.status, meaning: meaningOf(early.status), log: path.join(logDir, "placement-grade.log") }
 
+  // THE KEEP-OUT STEP (G370, ./route-keepouts.ts): on a copy of the placement, before the pour and the route.
+  let pourInput = placement
+  if ((config.routeKeepouts ?? []).length > 0) {
+    requireRouteKeepoutPolicy(config)
+    const kept = stageBoard(config, placement, path.join(dir, ROUTE_KEEPOUT_STEP))
+    try {
+      const drawn = drawRouteKeepouts(config, kept, logDir)
+      const note = `NOT AN ENGINE TEMPLATE: the keep-out step (G370), KiCad's pcbnew deriving the region from the placed board; its argv is held to placement-policy.json operations.route-keepout, and the rule area is written onto ${kept}`
+      for (const r of drawn.runs) chain.steps.push({ ...r, template: null, deviation: note })
+      chain.routeKeepouts = drawn.applied
+    } catch (error) {
+      chain.stoppedAt = `${ROUTE_KEEPOUT_STEP}: ${error instanceof Error ? error.message : String(error)}`
+      return
+    }
+    pourInput = kept
+  }
+
   const steps = path.join(dir, "steps")
   fs.mkdirSync(steps, { recursive: true })
   const zonePolicy = operationPolicy(policy, "zone-refill")
@@ -180,7 +215,7 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   const poured = path.join(steps, "poured.kicad_pcb")
   const net = pourNet(config)
   const pourKeep = fabKeepingFlags(policy, "zone-refill")
-  const pourArgv = [...fill(engine, pourT, { input: placement, output: poured, net, layer: POUR_LAYER }), ...pourKeep]
+  const pourArgv = [...fill(engine, pourT, { input: pourInput, output: poured, net, layer: POUR_LAYER }), ...pourKeep]
   checkArgv(zonePolicy, pourArgv.slice(2), policy, false)
   const pour = runStep("pour", pourArgv, path.join(engine.repoRoot, pourT.cwd), logDir)
   chain.steps.push(record(pour, pourT, keepingNote(pourKeep, "zone-refill")))
@@ -198,12 +233,12 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
   }
   const routed = path.join(steps, "routed.kicad_pcb")
   const routeKeep = fabKeepingFlags(policy, "route")
-  const routeArgvFor = (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] => {
-    const argv = [...fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), "--nets", ...nets, "--fab-overrides", config.fabFloor, ...routeKeep, ...extra]
-    checkArgv(operationPolicy(policy, "route"), argv.slice(2), policy, true)
-    return argv
-  }
-  const keepRoute = keepingNote(routeKeep, "route")
+  // Every pass's argv (fine-pitch, whole-board, closing) carries the route policy's literal required flags, G371's
+  // --via-cost 1500 among them (./route-argv.ts), and each pass's record says so through `keepRoute`.
+  const routeArgvFor = (input: string, output: string, nets: readonly string[], extra: readonly string[]): string[] =>
+    heldRouteArgv(policy, config.basename, fill(engine, { ...routeT, template: routeT.template.slice(0, netsAt) }, { input, output }), nets, config.fabFloor, routeKeep, extra)
+  const literalNote = literalRouteNote(policy, config.basename).replace(/^; /, "")
+  const keepRoute = [literalNote === "" ? null : literalNote, keepingNote(routeKeep, "route")].filter((n) => n !== null).join("; ") || null
   // FINE-PITCH NETS FIRST (ruling R33 step 5, ./route-order.ts): the nets on the board's fine-pitch parts, measured
   // from the placed board, are routed before the rest so their escapes are not walled in. The whole-board pass routes
   // every OTHER net on their output: each net a fine-pitch pass fully connected is excluded by a "!" pattern, which
@@ -229,7 +264,7 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     const which = pass.name === "route-fine-pitch-ties"
       ? `the ${pass.nets.length} fine-pitch net(s) that tie two pads of one part round another of its pads (tools/pcb/route-order.ts tiesOf, CR-BENCH-ROUTE-TIES)`
       : `the ${pass.nets.length} net(s) on the board's fine-pitch parts${order.tieNets.length > 0 ? ", the ties included" : ""}`
-    const passNote = `FINE-PITCH PASS: the template's "--nets {net1} {net2}" is ${which} (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${gridStep === null ? "" : `; "${GRID_STEP_FLAG} ${gridStep}" is appended here, as on every fine-pitch pass and the closing pass (never the whole-board pass), placement-policy.json route.allowed`}`
+    const passNote = `FINE-PITCH PASS: the template's "--nets {net1} {net2}" is ${which} (pad pitch below the fab floor's ${FINE_PITCH_FLOOR_KEY} ${order.thresholdMm} mm: ${parts}), less the pour net; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${gridStep === null ? "" : `; "${GRID_STEP_FLAG} ${gridStep}" is appended here, as on every fine-pitch pass and the closing pass (the whole-board pass only where route.per_board names this board, G376), placement-policy.json route.allowed`}`
     chain.steps.push(record(result, routeT, [passNote, keepRoute].filter((n) => n !== null).join("; ")))
     routeLogs.push({ label: pass.name, output: result.output })
     routeProjects.push({ label: pass.name, project: out.replace(/\.kicad_pcb$/, ".kicad_pro") })
@@ -243,9 +278,11 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     secondNets = secondPassNets(verdict.connected)
     secondNote = `, on the fine-pitch passes' output, less the ${verdict.connected.length} net(s) the last of them fully connected (from its JSON_SUMMARY_MIN), each a "!" pattern route.py leaves untouched (R33c); the ${verdict.open.length} it left open are routed here${verdict.open.length > 0 ? ` (${verdict.open.join(", ")})` : ""}`
   }
-  const routeArgv = routeArgvFor(routeInput, routed, secondNets, [])
+  // G376: a board's own whole-board flags (the seed board's --grid-step 0.05), from the policy's per_board entry.
+  const wholeBoard = wholeBoardRouteFlags(policy, config.basename)
+  const routeArgv = routeArgvFor(routeInput, routed, secondNets, wholeBoard)
   const route = runStep("route", routeArgv, path.join(engine.repoRoot, routeT.cwd), logDir)
-  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required`
+  const routeNote = `the template's "--nets {net1} {net2}" (the preflight fixture's two nets) is "--nets *", every net${secondNote}; "--fab-overrides <fab floor>" is appended, placement-policy.json route.required${wholeBoard.length === 0 ? "" : `; "${wholeBoard.join(" ")}" is appended to this whole-board pass, placement-policy.json route.per_board.${config.basename}.whole_board (its reason names the owner decision)`}`
   chain.steps.push(record(route, routeT, [routeNote, keepRoute].filter((n) => n !== null).join("; ")))
   routeLogs.push({ label: "route", output: route.output })
   routeProjects.push({ label: "route", project: path.join(steps, "routed.kicad_pro") })
@@ -302,7 +339,7 @@ async function routeAndCheck(config: PcbBoardConfig, engine: Engine, seeded: str
     config, repoRoot: engine.repoRoot, final, placement, panel: await panelFor(config, final), logDir,
     engineProjects: [{ label: "pour", project: path.join(steps, "poured.kicad_pro") }, ...routeProjects],
     engineLogs: [{ label: "pour", output: pour.output }, ...routeLogs],
-    enginePython: engine.python, engineDir: engine.dir,
+    enginePython: engine.python, engineDir: engine.dir, routeKeepouts: chain.routeKeepouts,
   })
 }
 
@@ -338,6 +375,7 @@ export async function preflightLayout(config: PcbBoardConfig, seed: number, opti
   const bound = verifyApproval(config)
   // Refused here, before hours of seeding, rather than at the pour.
   pourNet(config)
+  preflightPolicyChecks(config)
   requireSeedsRunnable(config, [seed])
   const inputs = await inputSet(config)
   const record = path.join(config.dir, APPROVAL_FILE)
@@ -350,13 +388,22 @@ export async function preflightLayout(config: PcbBoardConfig, seed: number, opti
   return { seed, dir, approval, seedInputBoard: seedInput, prepared, seedInput: prepared.board, inputs }
 }
 
+/** `runVias`, with a board that cannot be counted recorded as such rather than losing the run's record. */
+function viasOf(final: string | null, stoppedAt: string | null): { readonly vias: number | null; readonly viasNote: string } {
+  try {
+    return runVias(final, stoppedAt)
+  } catch (error) {
+    return { vias: null, viasNote: `the final board ${String(final)} could not be counted: ${error instanceof Error ? error.message : String(error)}` }
+  }
+}
+
 /** A run's engine half: from a preflighted seed input to the run's record. `runLayout` writes the record as `run.json`. */
 export type EngineHalf = (config: PcbBoardConfig, preflight: LayoutPreflight) => Promise<LayoutRun>
 
 /** The pinned engine's half: seed, grade, pour, route, refill and the checks (steps 2-7 of the module comment). */
 export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf {
   return async (config, pre) => {
-    const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, refused: null, checks: [], candidate: null }
+    const chain: Chain = { steps: [], placementGrade: null, stoppedAt: null, refused: null, checks: [], candidate: null, routeKeepouts: [] }
     let placed: string | null
     if (fromPlacement === undefined) {
       const seeded = await seedPlacement(config, pre.prepared, pre.seed, pre.dir, engine.repoRoot)
@@ -380,7 +427,8 @@ export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf
       placed = fromPlacement
     }
     if (placed !== null) await routeAndCheck(config, engine, placed, pre.dir, chain)
-    const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, await layoutCheckNames(config))
+    const counted = viasOf(chain.candidate, chain.stoppedAt)
+    const checks = chain.stoppedAt === null ? chain.checks : stoppedChecks(chain.stoppedAt, [...declaredRunCheckNames(config), ...(await layoutCheckNames(config))])
     return {
       schema: 1, board: config.dir, seed: pre.seed, dir: pre.dir, engineCommit: engine.commit, kicadCli: defaultKicadCli(), approval: pre.approval,
       seedInputBoard: pre.seedInputBoard,
@@ -388,6 +436,8 @@ export function engineHalfOf(engine: Engine, fromPlacement?: string): EngineHalf
       inputs: chain.candidate === null ? pre.inputs.roles : withBoard(pre.inputs, chain.candidate),
       steps: chain.steps, placementGrade: chain.placementGrade, stoppedAt: chain.stoppedAt,
       checks, verdict: verdictOf(checks, chain.stoppedAt !== null || chain.refused !== null), candidate: chain.candidate,
+      routeKeepouts: chain.routeKeepouts, vias: counted.vias, viasNote: counted.viasNote,
+      routeFlags: config.policy === undefined ? null : effectiveRouteFlags(config.policy, config.basename),
     }
   }
 }

@@ -36,7 +36,7 @@ PT2399_DIR := $(PCB_REPO_ROOT)/circuits/pt2399-core
 PCB_FIELD = bun "$(PCB_REPO_ROOT)/tools/pcb/board-config-cli.ts" "$(CURDIR)" --field
 
 .PHONY: pcb-update pcb-model-check pcb-model-partition pcb-geometry pcb-parity pcb-drc pcb-drc-unrouted pcb-holes pcb-resolve pcb-grade
-.PHONY: pcb-run pcb-render pcb-fab
+.PHONY: pcb-run pcb-select pcb-render pcb-fab
 .PHONY: parity-pt2399-core drc-pt2399-core drc-unrouted-pt2399-core update-pt2399-core
 .PHONY: geometry-pt2399-core resolve-pt2399-core grade-pt2399-core
 .PHONY: build-guide-pt2399-core check-build-guide-pt2399-core
@@ -113,7 +113,7 @@ pcb-geometry:
 #
 # WHERE THE 2 mm RULE IS CHECKED NOW, since removing a gate without saying what
 # replaced it is how a skipped check comes to look like a passing one:
-# tests/pcb/courtyard-rule.test.ts, against the COMMITTED PLACEMENT FIXTURE at
+# integration/pcb/courtyard-rule.test.ts, against the COMMITTED PLACEMENT FIXTURE at
 # tests/fixtures/pcb/pt2399-core-placed/ rather than against his live board.
 # That is the dividing line tests/pcb/placed-board.ts states - a check on the
 # TOOLING takes a fixture, a check on the DELIVERABLE takes his file - and the
@@ -232,7 +232,7 @@ drc-pt2399-core:
 #
 # geometry-pt2399-core above is NOT affected by any of this: it rewrites only the
 # outline and the holes, is byte-idempotent against the committed board, and
-# tests/pcb/mounting-hole-placement.test.ts pins that.
+# integration/pcb/mounting-hole-placement.test.ts pins that.
 #
 # place_seed USED TO EXIT 4 on this board while the board was correct: the
 # unpatched engine took `margin = max(clearance, board_edge_clearance)`, so
@@ -303,6 +303,15 @@ resolve-pt2399-core:
 pcb-run:
 	@test -n "$(SEEDS)" || { echo 'pcb-run needs SEEDS, e.g. make pcb-run SEEDS="1 2 3 4"' >&2; exit 2; }
 	@bun "$(PCB_REPO_ROOT)/tools/pcb/run-layout-cli.ts" "$(CURDIR)" $(SEEDS)
+
+# G371: which passing run is shown to the owner - the fewest vias, the tie as the approved policy's candidate_selection
+# says (tools/pcb/select-candidate.ts). Reads runs/*/run.json, prints the choice with every passing seed's via count and
+# the others' verdicts, writes runs/selection.json; refuses (exit 2) with no passing run, a passing run with no via
+# count, or no tie-break in the policy. It judges nothing: the verdict is the owner's.
+#
+#     make -C <board-dir> pcb-select
+pcb-select:
+	@bun "$(PCB_REPO_ROOT)/tools/pcb/select-candidate.ts" "$(CURDIR)"
 
 pcb-render:
 	@test -n "$(SEEDS)" || { echo 'pcb-render needs SEEDS, the runs to render, e.g. make pcb-render SEEDS="1 2"' >&2; exit 2; }

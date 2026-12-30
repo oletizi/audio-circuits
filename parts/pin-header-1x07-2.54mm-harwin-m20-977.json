@@ -1,0 +1,150 @@
+{
+  "id": "pin-header-1x07-2.54mm-harwin-m20-977",
+  "kind": "connector",
+  "description": "7-position, single-row, 2.54 mm male pin header, through hole, Harwin M20-9770746",
+  "manufacturer": "Harwin",
+  "mpn": "M20-9770746",
+  "specs": {
+    "package": "pin-header",
+    "pins": 7,
+    "rows": 1,
+    "pitchMm": 2.54
+  },
+  "parameters": {
+    "body-height-mm": 8.34,
+    "contact-length-post-mm": 3.1
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for M20-9770746 (Harwin)."
+    },
+    {
+      "spec": "pins",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Number of Positions: 7', 'Number of Positions Loaded: All'. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "rows",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Number of Rows: 1'. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "pitchMm",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Pitch - Mating: 0.100 in (2.54mm)'. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Contact Type: Male Pin', 'Mounting Type: Through Hole', 'Shrouding: Unshrouded' - a male pin header. The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Insulation Height: 2.54 mm' plus 'Contact Length - Mating: 5.8 mm' = 8.34 mm of the part above the board (the fitted Samtec TSW-1xx-07 is 2.54 + 5.84 = 8.38 mm). The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    },
+    {
+      "spec": "param:contact-length-post-mm",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Contact Length - Post: 3.1 mm' (the tail below the insulator; the fitted Samtec TSW-1xx-07 is 2.54 mm). The manufacturer's datasheet was not usable for this value (the distributor and maker links answered HTML or a family brochure with no part dimensions); this rests on the supplier's stated parameters."
+    }
+  ],
+  "why": "Harwin M20-9770746: a native 7-position 1 x 7 2.54 mm through-hole male pin header (Harwin M20 2.54 mm family), so the fit check's exact pin-count and row equality holds. The line is footprint-only (PinHeader_1x07_P2.54mm_Vertical: pins, rows, pitch). About 0.207 USD each at 100 at both sites against 0.388 (Mouser) and 0.397 (Digi-Key) for the Amphenol 77311-118-07LF, and 0.548 for the Samtec. Height above the board 8.34 mm (the fitted Samtec is 8.38 mm; G403 does not refuse a taller part, and BOM.md flags a pick over the stack bound as prototype only); the tail is 3.1 mm against the Samtec's 2.54 mm.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Harwin/M20-9770746?qs=Jph8NoUxIfW4IDi91nhySw%3D%3D",
+      "sku": "855-M20-9770746",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.29
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.243
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.207
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.185
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.175
+        },
+        {
+          "quantity": 3000,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.16
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.153
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 36457 In Stock",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/harwin-inc/M20-9770746/3727778",
+      "sku": "952-1810-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.29
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.243
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.2064
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.18424
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.17543
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.15658
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.14911
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

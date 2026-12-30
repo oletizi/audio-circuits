@@ -1,6 +1,6 @@
 /**
  * The h7 Seed prototype's population manifest and audio paths (h7 Seed prototype plan, Task 10), checked by
- * `populationFindings` (`./population.ts`) on `h7SeedPrototype()` (`./board.ts`) in tests/circuits/h7-seed-prototype.test.ts.
+ * `populationFindings` (`./population.ts`) on `h7SeedPrototype()` (`./board.ts`) in integration/circuits/h7-seed-prototype.test.ts.
  *
  * THE TWO CONFIGURATIONS (spec "The board"; controller ruling CR-SEED-BOARD in docs/h7-seed-prototype/decisions.md):
  * - seed-default: the whole board codec path not fitted (its six blocks, the SG-210STF oscillator included), every

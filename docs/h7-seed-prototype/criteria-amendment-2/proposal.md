@@ -29,7 +29,7 @@ generator now refuses to re-render, since the electrolytics' height it drew as "
 
 The placement and the practices it rests on are docs/h7-seed-prototype/decisions.md, CR-SEED-G332-PLACEMENT (each a
 controller ruling the owner may override); the data is circuits/h7-seed-prototype/layout/tall-parts.ts; the packing is
-docs/h7-seed-prototype/g332-placement/pack.ts, run by tests/circuits/h7-seed-prototype-tall-parts.test.ts.
+docs/h7-seed-prototype/g332-placement/pack.ts, run by integration/circuits/h7-seed-prototype-tall-parts.test.ts.
 
 Directory: drafted/h7-seed-prototype/h7-seed-prototype/. Line numbers are at HEAD; the two criteria files are unchanged
 since cf77c54c, and their sha256 still match APPROVAL.md. Each item gives the file and line, the exact old text, the
@@ -400,7 +400,7 @@ placement-rules.json:
   graded by zone_containment at error severity." New: "floorplan-intent.json zones audio_in and audio_out, graded by
   zone_containment at error severity; for the stages' parts on the underside (G332), proximity.near_own_circuit."
 - **N-2, a new rule after proximity.decoupling (line 62), `proximity.near_own_circuit`:**
-  `"near_own_circuit": {"what": "Each part G332 moved to the underside lies in the region under its own circuit: its courtyard's centre inside UNDERSIDE_REGIONS[region] for its entry in TALL_PARTS (circuits/h7-seed-prototype/layout/tall-parts.ts).", "why": "The owner's G332 (docs/known-gaps.md): industry standard practice, a part near the circuit it serves (decisions.md CR-SEED-G332-PLACEMENT, P1-P3). The regions are the approved top-face zones of each part's page taken on the underside, underside_tall for the regulators' caps, and the front band on each footswitch's side for J12 J14.", "enforced_by": "tests/circuits/h7-seed-prototype-tall-parts.test.ts, NEAR OWN CIRCUIT: reads each part's pose and face on the committed board and FAILS BY NAME until each is in its region; it fails today, since the board does not place them. The grader does not run it; until Task 9 puts it in the run's checks, the test is where it can fail. underside_power's zone and, for C1 C4 C8 C20 C22 C32 C34, the decap rule (10.0) hold part of it in the run itself."}`
+  `"near_own_circuit": {"what": "Each part G332 moved to the underside lies in the region under its own circuit: its courtyard's centre inside UNDERSIDE_REGIONS[region] for its entry in TALL_PARTS (circuits/h7-seed-prototype/layout/tall-parts.ts).", "why": "The owner's G332 (docs/known-gaps.md): industry standard practice, a part near the circuit it serves (decisions.md CR-SEED-G332-PLACEMENT, P1-P3). The regions are the approved top-face zones of each part's page taken on the underside, underside_tall for the regulators' caps, and the front band on each footswitch's side for J12 J14.", "enforced_by": "integration/circuits/h7-seed-prototype-tall-parts.test.ts, NEAR OWN CIRCUIT: reads each part's pose and face on the committed board and FAILS BY NAME until each is in its region; it fails today, since the board does not place them. The grader does not run it; until Task 9 puts it in the run's checks, the test is where it can fail. underside_power's zone and, for C1 C4 C8 C20 C22 C32 C34, the decap rule (10.0) hold part of it in the run itself."}`
 
 ## Code that goes with this text, in the same change (not criteria; listed so it is not missed)
 
@@ -413,7 +413,7 @@ placement-rules.json:
 
 ## Until the amendment lands, these checks fail by name
 
-- "THE BOARD PLACES" (tests/circuits/h7-seed-prototype-tall-parts.test.ts), until the owner settles the board's room;
+- "THE BOARD PLACES" (integration/circuits/h7-seed-prototype-tall-parts.test.ts), until the owner settles the board's room;
 - "NEAR OWN CIRCUIT", until the board is placed;
 
 - "every block of the intent is the model's page less the stated cuts" (M8);

@@ -1,0 +1,120 @@
+{
+  "id": "zener-1n5242b-a0g-12v-do35-tsc",
+  "kind": "diode",
+  "description": "1N5242B 12 V 500 mW zener diode, DO-35, Taiwan Semiconductor ammo box order code 1N5242B A0G",
+  "manufacturer": "Taiwan Semiconductor",
+  "mpn": "1N5242B A0G",
+  "specs": {
+    "package": "DO-35",
+    "device": "1N5242B"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Taiwan-Semiconductor/1N5242B-A0G?qs=mAH9sUMRCtuA0XpujsOCbg%3D%3D",
+      "note": "Mouser Search API, 2026-12-27: exact match for 1N5242B A0G (Taiwan Semiconductor), Mouser part 821-1N5242BA0G, 'Zener Diodes 500mW, 5%, Small Signal Zener Diode'; Digi-Key 1801-1N5242BA0GCT-ND (Taiwan Semiconductor Corporation, cut tape)."
+    },
+    {
+      "spec": "package",
+      "url": "https://services.taiwansemi.com/storage/resources/datasheet/1N5221B%20SERIES_H2301.pdf",
+      "note": "Taiwan Semiconductor datasheet H2301: Mechanical data 'Case: DO-35'; key parameters 'Package DO-35'; ordering table package column DO-35. Digi-Key 2026-12-27: Package / Case DO-204AH, DO-35, Axial."
+    },
+    {
+      "spec": "device",
+      "url": "https://services.taiwansemi.com/storage/resources/datasheet/1N5221B%20SERIES_H2301.pdf",
+      "note": "Taiwan Semiconductor datasheet H2301, title '1N5221B - 1N5263B 500mW, 2.4V - 56V Zener Diode'; row '1N5242B  1N5242B  12  20  30  600  0.25  0.5  9'; VZ tolerance +-5%; ordering code '1N52xB A0G' with x = 4, 2."
+    }
+  ],
+  "why": "Taiwan Semiconductor's 1N5242B A0G (ammo box), 12 V +-5 % 500 mW in a DO-35 case, the same device as the envelope names. Digi-Key lists it at 0.079 at 100 (cut tape, stock in the thousands); Mouser lists it with zero stock, so the tool's Mouser status decides whether that source qualifies.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Taiwan-Semiconductor/1N5242B-A0G?qs=mAH9sUMRCtuA0XpujsOCbg%3D%3D",
+      "sku": "821-1N5242BA0G",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.21
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.092
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.079
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.058
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.054
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.052
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.039
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.035
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.031
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "unknown",
+        "stocking": "unknown",
+        "seen": "2026-12-27",
+        "text": "Availability: None"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/taiwan-semiconductor-corporation/1N5242B-A0G/7375338",
+      "sku": "1801-1N5242BA0GCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.21
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.128
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0912
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.079
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0575
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

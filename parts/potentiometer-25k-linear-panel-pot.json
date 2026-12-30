@@ -7,7 +7,12 @@
   "specs": {
     "ohms": 25000,
     "taper": "linear",
-    "diameterMm": 16.5
+    "diameterMm": 16.5,
+    "device": "25K linear panel potentiometer, 6.35 mm solid round shaft"
+  },
+  "parameters": {
+    "shaft-diameter-mm": 6.35,
+    "shaft-type": "solid round"
   },
   "evidence": [
     {
@@ -34,6 +39,21 @@
       "spec": "diameterMm",
       "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
       "note": "Same catalog PDF: the whole series is titled '16mm Rotary Type, Metal Shaft Series' throughout, and the RV16AF-10 outline drawing (page 2) dimensions the case as a 16.5mm diameter body with a 17mm mounting-bushing face, consistent with the operator's 16mm panel-pot default."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
+      "note": "Taiwan Alpha '16mm Rotary Type, Metal Shaft Series' catalog (fetched 2026-12-27): How to order 'RV16A01F – 10 B1 – 15K – B50K – 3C', Taper and Resistance table 'Linear/B'; this order code's field 'B25K' is linear taper at that resistance; Model Description 'RV16AF-10  Single unit  Solder lug  Metal bushing'; shaft code 15R1 is the 'R1 Type' drawn as a plain round shaft dimensioned 'ø6.35' (page 6). Together: a 25K linear panel potentiometer with a 6.35 mm round shaft."
+    },
+    {
+      "spec": "param:shaft-diameter-mm",
+      "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
+      "note": "Taiwan Alpha 16mm Metal Shaft Series catalog (fetched 2026-12-27), page 6 'Metal Shaft Type', 'R1 Type' drawing dimensioned 'ø6.35', order code '15R1  L 15' - the shaft field of this mpn."
+    },
+    {
+      "spec": "param:shaft-type",
+      "url": "https://www.taiwanalpha.com/downloads?target=products&id=94",
+      "note": "Taiwan Alpha 16mm Metal Shaft Series catalog (fetched 2026-12-27), page 6 'Metal Shaft Type': the 'R1 Type' drawing is a plain cylinder with no knurl (the K Type), no flat (the F Type) and no slot. The catalog does not use the word 'solid'; 'solid round' is read from that drawing."
     }
   ],
   "why": "The line needs a 25k linear panel pot; the operator's default is 16mm body, solid shaft, PCB pins. Taiwan Alpha's RV16AF-10-15R1 family is confirmed from the manufacturer's own catalog to be a genuinely solid (smooth, non-knurled, non-flatted) round metal shaft - the catalog's 'Metal Shaft Type' page draws R/R1 shafts as plain cylinders, distinct from its knurled 'K type' and flatted 'F type' options - at a 16mm body, matching the operator's default closely. The same RV16AF-10-15R1-B family (solid shaft, linear taper) is the only one found, across Alpha, Bourns and Piher, that carries BOTH this board's panel-pot values (1k and 25k) in Mouser stock at hobbyist quantities with a genuinely solid round shaft: Piher's PC-16 family has an in-stock 25k PCB-pin solid-shaft part but no in-stock 1k in that same configuration (only a 600-unit factory-order break), and Bourns's PDB18 series has no 25k value in its standard resistance table at all. The one deviation from the operator's default this entry carries is terminal style: RV16AF-10 is Alpha's solder-lug (not PCB-pin) model - the '-10' bushing/terminal code is 'Solder lug' per the manufacturer's own model-description table - because no single in-stock Alpha/Bourns/Piher family offers PCB pins with a genuinely solid round shaft at both this board's values together. Since a panel pot is wired to its on-board header through point-to-point wiring regardless of its own terminal style, and the fit check for a panel pot line is value and taper only, solder lugs are a reasonable substitution here; this is flagged so the operator can override if PCB pins matter more than a solid shaft for this board.",
@@ -78,8 +98,14 @@
           "unitPrice": 0.83
         }
       ],
-      "checked": "2026-09-30",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 448 In Stock"
+      }
     }
   ]
 }

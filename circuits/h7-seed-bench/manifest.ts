@@ -1,6 +1,6 @@
 /**
  * The h7 Seed bench board's population manifest and audio paths (h7 Seed prototype plan, Task 10), checked by
- * `populationFindings` (`./population.ts`) on `h7SeedBench()` (`./board.ts`) in tests/circuits/h7-seed-bench.test.ts.
+ * `populationFindings` (`./population.ts`) on `h7SeedBench()` (`./board.ts`) in integration/circuits/h7-seed-bench.test.ts.
  *
  * ONE CONFIGURATION, seed-default: every selector on the Seed side, the USB data links off. The fork had a second,
  * board-codec, fitting the board codec's path; that path is not on this board (the owner's G343) and the configuration

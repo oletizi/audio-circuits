@@ -183,3 +183,59 @@ test("the staged board's bomConditions declares the 24 V rail", async () => {
   expect(conditions.description).toContain("24")
   expect(conditions.description).toContain("START")
 })
+
+const RAIL_BOUND_WITH_BOUNDS = {
+  ...VALID_RAIL_BOUND,
+  railBound: {
+    ...VALID_RAIL_BOUND.railBound,
+    bounds: {
+      led_resistor: { amps: 0.02, basis: "the LED's rated forward current" },
+      sense: { volts: 3.3, basis: "it sits across the 3.3 V regulator's output" },
+    },
+  },
+}
+
+function withBounds(bounds: unknown) {
+  return { ...VALID_RAIL_BOUND, railBound: { ...VALID_RAIL_BOUND.railBound, bounds } }
+}
+
+test("declaredBomConditions accepts per-part bounds on the rail-bound arm, volts or amps", async () => {
+  const conditions = await declaredBomConditions(moduleOf({ bomConditions: () => RAIL_BOUND_WITH_BOUNDS }), WHERE)
+  expect(conditions).toEqual(RAIL_BOUND_WITH_BOUNDS)
+})
+
+test("a bound declaring both volts and amps, or neither, is refused, naming the part", async () => {
+  const both = withBounds({ r1: { volts: 3, amps: 0.1, basis: "x" } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => both }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\] declares both "volts" and "amps"/,
+  )
+  const neither = withBounds({ r1: { basis: "x" } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => neither }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\] declares neither "volts" nor "amps"/,
+  )
+})
+
+test("a bound with no basis, or a non-positive figure, is refused", async () => {
+  const noBasis = withBounds({ r1: { volts: 3 } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => noBasis }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\]\.basis/,
+  )
+  const zero = withBounds({ r1: { amps: 0, basis: "x" } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => zero }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\]\.amps is 0/,
+  )
+})
+
+test("a bound may carry its own rating; one with no basis or a non-positive wattage is refused", async () => {
+  const rated = withBounds({ r1: { amps: 0.05, basis: "x", rated: { watts: 0.6, basis: "the owner's ruling" } } })
+  const conditions = await declaredBomConditions(moduleOf({ bomConditions: () => rated }), WHERE)
+  expect(conditions.railBound?.bounds?.["r1"]?.rated).toEqual({ watts: 0.6, basis: "the owner's ruling" })
+  const noBasis = withBounds({ r1: { amps: 0.05, basis: "x", rated: { watts: 0.6 } } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => noBasis }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\]\.rated\.basis/,
+  )
+  const zero = withBounds({ r1: { amps: 0.05, basis: "x", rated: { watts: 0, basis: "y" } } })
+  await expect(declaredBomConditions(moduleOf({ bomConditions: () => zero }), WHERE)).rejects.toThrow(
+    /railBound\.bounds\["r1"\]\.rated\.watts is 0/,
+  )
+})

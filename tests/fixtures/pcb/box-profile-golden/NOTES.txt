@@ -23,3 +23,12 @@ now is and requires them equal.
 THESE ARE NOT TO BE REGENERATED TO MAKE THAT TEST PASS. A difference is a
 change in the box profile's results: either it is intended, and the change
 that makes it says so and why, or it is a regression.
+
+2026-12-15, AN INTENDED CHANGE, NOT A REGENERATION. In h7-prototype.json two
+input sha256s changed by hand and nothing else: the "model-partition" role
+(60c8bce2... to 8dfc1e8a...) and the "heights" role (81395599... to
+8de99b84...). Both files changed only by the bypass relay's footprint name,
+Relay_THT:Relay_DPDT_Omron_G6K-2P-Y to h7_platform:Relay_DPDT_Omron_G6K-2P-Y
+(owner decision G351, docs/known-gaps.md: the relay's KiCad 10.0.5 symbol and
+footprint held in the repository's own libraries). Every height, volume and
+kept-parts finding recomputed equal before the two values were edited.

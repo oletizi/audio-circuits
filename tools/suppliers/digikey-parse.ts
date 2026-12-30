@@ -18,6 +18,8 @@
  *   breaks; a Marketplace variation (`MarketPlace: true`) is sold by the third party named in
  *   its `Supplier`. Both are carried into the offer's `packaging` text.
  * - `Parameters` is a list of `{ ParameterText, ValueText }`.
+ * - `ProductStatus.Status` and `NormallyStocking` are per product, so every variation
+ *   carries its product's status (tools/suppliers/status-map.ts).
  *
  * Stock or prices a variation does not state (absent, null, or an empty pricing list) are
  * "not stated" / "not listed", exactly as for Mouser; a present value of the wrong type is
@@ -26,7 +28,8 @@
  * Design: docs/superpowers/specs/2026-09-30-supplier-search-design.md
  */
 import { isRecord } from "../perfboard/guards.ts"
-import type { PriceBreak, SupplierOffer } from "./types.ts"
+import { mapDigikeyStatus } from "./status-map.ts"
+import type { OfferStatus, PriceBreak, SupplierOffer } from "./types.ts"
 
 function requireRecord(value: unknown, what: string, where: string): Record<string, unknown> {
   if (!isRecord(value)) throw new Error(`Digi-Key ${where}: ${what} is a ${typeof value}, not an object.`)
@@ -142,6 +145,28 @@ interface ProductFields {
   readonly url: string
   readonly datasheetUrl?: string
   readonly parameters: Readonly<Record<string, string>>
+  readonly status: OfferStatus
+}
+
+/** `ProductStatus.Status` and `NormallyStocking`, per product (tools/suppliers/status-map.ts
+ * records what the live responses carried). Absent or null is "not stated"; a present value
+ * of the wrong type is malformed and refused. */
+function parseStatus(record: Record<string, unknown>, where: string): OfferStatus {
+  const statusValue = record["ProductStatus"]
+  let productStatus: string | undefined
+  if (statusValue !== null && statusValue !== undefined) {
+    const status = requireRecord(statusValue, "ProductStatus", where)
+    productStatus = requireNonEmptyString(status["Status"], "ProductStatus.Status", where)
+  }
+  const stockingValue = record["NormallyStocking"]
+  let normallyStocking: boolean | undefined
+  if (stockingValue !== null && stockingValue !== undefined) {
+    if (typeof stockingValue !== "boolean") {
+      throw new Error(`Digi-Key ${where}: NormallyStocking is a ${typeof stockingValue}, not a boolean.`)
+    }
+    normallyStocking = stockingValue
+  }
+  return mapDigikeyStatus(productStatus, normallyStocking)
 }
 
 interface ParsedVariation {
@@ -150,7 +175,7 @@ interface ParsedVariation {
   readonly isCutTape: boolean
 }
 
-function parseVariation(value: unknown, index: number, product: ProductFields, where: string, fetched: string): ParsedVariation {
+function parseVariation(value: unknown, index: number, product: ProductFields, where: string): ParsedVariation {
   const record = requireRecord(value, `${product.mpn}'s ProductVariations[${index}]`, where)
   const sku = requireNonEmptyString(
     record["DigiKeyProductNumber"],
@@ -174,7 +199,7 @@ function parseVariation(value: unknown, index: number, product: ProductFields, w
     currency: breaks.length > 0 ? "USD" : undefined,
     breaks,
     parameters: product.parameters,
-    fetched,
+    status: product.status,
   }
   return {
     offer,
@@ -185,7 +210,7 @@ function parseVariation(value: unknown, index: number, product: ProductFields, w
 /** One offer per variation of the product. A product with no variations at all has
  * nothing orderable and was never seen in a recording, so it is refused rather than
  * quietly yielding nothing. */
-function parseProduct(value: unknown, what: string, endpoint: string, fetched: string): readonly SupplierOffer[] {
+function parseProduct(value: unknown, what: string, endpoint: string): readonly SupplierOffer[] {
   const where = `${endpoint} ${what}`
   const record = requireRecord(value, what, endpoint)
   const mpn = requireNonEmptyString(record["ManufacturerProductNumber"], "ManufacturerProductNumber", where)
@@ -198,12 +223,13 @@ function parseProduct(value: unknown, what: string, endpoint: string, fetched: s
     url: requireNonEmptyString(record["ProductUrl"], "ProductUrl", where),
     datasheetUrl: typeof datasheet === "string" && datasheet.trim() !== "" ? datasheet : undefined,
     parameters: parseParameters(record["Parameters"], where),
+    status: parseStatus(record, where),
   }
   const variations = requireArray(record["ProductVariations"], `${mpn}'s ProductVariations`, where)
   if (variations.length === 0) {
     throw new Error(`Digi-Key ${where}: ${mpn} has no ProductVariations, so nothing to order it as.`)
   }
-  const parsed = variations.map((variation, index) => parseVariation(variation, index, product, where, fetched))
+  const parsed = variations.map((variation, index) => parseVariation(variation, index, product, where))
   // A listing with a reeling fee points at the same product's own cut tape, when it has one.
   const cutTape = parsed.find((item) => item.isCutTape)?.offer.sku
   return parsed.map(({ offer }) =>
@@ -212,10 +238,10 @@ function parseProduct(value: unknown, what: string, endpoint: string, fetched: s
 }
 
 /** A product-details response: every variation of the one product. */
-export function parseDetails(json: unknown, endpoint: string, fetched: string): readonly SupplierOffer[] {
+export function parseDetails(json: unknown, endpoint: string): readonly SupplierOffer[] {
   const record = requireRecord(json, "the response", endpoint)
   requireUsd(record, endpoint)
-  return parseProduct(record["Product"], "Product", endpoint, fetched)
+  return parseProduct(record["Product"], "Product", endpoint)
 }
 
 export interface KeywordOffers {
@@ -229,7 +255,7 @@ export interface KeywordOffers {
 
 /** A keyword-search response: the offers of `Products` and of `ExactMatches`, apart, and
  * the counts `lookup` pages by. */
-export function parseKeyword(json: unknown, endpoint: string, fetched: string): KeywordOffers {
+export function parseKeyword(json: unknown, endpoint: string): KeywordOffers {
   const record = requireRecord(json, "the response", endpoint)
   requireUsd(record, endpoint)
   const productsOf = (key: string): readonly unknown[] => {
@@ -238,7 +264,7 @@ export function parseKeyword(json: unknown, endpoint: string, fetched: string): 
     return requireArray(value, key, endpoint)
   }
   const offersOf = (key: string): readonly SupplierOffer[] =>
-    productsOf(key).flatMap((item, index) => parseProduct(item, `${key}[${index}]`, endpoint, fetched))
+    productsOf(key).flatMap((item, index) => parseProduct(item, `${key}[${index}]`, endpoint))
   return {
     products: offersOf("Products"),
     exactMatches: offersOf("ExactMatches"),

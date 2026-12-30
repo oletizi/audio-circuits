@@ -40,7 +40,7 @@ Controller ruling (the owner may override). A registry shared across the board's
 and no entry serves both. Task 1's instance: `tests/kicad/footprint-library.ts` exports `PROJECT_FOOTPRINT_LIBRARIES` as the
 prototype's entry and the bench's entry side by side, which `resolveFootprintOnDisk` and the footprint-name sweep
 (`tests/kicad/footprint-sweep.ts`, which now reads that export) resolve against. The prototype's own export, which
-`tests/kicad/footprint-pads.test.ts` and `tests/pcb/place-anchors.test.ts` read, is unchanged. Later registries (the round-trip
+`tests/kicad/footprint-pads.test.ts` and `integration/pcb/place-anchors.test.ts` read, is unchanged. Later registries (the round-trip
 test's `PROJECTS`, `docs/schematic/verdicts.md`, `boards/`) are added by the tasks that make their entries.
 
 Cost if wrong: a name that exists in both versions' libraries would resolve from whichever entry is listed last; the two
@@ -80,7 +80,7 @@ case, a space as `_`) in the block that owned the panel part: `power_jn_9v`; `by
 Their designators are J22 to J37 in page order (power, bypass, panel, io), after the fork's last, J21. Every part the bench keeps
 keeps its fork designator. The designators of the parts that left the board are retired and never reused: J3-J7 (DC jack, audio
 jacks), J12-J18 (footswitch headers and pads, expression and MIDI jacks), RV5-RV10 (pots) and SW1-SW8 (buttons, footswitches).
-`tests/circuits/h7-seed-bench-junctions.test.ts` holds this against the fork's map in
+`integration/circuits/h7-seed-bench-junctions.test.ts` holds this against the fork's map in
 `tests/fixtures/h7-seed-bench/fork-point/designators.json`. A junction is a connector with no MPN: its Value is the item name.
 
 Cost if wrong: none to the circuit; a lookup table if the owner wants the old numbers on the junctions.
@@ -212,7 +212,7 @@ How Task 6 implements it (the plan's interfaces, recorded here so the next task 
 - volumes: every volume judged as before. The `faces` check runs after `volumes` (its parts: R6 below). The input set binds
   `bench-frame` in `box`'s place. The render draws the bench view (outline, holes, the Seed's outline, volumes, courtyards) in
   place of the box view.
-- The box profile's results are held unchanged by `tests/pcb/mechanical-profile.test.ts` against the golden written before the
+- The box profile's results are held unchanged by `integration/pcb/mechanical-profile.test.ts` against the golden written before the
   change (`tests/fixtures/pcb/box-profile-golden/`).
 
 Implementer's additions (Task 6), not stated by the plan; the controller may confirm or overrule them:
@@ -242,7 +242,7 @@ How Task 6 applies it, with spec ruling 6's own exception: a part fitted in seed
 mounting; a part fitted only in another configuration is held when it is through-hole and may sit on either face when it is
 surface-mount (spec ruling 6: "the board codec's unfitted surface-mount footprints may go on either face, by room"). Surface-mount
 is read from the board: a footprint none of whose pads passes through the board (`tools/pcb/face-check.ts`). Test:
-`tests/pcb/face-check.test.ts`, "a through-hole part unfitted in seed-default but fitted in board-codec fails on B.Cu (R6)".
+`integration/pcb/face-check.test.ts`, "a through-hole part unfitted in seed-default but fitted in board-codec fails on B.Cu (R6)".
 
 Cost if wrong: if R6 means every part fitted anywhere, surface-mount included, the codec's surface-mount parts lose the freedom
 spec ruling 6 gives them, and the exception is one line to remove. A surface-mount footprint with a plated mounting hole reads as
@@ -412,7 +412,7 @@ annulus), centres 5.0 in from each edge at the four corners: MH1 top-left, MH2 t
 are board-only footprints (KiCad's "Not in schematic"), so parity and the model check do not count them as parts and the height
 check reports them as hardware. The footprint is KiCad's own `MountingHole:MountingHole_3.2mm_M3` copied byte for byte into the
 bench's project library as `h7_seed_bench:MountingHole_3.2mm_M3`, since the geometry writer takes a board-only footprint from a
-library the board declares; `tests/circuits/h7-seed-bench-geometry.test.ts` holds the copy equal to the installed file.
+library the board declares; `integration/circuits/h7-seed-bench-geometry.test.ts` holds the copy equal to the installed file.
 
 Amended at Task 8 fix round 1 (review I1): round each hole is the 7.0 mm washer keep-out of owner decision G312
 (`docs/standards/pcbway-fab-rules.md`, "Mounting holes": "no copper, part or silkscreen may sit under the washer"), a 32-gon
@@ -455,7 +455,7 @@ that is not monotone with the rest can be missed. The search refuses a verdict s
 CR-BENCH-OUTLINE-SEARCH, courtyard-area bound (Task 8 fix round 1, review I2; cut to what is still true)
 
 `outlineLowerBound` (`circuits/h7-seed-bench/layout/outline-size.ts`, `lowerBoundAreas`) is NOT the search's start; the ruling above
-names the bound in force. It is a weaker necessary condition, kept and re-measured by `tests/circuits/h7-seed-bench-geometry.test.ts`.
+names the bound in force. It is a weaker necessary condition, kept and re-measured by `integration/circuits/h7-seed-bench-geometry.test.ts`.
 Spec ruling 6 lets the board codec's unfitted surface-mount footprints go on either face, by room, so counting them as top-face
 area could overstate the minimum. The bound is therefore the larger of two necessary conditions: the top-face-only parts'
 courtyards must fit the top face (area / 108), and all parts' courtyards must fit both faces together (area / 216), rounded up to
@@ -714,7 +714,7 @@ changes (py_placer/placement/seeder.py, py_placer/place_seed.py, a new py_placer
   measured against the NEAREST such chip carrying its rail. decap_seat.py states the same four things by calling the grade's own
   functions: build_chip_list and _pads_are_collinear for the chips, and, for the distance (fix round 1, review M1),
   groups._centroid and build_chip_list on the parts at their current poses, then groups.decap_bbox_distance - the expression the
-  patch lifts, unchanged, out of decap_tethers so both call one function. tests/krt/placer-patches.test.ts holds the seeder's and
+  patch lifts, unchanged, out of decap_tethers so both call one function. integration/krt/placer-patches.test.ts holds the seeder's and
   the grade's distance equal cap by cap on a seeded board. The old
   stage 2.5 took pin owners from any placed 'U' part (seeder.py:1193), so a 3-pad regulator (U1, U2 on the bench) owned C5 or C7
   in every seed and the grade then measured them against U3.
@@ -752,7 +752,7 @@ is written HERE,"] the R33a STOP condition (a box criterion met before and faile
 toward its own criteria (decaps at 10 mm, the exclusive seed zone, the zone search at its own 0.25 clearance; no edge
 connectors, so edge-zones is inert).
 
-Tests: tests/krt/placer-patches.test.ts runs the real place_seed.py CLI on throwaway boards (tests/krt/placer_fixture.py through
+Tests: integration/krt/placer-patches.test.ts runs the real place_seed.py CLI on throwaway boards (tests/krt/placer_fixture.py through
 tests/krt/placer-probe.py) and the engine's own grade: on `decaps` (a SOIC chip whose one V3 pin carries an hf/bulk pair, a 3-pad
 regulator on the same rail in another zone, and 40 resistors packed round the chip) both caps are planned against U2, never U1,
 and graded within the limit, seeds 1-3; on `decap_miss` a cap whose own zone is far from every chip is named in decap_misses and
@@ -785,7 +785,7 @@ the band, with the 0.5 mm courtyard-to-edge seat of R31) is unchanged, and a con
 whole edge with the edge's other zoneless connectors. Not done: Z2 (a --repair pass) and Z3 (an edge-aware post-polish re-seat):
 a junction now starts in its zone, so the re-seat should not need to move one.
 What changes for the box (R33a): nothing. Its floorplan-intent.json declares no edge_connectors, so stage 1 seats nothing.
-Tests: tests/krt/placer-patches.test.ts `edge_zones`: J1 in the northern zone, J2 and J3 in the southern one, all on the west
+Tests: integration/krt/placer-patches.test.ts `edge_zones`: J1 in the northern zone, J2 and J3 in the southern one, all on the west
 edge with no edge_connector or zone_containment finding and J2-J3 at least 2 mm apart. Without the patch J2 graded 8.55 mm off
 its edge. Cost if wrong: connectors of one zone are spaced by the zone's length, not by the panel's mechanical layout, which is
 the zone author's to state; a zone shorter than its connectors is named, not fixed.
@@ -858,7 +858,7 @@ via-pad-bridge-floor, route-measured-reconcile) apply to every board that runs o
 CR-BENCH-ENGINE-* entries above recorded each patch as an engine ruling for the bench; none recorded the reach as a departure.
 Boards reached today, being every Makefile that includes make/pcb.mk: drafted/h7-seed-bench/h7-seed-bench,
 drafted/h7-seed-prototype/h7-seed-prototype (the box version) and circuits/pt2399-core (whose engine path
-tests/pcb/run-layout-from-placement.test.ts exercises), and every board added later. Every one of them passes --fab-overrides
+integration/pcb/run-layout-from-placement.test.ts exercises), and every board added later. Every one of them passes --fab-overrides
 (tools/pcb/run-layout.ts appends it on every route pass; pcb-board.json's fabFloor is required), so CR-BENCH-ENGINE-STRAPS'
 "no --fab-overrides" case does not arise for any of them (struck above).
 What it does to the box is UNMEASURED: R33a, the box comparison, is MEASURED-ABSENT (CR-BENCH-ENGINE-BOX-COMPARISON; both runs
@@ -1017,7 +1017,7 @@ never-rip set, and names a pad it then leaves untapped ("HANDS-OFF: pad ... left
 ripped: ..."); and a route blocked by hands-off copper says so ("HANDS-OFF: <net> is blocked here by hands-off net(s) ...",
 worded in fix round 4 (M2-2) for what a mid-run hint can know: it first read "... is walled in by ... and stays open where they
 block it", an outcome the line cannot know - 12 of the 20 nets it named on run-fix3 ended connected). Tests:
-tests/krt/route-hands-off-patch.test.ts runs the real route_planes.py and route.py on a throwaway board (a ground pad ringed by an
+integration/krt/route-hands-off-patch.test.ts runs the real route_planes.py and route.py on a throwaway board (a ground pad ringed by an
 already-routed net XRING, routed `--nets * !XRING`): XRING keeps all 7 segments and the HANDS-OFF line names it; measured on the
 engine without the patch, the join sub-run ripped XRING and the output kept 5 of its 7 segments.
 What changes for the box (R33a): nothing unless a run passes a "!" pattern; the runner's second pass does, on the box as on the
@@ -1040,7 +1040,7 @@ the 0.25 mm --fab-overrides floor. UPSTREAM, checked by `git show` only: v0.24.1
 line: the width is the config's when it has one, else the active tier's nominal track from fab_floors (the installed
 --fab-overrides value, 0.25 on both h7 boards; 0.127 on a 2-layer board with no overrides, exactly as before), and a bridge the
 pad or via cannot carry at the fab floor (fab_floor_for_param('track_width'), the floor the CLI installed) is not laid and is
-named ("Via->pad bridge NOT laid: ..."). No width is typed. Tests: tests/krt/route-hands-off-patch.test.ts calls the engine's own
+named ("Via->pad bridge NOT laid: ..."). No width is typed. Tests: integration/krt/route-hands-off-patch.test.ts calls the engine's own
 close_soft_joints under a 0.25 mm floor: a 1.0 mm pad gets a 0.25 mm bridge, a 0.2 mm pad gets none and a named line; measured
 on the engine without the patch, both got 0.127.
 What changes for the box (R33a): its approved route-fab-floor.txt sets the same 0.25 mm track, so a box run's bridges are held to
@@ -1114,7 +1114,7 @@ net THIS RUN ROUTED (corrected, review m-1: the call site's net_ids has already 
 applied, so a net in --nets that was connected when the run started and was skipped is not in it) with two or more pads, some copper and no pour of its own that check_net_connectivity (the function #293
 uses) finds open, and the final reconciliation enrols those not already in a bucket ("Measured-open backstop: ...
 enrolling"). Scope is the run's expanded --nets, so a "!"-negated net is never enrolled (R33d stands; R34a). Tests:
-tests/krt/route-measured-reconcile-patch.test.ts runs the engine on a throwaway board (an open net with copper is named;
+integration/krt/route-measured-reconcile-patch.test.ts runs the engine on a throwaway board (an open net with copper is named;
 a joined net, a copperless one, a pour-owning one, a one-pad one and an out-of-scope one are not); measured on the engine
 with the patch reversed, the probe fails with "ImportError: cannot import name 'measured_open_nets'". [REVIEW FIX ROUND,
 I-2: that alone tested a missing symbol, not the behaviour. tests/krt/reconcile-probe.py now runs route.py's own
@@ -1518,7 +1518,7 @@ HOW IT IS APPLIED (Task 10, G341 amendment; APPROVAL.md amendment of 2026-12-11)
 - h7-seed-bench.kicad_dru: the courtyard rule is now "courtyards touch, never overlap (G341)", courtyard_clearance
   min 0mm at error, generated by circuits/h7-seed-bench/layout/drc-rules.ts from the rules file. It no longer uses
   tools/pcb/courtyard-rule.ts's writer, which refuses a zero gap for pt2399-core's sake.
-  tests/circuits/h7-seed-bench-drc-rules.test.ts sets R11 and R12 side by side and reads KiCad DRC's own measured
+  integration/circuits/h7-seed-bench-drc-rules.test.ts sets R11 and R12 side by side and reads KiCad DRC's own measured
   gap. CORRECTED IN FIX ROUND 1 (this line first said "0.1 overlap fails, touching passes, a 0.01 overlap is not
   reported"; those figures were pcbnew bounding-box offsets, and DRC measures 0.1 more than the offset, 0.0 at -0.1 and
   below): MEASURED, at min 0 KiCad 10 fails courtyards whose gap it measures as 0.0000 (touching or overlapping) at
@@ -2028,9 +2028,9 @@ controller. It routes at the Default 0.3 mm.
 OTHER FIXES. zone-fit.ts refuses a resolved zone that is not four finite numbers (zoneRect), where it read a missing bound
 as 0 (M1). blocks/audio-in.ts and audio-out.ts no longer point at the deleted codec-path.ts (M4). run-closing.ts joins the
 R37k note without a leading separator and stops by name when the whole-board pass's project is missing too (M5).
-Two tests that failed after G343 for reasons outside the bench's behaviour: tests/pcb/pour-read-pads-back.test.ts read
+Two tests that failed after G343 for reasons outside the bench's behaviour: integration/pcb/pour-read-pads-back.test.ts read
 five codec footprints off the bench board, so it now reads them from a fixture (tests/fixtures/pcb/back-side-pads/, made
-from the board at 79604731 by make.py there); tests/pcb/size-search.test.ts held a typed first fit of 139.7, now 137.3
+from the board at 79604731 by make.py there); integration/pcb/size-search.test.ts held a typed first fit of 139.7, now 137.3
 and tied to OUTLINE_SIZE.
 
 CR-BENCH-ANCHOR-NANOMETRE (Task 10; the size search refused staging 270 x 108)
@@ -2048,8 +2048,8 @@ FIX. tools/pcb/kicad_nm.py: nm(mm) is the NEAREST integer nanometre, round(mm * 
 anchors and for parking. The read-back check is unchanged and still exact: a board coordinate is an integer nanometre
 count (pcbIUScale.IU_PER_MM = 1e6), the file states it in millimetres with six decimals, and a millimetre figure names
 exactly one count, the nearest. A figure that is not a whole count still lands on the nearest one and is refused at
-read-back. Tests that failed before the fix: tests/pcb/place-anchors.test.ts (an anchor at x 263.9 on the fixture)
-and tests/circuits/h7-seed-bench-anchor-poses.test.ts (every candidate the search derives, from the committed board and
+read-back. Tests that failed before the fix: integration/pcb/place-anchors.test.ts (an anchor at x 263.9 on the fixture)
+and integration/circuits/h7-seed-bench-anchor-poses.test.ts (every candidate the search derives, from the committed board and
 intent, written and read back exactly).
 
 NOT CHANGED, AND WHY. tools/pcb/update-from-schematic.py uses pcbnew.FromMM for the populate grid, so it has the same
@@ -2087,7 +2087,7 @@ The candidates ran from 140 mm (the first 5 mm step at or above the approved int
 The step bracket is 175 fails and 180 passes. Below 180 the failures are placement failures (grade and policy). From
 180 up, every failing seed fails on routing alone.
 
-tests/circuits/h7-seed-bench-geometry.test.ts reads size-search.json on every run. It holds OUTLINE_SIZE to the shortest
+integration/circuits/h7-seed-bench-geometry.test.ts reads size-search.json on every run. It holds OUTLINE_SIZE to the shortest
 passing record, checks that the next step down was run and failed, and checks that OUTLINE_SIZE.source quotes the
 record's passing seeds and the bracket. The committed board was rewritten at 180 x 108 with make pcb-geometry. J1, J2
 and J19 are locked at the 180 x 108 candidate's poses (CANDIDATE_INPUTS_FOR_SIZE).
@@ -2145,7 +2145,7 @@ is gitignored; runs/ is not touched.
 What it does NOT do: it does not remove the records of sizes it never probes. size-search.json is read whole and only a
 probed size's record is replaced, so after the new search it would hold the new search's records beside the old
 search's for sizes the new probe order skips (the old search probed 405, 270, 200, 180, 175, 170 and 165; the new one
-probes 405, then 280 if that passes). tests/circuits/h7-seed-bench-geometry.test.ts checks every record in that file as
+probes 405, then 280 if that passes). integration/circuits/h7-seed-bench-geometry.test.ts checks every record in that file as
 one search (monotone, bracketed), so a mixed file can fail it, or pass it while mixing two searches' verdicts.
 SETTLED BEFORE LAUNCH (controller ruling, fix round 1, review I-2): size-search.json and size-search-records/ were
 removed in commit e88863bb, so the search starts from no record. The old search's records are at 094c8be4, read through

@@ -13,7 +13,7 @@
  * THAN LEFT FOR SOMEBODY TO FIND.** `tools/stripboard/stop.ts` decides the same
  * six rules over a graded `BoardDump` for the fork-driven pipeline. This one
  * decides them over a `Candidate`, because `lib/stripboard/` **may not import
- * from `tools/`** - `tests/stripboard/model/no-fork.test.ts` enforces that over
+ * from `tools/`** - `integration/stripboard/model/no-fork.test.ts` enforces that over
  * the whole import closure - and the core scores candidates it has never
  * exported. The arithmetic of each rule is transcribed from that module
  * deliberately and the differences are enumerated below; which of the two

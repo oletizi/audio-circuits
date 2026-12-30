@@ -1,0 +1,154 @@
+{
+  "id": "bjt-2n3904-to-92-onsemi-bu",
+  "kind": "bjt",
+  "description": "2N3904 general-purpose NPN transistor, TO-92 (lead-formed, bulk bag), onsemi 2N3904BU, emitter-base-collector pinout",
+  "manufacturer": "onsemi",
+  "mpn": "2N3904BU",
+  "specs": {
+    "volts": 40,
+    "watts": 0.625,
+    "package": "TO-92",
+    "pinout": [
+      "emitter",
+      "base",
+      "collector"
+    ],
+    "device": "2N3904"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
+      "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), ORDERING INFORMATION table (page 6): '2N3904BU  TO-92-3 LF (Pb-Free)  10000 Units / Bulk Bag'. Digi-Key Product Information API, 2026-12-27: exact match for 2N3904BU (onsemi), Digi-Key 2N3904FS-ND, packaging Bulk."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
+      "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), title '2N3904' and ORDERING INFORMATION table: 2N3904BU is the bulk-bag order code of the 2N3904."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
+      "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), MAXIMUM RATINGS table: VCEO Collector-Emitter Voltage 40 V."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
+      "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), THERMAL CHARACTERISTICS table: PD Total Device Dissipation 625 mW."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
+      "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), page 1: 'TO-92 3  CASE 135AN' and 'TO-92 3 LEADFORMED CASE 135AR'; the ordering table gives 2N3904BU as 'TO-92-3 LF'; page 8 drawing CASE 135AR (ISSUE O) dimensions the lead-to-lead spacing 2.40 to 2.80 mm (nominal 0.1 in) with leads 0.36 to 0.56 mm wide and a straight 10.50 to 13.00 mm run, a 2.54 mm TO-92 inline pattern. Digi-Key Product Information API, 2026-12-27: 'Package / Case: TO-226-3, TO-92-3 (TO-226AA)'."
+    },
+    {
+      "spec": "pinout",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
+      "note": "onsemi 2N3904/D (October 2024, Rev. 3, fetched 2026-12-27), page 1 marking diagram: '1: Emitter  2: Base  3: Collector', i.e. emitter, base, collector reading pin 1 to pin 3 - the footprint's order."
+    }
+  ],
+  "why": "onsemi's 2N3904BU is the bulk-bag order code of the same 2N3904 device (tier 1: specs.device equals the envelope's named device), a second source beside Diotec's bare 2N3904. Same E-B-C pinout per onsemi's own datasheet. About 0.118 USD at 100 at Digi-Key (stock 247161) against 0.054 for the Diotec part. Mouser's source was added on 2026-12-27 with `bun run parts source` after its daily cap reset. The TA, TAR, TF and TFR ammo and reel packings of the same device were not written: they are tape forms and a bulk-priced hobby order wants the bulk bag.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/onsemi/2N3904BU/1413",
+      "sku": "2N3904FS-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.31
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.189
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.118
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.08682
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.07672
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.0682
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.05896
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.05323
+        },
+        {
+          "quantity": 50000,
+          "unitPrice": 0.0432
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/onsemi/2N3904BU?qs=or4AE2qAS%252Bd0Jdpn%2F8ktKg%3D%3D",
+      "sku": "512-2N3904BU",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.29
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.179
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.112
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.082
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.065
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.056
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.05
+        },
+        {
+          "quantity": 30000,
+          "unitPrice": 0.04
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 3803 In Stock"
+      }
+    }
+  ]
+}

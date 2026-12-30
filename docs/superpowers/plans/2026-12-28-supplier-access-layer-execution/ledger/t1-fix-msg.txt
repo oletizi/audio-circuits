@@ -1,0 +1,4 @@
+Access layer: refuse before sending on a mid-session store error; hold the site queue during a rate backoff
+
+The wrap factory now checks for a reported store error first (cache-manager swallows a failed read and calls it).
+authorise runs first, then one queue slot holds the p-retry, so a backoff holds that site's queue.

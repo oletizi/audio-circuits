@@ -17,6 +17,7 @@
  */
 import type { BomLine } from "./types.ts"
 import type { CatalogEntry, Specs } from "./catalog.ts"
+import type { Allowance } from "./board-bom.ts"
 
 export interface Misfit {
   readonly field: string
@@ -26,7 +27,7 @@ export interface Misfit {
 
 const NOT_STATED = "not stated"
 
-function foundText(value: number | string | undefined): string {
+function foundText(value: number | string | boolean | undefined): string {
   return value === undefined ? NOT_STATED : String(value)
 }
 
@@ -34,12 +35,27 @@ function foundText(value: number | string | undefined): string {
  * misfit) when the line does not need this field at all. */
 function checkEqual(
   field: string,
-  needed: number | string | undefined,
-  found: number | string | undefined,
+  needed: number | string | boolean | undefined,
+  found: number | string | boolean | undefined,
 ): Misfit | undefined {
   if (needed === undefined) return undefined
   if (found === needed) return undefined
   return { field, needed: String(needed), found: foundText(found) }
+}
+
+/**
+ * How far a catalog lead spacing may differ from the footprint's pitch and still be the
+ * same hole pattern. Datasheets state pitch in inches (2.54 mm = 0.1 in) where KiCad's
+ * metric footprints name 2.50 mm: both describe the same two holes, and a 0.04 mm
+ * difference is far inside a plated hole's clearance around the lead. A difference a
+ * lead would actually have to be bent to meet (2.60 against 2.50) stays a misfit.
+ */
+export const LEAD_SPACING_TOLERANCE_MM = 0.05
+
+/** Equality within LEAD_SPACING_TOLERANCE_MM, for a lead spacing. Unstated is a misfit. */
+function checkLeadSpacing(needed: number, found: number | undefined): Misfit | undefined {
+  if (found !== undefined && Math.abs(found - needed) <= LEAD_SPACING_TOLERANCE_MM) return undefined
+  return { field: "leadSpacingMm", needed: String(needed), found: foundText(found) }
 }
 
 function checkAtLeast(field: string, needed: number | undefined, found: number | undefined): Misfit | undefined {
@@ -48,9 +64,55 @@ function checkAtLeast(field: string, needed: number | undefined, found: number |
   return { field, needed: `>= ${needed}`, found: foundText(found) }
 }
 
-function checkAtMost(field: string, needed: number, found: number | undefined): Misfit | undefined {
+function checkAtMost(field: string, needed: number, found: number | undefined, note = ""): Misfit | undefined {
   if (found !== undefined && found <= needed) return undefined
-  return { field, needed: `<= ${needed}`, found: foundText(found) }
+  return { field, needed: `<= ${needed}${note}`, found: foundText(found) }
+}
+
+/** The body diameter a capacitor line accepts: the footprint's D, or the board's measured
+ * allowance for that line when it has one (tools/bom/board-bom.ts `Allowance`). */
+function checkBodyDiameter(
+  maxDiameterMm: number, allowance: Allowance | undefined, found: number | undefined,
+): Misfit | undefined {
+  if (allowance === undefined) return checkAtMost("diameterMm", maxDiameterMm, found)
+  return checkAtMost("diameterMm", allowance.diameterMm, found, " (bom.json allowance)")
+}
+
+/**
+ * Refuses an allowance that cannot mean anything for its line: one on a footprint that
+ * states no body diameter (only the capacitor bodies do), or one not larger than the
+ * footprint's D, which would allow nothing the footprint does not already. `where` names
+ * the bom.json in the refusal.
+ */
+export function checkAllowance(line: BomLine, allowance: Allowance, where: string): void {
+  const what = `${where}: allowances["${line.key}"]`
+  const footprintMm = footprintBodyDiameterMm(line)
+  if (footprintMm === undefined) {
+    throw new Error(
+      `${what} is for a footprint of kind ${line.physical.kind}, which states no body diameter for an allowance ` +
+        "to widen. Remove the allowance: only a capacitor body (radial or disc) is checked against a diameter.",
+    )
+  }
+  if (!(allowance.diameterMm > footprintMm)) {
+    throw new Error(
+      `${what}.diameterMm (${allowance.diameterMm}) is not larger than the footprint's body diameter ` +
+        `(${footprintMm} mm), so it would allow nothing. Remove it, or state the larger ` +
+        "diameter the layout was measured to have room for.",
+    )
+  }
+}
+
+/** The footprint's body diameter `D` where the line's footprint states one (the capacitor
+ * bodies), else undefined: the only lines a body allowance can apply to. */
+export function footprintBodyDiameterMm(line: BomLine): number | undefined {
+  const physical = line.physical
+  if (
+    physical.kind === "radial-electrolytic" || physical.kind === "disc-capacitor" ||
+    physical.kind === "radial-capacitor"
+  ) {
+    return physical.maxDiameterMm
+  }
+  return undefined
 }
 
 function checkPinout(needed: readonly string[], found: readonly string[] | undefined): Misfit | undefined {
@@ -63,18 +125,21 @@ function checkPinout(needed: readonly string[], found: readonly string[] | undef
 /** The checks that depend on which footprint the line's `physical` facts describe -
  * axial resistor, radial electrolytic, TO-92, trimmer, pin header. A panel pot has no
  * physical-specific check of its own: it is a value-and-taper-only purchase. */
-function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
+function physicalMisfits(line: BomLine, specs: Specs, allowance: Allowance | undefined): readonly Misfit[] {
   const physical = line.physical
   const misfits: Misfit[] = []
   const push = (misfit: Misfit | undefined): void => {
     if (misfit !== undefined) misfits.push(misfit)
   }
 
-  if (physical.kind === "axial-resistor") {
+  if (physical.kind === "axial-resistor" || physical.kind === "axial-diode") {
     // Only the body decides whether an axial part fits: its leads are bent to the
     // footprint's pitch on the bench, so no datasheet states a lead spacing to check.
     push(checkEqual("package", physical.body, specs.package))
-  } else if (physical.kind === "radial-electrolytic" || physical.kind === "disc-capacitor") {
+  } else if (
+    physical.kind === "radial-electrolytic" || physical.kind === "disc-capacitor" ||
+    physical.kind === "radial-capacitor"
+  ) {
     // The same two checks for both capacitor bodies, because the same two dimensions are
     // what a datasheet and a footprint both state: the body must fit the footprint's
     // across-the-leads extent, and the leads must land on its pitch. The disc family's
@@ -82,14 +147,31 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
     // and a needed spec an entry does not state is a misfit, so inventing the field
     // would make every existing capacitor entry stop fitting. tools/bom/types.ts's
     // `disc-capacitor` comment carries the reasoning.
-    push(checkAtMost("diameterMm", physical.maxDiameterMm, specs.diameterMm))
-    push(checkEqual("leadSpacingMm", physical.leadSpacingMm, specs.leadSpacingMm))
+    // A body over D fits only under the board's measured allowance for this line.
+    push(checkBodyDiameter(physical.maxDiameterMm, allowance, specs.diameterMm))
+    push(checkLeadSpacing(physical.leadSpacingMm, specs.leadSpacingMm))
+    // Polarity, both ways: the footprint says which. A polarised electrolytic on a
+    // non-polarised footprint (C_Radial, C_Disc) is reverse-biased whenever the signal swings
+    // the other way; a non-polarised part on a CP_Radial footprint is not what the circuit
+    // was drawn for. Unstated is a misfit, like every other needed spec.
+    push(checkEqual("polarised", physical.kind === "radial-electrolytic", specs.polarised))
   } else if (physical.kind === "to92") {
     push(checkEqual("package", "TO-92", specs.package))
     push(checkPinout(physical.pinOrder, specs.pinout))
+  } else if (physical.kind === "to92-no-pinout") {
+    // The package; which device it is, and so its pinout, is the position's envelope
+    // (tools/bom/requirement-fit.ts).
+    push(checkEqual("package", "TO-92", specs.package))
+  } else if (physical.kind === "to220") {
+    push(checkEqual("package", "TO-220", specs.package))
+    push(checkEqual("pins", physical.pins, specs.pins))
   } else if (physical.kind === "trimmer") {
     push(checkEqual("package", physical.package, specs.package))
-  } else if (physical.kind === "pin-header") {
+  } else if (physical.kind === "pin-header" || physical.kind === "socket-strip") {
+    // The package tells a male header from a female socket strip, and the rows tell a 2x02
+    // from a 1x04 - both have the same total pin count and pitch.
+    push(checkEqual("package", physical.kind, specs.package))
+    push(checkEqual("rows", physical.rows, specs.rows))
     push(checkEqual("pins", physical.pins, specs.pins))
     push(checkEqual("pitchMm", physical.pitchMm, specs.pitchMm))
   } else if (physical.kind === "dip") {
@@ -98,23 +180,27 @@ function physicalMisfits(line: BomLine, specs: Specs): readonly Misfit[] {
     push(checkEqual("pitchMm", physical.pitchMm, specs.pitchMm))
   }
   // physical.kind === "panel-pot": value and taper only, checked below regardless of
-  // physical kind - nothing further to check here.
+  // physical kind - nothing further to check here. "test-loop" and "module": the footprint
+  // fixes no part, so which part it is belongs to the position's envelope
+  // (tools/bom/requirement-fit.ts), and nothing physical is checked here.
 
   return misfits
 }
 
 /**
- * Every way a catalog entry fails to fit a derived line. A wrong kind yields exactly
- * one misfit (see the module comment); otherwise every applicable field is checked,
- * so a caller sees every mismatch at once rather than one per run.
+ * Every way a catalog entry fails to fit a derived line's value, ratings and footprint. A wrong
+ * kind yields exactly one misfit (see the module comment); otherwise every applicable field is
+ * checked, so a caller sees every mismatch at once rather than one per run. Which part a
+ * position may take - its role or envelope - is checked on top of this by
+ * tools/bom/requirement-fit.ts `requiredMisfits`.
+ *
+ * `allowance`: the board's measured body allowance for this line, if bom.json has one - it is
+ * validated against the line by `checkAllowance` (tools/bom/report.ts calls it for every one).
  */
-const TYPE_BINDING_KINDS: ReadonlySet<string> = new Set(["bjt", "diode", "opamp", "ic"])
-
-export function misfits(line: BomLine, entry: CatalogEntry): readonly Misfit[] {
+export function misfits(line: BomLine, entry: CatalogEntry, allowance?: Allowance): readonly Misfit[] {
   if (entry.kind !== line.kind) {
     return [{ field: "kind", needed: line.kind, found: entry.kind }]
   }
-
   const specs = entry.specs
   const result: Misfit[] = []
   const push = (misfit: Misfit | undefined): void => {
@@ -123,17 +209,13 @@ export function misfits(line: BomLine, entry: CatalogEntry): readonly Misfit[] {
 
   push(checkEqual("ohms", line.ohms, specs.ohms))
   push(checkEqual("farads", line.farads, specs.farads))
+  push(checkEqual("henries", line.henries, specs.henries))
   push(checkEqual("taper", line.taper, specs.taper))
-  // The circuit's part type is binding only where it IS the part's identity - an active
-  // device, whose type fixes its behaviour. It is compared with the entry's `specs.type`
-  // (datasheet-evidenced), never with `entry.mpn`: the mpn is the real order code, which
-  // carries packing and grade suffixes (2N3904BU, TL072CP) the type does not. On a passive
-  // (resistor, capacitor, trimmer) the part type names the footprint family the layout was
-  // drawn for, which the value, rating and physical checks already cover.
-  if (TYPE_BINDING_KINDS.has(line.kind)) push(checkEqual("type", line.partType, specs.type))
+  push(checkEqual("poles", line.poles, specs.poles))
+  push(checkEqual("throws", line.throws, specs.throws))
   push(checkAtLeast("volts", line.minVolts, specs.volts))
   push(checkAtLeast("watts", line.minWatts, specs.watts))
-  result.push(...physicalMisfits(line, specs))
+  result.push(...physicalMisfits(line, specs, allowance))
 
   return result
 }

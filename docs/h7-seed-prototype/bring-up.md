@@ -114,7 +114,7 @@ has no default (`circuits/h7-platform/pedal-population.ts:13`).
 
 (Designators copied from `DESIGNATORS`, `panel_rv_pos<n>`, `panel_sw_btn<n>`, `panel_r_pu<n>`.) The other parts
 at each position are fitted either way. The board test fits all 64 combinations in both configurations
-(`CONTROL_FIT_COMBINATIONS`, `tests/circuits/h7-seed-prototype.test.ts`).
+(`CONTROL_FIT_COMBINATIONS`, `integration/circuits/h7-seed-prototype.test.ts`).
 
 ## 4. Checks before soldering certain parts
 

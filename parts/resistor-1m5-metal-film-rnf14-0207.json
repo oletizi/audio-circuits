@@ -1,0 +1,122 @@
+{
+  "id": "resistor-1m5-metal-film-rnf14-0207",
+  "kind": "resistor",
+  "description": "1.5M ohm, 1%, 1/4 W metal-film axial resistor, Stackpole RNF14FTD1M50 (2.35 x 6.35 mm body)",
+  "manufacturer": "Stackpole Electronics",
+  "mpn": "RNF14FTD1M50",
+  "specs": {
+    "ohms": 1500000,
+    "tolerancePercent": 1,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.35
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/SEI-Stackpole/RNF14FTD1M50?qs=FESYatJ8odJqT9fzZs1Dbg%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for RNF14FTD1M50 (SEI Stackpole / Stackpole Electronics Inc), 'RES 1.5M OHM 1% 1/4W AXIAL', metal film, 100 ppm."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RNF14FTD1M50/1709706",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Resistance: 1.5 MOhms'; the order code's 1M50. Stackpole's datasheet (SEI-RNF_RNMF.pdf, via Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RNF14FTD1M50/1709706",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Tolerance: +-1%'; the order code's F. Mouser description '1.5 Mohm, 1%, 100 ppm'. Stackpole's datasheet (SEI-RNF_RNMF.pdf, via Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RNF14FTD1M50/1709706",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Power (Watts): 0.25W, 1/4W'. Stackpole's datasheet (SEI-RNF_RNMF.pdf, via Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RNF14FTD1M50/1709706",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Package / Case: Axial', 'Size / Dimension: 0.093 in Dia x 0.250 in L (2.35mm x 6.35mm)' - the 0207 body of the R_Axial_DIN0207_L6.3mm_D2.5mm footprint name (L 6.3 mm, D 2.5 mm; 0.05 mm over in length like the Yageo MFR-25). Stackpole's datasheet (SEI-RNF_RNMF.pdf, via Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RNF14FTD1M50/1709706",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Size / Dimension: 2.35mm x 6.35mm' - body diameter 2.35 mm. Stackpole's datasheet (SEI-RNF_RNMF.pdf, via Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "Stackpole RNF14FTD1M50: a 1% 100 ppm 1/4 W metal-film axial resistor of 1.5M ohm for the divider's top leg (audio-precision, 1 % stated). Digi-Key cut tape is 0.0285 USD at 100 against 0.0383 for the KOA part. The Mouser source is written as the tool saw it: the cut-tape quantities are not offered there (a 5000 reel only, stock 0), so Mouser does not qualify. The leads are bent to the footprint's 10.16 mm pitch on the bench. Specs rest on the suppliers' stated parameters because Stackpole's datasheet was not readable.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/SEI-Stackpole/RNF14FTD1M50?qs=FESYatJ8odJqT9fzZs1Dbg%3D%3D",
+      "sku": "708-RNF14FTD1M50",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 5000,
+          "unitPrice": 0.016
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.014
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "unknown",
+        "stocking": "unknown",
+        "text": "Availability: None",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RNF14FTD1M50/1709706",
+      "sku": "RNF14FTD1M50CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.044
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0368
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0324
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0285
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02416
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.02146
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01916
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

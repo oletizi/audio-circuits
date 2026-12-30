@@ -8,14 +8,14 @@
  *    tools/pcb/courtyard-rule.ts's text; that writer refuses a zero gap because for pt2399-core a zero there would be a
  *    spacing nobody ruled, so the bench writes its own rule, under its own name, from the same field. KiCad's built-in
  *    courtyards_overlap check asks the same at min 0; the rule is written anyway so the approved figure is stated in the
- *    file the run binds. MEASURED (tests/circuits/h7-seed-bench-drc-rules.test.ts): KiCad 10 fails a gap it measures as
+ *    file the run binds. MEASURED (integration/circuits/h7-seed-bench-drc-rules.test.ts): KiCad 10 fails a gap it measures as
  *    0.0000, touching included, and passes 0.05, so DRC holds a positive gap; raised to 1 mm in a scratch copy the rule
  *    is quoted by name in every finding, which shows it is the rule KiCad applies.
  * 2. G312's "no copper, part or silkscreen may sit under the washer" (docs/standards/pcbway-fab-rules.md), for the
  *    silkscreen, which the washer rule areas do not cover: silkscreen at least (envelope - hole) / 2 from each mounting
  *    hole's NPTH pad, (7.0 - 3.2) / 2 = 1.9 from anchors.mounting_holes, so none reaches inside the 3.5 washer radius.
  *    KiCad reports it as silk_over_copper naming this rule. The condition takes every NPTH pad, and the board's only
- *    NPTH pads are the four mounting holes (tests/circuits/h7-seed-bench-drc-rules.test.ts holds that, and shows the
+ *    NPTH pads are the four mounting holes (integration/circuits/h7-seed-bench-drc-rules.test.ts holds that, and shows the
  *    rule firing on a fixture and silent clear of the washer).
  *
  * 3. G339, the owner's "You should use standard footprints": copper inside ONE standard footprint is judged by that

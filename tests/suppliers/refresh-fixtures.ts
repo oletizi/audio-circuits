@@ -8,6 +8,9 @@ import path from "node:path"
 import type { SupplierClients } from "../../tools/suppliers/refresh.ts"
 import type { SupplierClient, SupplierName, SupplierOffer } from "../../tools/suppliers/types.ts"
 
+/** The date a refresh runs on: what every refreshed source's `checked` and status `seen` are. */
+export const REFRESH_TODAY = (): string => "2026-12-27"
+
 export function tmpCatalogDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "parts-refresh-test-"))
 }
@@ -60,7 +63,7 @@ export function offer(overrides: Partial<SupplierOffer> = {}): SupplierOffer {
       { quantity: 100, unitPrice: 0.05 },
     ],
     parameters: {},
-    fetched: "2026-10-01",
+    status: { lifecycle: "active", stocking: "normally-stocked", text: "Availability: 100 In Stock" },
     ...overrides,
   }
 }

@@ -26,7 +26,7 @@ import { defaultPrintGuidePdf } from "../../tools/guide/print-pdf.ts"
  * as lib/kicad/netlist.ts's `KICAD_CLI` duplicates the `KICAD_CLI ?=` default
  * in the same makefile: a constant
  * shared between make and TypeScript is not possible, so keep the two in
- * sync by hand - `tests/kicad/install.test.ts` checks they agree. What
+ * sync by hand - `integration/kicad/install.test.ts` checks they agree. What
  * changed (`docs/known-gaps.md` **G169**) is that the default itself is now
  * a per-platform candidate list (`./browser-install.ts`), not a bare macOS
  * literal. The `HTML_TO_PDF` env var overrides both.
@@ -155,4 +155,4 @@ test("the real converter prints a multi-page PDF from a page with the guide's pr
   // the flags it exists to check, on the machine where it matters most. 60s is what
   // the other subprocess-driving tests in this directory use (./merge-pdf.test.ts's three
   // real-merge-tool tests).
-}, 60_000)
+})

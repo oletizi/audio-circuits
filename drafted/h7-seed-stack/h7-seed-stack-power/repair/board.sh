@@ -1,0 +1,32 @@
+# The h7-seed-stack-power board's names and recorded sha256s, read by `replay.sh` beside this file and by
+# `drafted/h7-seed-stack/tools/author.sh`. Sourced, never run. The steps are `drafted/h7-seed-stack/tools/board-repair.sh`.
+board=h7-seed-stack-power
+builder=h7SeedStackPower
+module_rel=circuits/h7-seed-stack/drawing/power.ts
+# The network's blocks, in its order.
+BLOCKS="power bus"
+# Two nets are homed on the root in pwr-flag-homes.ts (GND, VIN_9V), so the root carries two PWR_FLAGs.
+NFLAGS=2
+
+# The drafts make draw writes. power's is this board's own (the bench's power block less J22, so not the bench's draft);
+# bus's is the bus draft every stack board shares (drafted/h7-seed-stack/bus-page/README.md).
+draft_sha() {
+  case "$1" in
+    power) echo 0e1b10e657d756d39da388182a3f2ec5831a73e23e58ab9724caa091d71648bb ;;
+    bus) echo c75a41015e134e354dc2411798fed16043b74e20a5e911d6917655e0ed428577 ;;
+    *) fail "no draft sha256 recorded for block $1" ;;
+  esac
+}
+page_sha() {
+  case "$1" in
+    power) echo 9743ba38317d9bb6754193c4148ca881fa36eae8e3e7389b148002684c109861 ;;
+    bus) echo 00d48ec827809fae639527fa7a5bd49c0b1173ebb487ff1cf57d56a15ee40d4a ;;
+    *) fail "no page sha256 recorded for block $1" ;;
+  esac
+}
+ROOT_BLANK=f570a2c8f3a55c3ca418181021d231555af0e6f3f3522fc6576b2fc411fefbf0
+ROOT=da59ded9929540095fbc3680eedf48a707f20d6a488876754cc150da5626afdb
+PRO=ddb107542f6444318219ab7b04efd455553233cc14e33ba2c8c1e69114fc9fda
+# The .kicad_pro with the board's settings (plan 4 Task 3), from drafted/h7-seed-stack/tools/board-settings.ts.
+settings_board=power
+BOARD_PRO=f6dfe4ee12fdd8f191fd52ff693d0917d33a725f91cb85da64b01171d07b3c4e

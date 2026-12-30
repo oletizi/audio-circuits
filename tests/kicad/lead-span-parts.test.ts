@@ -22,9 +22,10 @@
  * **THIS FILE DOES NOT CLOSE THE GAP - IT PINS IT.** No lead length is invented
  * here: closing it means reading the MFR-25's own figure off its datasheet. What
  * this file forecloses is the gap WIDENING in silence, which is what happened the
- * first time. `DIVERGENT` below is the one recorded mismatch with its reason, and
- * a tenth part file naming a manufacturer the span table has not heard of fails
- * the second test by name rather than being absorbed.
+ * first time. `DIVERGENT` below records each mismatched catalogue series with its
+ * reason (five for 0207 since the h7 Seed stack's parts list), and a part file
+ * naming a manufacturer or series the span table has not heard of fails the
+ * second test by name rather than being absorbed.
  *
  * **ITS OWN FILE** because `./lead-span.test.ts` is at 469 lines against this
  * repository's 300-500 ceiling, and because the seam is real: that file checks
@@ -107,27 +108,167 @@ const PACKAGE_FOOTPRINTS: ReadonlyMap<string, string> = new Map([
  * catalogue manufacturer as well, and a change to either side fails by name.
  */
 interface RecordedDivergence {
-  /** The manufacturer `parts/*.json` buys for this package. */
+  /** The manufacturer `parts/*.json` buys for this package, exactly as the part file names it. */
   readonly catalogue: string
-  /** The manufacturer `LEAD_SPANS` records the geometry of. */
+  /** The series the catalogue part belongs to: its mpn must START with this. A manufacturer alone
+   * would let a second series from the same maker be absorbed by an entry written for the first -
+   * the same widening the two-sided naming above exists to prevent, one level down. */
+  readonly series: string
+  /** The part `LEAD_SPANS` records the geometry of (a substring of its `geometry.mpn`). */
   readonly recorded: string
   readonly why: string
 }
 
-const DIVERGENT: ReadonlyMap<string, RecordedDivergence> = new Map([
+/**
+ * ONE ENTRY PER CATALOGUE SERIES. Until Task 7 of the plan "Parts lists for every board" the
+ * 0207 package had one divergent series (Yageo MFR-25); that plan's h7 Seed stack research
+ * added the model's own order codes for three values the MFR-25 does not cover or is not:
+ * a 0 ohm jumper (Yageo ZOR-25) and the 10M and 22M high-ohmic parts (Vishay VR25). Each is
+ * recorded with its own datasheet's body figures, and none records a lead length: no lead
+ * length is invented here, as for the MFR-25. Task 7b (the owner's ruling G381) added two more:
+ * a 0.6 W Vishay MBB0207 - the span table's own series, but taped - and a 1 W Vishay Dale CPF1.
+ * Task 7c (the owner's ruling G382) replaced the CPF1 with a 5 % 1 W Vishay PR01, and the CPF1
+ * record went with its part file.
+ */
+const DIVERGENT: ReadonlyMap<string, readonly RecordedDivergence[]> = new Map([
   [
     "0207",
-    {
-      catalogue: "Yageo",
-      recorded: "Vishay",
-      why:
-        "The span table records Vishay MBB/SMA 0207's dimensions as a conservative stand-in. " +
-        "The FLOOR is unaffected - the MFR-25's worst-case body gives the same five holes - but " +
-        "the 16-hole CEILING is TOOL_MAX_SPAN_HOLES clamping a 28mm Vishay lead, and the Yageo " +
-        "part's lead length is recorded nowhere. See MBB0207's comment in lib/kicad/lead-span.ts.",
-    },
+    [
+      {
+        catalogue: "Yageo",
+        series: "MFR-25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The span table records Vishay MBB/SMA 0207's dimensions as a conservative stand-in. " +
+          "The FLOOR is unaffected - the MFR-25's worst-case body gives the same five holes - but " +
+          "the 16-hole CEILING is TOOL_MAX_SPAN_HOLES clamping a 28mm Vishay lead, and the Yageo " +
+          "part's lead length is recorded nowhere. See MBB0207's comment in lib/kicad/lead-span.ts.",
+      },
+      {
+        catalogue: "Yageo",
+        series: "ZOR-25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0 ohm jumper the power board's links order (parts/resistor-0r-jumper-zor-25-0207.json). " +
+          "Yageo ZOR datasheet (April 1, 2024 V.2) Dimensions table: ZOR-25 L = 6.3 +- 0.5mm, dia = " +
+          "2.3 +- 0.3mm. The FLOOR does not move: worst-case body 6.8 + 2 x 0.8 = 8.4mm, 4 steps, 5 " +
+          "holes, as for the MFR-25. Its worst-case diameter, 2.6mm, is 0.1mm over MBB/SMA's 2.5mm. " +
+          "The part is taped (52 in the order code, a 52.4mm tape per the catalogue entry) and its " +
+          "lead length is recorded nowhere, so the 28mm-lead ceiling is unverified for it.",
+      },
+      {
+        catalogue: "Vishay / BC Components",
+        series: "VR25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 10M and 22M high-ohmic resistors (parts/resistor-10m-metal-glaze-0207-vr25.json, " +
+          "parts/resistor-22m-metal-film-vr25-0207.json): same maker, different series from the one " +
+          "the span table records. Vishay VR25/VR37/VR68 datasheet (doc 28907, Rev. 03-Jun-2025) " +
+          "DIMENSIONS table: VR25 L1 max 6.5mm, D max 2.5mm, DIN size 0207 - the MBB/SMA body's own " +
+          "figures, so the FLOOR does not move (6.5 + 2 x 0.8 = 8.1mm, 5 holes). The entries record " +
+          "no lead length and the order code's A1 packaging is ammo tape, which MBB0207's own " +
+          "leadLengthBasis says its 28mm untaped lead does not cover, so the ceiling is unverified.",
+      },
+      {
+        catalogue: "Vishay Beyschlag",
+        series: "MBB0207",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0.6 W 100 ohm R35/R43 on audio-out (parts/resistor-100r-metal-film-600mw-0207-mbb.json, " +
+          "G381). The span table's OWN series and body (doc 28766 p. 13: Dmax 2.5mm, Lmax 6.5mm), so " +
+          "the FLOOR is the recorded one; it diverges in packaging only: the order code's RP is " +
+          "taped on a reel (53mm tape, doc 28766 p. 6), which MBB0207's own leadLengthBasis says its " +
+          "28mm untaped lead does not cover, so the ceiling is unverified for it.",
+      },
+      {
+        catalogue: "Vishay / BC Components",
+        series: "PR01",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 1 W 10 ohm R127 on io (parts/resistor-10r-metal-film-1w-0207-pr01.json, G381 and G382). " +
+          "Vishay BCcomponents PR01/PR02/PR03 datasheet (doc 28729, rev. 08-Jul-2025) DIMENSIONS, " +
+          "straight lead type: PR01 D max 2.5mm, L1 max 6.5mm, L2 max 8.0mm, DIN size 0207. The FLOOR " +
+          "does not move even at L2: 8.0 + 2 x 0.8 = 9.6mm, 4 steps, 5 holes; D max 2.5mm is MBB/SMA's " +
+          "own. The order code's R5 is a 52mm taped reel pack and the entry records no lead length, so " +
+          "the 28mm-lead ceiling is unverified.",
+      },
+      {
+        catalogue: "Yageo",
+        series: "CFR-25",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The carbon-film 5 percent second sources (parts/resistor-*-carbon-film-cfr-25jb-0207.json " +
+          "and ...-cfr-25jr-0207.json). Yageo CFR series datasheet (V.3, 3 Apr 2024) DIMENSIONS table, " +
+          "row CFR-25: L 6.3 +- 0.5mm, D 2.4 +- 0.2mm. The FLOOR does not move: worst-case body 6.8 + " +
+          "2 x 0.8 = 8.4mm, 5 holes, as for the MFR-25; worst-case D 2.6mm is 0.1mm over MBB/SMA's " +
+          "2.5mm. The entries record no lead length (the 52 in the order code is a taped pack), so the " +
+          "28mm-lead ceiling is unverified for them.",
+      },
+      {
+        catalogue: "Yageo",
+        series: "MF0207",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0.6 W 100 ohm second sources (parts/resistor-100r-metal-film-600mw-0207-mf0-fre52.json " +
+          "and ...-mf0-fte52.json). Yageo MF0 datasheet (V.4, 13-Jan-2026) Dimensions: MF0207 L 6.3 +- " +
+          "0.5mm, D 2.4 +- 0.2mm. The FLOOR does not move: 6.8 + 2 x 0.8 = 8.4mm, 5 holes; worst-case " +
+          "D 2.6mm is 0.1mm over MBB/SMA's 2.5mm. The entries record no lead length and the 52 order " +
+          "code is taped, so the 28mm-lead ceiling is unverified.",
+      },
+      {
+        catalogue: "Yageo",
+        series: "FMP100",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 1 W 10 ohm second sources (parts/resistor-10r-metal-film-1w-0207-fmp100-jr52.json and " +
+          "...-fmp100-jt52.json). Yageo FMP series datasheet (V.9, 13 Jan 2026) DIMENSIONS table, row " +
+          "FMP100: L 6.3 +- 0.5mm, D 2.4 +- 0.2mm. The FLOOR does not move: 6.8 + 2 x 0.8 = 8.4mm, 5 " +
+          "holes; worst-case D 2.6mm is 0.1mm over MBB/SMA's 2.5mm. The entries record no lead length " +
+          "and the 52 order code is taped, so the 28mm-lead ceiling is unverified.",
+      },
+      {
+        catalogue: "TE Connectivity",
+        series: "LR1F",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 0.6 W 100 ohm TE LR1F100R (parts/resistor-100r-metal-film-600mw-0207-te-lr1f.json). " +
+          "TE LR series datasheet, Dimensions: LR1 L 6.2 +- 0.5mm, D 2.3 +- 0.2mm. The FLOOR does not " +
+          "move: worst-case body 6.7 + 2 x 0.8 = 8.3mm, 4 steps, 5 holes; worst-case D 2.5mm is " +
+          "MBB/SMA's own. The entry records no lead length, so the 28mm-lead ceiling is unverified.",
+      },
+      {
+        catalogue: "KOA Speer",
+        series: "MF1/4",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The 1.5M 1 percent KOA MF1/4DCT52R1504F (parts/resistor-1m5-metal-film-koa-mf-0207.json). " +
+          "KOA MF/MFS/RK datasheet, dimensions table: MF1/4 L 6.3 +- 0.5mm, D 2.3 +- 0.3mm. The FLOOR " +
+          "does not move: 6.8 + 2 x 0.8 = 8.4mm, 5 holes; worst-case D 2.6mm is 0.1mm over MBB/SMA's " +
+          "2.5mm. The entry records no lead length and is taped (52), so the 28mm-lead ceiling is " +
+          "unverified.",
+      },
+      {
+        catalogue: "Stackpole Electronics",
+        series: "CF14",
+        recorded: "Vishay MBB/SMA 0207",
+        why:
+          "The carbon-film 5 percent CF14JT parts (parts/resistor-*-carbon-film-cf14-0207.json). " +
+          "UNVERIFIED AGAINST A DATASHEET: Stackpole's datasheet (seielect.com SEI-CF_CFM.pdf) was " +
+          "not readable, so the only figures are Digi-Key's stated 2.30mm D x 6.00mm L, which are " +
+          "nominals with no tolerance. At that nominal the body is inside MBB/SMA's 6.5mm and 2.5mm, so " +
+          "the FLOOR is expected not to move, but the worst-case length is unsourced and this entry " +
+          "does not claim it. No lead length is recorded either, so the ceiling is unverified. " +
+          "Closing it means reading the tolerance off the Stackpole datasheet.",
+      },
+    ],
   ],
 ])
+
+/** The recorded divergence a catalogue part falls under, if any. */
+function divergenceFor(part: CataloguePart, recordedMpn: string): RecordedDivergence | undefined {
+  return (DIVERGENT.get(part.package) ?? []).find((entry) =>
+    recordedMpn.includes(entry.recorded) && part.manufacturer === entry.catalogue && part.mpn.startsWith(entry.series))
+}
 
 test("every catalogue package this check knows about resolves to a recorded span family", () => {
   // THE GUARD AGAINST CHECKING NOTHING. Both tests below loop over the
@@ -167,14 +308,7 @@ test("a part whose span geometry names a different manufacturer is a RECORDED di
     }
     const recorded = entry.geometry.mpn
     if (recorded.includes(part.mpn) || recorded.includes(part.manufacturer)) continue
-    const divergent = DIVERGENT.get(part.package)
-    if (
-      divergent !== undefined &&
-      recorded.includes(divergent.recorded) &&
-      part.manufacturer === divergent.catalogue
-    ) {
-      continue
-    }
+    if (divergenceFor(part, recorded) !== undefined) continue
     unaccounted.push(
       `${part.file}: ${part.manufacturer} ${part.mpn} against geometry.mpn "${recorded}"`,
     )
@@ -185,12 +319,17 @@ test("a part whose span geometry names a different manufacturer is a RECORDED di
       "DIVERGENT saying so",
   ).toEqual([])
   // AND EVERY RECORDED DIVERGENCE STILL APPLIES TO A PART THAT EXISTS. An entry
-  // for a package nothing buys is a tolerance nobody can check, and it rots
+  // for a series nothing buys is a tolerance nobody can check, and it rots
   // silently - the same reason ./lead-span.test.ts checks the orphan direction.
-  const packages = new Set(catalogueParts().map((part) => part.package))
-  for (const [pkg, entry] of DIVERGENT) {
-    expect(packages, `${pkg} is in DIVERGENT and nothing in parts/ has it`).toContain(pkg)
-    expect(entry.why.length, `${pkg}'s divergence has no reason`).toBeGreaterThan(80)
+  const parts = catalogueParts()
+  for (const [pkg, entries] of DIVERGENT) {
+    for (const entry of entries) {
+      const label = `${pkg} ${entry.catalogue} ${entry.series}`
+      const buys = parts.some((part) =>
+        part.package === pkg && part.manufacturer === entry.catalogue && part.mpn.startsWith(entry.series))
+      expect(buys, `${label} is in DIVERGENT and nothing in parts/ buys it`).toBe(true)
+      expect(entry.why.length, `${label}'s divergence has no reason`).toBeGreaterThan(80)
+    }
   }
 })
 
@@ -205,20 +344,26 @@ test("the 0207 divergence is the one on record, and it is the one the span table
   const entry = LEAD_SPANS.get(footprint)
   if (entry === undefined) throw new Error(`${footprint} left LEAD_SPANS`)
   if (entry.geometry.kind !== "formable") throw new Error("the 0207 family must be formable")
-  expect(entry.geometry.mpn).toContain("Vishay")
+  expect(entry.geometry.mpn).toContain("Vishay MBB/SMA")
   expect(entry.geometry.mpn).not.toContain("Yageo")
+  expect(entry.geometry.mpn).not.toContain("VR25")
   const resistors = catalogueParts().filter((part) => part.package === "0207")
-  expect(resistors.length).toBeGreaterThanOrEqual(9)
+  expect(resistors.filter((part) => part.mpn.startsWith("MFR-25")).length, "the MFR-25 files alone are nine")
+    .toBeGreaterThanOrEqual(9)
+  // Every 0207 part is one of the recorded series by name - not merely some
+  // manufacturer the table has heard of - so a sixth series fails here too.
   for (const part of resistors) {
-    expect(part.manufacturer, part.file).toBe("Yageo")
-    expect(part.mpn, part.file).toContain("MFR-25")
+    expect(divergenceFor(part, entry.geometry.mpn), `${part.file}: ${part.manufacturer} ${part.mpn}`)
+      .toBeDefined()
   }
   // AND THE UNVERIFIED DIMENSION IS NAMED: the ceiling rests on a lead length
-  // that is the Vishay part's, and nothing in parts/ records the Yageo one. This
-  // asserts the absence, so the day somebody records it the entry below moves
-  // with the table rather than being left behind.
-  const text = fs.readFileSync(path.join(PARTS_DIR, "resistor-100k-metal-film-0207.json"), "utf8")
-  expect(text.toLowerCase()).not.toContain("leadlength")
+  // that is the Vishay MBB/SMA part's, and no 0207 part file records its own.
+  // This asserts the absence, so the day somebody records one the entries
+  // above move with the table rather than being left behind.
+  for (const part of resistors) {
+    const text = fs.readFileSync(path.join(REPO_ROOT, part.file), "utf8")
+    expect(text.toLowerCase(), part.file).not.toContain("leadlength")
+  }
   expect(entry.geometry.leadLengthMm, "the recorded ceiling's basis is Vishay's 28mm lead")
     .toBe(28.0)
 })

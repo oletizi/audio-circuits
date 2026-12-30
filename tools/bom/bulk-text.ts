@@ -11,7 +11,7 @@ function percentText(fraction: number): string {
 
 /** "R12 (resistor-22r-metal-film-0207) at Mouser" */
 export function bulkSubjectText(decision: BulkDecision): string {
-  return `${decision.label} (${decision.part}) at ${decision.supplier}`
+  return `${decision.label} (${decision.catalogId}) at ${decision.supplier}`
 }
 
 /** What was bought, and - for a bulk buy not taken - why not. */

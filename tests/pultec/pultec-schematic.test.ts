@@ -59,11 +59,11 @@ test("no reference artifact points outside this repository", () => {
   }
 })
 
-test("only the date and the source path are treated as volatile", () => {
+test("only the date, the source path and the exporting tool are treated as volatile", () => {
   const base = "<export><design><source>/a/b.kicad_sch</source><date>2026-01-01</date>" +
-    "</design><components><comp ref=\"C1\"/></components></export>"
+    "<tool>Eeschema 10.0.5</tool></design><components><comp ref=\"C1\"/></components></export>"
   const moved = "<export><design><source>/x/y.kicad_sch</source><date>2099-12-31</date>" +
-    "</design><components><comp ref=\"C1\"/></components></export>"
+    "<tool>Eeschema 10.0.9-10.0.9~ubuntu26.04.1</tool></design><components><comp ref=\"C1\"/></components></export>"
   expect(exportsAgree(base, moved)).toBe(true)
 })
 

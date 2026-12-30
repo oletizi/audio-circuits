@@ -8784,7 +8784,7 @@
 			)
 		)
 	)
-	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
+	(footprint "h7_platform:Relay_DPDT_Omron_G6K-2P-Y"
 		(layer "F.Cu")
 		(uuid "20bc5202-9a24-4b21-b105-da041839fe5f")
 		(at 148.96 159.36)
@@ -28618,7 +28618,7 @@
 			)
 		)
 	)
-	(footprint "Relay_THT:Relay_DPDT_Omron_G6K-2P-Y"
+	(footprint "h7_platform:Relay_DPDT_Omron_G6K-2P-Y"
 		(layer "F.Cu")
 		(uuid "854da92a-3de0-4089-b169-de50492c320b")
 		(at 139.56 159.36)

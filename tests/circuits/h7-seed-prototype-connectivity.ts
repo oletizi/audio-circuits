@@ -8,7 +8,7 @@
  * Keyed by component id and model pin, not by designator and symbol pin number, on purpose: at the commit the
  * fixture was captured at, the dual op-amps carried no `symbolPins`, so no `REF.<number>` netlist of the board could
  * be computed there at all. A model pin that moves to another net changes one of these sets; a symbol pin map that
- * is wrong does not, and `tests/circuits/h7-seed-prototype-symbols.test.ts` checks those against the data sheets.
+ * is wrong does not, and `integration/circuits/h7-seed-prototype-symbols.test.ts` checks those against the data sheets.
  */
 import type { Network } from "../../lib/model/types.ts"
 import { pinKey } from "../../lib/kicad/unit-pins.ts"

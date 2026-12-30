@@ -21,7 +21,7 @@
  * special case. **That second implementation is gone with the generator** (Task
  * 9 of `docs/superpowers/plans/2026-10-30-remove-schgen.md`), so the functions
  * below are now the only ones, and the test that held the two to each other is
- * superseded rather than dropped - `tests/kicad/install.test.ts` says so where
+ * superseded rather than dropped - `integration/kicad/install.test.ts` says so where
  * it stood.
  *
  * WHAT THIS FILE DOES NOT DO: refuse. Every function here is a best-effort
@@ -44,7 +44,7 @@
  * ported file diverged. That obstacle is gone with the file, and what remains
  * is the ordinary one - **no Windows machine has exercised `defaultSymbolDir`,
  * `defaultFootprintDir` or `defaultKicadCli`'s `win32` arm for real.**
- * `tests/kicad/install.test.ts` exercises all three as pure path arithmetic and
+ * `integration/kicad/install.test.ts` exercises all three as pure path arithmetic and
  * says in its own header that it claims no more than that.
  */
 import fs from "node:fs"

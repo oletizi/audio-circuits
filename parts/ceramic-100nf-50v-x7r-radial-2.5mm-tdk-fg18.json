@@ -1,0 +1,154 @@
+{
+  "id": "ceramic-100nf-50v-x7r-radial-2.5mm-tdk-fg18",
+  "kind": "capacitor",
+  "description": "0.1 uF, 50 V, X7R, 10 %, radial multilayer ceramic, 2.5 mm lead spacing, TDK FG18X7R1H104KNT00",
+  "manufacturer": "TDK",
+  "mpn": "FG18X7R1H104KNT00",
+  "specs": {
+    "farads": 1e-7,
+    "volts": 50,
+    "tolerancePercent": 10,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 4,
+    "polarised": false,
+    "dielectric": "X7R"
+  },
+  "parameters": {
+    "body-height-mm": 5.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG18X7R1H104KNT00?qs=vNwBHymccZ8DAL0xQXLV6w%3D%3D",
+      "note": "Mouser Search API, 2026-12-27 / Digi-Key Product Information API, 2026-12-27: exact match for FG18X7R1H104KNT00 (TDK), 0.1 uF 50 V X7R 10 % radial multilayer ceramic, 2.5 mm lead spacing."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Capacitance: 0.1 uF'; Mouser Search API, 2026-12-27 description '0.1 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 50V'; Mouser Search API, 2026-12-27 description '50V'. The order code's 1H field is the 50 V rating."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-10%'; Mouser Search API, 2026-12-27 description '10%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)'; Mouser Search API, 2026-12-27 description 'LS:2.5mm'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.157 in L x 0.098 in W (4.00mm x 2.50mm)'; the 4.00 mm is the body dimension along the lead axis, recorded as diameterMm as the other radial MLCC entries do. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "A multilayer ceramic has no polarity; Digi-Key Product Information API, 2026-12-27: 'Package / Case: Radial', Temperature Coefficient 'X7R'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Temperature Coefficient: X7R'; Mouser Search API, 2026-12-27 description 'X7R'; the order code carries X7R. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "note": "Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 0.217 in (5.50mm)'. TDK's datasheet (product.tdk.com) returned an HTML access page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "TDK FG18X7R1H104KNT00: 0.1 uF, 50 V, X7R 10 %, a radial multilayer ceramic with 2.5 mm lead spacing and a 4 mm body along the lead axis, so it fits C_Disc_D5.0mm_W2.5mm_P2.50mm like the K Series part already fitted. Seated height 5.5 mm, not above the 5.6 mm of the size-15 Vishay part it stands in for. TDK's FG18 is the 2.5 mm-pitch FG series; its size and height come from the suppliers' stated parameters (TDK's datasheet was not readable). The 50 V rating is above the line's 16 V minimum.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/TDK/FG18X7R1H104KNT00?qs=vNwBHymccZ8DAL0xQXLV6w%3D%3D",
+      "sku": "810-FG18X7R1H104KNT0",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.25
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.103
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.091
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.069
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.061
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.06
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.057
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.055
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 3924 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/tdk/FG18X7R1H104KNT00/7326567",
+      "sku": "445-FG18X7R1H104KNT00-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.25
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.143
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.103
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0906
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0698
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

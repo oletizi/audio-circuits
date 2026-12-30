@@ -1,0 +1,43 @@
+{
+ "protocol_version": 2,
+ "target_format": "kicad",
+ "target_file": "h7-seed-stack-audio-in.kicad_sch",
+ "ops": [
+  {
+   "op": "add_net_label",
+   "name": "GND",
+   "at": [
+    3750,
+    700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    3750,
+    700
+   ],
+   "rotation": 0
+  },
+  {
+   "op": "add_net_label",
+   "name": "VA_PROTO",
+   "at": [
+    1550,
+    700
+   ],
+   "scope": "local",
+   "rotation": 180
+  },
+  {
+   "op": "place_pwr_flag",
+   "at": [
+    1550,
+    700
+   ],
+   "rotation": 0
+  }
+ ]
+}

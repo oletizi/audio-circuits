@@ -1,12 +1,15 @@
-import { test, expect } from "bun:test"
+import { afterAll, test, expect } from "bun:test"
+import { cleanUpTempScratch } from "../support/temp-scratch.ts"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { runCli } from "../../tools/cli/parts.ts"
-import type { FetchLike } from "../../tools/suppliers/types.ts"
+import type { FetchLike } from "../../tools/suppliers/access/types.ts"
 import {
   BOTH_KEY_FILES, MOUSER_CREDENTIALS_PATH, baseOpts, collect, fakeFetch, listing, neverFetch, partnumberBody, readFileFrom,
 } from "./parts-test-helpers.ts"
+
+afterAll(cleanUpTempScratch)
 
 const FAKE_KEY = "FAKE-KEY-7c1e0d"
 
@@ -102,7 +105,7 @@ test("lookup: Mouser's own Errors refusal exits 1 with a message, not an uncaugh
     error: out.error,
   })
   expect(code).toBe(1)
-  expect(out.errors.join("\n")).toBe("Mouser search/partnumber refused the request: The API key is invalid.")
+  expect(out.errors.join("\n")).toBe("Mouser search/partnumber refused the request (HTTP 200): The API key is invalid.")
 })
 
 test("a response body that fails to read, with the URL in its error, exits 1 and never prints the key", async () => {

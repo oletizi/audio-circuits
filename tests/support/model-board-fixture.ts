@@ -1,6 +1,6 @@
 /**
  * FIXTURE BOARDS WRITTEN STRAIGHT FROM A MODEL, for the model-level board check's own tests
- * (`tests/pcb/board-model-check.test.ts`).
+ * (`integration/pcb/board-model-check.test.ts`).
  *
  * THIS WAS THE PRODUCTION MODEL ROUTE (`tools/pcb/update-from-model.ts`, `populate-from-model.ts`, `populate-cli.ts`,
  * `make pcb-populate`), which wrote the h7 Seed prototype's three model-populated boards. Plan 2 Task 6d superseded

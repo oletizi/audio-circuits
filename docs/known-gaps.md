@@ -5386,7 +5386,829 @@ What it binds:
 - Nothing in circuits/h7-seed-prototype, drafted/h7-seed-prototype, boards/h7-seed-prototype or
   docs/h7-seed-prototype changed for this.
 
-### G348 - OWNER DECLINATION, 2026-12-04: the ground pour sitting under all four mounting washers is NOT a question for this board, because it is a prototype
+### G348 - OWNER DECISION, 2026-12-12: the h7 Seed stack design is approved
+
+**Their words, verbatim:**
+
+> *"yes"*
+
+This answered *"Does the revised design capture what you want? If yes, I'll write the implementation plan next."*,
+asked of docs/superpowers/specs/2026-12-12-h7-seed-stack-design.md at 5e443480, after the builder check and after
+third-party review issue 41 was taken (bus membership from physical board ownership, watch mode isolating every rig
+source, a rig acceptance test before any board threshold).
+
+What it binds: the h7 Seed stack, a new version forked from the bench board, built alongside it: separate module boards
+on a common pass-through bus in any order, a controls board behind an owner-made aluminium panel in the owner's 19-inch
+open-back rack, 9 V power, every function of the final pedal kept, either fit at each control position, and a
+Seed-based test rig on the bus driven from the owner's computer. The owner's own words from the design conversation are
+the spec's decisions 1-12. A reply on issue 41 was offered in the same message and is not taken as answered by this.
+
+### G349 - OWNER DECISION, 2026-12-12: the h7 Seed stack bus pinout is approved
+
+**Their words, verbatim:**
+
+> *"approved"*
+
+This answered *"What is your verdict on this bus pinout for the h7 Seed stack?"*, asked of
+docs/h7-seed-stack/bus-pinout/pinout.png at 2dd93aff, sha256
+c638fd5a779c7a0d2edc68b09e414d6c236d3eeedfd508b78de929f2a97ce89d (rendered from pinout.svg, sha256
+428ede28c9c5e59868f3d821f40b439c9664616a33154e9f587eae0a7123c0fd), which is drawn from
+circuits/h7-seed-stack/bus.ts.
+
+What it binds: the bus pinout as bus.ts held it at 2dd93aff - 2 x 39 positions on two header parts, the last four
+reserved. A change to bus.ts that moves a net changes the drawing's bytes, and the verdict then no longer holds for it.
+
+### G350 - OWNER DECISION, 2026-12-12: the h7 Seed stack bus stays as it is
+
+**Their words, verbatim:**
+
+> *"leave the bus as-is. I'm sure we can find am easy way to connect them"*
+
+This answered *"Should the USB socket move to the io board, and should the five spare Seed pins stay on the bus?"*,
+asked after the owner's *"is there a standard connector that will work? Are all channels necessary?"* and after they
+were told that a ribbon extender, under the pinout as approved in G349, leaves most audio wires without a ground wire
+beside them and interleaves the two USB pairs.
+
+What it binds: circuits/h7-seed-stack/bus.ts as approved in G349 (2 x 39 positions on two header parts, four reserved),
+with the USB receptacle on the controls board and SPARE1-5 kept on the bus. No re-pin to shrink the bus or to suit a
+ribbon. How the boards connect - the stack-through header parts and the extender's form - is left to find; the ribbon
+adjacency finding stays open in docs/h7-seed-stack/decisions.md for the plan that builds the extender.
+
+### G351 - OWNER DECISION, 2026-12-14: the drawing toolchain is declared by version range, npm-style, not by exact version
+
+**Their words, verbatim, in order:**
+
+> *"Use the newer local versions of pinned tooling unless there's a good reason not to."*
+
+> *"use npm-style dependency declaration where you specify a minimum version or range, not an exact version. it's more flexible"*
+
+The first was said when work moved from the owner's laptop (macOS, KiCad 10.0.5, ImageMagick 7.1.1-47) to a Linux
+machine carrying KiCad 10.0.9 and ImageMagick 7.1.2-18, against draughting/tools.lock.json's exact pins. The second
+answered being told that KiCad 10.0.9's bundled libraries rename `Relay:G6K-2` to `Relay:Omron_G6K-2`, renumber the
+`Relay_DPDT_Omron_G6K-2P-Y` footprint's pads, and change `Device:R` so that the drawing loop's own parser refuses it, and
+being asked whether to install KiCad 10.0.5 on this machine or move the project to 10.0.9.
+
+**Part of what they were told was false, and the owner caught it:** *"i find it hard to believe a patch version bump
+broke kicad. i strongly suggest you are either using the tool wrong or your acceptance criteria are false precision"*.
+Checked against KiCad's own repositories (`gitlab.com/kicad/libraries`): the relay half is true - `Relay.kicad_symdir`
+holds `G6K-2` at tag 10.0.5 and `Omron_G6K-2` at 10.0.9, and the footprint's pads moved from 1-8 to 11/12/14/21/22/24/A1/A2
+in kicad-footprints commit "Improve and Fix Relay_DPDT_Omron_G6K series" (2026-10-27). The `Device:R` half is false: the
+line read as a refusal was a PASSING self-test of `draughting/measure/kicad_sheet.py`'s token guard. Two other failures
+reported with it were also not KiCad: a carrier replay run concurrently with the full suite (both write `build/`), which
+passes alone, and the paused box version's footprint replay (its model took PTV09A-6 pots after its panel was drawn;
+G347). The render-binding test's byte-for-byte SVG comparison across renderer versions is the false precision the owner
+named.
+
+What it binds: every `version` in draughting/tools.lock.json is an npm range (`^10.0.5`, `*`), not an exact version, and
+the toolchain check accepts any installed version the range satisfies. It does not by itself settle the KiCad library
+differences above, which are a property of the libraries a KiCad install ships rather than of the binary's version
+number; those remain open in the change that applies this decision.
+
+**The owner's answer, 2026-12-14, to the question that change put** - *"Should I copy the relay into the
+repository's own libraries (each bypass page would then need your verdict again), and change the render
+check to compare pictures instead of bytes?"* - was:
+
+> *"yes"*
+
+Applied to the render check as asked in substance and not in mechanism: rasterised with the version stamp
+removed, 10.0.9's pages still differ from 10.0.5's by a few dozen pixels, all at wire-over-bus crossings
+(the two versions draw them in the other order) and their edge shading, and no pixel tolerance would be
+safe, since one changed reference character is about as many pixels. So
+tests/circuits/drafted-render-binding.test.ts compares what the two renders draw, in any order
+(tests/circuits/svg-drawn-elements.ts). Not yet applied to the relay: its name is written in
+circuits/h7-seed-bench/parts.ts, which the stack and the prototype reuse and which plan 2's guard
+(`git diff --quiet 1d87b315 HEAD -- circuits/h7-seed-bench ...`) forbids changing, and a project library
+holding the nickname `Relay` or `Relay_THT` beside the installed one is refused by
+lib/kicad/footprint-pads.ts's one-place rule. Which of the two gives way is put back to the owner.
+
+**The owner's answer, 2026-12-14, to the question put back** - *"Should I make an exception to plan 2's
+freeze, just to rename the relay in the bench and prototype files, and move the relay symbol and footprint
+into the repository's own libraries?"* - was:
+
+> *"yes"*
+
+What it binds: plan 2's guard on circuits/h7-seed-bench, drafted/h7-seed-bench, circuits/h7-seed-prototype
+and drafted/h7-seed-prototype is lifted for the relay's symbol and footprint names, and the files those names
+force to change, only; the relay symbol (KiCad 10.0.5's `Relay:G6K-2`) and its 1-8-pad footprint (10.0.5's
+`Relay_THT:Relay_DPDT_Omron_G6K-2P-Y`) are held in this repository's own libraries; every page whose bytes
+that changes needs the owner's verdict again.
+
+### G352 - OWNER DECISION, 2026-12-15: a unit test takes a second or so at most, and the slow tests are a separate tier
+
+**Their words, verbatim, in order:**
+
+> *"15 minutes for a test suite is insane"*
+
+> *"Is this the standard unit test suite, or is it an extended test suite? A single unit test should never take more
+> than a second or so. Test suites that take a long time to run present a moral hazard"*
+
+> *"split the test suite now or we will forget"*
+
+Said when a full `bun test` had sat at 100% CPU for 17 hours with nothing printed after its first file and nobody
+noticing, because a long run was normal here; the agent then gave each file 15 minutes to find the one that hung.
+Until then `bun test` was the only suite: every file under `tests/`, unit tests and tests that drive `kicad-cli`,
+render pages or build whole boards, with no limit on a test's time but the one passed on the command line.
+
+What it binds: the unit tier, which plain `bun test` runs, holds a test to about a second, and a test over that fails
+rather than slowing everyone quietly; tests that need longer are a separate tier with their own command, not left in
+the unit tier. Where each tier lives, its command and its limit are in `TESTING.md`.
+
+### G353 - OWNER DECISION, 2026-12-16: the h7 Seed stack panel takes standard Eurorack mounting and a standard panel thickness
+
+**Their words, verbatim:**
+
+> *"I use standard eurorack mounting. Use a standard thickness for the panel stock. I'll be hand-fabricating it, so it
+> doesn't have to be perfect"*
+
+Said in answer to the two questions h7 Seed stack plan 3 (`docs/superpowers/plans/2026-12-16-h7-seed-stack-3-panel.md`,
+Task 1 step 2) puts before any panel criteria are written: whether the case's rails take the standard Eurorack mounting
+positions, and what thickness of aluminium the panel is made from. Nothing in the repository recorded the case's rails.
+
+What it binds: the panel's mounting slots, rail keep-outs and outline follow the Eurorack standard as plan 3 Task 1
+cites it, with no case-specific figures; the panel thickness is the standard Eurorack panel stock thickness, taken from
+a cited source in that task and checked against every panel part's thread length; the panel is hand-made, so the
+template's tolerances are for hand drilling, not machining.
+
+### G354 - OWNER DECISION, 2026-12-16: the h7 Seed stack panel does not wait on nut sizes
+
+**Their words, verbatim:**
+
+> *"dont worry about nut sizes"*
+
+Said in answer to h7 Seed stack plan 3 Task 3's report (commit b8ecba56), which found no source for the nut of the
+Amphenol ACJS-MV-5 (the 1/4 in jacks) or for the nuts and cap of the NKK MB2011SS1G03 (the buttons), refused to place
+either part until they were found, and asked for the nut and button-cap sizes to be measured, a drawing to be supplied,
+or the parts re-chosen.
+
+What it binds: the panel's part data does not hold those parts back for want of a nut size; the panel is arranged and
+checked without the two parts' nuts in their front envelopes. The question asked about the button cap in the same
+breath, and the agent reads the answer as covering it too; that reading is the agent's, not his words.
+
+### G355 - OWNER DECISION, 2026-12-16: the h7 Seed stack panel is 26 HP, the drawing as shown
+
+**Their words, verbatim:**
+
+> *"approved"*
+
+Said in answer to *"What is your verdict on this front panel drawing for the h7 Seed stack, at 26 HP?"*, with the 300 dpi
+render of `drafted/h7-seed-stack/panel/h7-seed-stack-panel-template.pdf` (sha256s of the board file, PDF, DXF and render
+in `docs/schematic/verdicts.md`, "The h7 Seed stack front panel drawing").
+
+What it binds: plan 3 decision 6 left the width unfixed until this verdict; it is now 26 HP (131.73 mm), the narrowest
+width the arranger placed (`circuits/h7-seed-stack/panel/arrangement.ts`), and the positions there are the panel's.
+What it does not bind: the criteria's open questions Q1-Q6, and the paper check of the printed bars, both still his.
+
+### G356 - OWNER DECISION, 2026-12-16: the h7 Seed stack's controls board is set aside
+
+**Their words, verbatim:**
+
+> *"stop screwing around with the control board. we’’ll deal with it later. I don’t care about it yet"*
+
+Said in answer to plan 4 Task 2's finding (commit cab2c18c) that no one panel-to-board distance seats every controls-board
+part (pots and DC jack 8.4-8.5 behind the panel, 1/4 in jacks and buttons about 24), and its question whether to wire the
+pots and DC jack, use two controls boards, or re-choose the pots.
+
+What it binds: plan 4 lays out the other six boards (power, bypass, audio in, audio out, I/O, Seed) without the controls
+board. The depth question stays open and is not raised again unprompted. The bus header and standoff poses are chosen
+for the six boards alone, so the controls board must later be laid out around them.
+
+### G357 - OWNER DECISION, 2026-12-16: the h7 Seed stack's four over-height parts are laid down
+
+**Their answer, verbatim:** *"Lay them down"*, the option described as *"Bend U2 flat (horizontal TO-220 footprint) and
+lay the three caps on their sides, keeping the same parts. Changes 3 approved pages (power, audio-in, io)."*
+
+Asked after plan 4 Task 3's height census (commit e91af7b9), with this question: with 16 mm standoffs a part may stand
+13.6 on the five boards that may go in any order, and four parts are taller:
+
+- audio-in C12 and C17 (KEMET C326, 15.49);
+- power U2 (LM2940 in TO-220, standing, 17.01);
+- io C87 (12.5 mm 2 kV disc, 16.8).
+
+The other options were to re-choose shorter parts, to fix the stack's order, or to leave it for now.
+
+What it binds:
+
+- The four keep their parts and take laid-down footprints.
+- The power, audio-in and io pages change (their footprint fields), and the changed pages go back to the owner for a
+  verdict before any of those three boards is laid out.
+- This is the plan 2 freeze's exception for these footprints only.
+
+**Narrowed the same day.** Re-reading the current maker data before drawing the footprints showed that the KEMET C326
+stands 7.62 high, not 15.49. Both KEMET's current GoldMax 300 C0G datasheet (C1049, 8/5/2025, p. 3: outside kink, H
+measured from the seating plane, 0.300 (7.62) max) and its spec sheet for C326C161FAG5TA give that figure. The 15.49 was
+the 2003 catalogue's. The owner was asked whether C12 and C17 should stay standing and answered, verbatim: *"Keep them
+standing (Recommended)"*, the option described as *"Use KEMET's current 7.62 mm figure for C12/C17; lay down only U2 and
+C87. The audio-in page is untouched; only the power and io pages change."*
+
+So only power U2 and io C87 are laid down, and only the power and io pages change.
+
+### G358 - OWNER DECISION, 2026-12-16: the h7 Seed stack's module boards need not share one outline
+
+Shown the six module boards' placement zones on plan 4's common 129.5 x 106 outline (decision 1, a controller's
+choice), the owner, verbatim: *"that board size seems massive. I have a hard time believing that each board needs to be
+that large. The boards don't actually need to be the same size, they just need to share a physical interface"*.
+
+What it binds:
+
+- Plan 4's decision 1 (one outline for every board) is reversed. Each board is sized to its own parts.
+- What every board shares is the physical interface: the bus header's pose and the standoff holes. The other boards
+  must still fit within the panel's width and the rails' aperture.
+- The Task 5 criteria drawn on the common outline go back through the drafter and reviewer for the new outlines.
+
+**The interface, asked the same day.** The owner was asked where the shared standoffs go, since a hole low on a board
+must sit within the shallowest board. He chose, verbatim, *"4 holes, low pair shared (Recommended)"*, the option
+described as *"Two holes at the header's ends, two more at a common depth of about 40 mm. Every board is at least about
+108 x 45 mm. The deeper boards (audio, io) extend below the low pair. Each board is held at all four corners of that
+rectangle."*
+
+### G359 - OWNER DIRECTION, 2026-12-16: tall parts may go where no board overhangs, and the board spacing may grow
+
+Following G358, the owner, verbatim: *"Having different sizes means you can place high elevation parts in places where
+there's no overhang in the board above it. Also, if we need to, we can use standoffs and socket extenders to increase
+the distance between boards to create enough elevation."*
+
+What it binds:
+
+- The height limit (plan 4 decision 4, `frame.ts` heightLimit) holds only where a neighbouring board can overlap the
+  part. With the boards in any order (spec goal 3), that is everywhere within the deepest other board's depth. Beyond
+  it, nothing stands over the part.
+- Taller standoffs, with socket extenders for the ESQ, are an accepted remedy if a part needs more height than the gap.
+  The ESQ -14 alone seats up to a 17.96 standoff (`pitchRange`).
+
+### G360 - OWNER DECISION, 2026-12-17: the h7 Seed stack's bus is split by function, audio on one socket
+
+Shown that the bus header's second socket begins at column 21 only because Samtec's ESQ stops at 36 positions per row,
+so the audio socket J38 carries USB data, USB-C CC, VBUS, the USB shield and the expression nets beside its audio pins,
+the owner, verbatim: *"why are the switching pins on the same connector as the audio pins. this super dumb"*. Asked
+whether to draft a pinout split by function (an audio socket carrying the audio nets, their grounds and the audio
+supplies; a digital socket carrying everything else) and bring it back for a verdict, he answered, verbatim: *"yes"*.
+
+What it binds:
+
+- `circuits/h7-seed-stack/bus.ts` is redrafted so that no switching net, and no net that is not audio, an audio supply
+  or ground, is on the audio socket. The bus rules gain that as a check on the part each pin is on.
+- G349's approval and G350's "leave the bus as-is" do not hold for the new pinout. It goes to the owner for a verdict
+  as a drawing, as G349's did.
+- Every stack page that draws the header changes with it and goes back for a verdict.
+- The layout work of plan 4 Task 5 waits for the new pinout: every zone and the header arrangement depend on it.
+
+**Added the same day, before the split pinout was drafted.** The owner, verbatim: *"put the switching pins and the audio
+pins to the end of their respective rows. that will allow maximum separation"*. Read as: on the audio socket the audio
+signal pins sit at the end of its rows farthest from the digital socket, the audio supplies and grounds toward the
+digital side; on the digital socket the switching pins sit at the end farthest from the audio socket, the slow nets and
+supplies toward the audio side. Which ends are "farthest" depends on the two sockets' poses, which follow the pinout.
+The drafted pinout states the reading it used, so the owner can correct it at the verdict.
+
+**Added 2026-12-17, at the split pinout's verdict.** Shown the split pinout (docs/h7-seed-stack/bus-pinout/pinout.png,
+sha256 83fe67a7b19c5f16efc4993768dace86edea9eea80efbaf0b20b05bfbfa77cd3, at 13cb50ab), the owner asked, verbatim: *"is
+it accepted industry practice to pair different high frequency lines next to each other?"* Told that each USB pair had a
+ground on one side only (V_COIL beside the Seed's pair, the CC lines beside the panel socket's) where the usual connector
+pattern is ground, signal, signal, ground, and asked whether to put a ground on both sides of each USB pair, he
+answered, verbatim: *"yes"*. That drawing is not approved; the revised pinout goes back to him.
+
+**Added the same day.** The owner, verbatim: *"also, shouldn't we pair audio pins with ground pins?"* Offered option A
+(each audio signal's pin across the row is its own ground, so on a ribbon extender every audio wire has ground on both
+sides; along the row a signal sits beside the other channel of the same stage, never an input beside an output; the
+audio socket grows to about 2 x 14), option B (a checkerboard: ground on every side on the header, but signals beside
+each other on a ribbon), or isolation on both at about twice the length, with A recommended, he answered, verbatim:
+*"your recommendation"*. So option A.
+
+**Added 2026-12-17: the revised pinout approved.** Shown the revised pinout (docs/h7-seed-stack/bus-pinout/pinout.png,
+sha256 28d0e43f4bb4e9c8e8616151d9d044e6b8e92272eac8be819d299a45795154a8; pinout.svg sha256
+a9e2941b5bce844d3addd03519c6263e4112ca920c9a1d99eec20da91b142f50; at 3915e0b0: J38 ESQ-114-14-G-D 2 x 14, J39
+ESQ-132-14-G-D 2 x 32), with the question *"What is your verdict on this bus pinout, including that pin 1 (the edge wire
+on a ribbon) and VMID_PROTO (VA_PROTO on its other side) have ground on one side only?"*, the owner answered, verbatim:
+*"approved"*. The approval binds those bytes; a change to the pinout goes back to him.
+
+**Added 2026-12-17, before the header arrangements were measured on the approved pinout.** Offered a re-measurement of
+the L arrangement, the diagonal one and the rest, the owner, verbatim: *"Don't try the L arrangement. It constrains the
+minimum width for no reason."* So the L (one socket along the north edge, the other down a side edge) is not measured or
+proposed again.
+
+### G361 - OWNER DECISION, 2026-12-17: the h7 Seed stack's header is arranged on the diagonal, on the side edges
+
+Shown `docs/h7-seed-stack/header-arrangement/arrangements.png` (sha256
+35a68b12a6bb9abfdbccbc2908b6163ec9a26af62e16214714e9500daf58f336; arrangements.svg sha256
+510fd2523a3399600e19298a3429915e21d32e035f23b511c1236f7c12a7721d) with the question *"Which of these
+header arrangements should the boards be laid out on?"*, the owner asked, verbatim: *"what's the eurorack standard for
+pcb dimensions? Does arrangement 3 fit inside them?"* Told that the standard fixes no PCB size, only the 128.5 panel,
+the HP width and about 108 between the rails, and that every arrangement 3 board fits the stack's 129.5 x 106 envelope
+(audio-out, 47 x 98, with 8 to spare in height), he answered, verbatim: *"let's use arrangement 3"*.
+
+What it binds: J38, the audio socket (2 x 14), lies along the board's west edge at the north; J39, the digital socket
+(2 x 32), lies along the east edge and reaches the south; every board carries both, so every board is at least as deep
+as J39 is long. The figures in the drawing are a lower-bound measurement; the socket spacing, the holes' positions and
+each board's size are set from it as controller rulings, which the owner may override.
+
+### G362 - OWNER DECISION, 2026-12-17: the h7 Seed stack's audio parts are kept about 11 mm from J39's switching pins; the sockets 20 columns apart
+
+Asked, verbatim: *"How far should the audio boards' audio parts be kept from J39's switching pins (USB, switched supplies,
+MIDI, relay)? This sets the gap between the two sockets. The areas are the six boards' total."*, with three options:
+*"~11 mm, 20 cols (Recommended)"* (audio parts at least about 11.25 mm from J39's switching pins, the sockets 20 columns
+apart, about 35,060 mm2 in all, 4% over the least); *"~3 mm, 19 cols"* (about 2.9 mm from the pins' copper, 33,730 mm2);
+and *"All on J38's side, >=27 cols"* (at least about 28 mm, at 27-36 columns, the total not measured). The owner chose,
+verbatim: *"~11 mm, 20 cols (Recommended)"*.
+
+The figures are Task 5 round 9-10's sweep (`docs/h7-seed-stack/header-arrangement/round-8/results/table.md`, reading (b)).
+What it binds: PART_SPACING_COLUMNS is 20; every audio-board zone (audio_in, audio_out) is held west of J39's binding
+line, 11.75 from its pads, so a part's courtyard comes no nearer than about 11.25; the board sizes are the least that
+reading packs at.
+
+### G363 - OWNER DECISIONS, 2026-12-17: the h7 Seed stack's io board may extend past J39; the Seed faces south
+
+Asked, verbatim: *"With the sockets 20 columns apart, the io board's parts don't fit in any searched shape if J39 sits on
+its east edge. Its least is 65 × 100, which puts about 6.6 mm of board (the spare header and part of the USB circuit)
+east of J39. Is the io board extending past J39 acceptable?"*, with *"Yes, 65 wide (Recommended)"* and *"No, find another
+way"*, the owner chose, verbatim: *"Yes, 65 wide (Recommended)"*. So G361's "J39 along the east edge" does not bind the io
+board, which is 65 wide.
+
+Asked, verbatim: *"Which way should the Seed face on its board? Both take the same area (about 60 × 89). Rotation 0: the
+USB plug points north, the longest Seed audio run is 65 mm, the USB runs 36–40 mm. Rotation 180: the plug points south,
+the longest audio run is 36 mm, the USB runs 49–53 mm. Either way the plug points at a rail, and how a USB cable reaches
+it is still your open question."*, with *"Rotation 180, plug south (Recommended)"* and *"Rotation 0, plug north"*, the
+owner chose, verbatim: *"Rotation 180, plug south (Recommended)"*. How a USB cable reaches the plug stays open.
+
+### G364 - OWNER DECISION, 2026-12-17: the h7 Seed stack's six placement-zone drafts approved
+
+Shown the six boards' placement zones (drafted/h7-seed-stack/h7-seed-stack-<board>/renders/intent.png, at 9fd36872)
+with the question *"What is your verdict on these six boards' placement zones?"*, the owner answered, verbatim:
+*"approved"*. The approval binds these bytes:
+
+- intent.png: power a106919854b7ecea684a6ee335cda90ebdf5c45f557f3ed62a50c408817ceff6, bypass
+  d842914d6158e1b07f76c33d4c5f48d5b61bdd3554f9e92d9b922fbe53c26c27, audio-in
+  e3303379d8b05020815b6143223d728fc46f2d8052472f881c84fa63a29867bc, audio-out
+  cbb8a80bd4da25f7057a9718667a45496551e201d5ee41cc16d3fbddbf1e8cc1, io
+  e80a08a1e19ee0e380375b009055228c1341f127c3782c86fc79ededbfc773f1, seed
+  3f61b8da6a4a695f080824a1c1f2bf573cd3420a5d91c151315f3bb3423ce7d4;
+- floorplan-intent.json: power 9f60ac0532ec3fffe9115e66860a375807b16c28787b0fccd8a4b1d05ddafa09, bypass
+  36dca6431ba65926009062cab9f994ddee059657b1c96ab7e7abf5ce637e9048, audio-in
+  8490758a55e2cf0cd6c41aac8b593dbfa9771a683ef4e868151bf0493024cdec, audio-out
+  e6f7c8a13132dc226c0dcdb940a462690d4859874523226c92b0aa3934bafb54, io
+  5c26e2e4281cef1e0c9a698ddb36244807f4a376ff073ef3bd97ef9b6c69a3d2, seed
+  b3ae9f33eef3362ffea212f056cfc6679e0571500aaf8e558f9481239da1bf65;
+- layout-criteria placement-rules.json 2416ecdf363a74b1a0ea91babf2b0644859a06f8c31eb7ca0bf9ddb06f2ea611 and
+  placement-policy.json 811014b6436fbb2cd6f8a97422109533100f434c01dc186d295971f2aafde7d8.
+
+The verdict was given on the zones; the bus pages sent before it (the redrawn bus.kicad_sch, G360) have no verdict yet.
+A change to any of these files goes back to him.
+
+### G365 - OWNER DECISION, 2026-12-18: the io board's USB data pairs are routed as ordinary signals
+
+Asked, verbatim: *"How should the io board's two USB data pairs (J20 to header J39) be routed? Nothing in the repo
+states a pair gap, width, impedance or length match for them. Both pairs are full-speed USB (12 Mbit/s;
+docs/h7-platform/firmware-facing-requirements.md), and J20 sits next to J39's USB pins, so each run is short (likely
+under ~10 mm). The pair router hands any leg under 5.5 mm to ordinary routing anyway."*, with the options *"Ordinary
+routing (Recommended)"* (*"Route the four nets like any other signal (0.3 width, 0.25 clearance). Full speed over a run
+this short does not need impedance control. usb_pair becomes 'placed short beside J39' with no pair check. No new
+figures needed."*), *"Coupled pair, board widths"* and *"90 Ω controlled pair"*, the owner chose, verbatim:
+*"Ordinary routing (Recommended)"*.
+
+The four nets are /USB_DP, /USB_DM, /io_USB_C_DP and /io_USB_C_DM. placement-rules.json `usb_pair` (approved in G364)
+still describes routing as a pair; its change to match this decision changes that file's bytes, and goes back to him
+with the change.
+
+### G366 - OWNER DECISION, 2026-12-18: the stack boards are laid out as previews before the criteria are put to him
+
+Asked to approve the revised stack layout criteria (placement-rules.json and placement-policy.json after G365, commits
+c9ec7d2c and 4f85ce54), the owner declined the question and said, verbatim: *"please show me the boards before asking
+for approval"*. The layout runner (tools/pcb/approval-record.ts) refuses to start unless an APPROVAL.md binds every
+criteria file by sha256, and two of the stack's have never been put to him. Asked, verbatim: *"No board can be laid out
+yet. The layout runner refuses to start until you have approved, by hash, every criteria file a board uses. Two of
+those files have never been put to you: the stack's fab floor (route-fab-floor.txt) and each board's KiCad
+design-rules file (.kicad_dru, generated from the rules). The rules and policy have also changed since G364. How should
+I get the boards in front of you?"*, with *"Preview runs (Recommended)"* (*"Run the six boards outside the branch, under
+a record headed PREVIEW that binds the current files' hashes and says you have not approved them. Show you the
+renders. Then ask for your verdict on the criteria and the layouts together. Nothing is committed as approved."*) and
+*"Ask approval first"*, the owner chose, verbatim: *"Preview runs (Recommended)"*.
+
+So a PREVIEW record is never committed as an APPROVAL.md, and no preview candidate is a layout he approved. His verdict
+on the criteria and on the layouts comes after he has seen the renders.
+
+### G367 - OWNER DECISION, 2026-12-18: the h7 Seed stack's layout criteria approved, all of them, and the guard's baseline moved
+
+After G366 he stopped the preview runs and asked what he had been asked to approve, then said, verbatim: *"I can't offer
+you a verdict on what you asked for because i can't see what you're asking me to review. You must walk me through what
+you are asking"*. He was walked through, in the conversation: why the layout runner needs approved criteria (the five
+files per board and what each controls); the rules and policy changes since G364 field by field (the USB rule to G365;
+the 13.6 limit judged as stated, not net of the bench frame's further 1.0 measurement margin, which would make it 12.6
+and refuse the 13.0 electrolytics; the enforcement wording made true; the bounding-box wording; the status lines); the
+fab floor's eight values, identical in key and value to the bench's approved floor; the design-rules files' rules (G315's
+2 mm, G312's washers, and on power G357's three rules for the laid-down U2); and moving plan 4's model-diff guard
+baseline from 8249569b to 2cb8598c. The owner answered, verbatim: *"everything is approved"*.
+
+Read as: the revised rules and policy, the fab floor, the six intents and the six design-rules files, at the hashes
+below; the 13.6 limit judged as stated (placement-rules.json heights.limit_reading); and the guard baseline moved to
+2cb8598c. Each board's APPROVAL.md carries its rows. A change to any of these bytes goes back to him.
+
+- shared (drafted/h7-seed-stack/layout-criteria/): placement-rules.json 49f3b87f70f7defd2719be2172bd2cb6cf3821abc7233240f975051d4dba1b90; placement-policy.json f3bb40db07649aa4c2a8a2e6c0ba6a71351e270638b28dcf41496eb5a6e60be7; route-fab-floor.txt 558c43529458823cad04c0198bbc7a8148e91305b6af4a16463545d29b25c92d
+- power: floorplan-intent.json 9f60ac0532ec3fffe9115e66860a375807b16c28787b0fccd8a4b1d05ddafa09; h7-seed-stack-power.kicad_dru 33fa20993b8d2685da6deac65a6d317940ed39aea1f96453bba4a59298d53f43
+- bypass: floorplan-intent.json 36dca6431ba65926009062cab9f994ddee059657b1c96ab7e7abf5ce637e9048; h7-seed-stack-bypass.kicad_dru 46fe1ecbb3a99a73bc801d70d48ae36b9d9e5b2c95b67873dad507296be3dad0
+- audio-in: floorplan-intent.json 8490758a55e2cf0cd6c41aac8b593dbfa9771a683ef4e868151bf0493024cdec; h7-seed-stack-audio-in.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7
+- audio-out: floorplan-intent.json e6f7c8a13132dc226c0dcdb940a462690d4859874523226c92b0aa3934bafb54; h7-seed-stack-audio-out.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7
+- io: floorplan-intent.json 5c26e2e4281cef1e0c9a698ddb36244807f4a376ff073ef3bd97ef9b6c69a3d2; h7-seed-stack-io.kicad_dru 39b1a94e0cb85301205ab0bc07fbe6e25d12d7267e9253c3e0e40091efbbf0f9
+- seed: floorplan-intent.json b3ae9f33eef3362ffea212f056cfc6679e0571500aaf8e558f9481239da1bf65; h7-seed-stack-seed.kicad_dru 9c5994b9441d51633b5fc44de680afb37e375c0d817936e5bfb47ef62bf415f7
+
+### G368 - OWNER DECISION, 2026-12-18: the stack boards get room by a smaller part-to-part gap in places, not bigger boards
+
+Task 6's first runs left power, audio-in, audio-out and io with no passing candidate
+(docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/task-6-diagnosis.md). Asked, verbatim: *"Four stack
+boards (power, audio-in, audio-out, io) don't fit at your 2 mm part-to-part gap (G315). Each board was sized to the
+smallest outline at which a careful offline packing just fits, so the busiest zones are 86-97% full (audio-in's level
+stage 97%, audio-out's output stage 95%). The layout engine packs less tightly than that, and when a part won't fit it
+quietly retries at 1 mm and then 0.02 mm. That is where all 182 too-close pairs come from. How should the boards get
+room?"*, with *"Bigger boards (Recommended)"*, *"Smaller gap in places"* (*"Keep the board sizes and relax G315's 2 mm
+(for example to 1 mm) between some or all part pairs. The drafter proposes where and the new figure, and it comes back
+to you."*) and *"Search more first"*, the owner chose, verbatim: *"Smaller gap in places"*.
+
+So the board sizes stay; the criteria drafter proposes where G315's 2 mm is relaxed and to what figure, and the
+proposal goes back to him. Until he approves it, G315's 2 mm stands everywhere.
+
+### G369 - OWNER DECISION, 2026-12-18: the stack boards' 2 mm part-to-part rule is replaced by industry practice
+
+Right after G368 (*"Smaller gap in places"*), the owner stopped its recording and said, verbatim: *"Let's change the 2mm
+part to part gap rule to conform to industry standards instead. That large gap rule was put in place for simpler
+boards. It doesn't apply here"*.
+
+What it binds: on the six h7 Seed stack module boards (power, bypass, audio-in, audio-out, io, seed), G315's 2 mm
+part-to-part spacing is replaced by industry practice, the reading G341 gave the bench board and G326 the box board:
+the footprint courtyard is the spacing, and courtyards may touch but never overlap (KiCad Library Convention F5.3,
+citing IPC-7351C; source and what was not verified in docs/h7-seed-prototype/decisions.md
+CR-SEED-PART-SPACING-COURTYARD). It supersedes G368's direction (a smaller gap chosen in places): the board sizes stay,
+and no per-pair figure is drafted. The edits to placement-rules.json, placement-policy.json and the six .kicad_dru files
+that follow change bytes G367 bound, so they go back to him. G315 is not deleted: it still governs other boards.
+
+### G370 - OWNER DECISION, 2026-12-18: a runner keep-out step keeps the router out from under the power board's laid-down U2
+
+Task 6 found the router puts other nets' tracks and vias under the laid-down U2 and runs /VIN_9V near its tab, against
+G357's rules: the router reads only clearance rules from the .kicad_dru (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/task-6-diagnosis.md,
+cause 2). Asked, verbatim: *"On the power board the router runs other nets' tracks and vias under the laid-down U2
+(LM2940), and runs VIN_9V near its tab. That breaks your G357 rules. The router never sees those rules: it reads only
+clearance rules from KiCad's design-rules file and skips the rest. How should the router be kept out from under U2?"*,
+with *"Keep-out step (Recommended)"* (*"Before routing, the runner draws a KiCad keep-out area on the front copper over the
+placed U2's body, leaving its pad row open: no tracks and no vias there. This is slightly stricter than G357, which also
+allows U2's own ground and supply under it. It is a new runner step, so the policy changes and comes back to you with
+the boards."*), *"Router option"* and *"Teach the router"*, the owner chose, verbatim: *"Keep-out step (Recommended)"*.
+
+### G371 - OWNER DECISION, 2026-12-18: route at a high via penalty, and show him the passing candidate with the fewest vias
+
+The owner, on being sent layouts carrying 10 to 120 vias, verbatim: *"what are the results of your vias experiment? You
+have asked me to approve board layouts that have clearly unnecessary vias--and vias are NOT free to manufacture."* The
+via test (docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/via-test.md) found the router's
+`--via-cost` at 1500 took bypass candidates from 10-14 vias to 0 and seed candidates from 82-97 to 33-52, every check
+passing; the approved policy allowed only the default. The verdict requests on every layout sent so far were withdrawn.
+Asked, verbatim: *"Shall the drafter add the via penalty and the fewest-vias selection to the policy on that basis?"*,
+the proposal being (1) the policy allows the router's via penalty at 1500, the highest tested, on every board; (2) the
+runner records each candidate's via count, and among candidates passing every check the one with the fewest vias goes
+to him; (3) both go into one revision with the G370 keep-out, reviewed, then all six boards re-run. The owner answered,
+verbatim: *"yes"*.
+
+### G372 - OWNER VERDICT, 2026-12-18: the preview layouts of power, audio-in, audio-out and bypass; the seed board's 33 vias are excessive
+
+Shown, one message per board carrying only *"What is your verdict on this layout of the <board> board (candidate N)?"*,
+the passing candidate with the fewest vias (G371) from preview runs (G366) of seeds 1-8 under the G369-G371 revision,
+which he had NOT yet approved (each run bound an uncommitted "PREVIEW - NOT AN APPROVAL" record; the committed
+APPROVAL.md files still bind G367). io had no passing candidate and was not shown. The runs are gitignored; copies are
+kept at /tmp/claude-1000/s/287322337281/scratchpad/shown372/.
+
+| board | candidate | vias | run.json sha256 | final board sha256 |
+| --- | --- | --- | --- | --- |
+| power | 1 | 0 | `2eac1c776d9b8d02...` | `d7259cc74c6b5dba...` |
+| audio-in | 8 | 3 | `807cbf64df061b59...` | `9ba883332113df12...` |
+| audio-out | 6 | 2 | `2698fc74bd5f7972...` | `e533abe218987c7f...` |
+| bypass | 1 | 0 | `9800c7f3a24415cc...` | `c88196e28d0071c1...` |
+| seed | 5 | 33 | `14ea094789060cc8...` | `1efd16c16e16a6eb...` |
+
+The owner's words, verbatim: *"All the boards except the seed board look good. I think 33 vias on the seed board is
+excessive."*
+
+Not yet bound: these are verdicts on layouts made under criteria he has not approved, so no LAYOUT-APPROVAL.md is
+written until the revision's criteria are approved and the candidates' inputs are checked against them by sha256.
+
+### G373 - OWNER DECISION, 2026-12-18: the power board's keep-out covers U2's whole courtyard, pad row included
+
+Diagnosis: docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/diag372.md, part A. Asked, verbatim:
+*"Power board, U2 keep-out: on candidate 8, tracks of another net clipped the corners of U2's courtyard beyond its pad
+row, in the strip G370 left open. Your G357 rule forbids that, so the design-rule check failed the board. Keeping the
+whole courtyard closed instead fixes it: in a scratch test, all 8 power candidates passed the U2 rules, with vias at 0–6
+per board (two candidates gained 1–2). U2's own supply and ground then reach its pads from the back copper. That departs
+from your G370 choice to leave the pad row open. Which do you want?"*, with *"Close whole courtyard (Recommended)"*
+(*"The keep-out covers all of U2's courtyard, pad row included. A one-line board setting, no code change. Your accepted
+power candidate 1 would be re-routed and re-shown to you."*), *"Keep the strip open"* and *"Pads' length only"*. The
+owner chose, verbatim: *"Close whole courtyard (Recommended)"*. This supersedes G370's "leaving its pad row open"; his
+G372 verdict on power candidate 1 does not carry to the re-routed board.
+
+### G374 - OWNER DECISION, 2026-12-18: io's C87 gets its own zone, the pocket south of J39, which no other part may enter
+
+Diagnosis: diag372.md, part B. Asked, verbatim: *"io board: the large laid-down capacitor C87 fits its USB zone in only
+one spot, a pocket south of J39 with about 3 mm to spare. On all 8 candidates the placer put a resistor there first,
+then silently placed C87 30 mm outside the zone. Separately, the placer often moves C86 17.5 mm from its chip U19 (the
+limit is 10). How should C87 be fixed?"*, with *"Reserve the pocket (Recommended)"* (*"Give C87 its own zone, the
+pocket south of J39, which no other part may enter. A change to io's zone file only, so your verdicts on the other four
+boards are untouched. It comes back to you with the io board."*), *"Fix the placer"* and *"Enlarge the zone"*. The owner
+chose, verbatim: *"Reserve the pocket (Recommended)"*. C86 was not decided by this answer.
+
+### G375 - OWNER DECISION, 2026-12-18: io's U19 and C86 get a zone of their own inside MIDI-in, at most 17.14 mm tall
+
+Evidence: docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/g374-scratch.md. Asked, verbatim: *"io
+board, C86 (the decoupling capacitor for opto-isolator U19): U19 fills the full 10 mm width of its MIDI-in zone, so C86
+can only sit above or below it, and nothing stops the placer moving it far away. With C87 now in its own pocket, C86
+ends up 13.5–20.5 mm from U19 on 6 of 8 trial placements; the limit is 10 mm. How should C86 be kept within 10 mm?"*,
+with *"U19+C86 own zone (Recommended)"* (*"Give U19 and C86 a zone of their own inside MIDI-in, at most 17.14 mm tall,
+so they can never be more than 10 mm apart. The rest of MIDI-in goes to the other three parts. I'd put the pair at the
+north end, toward J39's MIDI pins; that position is my choice and comes back to you with the board."*), *"Widen
+MIDI-in"* and *"Fix their positions"*. The owner chose, verbatim: *"U19+C86 own zone (Recommended)"*.
+
+### G376 - OWNER DECISION, 2026-12-18: the seed board alone routes its whole-board pass at the 0.05 mm grid with a via cost of 15000
+
+Evidence: docs/superpowers/plans/2026-12-16-h7-seed-stack-4-layouts-execution/seed-vias.md. Asked, verbatim: *"Seed
+board vias: the experiment found the router misses gaps between header pins. Routing the whole board on a 0.05 mm grid
+instead of 0.1 mm, with a via penalty of 15000 instead of 1500, brought the six seed placements to 10–20 vias on the four
+that passed every check (they had 33–42). The fewest-vias rule would show you candidate 6 at 10 vias, which equals that
+placement's crossing floor. Layer planning on its own gave 21–39. The cost is about 1.8× routing time. Where should this
+apply?"*, with *"Seed board only (Recommended)"* (*"Only the seed board routes at the 0.05 mm grid with a 15000 via
+penalty. Your verdicts on audio-in, audio-out and bypass stand; power is re-routed anyway for the keep-out."*), *"All six
+boards"* and *"Neither yet"*. The owner chose, verbatim: *"Seed board only (Recommended)"*. G371's 1500 stands on the
+other five boards.
+
+### G377 - OWNER VERDICTS, 2026-12-19: on the G369-G376 preview layouts, every board except io
+
+Shown, one message each with only a verdict question: power candidate 1, io candidate 1 and seed candidate 6, from
+preview runs under the G369-G376 revision. audio-in 8, audio-out 6 and bypass 1 were not re-shown: their placement and
+copper are the same as the G372 copies (sorted line sets identical ignoring UUIDs), so his G372 verdicts carry.
+
+| board | candidate | vias | run.json sha256 | final board sha256 |
+| --- | --- | --- | --- | --- |
+| power | 1 | 0 | `38e81f816bdd7efc...` | `0ae73b62081cc681...` |
+| seed | 6 | 10 | `8b7a0f2e2c4def2c...` | `76a0909a45796071...` |
+| audio-in | 8 | 3 | `182da9c355ad07f2...` | `4d0d7c38ba73f0db...` |
+| audio-out | 6 | 2 | `14343566bb2a4530...` | `d8c4eb939aaac390...` |
+| bypass | 1 | 0 | `3ac7212583a34e90...` | `d74af4ab313024ae...` |
+| io | 1 | 30 | `43ea93e5b09a89bb...` | `6c156adcbad8fab9...` |
+
+The owner's words, verbatim: *"all the boards except the io board look fine. I want to try the stricter via settings on
+the io board to see if we can reduce the via count"*
+
+Not yet bound, as with G372: no LAYOUT-APPROVAL.md until the revision's criteria are approved.
+
+### G378 - OWNER DECISION, 2026-12-19: try G376's stricter via settings on the io board
+
+Same message as G377, verbatim: *"I want to try the stricter via settings on the io board to see if we can reduce the
+via count"*. The stricter settings are G376's: the whole-board route pass at the 0.05 mm grid with a via cost of 15000.
+"Try" is recorded as he said it: the io board is to be routed that way and shown to him; it does not by itself decide
+that the setting stays.
+
+### G379 - OWNER VERDICT, 2026-12-19: io candidate 1 under G378's via settings
+
+Shown, in one message with only a verdict question: io candidate 1 from a preview run with G378's settings (whole-board
+pass at the 0.05 mm grid, via cost 15000 on every pass; policy sha256 a9991d92...). 17 vias, against 30 under 1500
+(G377); 2 of 8 seeds passed; its B.Cu GND pour is 4 connected regions, which he was told no criterion addresses.
+
+| board | candidate | vias | run.json sha256 | final board sha256 |
+| --- | --- | --- | --- | --- |
+| io | 1 | 17 | `9bb234a752ee227d...` | `a747088af064d3be...` |
+
+The owner's words, verbatim: *"approved"*
+
+He gave a verdict on the layout; he did not say in words whether G378's trial setting stays. The policy keeps it,
+since this candidate exists only under it, and the criteria walk-through that follows puts that to him with the rest.
+Not yet bound: no LAYOUT-APPROVAL.md until the revision's criteria are approved.
+
+### G380 - OWNER DECISION, 2026-12-22: the stack's revised layout criteria approved; io keeps G378's via settings; ties go to the lowest seed
+
+He was walked through, in the conversation, every value that changed in the layout criteria since G367 (compared against
+commit f3c13f20, prose fields aside), each with the decision it came from: the part spacing (G369: courtyards may touch,
+never overlap; the placer's --clearance 0.25), the via cost of 1500 and the fewest-vias selection (G371), power's keep-out
+over U2's whole courtyard (G370, G373), the seed board's 0.05 mm grid and via cost of 15000 (G376), and io's C87 pocket and
+U19+C86 zone (G374, G375), told that the zone's north-end position was the earlier agent's choice, not his. He was told
+the fab floor, the other five boards' intents, the design-rules files and the layout code changed in wording only, and
+that power, seed, audio-in, audio-out and bypass were laid out on the policy before io's G378 lines were added
+(833718d1... against a9991d92...), which changes nothing on those five, whose run records show the same route flags.
+
+Asked, verbatim: *"So: on (a), does io keep the stricter via setting? On (b), is "lowest seed wins a tie" acceptable? And
+on (c), do you approve the revised rules?"* - where (a) was G378's trial (io at --via-cost 15000 on every pass and
+--grid-step 0.05 on its whole-board pass, which took io from 30 vias to 17 and is the only setting his G379 candidate
+exists under), (b) the drafter's candidate_selection.tie_break (it decided one board so far: bypass, four candidates at
+0 vias, seed 1 shown), and (c) items 1-6 of the walk-through. He was also told, without being asked, that the three route
+options still marked PROPOSED in the policy (--no-fix-drc-settings, --output, and --grid-step 0.05 on the closing pass)
+were in the bytes he approved in G367 and would be read as accepted.
+
+The owner's words, verbatim: *"yes to all"*
+
+Read as: G378's setting stays on the io board (no longer a trial); the lowest-seed tie-break is his; and the criteria are
+approved at the hashes below, which each board's APPROVAL.md now carries. The files' own status texts still say the
+revision awaits his verdict and the three options are proposed: they are not edited, because their bytes are what he
+approved, and an edit would need his approval again. This entry is where the approval is recorded; the texts are brought
+into line with it in the next revision that goes to him.
+
+- shared (drafted/h7-seed-stack/layout-criteria/): placement-rules.json 332be333b59a22264d1e0568256ee29de63caf1db68037544ce5fc531b3f404b; placement-policy.json a9991d92b581657d09cd302f4a6ab56ef75a7ac9e76488cd2060803b7e093d7e; route-fab-floor.txt 0bbff961421cf183108a2c0fea530aedb20808d549d5cc12258d3f3961c4a8bc
+- each board's floorplan-intent.json and design-rules file: in its APPROVAL.md.
+
+### G381 - OWNER DECISION, 2026-12-26: R35, R43 and R127 are bought as 0.6 W resistors, not held to 1/4 W by judgement
+
+The parts-list tool requires a resistor's rating to be at least twice the most it can dissipate. Three stack resistors
+fail that against a 1/4 W part, each only under a fault: audio-out's R35 and R43 (audio_out_r_s_l/r, 100 ohm, in series
+with the output jack), at the TLC2272's absolute-maximum output current of 50 mA into a shorted jack, 0.25 W, 0.5 W
+doubled (circuits/h7-seed-stack/bom/audio-out.ts held them at a 30 mA judgement pending this ruling); and io's R127
+(io_r_rc, 10 ohm), with the MIDI OUT patched into another 3.3 V MIDI OUT, about 173 mA, 0.300 W, 0.600 W doubled
+(circuits/h7-seed-stack/bom/io.ts). The owner was told the faults are rare and usually brief, that 0.6 W parts are
+normally the same body size as 1/4 W ones and cost a few cents more, that a fitting part at both suppliers was not yet
+confirmed, and was asked: *"Do you want the 0.6 W parts, or ¼ W with the faults ruled out of the design?"*
+
+The owner's words, verbatim: *".6 watt parts is fine"*
+
+Read as: the three bounds take the datasheet's worst case (R35/R43 at 50 mA, no longer the 30 mA judgement; R127 as
+it stands), and those lines are filled with resistors rated at least 0.6 W that fit the boards' footprints.
+
+### G382 - OWNER DECISIONS, 2026-12-26: R127 a 5 % 1 W resistor; C10/C15 the KEMET 47 nF; U2 bought as LM2940CT-12
+
+Three parts-list choices on the h7 Seed stack, put to the owner together.
+
+1. R127 (io_r_rc, 10 ohm, io board). Its G381 bound needs 0.60031 W, so a 0.6 W part fails and a 1 W part was chosen,
+   Vishay Dale CPF110R000FKEE6 (1 %) at 1.32 USD each. The owner was told this, and that a 5 % 1 W Vishay PR01 part costs
+   about 0.12 USD and that 5 % is plenty for a resistor that only limits current, and was asked to keep the 1.32 USD
+   part or switch.
+2. C10 and C15 (audio-in, 47 nF). The model's TDK FG16C0G1H473JNT00 is unbuyable; offered KEMET C315C473J3G5TA, the same
+   C0G kind, value and 5 % tolerance, rated 25 V against the TDK's 50 V (the board's highest rail is 12.6 V), Mouser
+   only (none at Digi-Key), about 0.74 USD.
+3. U2 (power board regulator). The model's LM2940CT-12/NOPB has no stock at either supplier; offered LM2940CT-12, the
+   same TI datasheet, pins and specs, possibly a tin-lead finish, called not recommended for new designs by one third
+   party (unconfirmed with TI), Digi-Key only. Told that buying it needs a small tool addition: a per-line record in the
+   board's bom.json that this part stands in for the model's, carrying the owner's reason.
+
+The agent recommended yes on 2 and 3, twice. The owner's words, verbatim: *"switch to the 5% resistor. Your
+recommendations for the other two"*
+
+Read as: R127 is bought as the 5 % 1 W PR01 part; C10/C15 as KEMET C315C473J3G5TA; U2 as LM2940CT-12, standing in for
+the model's LM2940CT-12/NOPB, which the frozen model keeps naming. The reading of the second sentence as acceptance of
+the recommendations is the agent's, and was said back to the owner in the same exchange.
+
+### G383 - OWNER DECLINATION, 2026-12-27: the part-selection tool does not track parts on hand, for now
+
+Designing part selection (docs/superpowers/specs/2026-12-27-part-selection-design.md), the owner was asked whether the
+tool should keep a list of parts already on his shelf (the 100-piece stock buys), so a later order could leave them out
+and prefer them, at the cost of keeping the list current; the agent suggested leaving it out for now.
+
+The owner's words, verbatim: *"I don't want to worry about my parts on hand yet. We can add that to later versions. I
+want to focus on cost efficiency first."*
+
+Read as: no on-hand inventory in this version; every order is priced as if nothing is held. Declined for now, not
+closed: it belongs to a later version, and is not to be raised again unprompted.
+
+### G384 - OWNER DECISION, 2026-12-27: the part-selection design approved
+
+The owner was shown the part-selection design (docs/superpowers/specs/2026-12-27-part-selection-design.md at commit
+8e062f97): roles and per-position constraints for resistors and capacitors, envelopes for every other bought part,
+couplings checked on the final picks, choosing by what the whole order would actually cost under the existing buying
+rule (a disclosed local search, not a guaranteed optimum), one site preferred, only active normally-stocked parts, and
+a live stock check before upload files are written. It included both findings of the PR 43 design review.
+
+The owner's words, verbatim: *"approved"*
+
+Read as: the design binds the implementation plan written from it; the calls marked as the agent's in it stand unless
+the plan's execution finds a reason to rule otherwise, recorded in its execution record.
+
+### G385 - OWNER DIRECTIVE, 2026-12-27: the h7 Seed stack's PCB layouts may not change; they are in fabrication
+
+During the part-selection plan (docs/superpowers/plans/2026-12-27-part-selection.md), the owner said, verbatim:
+*"you can't change the pcb layout. It's already in fabrication"*
+
+Read as: part selection must fit the six stack boards exactly as laid out and ordered (Plan 4's fab packages, commit
+441c6d94) - same footprints, same holes, same spacing. The design already excludes a different footprint (spec
+Non-goals); this makes it binding for every task, and a part that would need a layout change is not a candidate.
+
+### G386 - OWNER DIRECTIVE, 2026-12-27: future designs optimise parts for cost before PCB layout
+
+After G385 (the stack's layouts are in fabrication and fix its footprints), the owner said, verbatim:
+*"Future designs should optimize parts for cost prior to pcb layout"*
+
+Read as: for a board headed to PCB layout, part selection runs before layout, and the layout is drawn for the parts
+chosen, so a cheaper part with a different footprint stays available. The current part-selection plan keeps its
+non-goal (no footprint change) because its first boards are already fabricated; choosing footprints by cost before
+layout is follow-on work, noted in the spec's "Left open". Recorded in CLAUDE.md beside "WHERE A FULLY SPECIFIED BOM
+BINDS".
+
+### G387 - OWNER DIRECTIVE, 2026-12-28: supplier API calls are cached, with a multi-day expiry, using an off-the-shelf library
+
+After the part-selection plan, told that nothing cached the Mouser and Digi-Key lookups and that `make select` was hitting
+Mouser's per-minute limit, the owner said, verbatim:
+*"If you're hitting api limits, you MUST cache api calls with a sensible expiration. Caching is a well understood
+capability and there are off-the-shelf open source caching solutions that will help you declare caching policy without
+having to implement the logic yourself. Prices and stock are not so volatile that a multi-day cache expiry will have a
+negative impact."*
+
+Read as: every supplier lookup (catalog refresh, select's live stock check, the researcher's searches) goes through a
+cache whose expiry is declared, not hand-written, and is measured in days; a stock or price answer up to that age is
+acceptable for select's live check. This supersedes the agent's suggestion of the same day, which was to keep answers
+only within one run.
+
+### G388 - OWNER DIRECTIVE, 2026-12-28: one common supplier API access layer, with the read-through cache inside it
+
+While the agent was writing the G387 design as a wrapper around the supplier clients, the owner said, verbatim:
+*"You need a common api access layer with a read-through cache built in behind it so caching and policy is not
+optional. No client code should be able to call apis directly."*
+
+Read as: there is exactly one module that sends requests to a supplier API. Caching, expiry and pacing live inside
+it and cannot be bypassed; every other module (the site clients, refresh, select, the researcher, capture) reaches a
+supplier only through it, and a check that can fail enforces that nothing else calls a supplier API.
+
+### G389 - OWNER DIRECTIVE, 2026-12-28: the supplier cache persists on disk across invocations
+
+Reviewing the G387/G388 design, the owner said, verbatim:
+*"The cache must be persistent to survive for multiple days across all invocations. In-memory cache only is not
+acceptable"*
+
+Read as: a stored answer is on disk before the call that fetched it returns, and every later run (any command,
+any process) reads it from disk until it expires; nothing depends on a process staying alive or exiting cleanly.
+
+### G390 - OWNER DIRECTIVE, 2026-12-28: cache policy and rate limiting come from standard engines, not code written here
+
+Reviewing the G389 revision (which had the layer save after every store, merge concurrent writers, and pass fetch
+dates to callers), the owner said, verbatim:
+*"Client code does not get to decide if a cached response is too old. All cache policy and logic must be contained in
+the caching layer inside the api access layer. The api access layer should have no caching logic of its own, beyond
+using a robust, industry standard caching engine. Caching is hard to get right--you MUST NOT re-invent caching logic
+(hence the demand for a read-through cache). This is not a high performance system, so you don't need to optimize for
+in-memory caching. You need to optimize for API politeness. The API access layer should have rate limiting built into
+it so client code doesn't need to be polite. All of this is a well-understood problem domain with robust tooling
+available to support it. DO NOT INVENT YOUR OWN"*
+
+Read as: the access layer configures a standard read-through caching engine with a persistent store, and a standard
+rate-limiting/retry library; it writes no expiry, persistence, merge, staleness or pacing logic itself, and no caller
+sees or judges a cached answer's age. The hand-written pacing in tools/suppliers/pacing.ts is superseded and deleted.
+
+### G391 - OWNER DECISION, 2026-12-28: the supplier access-layer design approved
+
+The owner was shown the supplier access-layer design (docs/superpowers/specs/2026-12-28-supplier-cache-design.md at
+commit 9291cc2d): one access layer as the only sender of supplier requests; cache-manager's read-through `wrap` over a
+Keyv SQLite store at ~/.cache/audio-circuits/suppliers/cache.sqlite with a 3-day expiry; p-queue and p-retry for rate
+limiting and retry; Digi-Key's token exchange queued but never cached; no caller told an answer's age; pacing.ts
+deleted; a scan test that fails on a direct call; and the stated limit that the rate cap holds within one run, not
+across simultaneous runs.
+
+The owner's words, verbatim: *"approved"*
+
+Read as: the design, its 3-day expiry and its stated limit bind the plan written from it.
+
+### G392 - OWNER DIRECTIVE, 2026-12-28: client code knows nothing about where supplier answers came from
+
+Shown the access-layer plan's note that a catalog refresh from cached answers would stamp today's `checked` date on
+prices up to 3 days old, the owner said, verbatim:
+*"Why does client code care about freshness of the catalog if I've already told you that cache policy is ONLY allowed
+in the api access layer? The client code should ALWAYS request from the access layer, the caching layer decides if the
+responses are fresh enough, the access layer imposes the rate limit. Client code knows NOTHING about where those
+answers came from."*
+
+Read as: no code outside the access layer records, compares or reports when a supplier answer was fetched, and none
+keeps its own copy of supplier answers to judge later. Where client code needs a price, stock or status, it asks the
+access layer.
+
+### G393 - OWNER DECISION, 2026-12-28: a BOM is an approved parts list and needs no lookups
+
+The agent proposed, from G392, that `make bom` and `make check` ask the access layer for prices, stock and status
+instead of reading the catalog, dropping the catalog's `checked` dates, the 45-day stale-price report and the refresh
+command. The owner said, verbatim:
+*"No. BOMs are not the same as api lookups. A BOM is an approved parts list. The approved parts list should not need
+any lookups"*
+
+Read as: the proposal is declined. `make bom` and `make check` stay offline and read the approved parts list and the
+catalog as they do now; supplier lookups are for the commands that look parts up (lookup, search, source, refresh,
+select's live check, the part researcher). G392 binds those commands: below the access layer they carry no fetch date
+and no freshness judgement of a supplier answer.
+
+### G394 - OWNER DIRECTIVE, 2026-12-28: a separate, occasional step checks whether an approved BOM is still available
+
+Following G393, the owner said, verbatim:
+*"We can have a separate build step that checks a BOM to see if its still available. But, that shouldn't be a regular
+occurrence"*
+
+Read as: a make target, separate from `bom`, `check` and `select`, looks up each part of a board's (or a set's)
+approved parts list through the access layer and reports what is no longer listed, short of stock, or no longer
+qualifying. It writes nothing, and no other target runs it, so it happens only when someone asks for it.
+
+### G395 - OWNER DIRECTIVE, 2026-12-28: the supplier rate limit is enforced at the API level
+
+Told that the access layer's rate limit holds within one command only, so separate commands, at the same time or one
+after another, each start their own spacing, the owner said, verbatim:
+*"the rate limit should be enforced at the api level."*
+
+Read as: a site's rate limit is one budget for that API, shared by every command and process that reaches it through
+the access layer, not one budget per process. As with G390, it comes from a standard rate-limiting engine with a shared
+store, configured inside the access layer, and is not hand-written.
+
+### G396 - OWNER DECISION, 2026-12-28: library versions are the agent's call
+
+Asked whether to accept package.json forcing keyv 6.2.0 under cache-manager, which declares keyv 5 (the SQLite store
+that runs under Bun needs keyv 6), the owner said, verbatim:
+*"i don't care about library versions"*
+
+Read as: the keyv override stands, and choosing or pinning a library version is not an owner question. The tests are
+what show a version pairing works.
+
+### G397 - OWNER DECLINATION, 2026-12-04: the ground pour sitting under all four mounting washers is NOT a question for this board, because it is a prototype
+
+**NUMBERED G348 UNTIL 2026-12-29.** When `feature/digital-pedal-platform` merged `main`, that branch had
+independently taken G348, G349 and G350 for the h7 Seed stack, and one of its citations sits in a frozen file,
+so these three moved to G397, G398 and G399. A `G348` written on `main` before 2026-12-29 means this entry.
 
 **NUMBERED G340 UNTIL 2026-12-12.** It was written on the `feature/pt2399-core`
 branch while a second branch independently took G340, G341 and G342 for the h7
@@ -5432,9 +6254,13 @@ prototype is not a standing rule, and **CLAUDE.md** is explicit that *"a
 question he declined is not a closed question, but nobody asks him again
 unprompted."*
 
-### G349 - OWNER DECISION, 2026-12-10: pushing the PT2399 past its recommended operating conditions is part of the experiment, so the resistance floor is a control and not a chosen value
+### G398 - OWNER DECISION, 2026-12-10: pushing the PT2399 past its recommended operating conditions is part of the experiment, so the resistance floor is a control and not a chosen value
 
-**NUMBERED G341 UNTIL 2026-12-12**, for the reason **G348** records.
+**NUMBERED G349 UNTIL 2026-12-29.** When `feature/digital-pedal-platform` merged `main`, that branch had
+independently taken G348, G349 and G350 for the h7 Seed stack, and one of its citations sits in a frozen file,
+so these three moved to G397, G398 and G399. A `G349` written on `main` before 2026-12-29 means this entry.
+
+**NUMBERED G341 UNTIL 2026-12-12**, for the reason **G397** records.
 
 Asked which of the three pin-6 resistance floors should bind the bench
 experiment that drives pin 6 - 9.2 kOhm from the recommended operating
@@ -5479,9 +6305,13 @@ unloaded, and its I-V behaviour in both directions - is the open owner question
 that remains, recorded in
 `docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`.
 
-### G350 - OWNER DECISION, 2026-12-12: *"looks good"* is approval, so the two off-board experiment pages may be printed and built from
+### G399 - OWNER DECISION, 2026-12-12: *"looks good"* is approval, so the two off-board experiment pages may be printed and built from
 
-**NUMBERED G342 UNTIL 2026-12-12**, for the reason **G348** records. The h7 Seed
+**NUMBERED G350 UNTIL 2026-12-29.** When `feature/digital-pedal-platform` merged `main`, that branch had
+independently taken G348, G349 and G350 for the h7 Seed stack, and one of its citations sits in a frozen file,
+so these three moved to G397, G398 and G399. A `G350` written on `main` before 2026-12-29 means this entry.
+
+**NUMBERED G342 UNTIL 2026-12-12**, for the reason **G397** records. The h7 Seed
 bench board's own `G342` - a declination about vias, written the same week on
 the other branch - is a different decision entirely.
 
@@ -5510,7 +6340,7 @@ adds exactly one phrase to the set he has.
 **WHAT IT DOES NOT DECIDE.** It is a verdict on two drawings and not a clearance
 of either circuit: both experiments are unbuilt and unmeasured, and it closes no
 bench check. It settles neither open owner question - how far R9 may go down, and
-whether the first bench measurement may run on his fabricated board (**G349**,
+whether the first bench measurement may run on his fabricated board (**G398**,
 and
 `docs/superpowers/specs/2026-12-09-off-board-experiments-design.md`).
 
@@ -5520,3 +6350,53 @@ the verdict, which the verdicts record states plainly is a defect in the handove
 sent carrying only the question of whether the verdict still stands. He answered
 after they were sent and did not withdraw it. **That the verdict stands rests on
 his words, not on any check or on the absence of a reply.**
+
+### G400 - OWNER DECISION, 2026-12-29: how a register-number collision is resolved is the agent's call
+
+Merging `main` into `feature/digital-pedal-platform` found both sides had taken G348, G349 and G350 for different
+decisions. Asked whether to renumber main's three or to make a one-off exception to the plan 2 freeze for one comment
+in circuits/h7-seed-stack/bus.ts, the owner said, verbatim:
+*"I dont care"*
+
+Read as: the agent chooses. Main's three moved to G397, G398 and G399 (each carries the note), so nothing frozen
+changed and no citation on the branch changed its meaning.
+
+### G401 - OWNER DECISION, 2026-12-29: for the h7 Seed stack power board's C5, a stated maximum ESR is accepted as showing the LM2940's 0.1 ohm minimum
+
+Part selection's question 4: no 100 uF part fitting C5 (power_c_va_out, the LM2940's output capacitor) states a
+minimum or typical ESR, and the picked KEMET ESL107M050AGMAA states only a maximum, 0.12 ohm at 100 kHz, which
+cannot show the regulator's 0.1 ohm stability floor is met. Offered three choices (a part stating a typical or
+minimum ESR in the window; accepting the stated maximum as good enough; dropping the lower bound), the owner said,
+verbatim:
+*"accept the max esr as good enough"*
+
+Read as: on this one position, and on the u_va / C5 coupling, a capacitor's stated maximum ESR at or above the
+window's minimum counts as meeting the minimum. A stated maximum below the minimum still fails, since the part's ESR
+is then certainly under it. The 0.1-1 ohm window itself is unchanged, and no other position takes a maximum for a
+minimum.
+
+### G402 - OWNER DIRECTIVE, 2026-12-29: G401's acceptance is flagged for any proposed production PCB and BOM
+
+Told why C5's ESR matters (the LM2940 relies on its output capacitor's resistance to keep its regulation loop steady,
+and a part whose resistance is only stated as at most 0.12 ohm may sit under the 0.1 ohm floor, so the 12 V supply
+could oscillate), the owner said, verbatim:
+*"flag it as an issue for any proposed production pcb and bom so we don forget"*
+
+Read as: G401 holds for the prototype. Any production PCB or BOM proposed from the h7 Seed stack power board must
+resolve C5's ESR minimum with a stated minimum or typical figure (or the owner's fresh decision) rather than inherit
+the acceptance. Every BOM.md whose pick is met only through `minShownByStatedMax` carries a "prototype only" flag
+naming it (tools/bom/render-selection.ts), and a GitHub issue tracks it.
+
+### G403 - OWNER DECISION, 2026-12-30: for the h7 Seed stack prototype, part selection ignores stacking
+
+Told that part selection left many lines on the power and audio-in boards (and others) with the one part already
+fitted, partly because a stacked board's parts may be no taller than the frame allows (the five non-rearmost boards'
+`bodyHeightMaxMm`, circuits/h7-seed-stack/bom/conditions.ts `STACK_BODY_HEIGHT_MAX`, and the part search's ruling
+that no candidate be taller than the part it replaces), the owner said, verbatim:
+*"for the prototype, ignore stacking"*
+
+Read as: for the prototype order, a part's body height is not a reason to refuse it on any h7 Seed stack board, and
+the search for cheaper parts does not hold a candidate to the fitted part's height. Footprints, holes and spacing
+stay fixed (G385). The frame's height limit is not deleted: it still binds any production PCB or BOM, so a pick that
+is taller than it, or states no height, is flagged "prototype only" in BOM.md, as G402 does for G401. A board built
+with such a part may not fit in the stack.

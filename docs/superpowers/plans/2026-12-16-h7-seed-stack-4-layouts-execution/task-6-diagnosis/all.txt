@@ -1,0 +1,214 @@
+== power 1: errors {'courtyards_overlap': 2, 'hole_clearance': 5, 'items_not_allowed': 14} unconnected 0 reduced: {'C8': '1'}
+    ['C8', 'U3'] actual 1.2425 REDUCED:C8@1 
+    ['C8', 'C7'] actual 1.0100 REDUCED:C8@1 
+   courtyard pairs 2 explained by reduced NOTE or silent post-polish reseat 2
+== power 2: errors {'courtyards_overlap': 3, 'hole_clearance': 2, 'items_not_allowed': 13} unconnected 0 reduced: {'R2': '1', 'C8': '1'}
+    ['C6', 'R6'] actual 1.1975  RESEAT:C6
+    ['C8', 'U3'] actual 1.2425 REDUCED:C8@1 
+    ['C8', 'C7'] actual 1.0100 REDUCED:C8@1 
+   courtyard pairs 3 explained by reduced NOTE or silent post-polish reseat 3
+== power 3: errors {'courtyards_overlap': 5, 'hole_clearance': 2, 'items_not_allowed': 3} unconnected 0 reduced: {'R1': '1', 'C8': '1'}
+    ['C2', 'R1'] actual 1.1610 REDUCED:R1@1 
+    ['R1', 'TP13'] actual 1.6385 REDUCED:R1@1 
+    ['R1', 'C5'] actual 1.1218 REDUCED:R1@1 
+    ['C8', 'U3'] actual 1.2425 REDUCED:C8@1 
+    ['C8', 'C7'] actual 1.0100 REDUCED:C8@1 
+   courtyard pairs 5 explained by reduced NOTE or silent post-polish reseat 5
+== power 4: errors {'courtyards_overlap': 4, 'hole_clearance': 1, 'items_not_allowed': 5} unconnected 0 reduced: {'D1': '1', 'C8': '1'}
+    ['TP12', 'D1'] actual 1.5835 REDUCED:D1@1 
+    ['C8', 'U3'] actual 1.2425 REDUCED:C8@1 
+    ['C8', 'C7'] actual 1.0100 REDUCED:C8@1 
+    ['D1', 'R3'] actual 1.9490 REDUCED:D1@1 
+   courtyard pairs 4 explained by reduced NOTE or silent post-polish reseat 4
+== io 1: errors {'courtyards_overlap': 9} unconnected 2 reduced: {'R112': '1', 'R129': '0.02', 'R125': '1', 'R121': '1', 'R120': '0.02'}
+    ['R112', 'R114'] actual 1.6000 REDUCED:R112@1 
+    ['R112', 'R120'] actual 0.8540 REDUCED:R112@1,R120@0.02 
+    ['R112', 'R119'] actual 1.9330 REDUCED:R112@1 
+    ['R121', 'R126'] actual 1.2260 REDUCED:R121@1 
+    ['R122', 'R125'] actual 1.0900 REDUCED:R125@1 
+    ['R114', 'R129'] actual 1.8980 REDUCED:R129@0.02 
+    ['R128', 'R129'] actual 0.0810 REDUCED:R129@0.02 
+    ['R120', 'R127'] actual 1.2290 REDUCED:R120@0.02 RESEAT:R127
+    ['R123', 'R127'] actual 1.4160  RESEAT:R127
+   courtyard pairs 9 explained by reduced NOTE or silent post-polish reseat 9
+== io 2: errors {'courtyards_overlap': 13} unconnected 2 reduced: {'R114': '1', 'R117': '1', 'R127': '0.02', 'R120': '0.02'}
+    ['R112', 'R114'] actual 1.4370 REDUCED:R114@1 
+    ['R117', 'D11'] actual 1.8960 REDUCED:R117@1 
+    ['R117', 'R115'] actual 1.8640 REDUCED:R117@1 
+    ['R117', 'C80'] actual 1.2570 REDUCED:R117@1 
+    ['R122', 'R127'] actual 0.8250 REDUCED:R127@0.02 
+    ['R114', 'R120'] actual 1.3400 REDUCED:R114@1,R120@0.02 
+    ['R114', 'R127'] actual 1.0450 REDUCED:R114@1,R127@0.02 
+    ['R128', 'R129'] actual 1.2060  RESEAT:R128
+    ['R120', 'R126'] actual 1.8690 REDUCED:R120@0.02 
+    ['R123', 'R124'] actual 0.1000  RESEAT:R124
+    ['D11', 'R127'] actual 1.4420 REDUCED:R127@0.02 
+    ['R126', 'R124'] actual 0.5095  RESEAT:R124
+    ['R124', 'C85'] actual 0.1000  RESEAT:R124
+   courtyard pairs 13 explained by reduced NOTE or silent post-polish reseat 13
+== io 3: errors {'courtyards_overlap': 7} unconnected 2 reduced: {'R115': '1', 'R129': '1', 'R123': '1', 'R120': '0.02'}
+    ['R122', 'R120'] actual 0.6800 REDUCED:R120@0.02 
+    ['MH2', 'R115'] actual 1.6205 REDUCED:R115@1 
+    ['R128', 'R129'] actual 0.1440 REDUCED:R129@1 
+    ['R120', 'R111'] actual 0.6680 REDUCED:R120@0.02 
+    ['R123', 'R126'] actual 1.2450 REDUCED:R123@1 
+    ['R115', 'C82'] actual 1.3190 REDUCED:R115@1 
+    ['C86', 'R129'] actual 0.7580 REDUCED:R129@1 
+   courtyard pairs 7 explained by reduced NOTE or silent post-polish reseat 7
+== io 4: errors {'courtyards_overlap': 7} unconnected 0 reduced: {'R117': '1', 'R114': '1', 'R129': '0.02', 'R127': '1', 'C87': '1'}
+    ['R117', 'J38'] actual 1.4480 REDUCED:R117@1 
+    ['R117', 'C80'] actual 1.5860 REDUCED:R117@1 
+    ['R117', 'C81'] actual 1.1830 REDUCED:R117@1 
+    ['R122', 'R127'] actual 1.1660 REDUCED:R127@1 
+    ['R114', 'MH3'] actual 1.1115 REDUCED:R114@1 
+    ['R114', 'R127'] actual 1.7690 REDUCED:R114@1,R127@1 
+    ['U19', 'R129'] actual 1.5010 REDUCED:R129@0.02 
+   courtyard pairs 7 explained by reduced NOTE or silent post-polish reseat 7
+== audio-in 1: errors {'courtyards_overlap': 15} unconnected 0 reduced: {'R11': '0.02', 'R13': '1', 'R15': '1', 'R28': '1', 'C13': '0.02', 'R19': '0.02'}
+    ['C11', 'R13'] actual 1.0300 REDUCED:R13@1 
+    ['R21', 'R12'] actual 0.2630  RESEAT:R12
+    ['R25', 'R19'] actual 1.8440 REDUCED:R19@0.02 
+    ['R25', 'R15'] actual 1.1620 REDUCED:R15@1 
+    ['C16', 'R13'] actual 1.0540 REDUCED:R13@1 
+    ['R11', 'C10'] actual 0.1950 REDUCED:R11@0.02 
+    ['C17', 'R12'] actual 0.0810  RESEAT:R12
+    ['R19', 'R18'] actual 0.7020 REDUCED:R19@0.02 
+    ['RV1', 'R15'] actual 1.5720 REDUCED:R15@1 
+    ['J9', 'C13'] actual 0.1160 REDUCED:C13@0.02 
+    ['J9', 'R28'] actual 1.1970 REDUCED:R28@1 
+    ['R18', 'C13'] actual 0.1885 REDUCED:C13@0.02 
+    ['R16', 'R28'] actual 1.2850 REDUCED:R28@1 
+    ['R12', 'R23'] actual 0.4570  RESEAT:R12
+    ['U5', 'R28'] actual 1.2510 REDUCED:R28@1 
+   courtyard pairs 15 explained by reduced NOTE or silent post-polish reseat 15
+== audio-in 2: errors {'courtyards_overlap': 19} unconnected 0 reduced: {'C16': '1', 'TP16': '1', 'C18': '0.02', 'C13': '0.02', 'R26': '1', 'R16': '0.02', 'TP19': '1', 'TP18': '1'}
+    ['C11', 'C16'] actual 1.6020 REDUCED:C16@1 
+    ['C18', 'R24'] actual 1.9078 REDUCED:C18@0.02 
+    ['C18', 'C21'] actual 0.1598 REDUCED:C18@0.02 
+    ['C18', 'C22'] actual 0.1268 REDUCED:C18@0.02 
+    ['R25', 'C13'] actual 0.1611 REDUCED:C13@0.02 
+    ['TP18', 'TP19'] actual 1.8946 REDUCED:TP18@1,TP19@1 
+    ['TP18', 'R24'] actual 1.8774 REDUCED:TP18@1 
+    ['C16', 'C12'] actual 1.4270 REDUCED:C16@1 
+    ['C16', 'C9'] actual 1.8700 REDUCED:C16@1 
+    ['RV1', 'C13'] actual 0.2220 REDUCED:C13@0.02 
+    ['RV2', 'R26'] actual 1.6030 REDUCED:R26@1 
+    ['R18', 'R16'] actual 1.2290 REDUCED:R16@0.02 
+    ['R16', 'C21'] actual 1.1150 REDUCED:R16@0.02 
+    ['R26', 'R15'] actual 1.1220 REDUCED:R26@1 
+    ['R26', 'R17'] actual 1.6510 REDUCED:R26@1 
+    ['R27', 'TP19'] actual 1.2706 REDUCED:TP19@1 RESEAT:R27
+    ['R13', 'TP16'] actual 1.1480 REDUCED:TP16@1 
+    ['TP19', 'R24'] actual 1.8914 REDUCED:TP19@1 
+    ['TP16', 'TP17'] actual 1.4866 REDUCED:TP16@1 
+   courtyard pairs 19 explained by reduced NOTE or silent post-polish reseat 19
+== audio-in 3: errors {'courtyards_overlap': 9} unconnected 0 reduced: {'R14': '1', 'TP16': '1', 'R25': '1'}
+    ['C18', 'R16'] actual 0.3645  RESEAT:C18
+    ['C18', 'R24'] actual 1.8448  RESEAT:C18
+    ['R25', 'R15'] actual 1.4620 REDUCED:R25@1 
+    ['R25', 'R17'] actual 1.7960 REDUCED:R25@1 
+    ['C17', 'R14'] actual 1.2560 REDUCED:R14@1 
+    ['R14', 'R22'] actual 1.0980 REDUCED:R14@1 
+    ['R14', 'MH4'] actual 1.1940 REDUCED:R14@1 
+    ['C10', 'TP16'] actual 1.8466 REDUCED:TP16@1 
+    ['TP16', 'TP17'] actual 1.4137 REDUCED:TP16@1 
+   courtyard pairs 9 explained by reduced NOTE or silent post-polish reseat 9
+== audio-in 4: errors {'courtyards_overlap': 18} unconnected 0 reduced: {'R13': '1', 'TP17': '1', 'R17': '1', 'C13': '1', 'R28': '1', 'R16': '1', 'R26': '1', 'C18': '0.02', 'TP19': '1'}
+    ['C18', 'RV1'] actual 0.2218 REDUCED:C18@0.02 
+    ['C18', 'R16'] actual 1.0270 REDUCED:C18@0.02,R16@1 
+    ['C18', 'U5'] actual 0.2655 REDUCED:C18@0.02 
+    ['C18', 'C21'] actual 0.8168 REDUCED:C18@0.02 
+    ['R19', 'R17'] actual 1.2610 REDUCED:R17@1 
+    ['RV1', 'R16'] actual 1.9000 REDUCED:R16@1 
+    ['R14', 'TP17'] actual 1.2610 REDUCED:TP17@1 
+    ['J9', 'C13'] actual 1.9815 REDUCED:C13@1 
+    ['J9', 'R17'] actual 1.2780 REDUCED:R17@1 
+    ['J9', 'R28'] actual 1.1120 REDUCED:R28@1 
+    ['R18', 'R26'] actual 1.1540 REDUCED:R26@1 
+    ['R16', 'C21'] actual 1.8350 REDUCED:R16@1 
+    ['C19', 'R13'] actual 1.9910 REDUCED:R13@1 
+    ['C13', 'U5'] actual 1.4988 REDUCED:C13@1 
+    ['U4', 'R13'] actual 1.1640 REDUCED:R13@1 
+    ['TP19', 'C21'] actual 1.1684 REDUCED:TP19@1 
+    ['R24', 'R17'] actual 1.5010 REDUCED:R17@1 
+    ['R17', 'R28'] actual 1.8240 REDUCED:R17@1,R28@1 
+   courtyard pairs 18 explained by reduced NOTE or silent post-polish reseat 18
+== audio-out 1: errors {'courtyards_overlap': 21} unconnected 0 reduced: {'R39': '1', 'R31': '1', 'R30': '1', 'R38': '0.02', 'R46': '1', 'R43': '0.02', 'C26': '1', 'TP23': '0.02', 'C23': '1'}
+    ['C26', 'R44'] actual 1.4232 REDUCED:C26@1 
+    ['C26', 'C35'] actual 1.4427 REDUCED:C26@1 
+    ['C26', 'TP23'] actual 0.6310 REDUCED:C26@1,TP23@0.02 
+    ['R31', 'R30'] actual 1.1480 REDUCED:R31@1,R30@1 
+    ['R31', 'R40'] actual 1.9000 REDUCED:R31@1 
+    ['R31', 'J10'] actual 1.2500 REDUCED:R31@1 
+    ['R44', 'TP23'] actual 1.7856 REDUCED:TP23@0.02 
+    ['R44', 'R43'] actual 1.9660 REDUCED:R43@0.02 
+    ['C35', 'TP23'] actual 1.0689 REDUCED:TP23@0.02 
+    ['C35', 'R46'] actual 1.2220 REDUCED:R46@1 
+    ['TP23', 'C24'] actual 1.8532 REDUCED:TP23@0.02 
+    ['U7', 'R46'] actual 1.3330 REDUCED:R46@1 
+    ['R43', 'R45'] actual 0.6170 REDUCED:R43@0.02 
+    ['R30', 'C23'] actual 1.2600 REDUCED:R30@1,C23@1 
+    ['R30', 'J10'] actual 1.3650 REDUCED:R30@1 
+    ['R30', 'MH1'] actual 1.9049 REDUCED:R30@1 
+    ['MH3', 'R39'] actual 1.3879 REDUCED:R39@1 
+    ['C23', 'J38'] actual 1.4815 REDUCED:C23@1 
+    ['C23', 'MH1'] actual 1.2261 REDUCED:C23@1 
+    ['C31', 'R39'] actual 1.7990 REDUCED:R39@1 
+    ['R33', 'R38'] actual 0.1380 REDUCED:R38@0.02 
+   courtyard pairs 21 explained by reduced NOTE or silent post-polish reseat 21
+== audio-out 2: errors {'courtyards_overlap': 19} unconnected 0 reduced: {'R41': '1', 'R31': '1', 'R32': '1', 'R38': '0.02', 'C28': '0.02', 'C29': '1', 'TP22': '1', 'C23': '1', 'R37': '1'}
+    ['R31', 'R30'] actual 1.8905 REDUCED:R31@1 
+    ['R31', 'J10'] actual 1.2300 REDUCED:R31@1 
+    ['R31', 'RV3'] actual 1.1710 REDUCED:R31@1 
+    ['R44', 'C28'] actual 0.8298 REDUCED:C28@0.02 
+    ['J11', 'R32'] actual 1.4450 REDUCED:R32@1 
+    ['R29', 'R37'] actual 1.1790 REDUCED:R37@1 
+    ['U7', 'C28'] actual 0.4315 REDUCED:C28@0.02 
+    ['R37', 'J38'] actual 1.7340 REDUCED:R37@1 
+    ['C30', 'C29'] actual 1.1983 REDUCED:C29@1 
+    ['C29', 'R35'] actual 1.4680 REDUCED:C29@1 
+    ['C29', 'C24'] actual 1.1168 REDUCED:C29@1 
+    ['R32', 'RV3'] actual 1.7810 REDUCED:R32@1 
+    ['R30', 'R38'] actual 1.1650 REDUCED:R38@0.02 
+    ['MH3', 'R41'] actual 1.3715 REDUCED:R41@1 
+    ['C23', 'J38'] actual 1.3895 REDUCED:C23@1 
+    ['C23', 'MH4'] actual 1.4053 REDUCED:C23@1 
+    ['U6', 'R41'] actual 1.3000 REDUCED:R41@1 
+    ['R38', 'R39'] actual 0.5190 REDUCED:R38@0.02 
+    ['C33', 'C28'] actual 0.1748 REDUCED:C28@0.02 
+   courtyard pairs 19 explained by reduced NOTE or silent post-polish reseat 19
+== audio-out 3: errors {'courtyards_overlap': 16} unconnected 0 reduced: {'R30': '1', 'R41': '1', 'R38': '0.02', 'R33': '0.02', 'R36': '1', 'R45': '1', 'R44': '0.02', 'TP22': '1', 'C23': '1'}
+    ['R31', 'R41'] actual 1.0920 REDUCED:R41@1 
+    ['R44', 'R42'] actual 0.4580 REDUCED:R44@0.02 
+    ['R44', 'C25'] actual 0.4050 REDUCED:R44@0.02 
+    ['R34', 'R45'] actual 1.7470 REDUCED:R45@1 
+    ['TP20', 'C23'] actual 1.9416 REDUCED:C23@1 
+    ['C29', 'TP22'] actual 1.2490 REDUCED:TP22@1 
+    ['R46', 'TP22'] actual 1.0474 REDUCED:TP22@1 
+    ['MH3', 'R33'] actual 0.4065 REDUCED:R33@0.02 
+    ['C23', 'J38'] actual 1.2155 REDUCED:C23@1 
+    ['C23', 'MH4'] actual 1.0799 REDUCED:C23@1 
+    ['U6', 'R33'] actual 0.4670 REDUCED:R33@0.02 
+    ['RV3', 'R41'] actual 1.1350 REDUCED:R41@1 
+    ['R35', 'R36'] actual 1.1270 REDUCED:R36@1 
+    ['R41', 'MH1'] actual 1.6100 REDUCED:R41@1 
+    ['R36', 'C33'] actual 1.7800 REDUCED:R36@1 
+    ['C24', 'R45'] actual 1.3447 REDUCED:R45@1 
+   courtyard pairs 16 explained by reduced NOTE or silent post-polish reseat 16
+== audio-out 4: errors {'courtyards_overlap': 15} unconnected 0 reduced: {'R33': '1', 'R38': '0.02', 'R35': '0.02', 'TP22': '1', 'C27': '1', 'R29': '1'}
+    ['TP23', 'TP22'] actual 1.1867 REDUCED:TP22@1 
+    ['R29', 'R37'] actual 1.9410 REDUCED:R29@1 
+    ['RV4', 'R38'] actual 0.8470 REDUCED:R38@0.02 
+    ['C29', 'TP22'] actual 1.8454 REDUCED:TP22@1 
+    ['R46', 'R35'] actual 0.5800 REDUCED:R35@0.02 
+    ['R32', 'R39'] actual 0.3350  RESEAT:R32
+    ['R30', 'R33'] actual 1.1670 REDUCED:R33@1 
+    ['J38', 'C27'] actual 1.2635 REDUCED:C27@1 
+    ['J10', 'R33'] actual 1.2030 REDUCED:R33@1 
+    ['J10', 'C27'] actual 1.2040 REDUCED:C27@1 
+    ['RV3', 'R38'] actual 0.2120 REDUCED:R38@0.02 
+    ['R35', 'R36'] actual 0.0690 REDUCED:R35@0.02 
+    ['R33', 'MH1'] actual 1.0740 REDUCED:R33@1 
+    ['MH4', 'C27'] actual 1.7414 REDUCED:C27@1 
+    ['R38', 'R39'] actual 0.3840 REDUCED:R38@0.02 
+   courtyard pairs 15 explained by reduced NOTE or silent post-polish reseat 15

@@ -71,6 +71,23 @@ for SMD assembly, often not for THT, and never for a schematic or a hand-built
 stripboard layout. `docs/known-gaps.md` **G245** records the gate this corrected
 and the measurement behind it.
 
+**PARTS ARE COST-OPTIMISED BEFORE A PCB IS LAID OUT.** The owner, 2026-12-27,
+after the h7 Seed stack went to fabrication with parts chosen afterwards:
+
+> *"Future designs should optimize parts for cost prior to pcb layout"*
+
+So for a board headed to PCB layout, run part selection
+(`docs/superpowers/specs/2026-12-27-part-selection-design.md`) before layout
+begins, and lay the board out for the parts it chose. That way a cheaper part
+with a different footprint can still be picked. Once a board is fabricated, its
+footprints are fixed (`docs/known-gaps.md` **G385**). **G386** records this
+directive.
+
+**A pick met only on a prototype acceptance is not inherited by production.** A
+requirement carrying `minShownByStatedMax` (G401, the h7 Seed stack power
+board's C5) puts a "prototype only" row in its `BOM.md` Flags table; any
+production PCB or BOM proposed from that board resolves it first (**G402**).
+
 **This section is longer than the sentence it replaces because the narrow
 reading cost a day.** Until 2026-10-21 it said only that the repository exists
 to carry *a* circuit to *something* buildable. An agent read that as the eleven
@@ -166,9 +183,9 @@ So:
     verdict, and `EVALUATING-DRAWINGS.md` §5 is why no check and no agent may
     advance a page's status.
   - **Whether a drafted page still says the circuit the model says**:
-    `bun test tests/circuits/drafted-kicad-round-trip.test.ts`, which exports
+    `bun test integration/circuits/drafted-kicad-round-trip.test.ts`, which exports
     every committed page with the real `kicad-cli` and compares it against the
-    board model, and `tests/circuits/transistor-preamp-kicad-round-trip.test.ts`
+    board model, and `integration/circuits/transistor-preamp-kicad-round-trip.test.ts`
     for the five preamp boards.
   - **Geometry - crossings, T-meetings, orphan junction dots**:
     `TOOLING.md`'s verification set is the list of measures to report before and
@@ -404,7 +421,7 @@ register is FROZEN and you may not add to it.**
   `bun tools/schgen/board-sheets.ts`, and it is deleted - which is the rule
   arguing for itself**, since a command in prose rots exactly as a figure does.
   The live worked example is
-  `bun test tests/circuits/drafted-kicad-round-trip.test.ts`: it re-exports every
+  `bun test integration/circuits/drafted-kicad-round-trip.test.ts`: it re-exports every
   committed page with `kicad-cli` and re-derives the comparison on every run, so
   there is no figure here to go stale.
 - **A defect you are not fixing goes in a comment beside the code**, or in a test
@@ -524,6 +541,19 @@ that reaches the page's sha256 - goes under `drafted/<circuit>/<board>/repair/`
 a plan's workspace is deleted when the plan ends, and one staged-preamp page was
 left with no way to remake it that way. The owner: *"we should keep the repair
 info committed. That's important work we shouldn't lose."*
+
+**Supplier APIs (Mouser, Digi-Key) are reached only through
+`tools/suppliers/access/` (G388).** No other code may call one, and
+`tests/suppliers/access/no-direct-calls.test.ts` fails on any bare `fetch(`, any
+supplier API host, or any import of the layer's internals from outside it. The
+layer's cache and rate limit are cache-manager, Keyv/SQLite, rate-limiter-flexible
+(its Drizzle store over drizzle-orm's bun-sqlite driver) and p-retry, configured and
+never written (G390); do not hand-write expiry, storage or pacing.
+The rate limit is one budget per site shared by every process (G395), kept in
+`~/.cache/audio-circuits/suppliers/ratelimit.sqlite`; deleting that file resets the
+local count (not the site's own). Mouser's published daily cap refuses a request once it is spent rather than waiting.
+Answers are cached in `~/.cache/audio-circuits/suppliers/cache.sqlite`; deleting
+that file clears the cache.
 
 **Supersede means delete.** A pattern replaced by a better one is removed in the
 same change, not left as a stub for somebody to find and trust.

@@ -5,8 +5,8 @@
  * Symbols follow spec C4 (`docs/superpowers/specs/2026-11-10-h7-platform-models-and-schematics-design.md`):
  * the part's own stock symbol where one exists, otherwise a project symbol in
  * `h7-platform.kicad_sym` beside this file, used only because
- * `tests/circuits/h7-project-symbol.test.ts` shows copperhead drawing it. Every stock name here is
- * checked against the installed libraries by `tests/circuits/h7-carrier.test.ts`.
+ * `integration/circuits/h7-project-symbol.test.ts` shows copperhead drawing it. Every stock name here is
+ * checked against the installed libraries by `integration/circuits/h7-carrier.test.ts`.
  *
  * Footprints are not set: no document names the carrier's footprints, and a schematic needs none.
  * MPNs are set only where a document names the part. The carrier's fuse, resistors, capacitors,
@@ -90,7 +90,7 @@ export const CAPACITOR: PartSpec = { symbol: "Device:C" }
 
 /**
  * Datasheet pin names of the `ic` parts, symbol pin number -> name, recorded from the source
- * named beside each and compared against the symbol by `tests/circuits/h7-carrier.test.ts`.
+ * named beside each and compared against the symbol by `integration/circuits/h7-carrier.test.ts`.
  * The names are spelled as KiCad spells them (`~{OE}` is an overbarred OE).
  */
 export const DATASHEET_PIN_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {

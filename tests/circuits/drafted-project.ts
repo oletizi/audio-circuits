@@ -30,7 +30,7 @@ import { parseSexpr, child } from "../../lib/kicad/sexpr.ts"
 import type { Network } from "../../lib/model/types.ts"
 import { defaultKicadCliExists, defaultRunExport } from "../../tools/perfboard/netlist-sync.ts"
 import { moduleRepoRoot } from "../../tools/perfboard/repo-root.ts"
-import { assertFootprintComparisons, sha256OfFile, withOnePinMoved } from "./drafted-sheet.ts"
+import { assertFootprintComparisons, sha256OfFile, withOnePinMoved, type FootprintComparisons } from "./drafted-sheet.ts"
 
 export interface ProjectModel {
   readonly network: Network
@@ -51,7 +51,7 @@ export interface DraftedProjectUnderTest {
   readonly pinDisagreements: readonly string[]
   /** `compareSheetToModel`'s `values` list, exactly. */
   readonly valueDisagreements: readonly string[]
-  readonly footprintComparisons: "some" | "none"
+  readonly footprintComparisons: FootprintComparisons
   readonly footprintlessParts: readonly string[]
 }
 
@@ -181,7 +181,7 @@ export function registerDraftedProjectTests(project: DraftedProjectUnderTest): v
     expect([...fresh.values].sort()).toEqual([...project.valueDisagreements].sort())
     assertFootprintComparisons(project.footprintComparisons, fresh, project.footprintlessParts, network.components.map((c) => c.id))
     // That the committed fixture says the same as this fresh export is
-    // tests/circuits/drafted-kicad-round-trip.test.ts's claim, for projects as for pages.
+    // integration/circuits/drafted-kicad-round-trip.test.ts's claim, for projects as for pages.
   })
 
   test(`${board}: moving one pin in the fresh export is reported - the control for the zero above`, () => {

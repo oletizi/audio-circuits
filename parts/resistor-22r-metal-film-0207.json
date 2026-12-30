@@ -54,43 +54,49 @@
       "breaks": [
         {
           "quantity": 1,
-          "unitPrice": 0.11
+          "unitPrice": 0.21
         },
         {
           "quantity": 10,
-          "unitPrice": 0.044
+          "unitPrice": 0.095
         },
         {
           "quantity": 25,
-          "unitPrice": 0.033
+          "unitPrice": 0.069
         },
         {
           "quantity": 100,
-          "unitPrice": 0.029
+          "unitPrice": 0.038
         },
         {
           "quantity": 250,
-          "unitPrice": 0.025
+          "unitPrice": 0.029
         },
         {
           "quantity": 500,
-          "unitPrice": 0.022
+          "unitPrice": 0.024
         },
         {
           "quantity": 1000,
-          "unitPrice": 0.02
+          "unitPrice": 0.021
         },
         {
           "quantity": 5000,
-          "unitPrice": 0.015
+          "unitPrice": 0.016
         },
         {
           "quantity": 10000,
-          "unitPrice": 0.013
+          "unitPrice": 0.015
         }
       ],
-      "checked": "2026-09-30",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 76549 In Stock"
+      }
     },
     {
       "supplier": "Digi-Key",
@@ -100,43 +106,49 @@
       "breaks": [
         {
           "quantity": 1,
-          "unitPrice": 0.11
+          "unitPrice": 0.1
         },
         {
           "quantity": 10,
-          "unitPrice": 0.044
+          "unitPrice": 0.042
         },
         {
           "quantity": 25,
-          "unitPrice": 0.0368
+          "unitPrice": 0.0348
         },
         {
           "quantity": 50,
-          "unitPrice": 0.0324
+          "unitPrice": 0.0304
         },
         {
           "quantity": 100,
-          "unitPrice": 0.0284
+          "unitPrice": 0.0268
         },
         {
           "quantity": 250,
-          "unitPrice": 0.02408
+          "unitPrice": 0.02272
         },
         {
           "quantity": 500,
-          "unitPrice": 0.02138
+          "unitPrice": 0.02016
         },
         {
           "quantity": 1000,
-          "unitPrice": 0.01907
+          "unitPrice": 0.01799
         },
         {
           "quantity": 5000,
-          "unitPrice": 0.01497
+          "unitPrice": 0.01412
         }
       ],
-      "checked": "2026-10-09",
-      "use": "standard"
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 /**
  * The injected spawn, the hand-built `Evaluation` and the inputs that
- * `tests/stripboard/moves.test.ts` and `tests/stripboard/climb.test.ts` both
+ * `tests/stripboard/moves.test.ts` and `integration/stripboard/climb.test.ts` both
  * read - and the one import either of them needs, because this file RE-EXPORTS
  * `./climb-boards.ts`.
  *
@@ -41,7 +41,7 @@
  * effect. What the climb tests therefore assert is the BOOKKEEPING and the
  * ACCEPTANCE RULE - the counters, the history, the invocation order, the
  * scratch-file discipline - and not the fork's geometry, which
- * `tests/stripboard/seed-geometry.test.ts` holds against the real binary. No
+ * `integration/stripboard/seed-geometry.test.ts` holds against the real binary. No
  * test here reads a board's geometry out of a board some gesture wrote.
  *
  * **EVERY `-o` PATH IS REALLY WRITTEN**, with content naming this file, so that

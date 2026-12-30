@@ -1,0 +1,150 @@
+{
+  "id": "ceramic-1000pf-50v-x7r-radial-2.5mm-k102-size10",
+  "kind": "capacitor",
+  "description": "1000 pF (1 nF), 50 V, X7R, 10 %, radial multilayer ceramic, 2.5 mm lead spacing, Vishay BCcomponents K102K10X7RF53L2",
+  "manufacturer": "Vishay BCcomponents",
+  "mpn": "K102K10X7RF53L2",
+  "specs": {
+    "farads": 1e-9,
+    "volts": 50,
+    "tolerancePercent": 10,
+    "leadSpacingMm": 2.5,
+    "diameterMm": 3.6,
+    "polarised": false,
+    "dielectric": "X7R"
+  },
+  "parameters": {
+    "body-height-mm": 5.2
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K102K10X7RF53L2?qs=8fb2TFeI5qEA0xjhWoG2gw%3D%3D",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-27: exact match for K102K10X7RF53L2 (Vishay BCcomponents), 1000 pF 50 V 10 % X7R radial multilayer ceramic, 2.5 mm lead spacing, bulk."
+    },
+    {
+      "spec": "farads",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), X7R table row 1000 pF: ordering code K102#10X7RF5###; the code's digits 2-4 '102' = 10 x 100 pF = 1000 pF. Digi-Key Product Information API, 2026-12-27: 'Capacitance: 1000 pF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), ordering code digit 11 'F = 50 VDC' (K102#10X7RF5###). Digi-Key Product Information API, 2026-12-27: 'Voltage - Rated: 50V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), ordering code digit 5 'K = +-10 %'. Digi-Key Product Information API, 2026-12-27: 'Tolerance: +-10%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), ordering code digits 14-15 'L = straight', '2 = 2.5 mm'; the L2 outline's lead spacing is 2.5 +-0.8 mm. Digi-Key Product Information API, 2026-12-27: 'Lead Spacing: 0.098 in (2.50mm)', 'Lead Style: Straight'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), LEAD CONFIGURATION AND DIMENSIONS table, SIZE CODE 10: Wb max 3.6 mm (body width across the lead axis, recorded as diameterMm as the other radial MLCC entries do). Digi-Key Product Information API, 2026-12-27: 'Size / Dimension: 0.142 in L x 0.091 in W (3.60mm x 2.30mm)'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), title 'Radial Leaded Multilayer Ceramic Capacitors for General Purpose' - a multilayer ceramic has no polarity."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27): 'Class 2: X7R'; ordering-code T.C. field 'X7R' in K102#10X7RF5###. Digi-Key Product Information API, 2026-12-27: 'Temperature Coefficient: X7R'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://www.vishay.com/docs/45171/kseries.pdf",
+      "note": "Vishay K Series datasheet (document 45171, fetched 2026-12-27), dimensions table SIZE CODE 10: H max 3.6 mm plus maximum seating height SH for L2 of 1.6 mm = 5.2 mm; Digi-Key Product Information API, 2026-12-27: 'Height - Seated (Max): 5.2 mm'."
+    }
+  ],
+  "why": "Vishay BCcomponents K102K10X7RF53L2: 1 nF, 50 V, X7R 10 %, a radial multilayer ceramic with 2.5 mm lead spacing and a 3.6 mm body across the leads, so it fits C_Disc_D5.0mm_W2.5mm_P2.50mm. C81 (C_TIP) is role control with no dielectric constraint (the 1 nF filter on a slow pedal signal), so X7R qualifies where the model's C0G K102J15C0GF53L2 costs about 0.22 at 100 against 0.081 here. Seated height 5.2 mm, not above the 5.6 mm of the size-15 C0G part fitted. Bulk packed (digit 13 '3'), 30 mm leads, same K Series decoding as the other Vishay entries (docs/parts/sourcing-notes.md). 50 V is above the line's 16 V minimum.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Vishay-BC-Components/K102K10X7RF53L2?qs=8fb2TFeI5qEA0xjhWoG2gw%3D%3D",
+      "sku": "594-K102K10X7RF53L2",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.22
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.092
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.081
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.062
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.061
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.053
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.051
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "Availability: 5983 In Stock"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K102K10X7RF53L2/2820333",
+      "sku": "56-K102K10X7RF53L2-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.22
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.128
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0918
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0806
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.06192
+        }
+      ],
+      "checked": "2026-12-27",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "seen": "2026-12-27",
+        "text": "ProductStatus: Active; NormallyStocking: true"
+      }
+    }
+  ]
+}

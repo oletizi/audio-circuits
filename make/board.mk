@@ -8,7 +8,9 @@
 # board. No board logic is reimplemented here.
 #
 # WHAT WRITES. `check`, `cuts` and `board-info` write nothing. `bom` rewrites
-# this board's BOM.md and never its bom.json or the parts/ catalog. `update`,
+# this board's BOM.md and upload files and never its bom.json or the parts/
+# catalog, and never touches the network. `select` is the one target that
+# does both: it checks stock live and writes bom.json's picks. `update`,
 # `stripboard` and `adopt` rewrite the declared layout IN PLACE - the CLI itself
 # refuses while the layout has uncommitted changes, unless ALLOW_DIRTY=1 is
 # passed through as --allow-dirty. `edit` writes nothing itself; it hands the
@@ -102,11 +104,11 @@ PDF_MERGE := $(shell bun "$(REPO_ROOT)/tools/cli/resolved-default.ts" pdf-merge)
 endif
 export PDF_MERGE
 
-.PHONY: help perfboard-help check cuts import update stripboard edit guide bom board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test print-%
+.PHONY: help perfboard-help check cuts import update stripboard edit guide bom select availability board-info netlist-agrees wiring scaffold-membership place adopt pcb-circuit pcb-test pcb-bom print-%
 
 # print-%: prints any Make variable's final, resolved value - `make
 # print-KICAD_CLI` - the GNU Make idiom for inspecting what a variable
-# actually became. It is how tests/kicad/install.test.ts proves KICAD_CLI,
+# actually became. It is how integration/kicad/install.test.ts proves KICAD_CLI,
 # HTML_TO_PDF and PDF_MERGE reach their resolvers when unset, and leave an
 # explicit override untouched, without the test having to re-parse this
 # file's own ifeq/shell logic to predict what Make would do with it
@@ -116,7 +118,10 @@ print-%:
 
 # The board's own test file. Defined outside the schematic conditional because a
 # pcb board needs it whether or not a schematic is declared (`pcb-test` below).
-NETLIST_TEST := $(REPO_ROOT)/tests/circuits/$(notdir $(CURDIR)).test.ts
+# It is in the unit tier (tests/circuits/) or, if a test in it needs more than the
+# unit tier's second, the integration tier (integration/circuits/; G352,
+# TESTING.md); the unit tier's path is the one named when neither exists.
+NETLIST_TEST := $(firstword $(wildcard $(REPO_ROOT)/tests/circuits/$(notdir $(CURDIR)).test.ts $(REPO_ROOT)/integration/circuits/$(notdir $(CURDIR)).test.ts) $(REPO_ROOT)/tests/circuits/$(notdir $(CURDIR)).test.ts)
 
 ifneq ($(strip $(SCH)),)
 ifeq ($(wildcard $(SCH)),)
@@ -294,13 +299,22 @@ perfboard-help:
 	@echo "                       and SAID SO on page one"
 	@echo ""
 	@echo "Buy the parts"
-	@echo "  make bom             compare what the circuit needs with bom.json and the"
-	@echo "                       parts/ catalog, print what is unchosen, removed,"
-	@echo "                       unmet, unknown or stale-priced, and rewrite"
-	@echo "                       BOM.md - never bom.json or the catalog; exits 1 until"
-	@echo "                       every line is chosen and met, no chosen line is gone"
-	@echo "                       from the circuit and every part id is in the catalog"
-	@echo "                       (stale prices only warn)"
+	@echo "  make bom             compare what the circuit needs with bom.json's picks"
+	@echo "                       and the parts/ catalog, print what is unpicked,"
+	@echo "                       removed, unmet, unknown or stale-priced, and rewrite"
+	@echo "                       BOM.md and its Digi-Key/Mouser upload files - never"
+	@echo "                       bom.json or the catalog, and never the network; exits"
+	@echo "                       1 until every line is picked and every pick fits and"
+	@echo "                       qualifies (stale prices only warn). Upload files are"
+	@echo "                       written only after make select's live check"
+	@echo "  make select          choose every part by rule, check stock and status live"
+	@echo "                       at Mouser and Digi-Key, and write bom.json's picks,"
+	@echo "                       BOM.md and the upload files; needs the network and"
+	@echo "                       the supplier key files, and writes nothing on a refusal"
+	@echo "  make availability    the occasional check that the approved parts are still"
+	@echo "                       on sale at their sites at the quantity bought; writes"
+	@echo "                       nothing, nothing else runs it; exits 0 all available,"
+	@echo "                       1 some are not, 2 the check did not complete"
 	@echo ""
 	@echo "The toolchain"
 	@echo "  make veroroute       acquire and build the pinned VeroRoute fork (a"
@@ -394,9 +408,15 @@ perfboard-help:
 # not a schematic is declared - without a schematic that test is the only thing
 # the board's check can say. It never runs veroroute, wiring, scaffold-membership
 # or `perfboard.ts check`: each of them reads a VeroRoute layout this board does
-# not have.
+# not have. Last it runs `pcb-bom`, the parts-list hook a VeroRoute board's
+# `perfboard.ts check` carries: for a board with a bom.json it fails on a stale
+# BOM.md or upload file, an unmet choice or an unknown catalog id (never on an
+# unchosen line), and a board with no bom.json passes untouched.
 ifeq ($(BOARD_KIND),pcb)
-check: netlist-agrees pcb-circuit pcb-test
+check: netlist-agrees pcb-circuit pcb-test pcb-bom
+
+pcb-bom:
+	@bun "$(CLI)" bom --check -C "$(CURDIR)"
 
 # The declared circuit must build: nothing else in a pcb board's check loads the model, so a
 # declaration naming a module or export that does not exist would pass without this.
@@ -417,6 +437,10 @@ check: veroroute netlist-agrees wiring scaffold-membership
 
 pcb-test:
 	@echo "$(CURDIR) is kind \"perfboard\"; pcb-test applies to a pcb board only." >&2
+	@exit 1
+
+pcb-bom:
+	@echo "$(CURDIR) is kind \"perfboard\"; its parts list is checked by make check (perfboard.ts check). pcb-bom applies to a pcb board only." >&2
 	@exit 1
 endif
 
@@ -490,7 +514,19 @@ adopt: veroroute netlist-agrees
 
 # The parts list. No veroroute or netlist-agrees prerequisite: it reads only the
 # circuit, bom.json and the parts/ catalog, never the layout or the schematic.
-# `check` compares BOM.md with a fresh rendering (for a board with a bom.json)
-# without rewriting it.
+# `check` compares BOM.md and the supplier upload files with fresh renderings
+# (for a board with a bom.json) without rewriting them.
 bom:
 	@bun "$(CLI)" bom -C "$(CURDIR)"
+
+# The networked step: choose by rule, check stock live, write bom.json's picks and
+# regenerate BOM.md and the upload files (tools/bom/select.ts). No veroroute or
+# netlist-agrees prerequisite, for the same reason as `bom`.
+select:
+	@bun "$(CLI)" select -C "$(CURDIR)"
+
+# The occasional check that the approved picks are still on sale (tools/bom/availability.ts, G394).
+# Nothing depends on it: a BOM is an approved list and `make bom` and `make check` need no lookups.
+# Writes nothing.
+availability:
+	@bun "$(CLI)" availability -C "$(CURDIR)"

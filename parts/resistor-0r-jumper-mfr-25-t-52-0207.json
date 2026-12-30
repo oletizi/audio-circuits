@@ -1,0 +1,144 @@
+{
+  "id": "resistor-0r-jumper-mfr-25-t-52-0207",
+  "kind": "resistor",
+  "description": "0 ohm jumper, 1/4 W metal-film axial, 0207 body (Yageo MFR-25-T-52-0R)",
+  "manufacturer": "Yageo",
+  "mpn": "MFR-25-T-52-0R",
+  "specs": {
+    "ohms": 0,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25-T-52-0R/9145052",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for MFR-25-T-52-0R (Yageo)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25-T-52-0R/9145052",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Resistance: 0 Ohms', 'Tolerance: Jumper', 'Composition: Metal Film'; Mouser 2026-12-30: 'Metal Film Resistors - Through Hole 0 OHM 1/4W 1%' (Mouser part 603-MFR-25FTE52-0R)."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25-T-52-0R/9145052",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Power (Watts): 0.25W, 1/4W'; Yageo MFR datasheet (YAGEO-MFR_DATASHEET.pdf, fetched 2026-12-30) Ordering Information (2) POWER RATING: '-25 = 1/4W'."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25-T-52-0R/9145052",
+      "note": "Yageo MFR series datasheet (fetched 2026-12-30), Dimensions table: MFR-25 size is L=6.3+-0.5mm, dia=2.4+-0.2mm - the DIN0207 body size. Digi-Key API: 'Size / Dimension: 2.40mm x 6.30mm'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25-T-52-0R/9145052",
+      "note": "Yageo MFR series datasheet (fetched 2026-12-30), Dimensions table: MFR-25 body diameter 2.4+-0.2mm; Digi-Key API: 2.40mm x 6.30mm."
+    }
+  ],
+  "why": "Yageo MFR-25-T-52-0R: a 0 ohm metal-film link rated 1/4 W in the MFR-25 0207 body, 52.4 mm taping (T = ammo pack), cheaper at 100 than the Yageo ZOR-25 and MFR-25FRF52-0R links. No tolerance is recorded: Digi-Key reads 'Jumper', while Mouser's description says 1%; the 0 ohm role check skips tolerance, so none is stated. NOT CONFIRMED: current rating - the MFR datasheet does not cover a 0 ohm value, so nothing backs the amps bound in circuits/h7-seed-stack/bom/power.ts; a reviewer must check it. Mouser sells it as 603-MFR-25FTE52-0R, Digi-Key cut tape 13-MFR-25-T-52-0RCT-ND.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/YAGEO/MFR-25-T-52-0R?qs=55YtniHzbhAFw8Pz7enfJg%3D%3D",
+      "sku": "603-MFR-25FTE52-0R",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.039
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.029
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.025
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.022
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.019
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.017
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.013
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.012
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 53929 In Stock",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/MFR-25-T-52-0R/9145052",
+      "sku": "13-MFR-25-T-52-0RCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.039
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0324
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0284
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.025
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.0212
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.01882
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01678
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

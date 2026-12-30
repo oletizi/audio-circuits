@@ -110,7 +110,7 @@ const PROVENANCE_GENERIC_OPAMP =
  * names and the SPICE-legal node names its .subckt argument list actually
  * uses, in physical pin order. pinOrder and subcktNodeNames below are both
  * derived from this one array so they cannot drift apart from each other by
- * construction; the registry-invariant sweep in tests/sim/models.test.ts
+ * construction; the registry-invariant sweep in integration/sim/models.test.ts
  * checks subcktNodeNames (and therefore, transitively, this array) against
  * the model's own .subckt line.
  */
@@ -125,7 +125,7 @@ const IDEAL_OPAMP_PINS: readonly { readonly canonical: string; readonly spice: s
 /** GENERIC_OPAMP's canonical-to-SPICE pin correspondence, in physical pin
  * order, for the same reason IDEAL_OPAMP_PINS exists: pinOrder and
  * subcktNodeNames are both derived from one array so they cannot drift apart,
- * and the registry sweep in tests/sim/models.test.ts checks subcktNodeNames
+ * and the registry sweep in integration/sim/models.test.ts checks subcktNodeNames
  * against the model's own .subckt line. That sweep proves the NAMES line up;
  * it cannot prove the semantic pairing (that "in+" really is `inp`), which is
  * established separately, by measurement, in the same test file.

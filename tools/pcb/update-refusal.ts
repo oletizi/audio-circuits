@@ -13,7 +13,7 @@
  * way round. A union type cannot be enumerated at runtime, so a test over "every
  * guard" would have to carry its own hand-written copy of the list - and a
  * twelfth guard added later would quietly escape it. With the array as the
- * source, `tests/pcb/update-scratch-retention.test.ts` iterates the real thing
+ * source, `integration/pcb/update-scratch-retention.test.ts` iterates the real thing
  * and fails until the new guard is accounted for.
  */
 export const UPDATE_GUARDS = [
@@ -64,7 +64,7 @@ export class UpdateRefusal extends Error {
    * the throw site is a fact the thrower states, and the cleanup reads that
    * instead of going looking in prose. Messages can then be reworded freely.
    *
-   * `tests/pcb/update-scratch-retention.test.ts` holds both halves of the
+   * `integration/pcb/update-scratch-retention.test.ts` holds both halves of the
    * contract over every guard in `UPDATE_GUARDS`: the directory survives exactly
    * when this is true, and a refusal that sets it does name a path inside the
    * scratch directory in its message.
