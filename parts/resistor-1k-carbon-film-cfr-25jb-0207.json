@@ -1,0 +1,102 @@
+{
+  "id": "resistor-1k-carbon-film-cfr-25jb-0207",
+  "kind": "resistor",
+  "description": "1k ohm, 5%, 1/4 W carbon-film axial resistor, 0207 body, Yageo CFR-25JB-52-1K",
+  "manufacturer": "Yageo",
+  "mpn": "CFR-25JB-52-1K",
+  "specs": {
+    "ohms": 1000,
+    "tolerancePercent": 5,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.4
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-1K/96",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for CFR-25JB-52-1K (Yageo)."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-1K/96",
+      "note": "Digi-Key Product Information API, 2026-12-30: resistance 1kohm; the order code's value field is the datasheet's RKM coding (Yageo CFR series datasheet, ordering information (7))."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3, 3 Apr 2024, as read for the sibling entry resistor-1m-carbon-film-cfr-25jb-0207), Ordering Information: (3) TOLERANCE J = +-5%, the J after CFR-25. Digi-Key API 2026-12-30: Tolerance +-5%."
+    },
+    {
+      "spec": "watts",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3), Ordering Information: (2) POWER RATING -25 = 1/4W; ELECTRICAL CHARACTERISTICS 'Power Rating at 70 C' row gives CFR-25 1/4W. Digi-Key API: Power 0.25W, 1/4W."
+    },
+    {
+      "spec": "package",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3), DIMENSIONS table row CFR-25: L 6.3 +-0.5 mm, psiD 2.4 +-0.2 mm - the DIN 0207 body size. Digi-Key API: Size / Dimension 2.40mm x 6.30mm."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/Resource%20Library/Datasheet/YAGEO-CFR_DATASHEET.pdf",
+      "note": "Yageo CFR series datasheet (V.3), DIMENSIONS table row CFR-25: psiD 2.4 +-0.2 mm; recorded at the nominal 2.4 mm as the other Yageo entries do."
+    }
+  ],
+  "why": "Yageo CFR-25JB-52-1K: a 5% 1/4 W carbon-film 0207 resistor of 1k ohm for an audio-coupling position (5 % floor, no tolerance or film type declared). Priced at Digi-Key (Mouser lists no price or stock); cheaper at 100 than the 1% metal-film parts. Order code decoded from the CFR datasheet's Ordering Information: tolerance J (5%), packing B (bulk), forming 52. The leads are bent to the footprint's 10.16 mm pitch on the bench.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-1K/96",
+      "sku": "1.0KQBK-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.036
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.0304
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0266
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0233
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.01976
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.0175
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.0156
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.0122
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

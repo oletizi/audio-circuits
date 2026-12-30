@@ -1,0 +1,110 @@
+{
+  "id": "electrolytic-10uf-35v-radial-5x7mm-2mm-lelon-sg",
+  "kind": "capacitor",
+  "description": "10 uF 35 V +-20% radial aluminium electrolytic, 5 x 7 mm can, 2 mm lead spacing, Lelon SG-100M1VBK-0507G",
+  "manufacturer": "Lelon",
+  "mpn": "SG-100M1VBK-0507G",
+  "specs": {
+    "farads": 0.00001,
+    "volts": 35,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 2,
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic"
+  },
+  "parameters": {
+    "body-height-mm": 8
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series catalogue sheet (CAT. 2021E2), page 2 (Mouser's cover list of Lelon part numbers) lists 'SG-100M1VBK-0507G'. Mouser Search API, 2026-12-30: exact match for SG-100M1VBK-0507G (Lelon), Mouser part 140-SG100M1V0507P."
+    },
+    {
+      "spec": "farads",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet, Part Numbering System: capacitance code '100' is 10 uF (the dimensions table's '10 / 100' row); the 35V (1V) column of that row reads '5x7*'. Mouser Search API, 2026-12-30: 'Aluminum Electrolytic Capacitors - Radial Leaded' for SG-100M1VBK-0507G."
+    },
+    {
+      "spec": "volts",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet, Dimension and Permissible Ripple Current table: the column headed '35V (1V)' and the 10 uF row (code 100) give '5x7*, 30 mA'; the Part Numbering System block has a 'Rated Voltage' field (here 1V, the 35V column header '35V (1V)') in SG-100M1VBK-0507. Rated 35 VDC."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet, Specifications table: 'Capacitance Tolerance +-20% (at 120 Hz, 20 C)'; Part Numbering System: 'M' = +-20%."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet, Diagram of Dimensions, 'Lead Spacing and Diameter' table: phiD 5 -> P 2.0 (P +-0.5), phid 0.45 (BK = bulk package, straight leads)."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet, Dimension table: the 10 uF / 35V cell reads '5x7' (phiD x L = 5 x 7 mm); the part number's case size field '0507' is 5 phi x 7 L. Body diameter 5 mm (+0.5 max)."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet, page 1 heading 'Aluminum Electrolytic Capacitors', 'SG Series': a polarised radial aluminium electrolytic with a 'Sleeve & Marking Color: Black & White'; standard single-polarity (not a bipolar series)."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet, page 1 heading: 'Aluminum Electrolytic Capacitors', 105 C 1,000 hours."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://static.chipdip.ru/lib/901/DOC028901704.pdf",
+      "note": "Lelon SG Series sheet: Features 'High temperature Category range, with 7mm height'; Dimension table cell '5x7' (L = 7 mm); Diagram of Dimensions, 'L+alpha max.' with alpha = 1.0, so 8.0 mm at most."
+    }
+  ],
+  "why": "Lelon SG-100M1VBK-0507G: 10 uF 35 V +-20% radial aluminium electrolytic in a 5 x 7 mm can with 2.0 mm straight leads, meeting the CP_Radial_D5.0mm_P2.00mm footprint (5 mm body, 2 mm pitch) and the supply role's 16 V minimum with margin. Short (8.0 mm at most), so it sits well under the part now fitted (12.5 mm). 105 C 1000 h general-purpose family. Mouser lists it at 0.046 USD at 100 (stock 27159); Digi-Key does not list this order code, so it is a Mouser-only candidate. Its Mouser description does not give the voltage; the 35 V rating is read from the Lelon SG sheet's part numbering and dimension table.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Lelon/SG-100M1VBK-0507G?qs=T%252BzbugeAwjgweLsDRL2hmQ%3D%3D",
+      "sku": "140-SG100M1V0507P",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.13
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.076
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.046
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.036
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.032
+        },
+        {
+          "quantity": 2000,
+          "unitPrice": 0.028
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 27159 In Stock",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

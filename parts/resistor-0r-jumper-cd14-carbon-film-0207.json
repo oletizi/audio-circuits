@@ -1,0 +1,144 @@
+{
+  "id": "resistor-0r-jumper-cd14-carbon-film-0207",
+  "kind": "resistor",
+  "description": "0 ohm jumper, 1/4 W carbon-film axial, 2.3 x 6.0 mm body (Stackpole CD14ZT0R00)",
+  "manufacturer": "Stackpole Electronics",
+  "mpn": "CD14ZT0R00",
+  "specs": {
+    "ohms": 0,
+    "watts": 0.25,
+    "package": "0207",
+    "diameterMm": 2.3
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CD14ZT0R00/1741230",
+      "note": "Mouser Search API / Digi-Key Product Information API, 2026-12-30: exact match for CD14ZT0R00 (Stackpole Electronics). Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "ohms",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CD14ZT0R00/1741230",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Resistance: 0 Ohms', 'Tolerance: Jumper', description 'RES 0 OHM JUMPER 1/4W AXIAL'; Mouser 2026-12-30: 'Carbon Film Resistors - Through Hole 0Ohms 1/4W Axial Leaded'. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "watts",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CD14ZT0R00/1741230",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Power (Watts): 0.25W, 1/4W'; Mouser description states 1/4W. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CD14ZT0R00/1741230",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Package / Case: Axial', 'Size / Dimension: 0.091 in Dia x 0.236 in L (2.30mm x 6.00mm)' - inside the 0207 maximum of the R_Axial_DIN0207_L6.3mm_D2.5mm footprint name. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CD14ZT0R00/1741230",
+      "note": "Digi-Key Product Information API, 2026-12-30: 'Size / Dimension: 2.30mm x 6.00mm' - body diameter 2.30 mm. Stackpole's datasheet (sei-cd.pdf / SEI_CF_CFM.pdf via Digi-Key, Mouser and seielect.com) answered an HTML page, not a PDF, to this environment, so this rests on the suppliers' stated parameters."
+    }
+  ],
+  "why": "Stackpole CD14ZT0R00: a 0 ohm carbon-film jumper rated 1/4 W in a 2.3 x 6.0 mm axial body, a cheaper link for the four power_r_link_* positions than the Yageo ZOR-25 or MFR-25FRF52-0R. No tolerance is recorded (a jumper has none; Digi-Key reads 'Jumper'), and the 0 ohm role check skips tolerance. NOT CONFIRMED: current rating - Stackpole's datasheet was not readable here, so nothing backs the amps bound in circuits/h7-seed-stack/bom/power.ts; a reviewer must check it. Cut tape at both Mouser and Digi-Key.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/SEI-Stackpole/CD14ZT0R00?qs=FESYatJ8odK%252B%252BSCcxVzc7g%3D%3D",
+      "sku": "708-CD14ZT0R00",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.038
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.028
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.025
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.021
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.019
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.017
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.012
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.011
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 87873 In Stock",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CD14ZT0R00/1741230",
+      "sku": "CD14ZT0R00CT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.1
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.038
+        },
+        {
+          "quantity": 25,
+          "unitPrice": 0.032
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.028
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0246
+        },
+        {
+          "quantity": 250,
+          "unitPrice": 0.02084
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.01848
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.01648
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

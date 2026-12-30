@@ -1,0 +1,74 @@
+{
+  "id": "diode-1n5819-tp-mcc-schottky-do41",
+  "kind": "diode",
+  "description": "1N5819 1 A 40 V Schottky rectifier, axial DO-41, MCC 1N5819-TP (5k tape and reel; sold cut from the reel)",
+  "manufacturer": "Micro Commercial Components (MCC)",
+  "mpn": "1N5819-TP",
+  "specs": {
+    "volts": 40,
+    "package": "DO-41",
+    "device": "1N5819"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.mccsemi.com/pdf/Products/1N5817-1N5819(DO-41).pdf",
+      "note": "MCC 1N5817 THRU 1N5819 datasheet (fetched 2026-12-30): title '1N5817 THRU 1N5819', 'Marking code ... 1N5819 / 1N5819'; Ordering Information: 'Part Number-TP, Tape&Reel: 5Kpcs/Reel', so the order code is 1N5819-TP. Supplier APIs 2026-12-30: exact match for 1N5819-TP."
+    },
+    {
+      "spec": "device",
+      "url": "https://www.mccsemi.com/pdf/Products/1N5817-1N5819(DO-41).pdf",
+      "note": "MCC 1N5817 THRU 1N5819 datasheet (fetched 2026-12-30): title '1N5817 THRU 1N5819', 'Marking code ... 1N5819 / 1N5819'; Ordering Information: 'Part Number-TP, Tape&Reel: 5Kpcs/Reel', so the order code is 1N5819-TP."
+    },
+    {
+      "spec": "volts",
+      "url": "https://www.mccsemi.com/pdf/Products/1N5817-1N5819(DO-41).pdf",
+      "note": "MCC 1N5817 THRU 1N5819 datasheet (fetched 2026-12-30), Maximum Ratings table: VRRM / VRWM / VR 20 / 30 / 40 V for 1N5817 / 1N5818 / 1N5819, so 40 V for the 1N5819. The board's 12.6 V rail needs at most that."
+    },
+    {
+      "spec": "package",
+      "url": "https://www.mccsemi.com/pdf/Products/1N5817-1N5819(DO-41).pdf",
+      "note": "MCC 1N5817 THRU 1N5819 datasheet (fetched 2026-12-30), Maximum Ratings figure labelled 'DO-41' (case outline)."
+    }
+  ],
+  "why": "Micro Commercial Components (MCC) 1N5819-TP: the 1N5819 (1 A, 40 V Schottky) in a DO-41 axial body, the same device and body as the 1N5819RLG now fitted for the VIN_MOD reverse-polarity position; leads are bent to the footprint's 10.16 mm pitch on the bench, as for every axial part. Digi-Key sells it cut tape (1N5819-TPCT-ND, stock 394 on 2026-12-30); Mouser lists 833-1N5819-TP with no stock figure and unknown status, so only the Digi-Key source qualifies.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/mcc-micro-commercial-components/1N5819-TP/950396",
+      "sku": "1N5819-TPCT-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.31
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.187
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1334
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.116
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.08514
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

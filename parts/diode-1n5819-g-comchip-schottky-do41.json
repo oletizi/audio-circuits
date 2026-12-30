@@ -1,0 +1,122 @@
+{
+  "id": "diode-1n5819-g-comchip-schottky-do41",
+  "kind": "diode",
+  "description": "1N5819 1 A 40 V Schottky rectifier, axial DO-41, Comchip 1N5819-G (ammo pack at Mouser; Digi-Key cut tape)",
+  "manufacturer": "Comchip Technology",
+  "mpn": "1N5819-G",
+  "specs": {
+    "volts": 40,
+    "package": "DO-41",
+    "device": "1N5819"
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://assets.rs-online.com/v1699406873/Datasheets/ebf95e91c8ee2cb9135f1c43dd66b6ad.pdf",
+      "note": "Comchip 1N5817-G Thru. 1N5819-G datasheet, Rev A (RS Online copy, fetched 2026-12-30; Comchip's and Mouser's own copies refuse automated fetches): title '1N5817-G Thru. 1N5819-G, Schottky Barrier Rectifiers'; the Maximum Ratings table has a '1N5819-G' column. The datasheet has no separate ordering table; the order code 1N5819-G is the column name and Mouser and Digi-Key list it as 1N5819-G. Supplier APIs 2026-12-30: exact match for 1N5819-G."
+    },
+    {
+      "spec": "device",
+      "url": "https://assets.rs-online.com/v1699406873/Datasheets/ebf95e91c8ee2cb9135f1c43dd66b6ad.pdf",
+      "note": "Comchip 1N5817-G Thru. 1N5819-G datasheet, Rev A (RS Online copy, fetched 2026-12-30; Comchip's and Mouser's own copies refuse automated fetches): title '1N5817-G Thru. 1N5819-G, Schottky Barrier Rectifiers'; the Maximum Ratings table has a '1N5819-G' column. The datasheet has no separate ordering table; the order code 1N5819-G is the column name and Mouser and Digi-Key list it as 1N5819-G."
+    },
+    {
+      "spec": "volts",
+      "url": "https://assets.rs-online.com/v1699406873/Datasheets/ebf95e91c8ee2cb9135f1c43dd66b6ad.pdf",
+      "note": "Comchip 1N5817-G Thru. 1N5819-G datasheet, Rev A (RS Online copy, fetched 2026-12-30; Comchip's and Mouser's own copies refuse automated fetches), Maximum Ratings table: 'Maximum recurrent peak reverse voltage VRRM 20 / 30 / 40 V' for 1N5817-G / 1N5818-G / 1N5819-G, so 40 V. The board's 12.6 V rail needs at most that."
+    },
+    {
+      "spec": "package",
+      "url": "https://assets.rs-online.com/v1699406873/Datasheets/ebf95e91c8ee2cb9135f1c43dd66b6ad.pdf",
+      "note": "Comchip 1N5817-G Thru. 1N5819-G datasheet, Rev A (RS Online copy, fetched 2026-12-30; Comchip's and Mouser's own copies refuse automated fetches), Mechanical data: 'Case: JEDEC DO-41 molded plastic'; outline 'DO-41'."
+    }
+  ],
+  "why": "Comchip Technology 1N5819-G: the 1N5819 (1 A, 40 V Schottky) in a DO-41 axial body, the same device and body as the 1N5819RLG now fitted for the VIN_MOD reverse-polarity position; leads are bent to the footprint's 10.16 mm pitch on the bench, as for every axial part. Digi-Key cut tape 641-1466-1-ND and Mouser 750-1N5819-G (ammo pack) are both active and normally stocked.",
+  "stock": true,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/comchip-technology/1N5819-G/3672577",
+      "sku": "641-1466-1-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.34
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.211
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.1514
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.1319
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.09752
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/Comchip-Technology/1N5819-G?qs=2qJf6qQ4IOJ6SFLQ%2Fv6lfg%3D%3D",
+      "sku": "750-1N5819-G",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.34
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.152
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.132
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.098
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.09
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.066
+        },
+        {
+          "quantity": 10000,
+          "unitPrice": 0.057
+        },
+        {
+          "quantity": 25000,
+          "unitPrice": 0.05
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 14817 In Stock",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}

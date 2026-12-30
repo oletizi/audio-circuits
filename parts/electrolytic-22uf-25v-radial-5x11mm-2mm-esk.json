@@ -1,0 +1,154 @@
+{
+  "id": "electrolytic-22uf-25v-radial-5x11mm-2mm-esk",
+  "kind": "capacitor",
+  "description": "22 uF 25 V +-20% radial aluminium electrolytic, 5 x 11 mm can, 2 mm lead spacing, KEMET ESK226M025AC3AA",
+  "manufacturer": "KEMET",
+  "mpn": "ESK226M025AC3AA",
+  "specs": {
+    "farads": 0.000022,
+    "volts": 25,
+    "tolerancePercent": 20,
+    "leadSpacingMm": 2,
+    "diameterMm": 5,
+    "polarised": true,
+    "dielectric": "electrolytic"
+  },
+  "parameters": {
+    "body-height-mm": 12.5
+  },
+  "evidence": [
+    {
+      "spec": "mpn",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESK226M025AC3AA/3083020",
+      "note": "Digi-Key Product Information API, 2026-12-30: exact match for ESK226M025AC3AA (KEMET), 22 uF 25 V radial aluminium electrolytic; Mouser lists 80-ESK226M025AC3AA."
+    },
+    {
+      "spec": "farads",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, 2026-06-30, fetched 2026-12-30): ratings row '25 V, 22 uF, 5 x 11, ... ESK226M025AC3(1)'; Digi-Key Product Information API, 2026-12-30: 'Capacitance: 22 uF'."
+    },
+    {
+      "spec": "volts",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, fetched 2026-12-30): ratings row '25 V, 22 uF, 5 x 11, ... ESK226M025AC3(1)', rated voltage 25 VDC (surge 32 V); Digi-Key API: 'Voltage - Rated: 25 V'."
+    },
+    {
+      "spec": "tolerancePercent",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, fetched 2026-12-30), Part Number System: tolerance M = +-20 %, and Performance Characteristics 'Capacitance Tolerance +-20% at 120 Hz/20C'. Digi-Key API: 'Tolerance: +-20%'."
+    },
+    {
+      "spec": "leadSpacingMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, fetched 2026-12-30): ratings row '25 V, 22 uF, 5 x 11, ... ESK226M025AC3(1)'. Dimensions table, size code C3: D 5 +-0.5, L 11 +-1.5, P 2 +-0.5; packaging AA = bulk, straight leads. Digi-Key API: 'Lead Spacing: 2.00mm'."
+    },
+    {
+      "spec": "diameterMm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, fetched 2026-12-30): ratings row '25 V, 22 uF, 5 x 11, ... ESK226M025AC3(1)'. Dimensions table, size code C3: D 5 +-0.5, L 11 +-1.5, P 2 +-0.5; packaging AA = bulk, straight leads. Digi-Key API: 'Size / Dimension: 5.00mm Dia'."
+    },
+    {
+      "spec": "polarised",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, fetched 2026-12-30): heading 'Radial Aluminum Electrolytic Capacitors'; marking drawing shows a 'Polarity Stripe (-)'. Digi-Key API: 'Polarization: Polar'."
+    },
+    {
+      "spec": "dielectric",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, fetched 2026-12-30), page 1 heading: 'Radial Aluminum Electrolytic Capacitors'."
+    },
+    {
+      "spec": "param:body-height-mm",
+      "url": "https://yageogroup.com/content/datasheet/asset/file/KEM_A4004_ESK",
+      "note": "KEMET ESK datasheet (A4004_ESK, fetched 2026-12-30), Dimensions table, size code C3: D 5 +-0.5, L 11 +-1.5, P 2 +-0.5; packaging AA = bulk, straight leads, so 12.5 mm at most; Digi-Key API: 'Height - Seated (Max): 12.50mm'."
+    }
+  ],
+  "why": "KEMET ESK226M025AC3AA: 22 uF 25 V +-20 % radial aluminium electrolytic in a 5 x 11 mm can with 2.0 mm straight leads (size C3), the CP_Radial_D5.0mm_P2.00mm footprint's size, for the audio-coupling DC-blocking position (electrolytic is not class-2 ceramic). 85 C 2000 h general-purpose family. About 0.065 USD at 100 at Mouser and 0.0641 at Digi-Key (bulk), cheaper than the ESH 22 uF 25 V (0.068 / 0.0701). Height 12.5 mm max, the same as the ESH.",
+  "stock": false,
+  "sources": [
+    {
+      "supplier": "Digi-Key",
+      "url": "https://www.digikey.com/en/products/detail/kemet/ESK226M025AC3AA/3083020",
+      "sku": "399-6605-ND",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.103
+        },
+        {
+          "quantity": 50,
+          "unitPrice": 0.0734
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.0641
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.04788
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.04274
+        },
+        {
+          "quantity": 2500,
+          "unitPrice": 0.03724
+        },
+        {
+          "quantity": 5000,
+          "unitPrice": 0.03387
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "ProductStatus: Active; NormallyStocking: true",
+        "seen": "2026-12-30"
+      }
+    },
+    {
+      "supplier": "Mouser",
+      "url": "https://www.mouser.com/en/ProductDetail/KEMET/ESK226M025AC3AA?qs=9RUIYXQlAdCqGqki32EYlg%3D%3D",
+      "sku": "80-ESK226M025AC3AA",
+      "currency": "USD",
+      "breaks": [
+        {
+          "quantity": 1,
+          "unitPrice": 0.17
+        },
+        {
+          "quantity": 10,
+          "unitPrice": 0.074
+        },
+        {
+          "quantity": 100,
+          "unitPrice": 0.065
+        },
+        {
+          "quantity": 500,
+          "unitPrice": 0.047
+        },
+        {
+          "quantity": 1000,
+          "unitPrice": 0.042
+        }
+      ],
+      "checked": "2026-12-30",
+      "use": "standard",
+      "status": {
+        "lifecycle": "active",
+        "stocking": "normally-stocked",
+        "text": "Availability: 22903 In Stock",
+        "seen": "2026-12-30"
+      }
+    }
+  ]
+}
