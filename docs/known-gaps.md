@@ -6386,3 +6386,17 @@ Read as: G401 holds for the prototype. Any production PCB or BOM proposed from t
 resolve C5's ESR minimum with a stated minimum or typical figure (or the owner's fresh decision) rather than inherit
 the acceptance. Every BOM.md whose pick is met only through `minShownByStatedMax` carries a "prototype only" flag
 naming it (tools/bom/render-selection.ts), and a GitHub issue tracks it.
+
+### G403 - OWNER DECISION, 2026-12-30: for the h7 Seed stack prototype, part selection ignores stacking
+
+Told that part selection left many lines on the power and audio-in boards (and others) with the one part already
+fitted, partly because a stacked board's parts may be no taller than the frame allows (the five non-rearmost boards'
+`bodyHeightMaxMm`, circuits/h7-seed-stack/bom/conditions.ts `STACK_BODY_HEIGHT_MAX`, and the part search's ruling
+that no candidate be taller than the part it replaces), the owner said, verbatim:
+*"for the prototype, ignore stacking"*
+
+Read as: for the prototype order, a part's body height is not a reason to refuse it on any h7 Seed stack board, and
+the search for cheaper parts does not hold a candidate to the fitted part's height. Footprints, holes and spacing
+stay fixed (G385). The frame's height limit is not deleted: it still binds any production PCB or BOM, so a pick that
+is taller than it, or states no height, is flagged "prototype only" in BOM.md, as G402 does for G401. A board built
+with such a part may not fit in the stack.
